@@ -28,10 +28,11 @@ export interface CountrySheetProps {
 
 interface CountryHeadlineProps {
   view: IndicatorView;
+  name: string;
   country: CountryView;
 }
 
-function CountryHeadline({ view, country }: CountryHeadlineProps) {
+function CountryHeadline({ view, name, country }: CountryHeadlineProps) {
   const messages = useMessages();
   const { headline, iso3 } = country;
   if (!headline) return <p className="sheet-no-data">{describeMissing(messages, view)}</p>;
@@ -42,7 +43,7 @@ function CountryHeadline({ view, country }: CountryHeadlineProps) {
         <span className="sheet-value">{headline.text}</span>
         <span className="sheet-caption">{headline.caption}</span>
       </p>
-      <p className="sheet-sentence">{describeCountry(messages, view, country)}</p>
+      <p className="sheet-sentence">{describeCountry(messages, view, country, name)}</p>
     </div>
   );
 }
@@ -90,7 +91,7 @@ export function CountrySheet(props: CountrySheetProps) {
             <CloseIcon />
           </button>
         </header>
-        <CountryHeadline view={view} country={countryView} />
+        <CountryHeadline view={view} name={name} country={countryView} />
         <HistoryChart
           key={indicator.id}
           title={getSeriesTitle(messages, indicator)}

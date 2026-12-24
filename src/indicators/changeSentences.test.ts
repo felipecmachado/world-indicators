@@ -24,7 +24,7 @@ function describeChangeOf(id: IndicatorId, values: YearlyValues, rival: YearlyVa
   const sentences = LANGUAGE_OPTIONS.map(({ language }) => {
     const messages = getMessages(language);
     const country = buildCountryView(messages, view, 'AAA', new Map(), NO_SOURCE);
-    return [language, describeCountry(messages, view, country)?.replaceAll('\u00a0', ' ')];
+    return [language, describeCountry(messages, view, country, 'AAA')?.replaceAll('\u00a0', ' ')];
   });
   return Object.fromEntries(sentences);
 }
@@ -124,6 +124,50 @@ describe('sentences of a change', () => {
         en: 'The median age rose from 31.0 to 34.0 years, the 2nd largest rise among 27 countries.',
         'pt-BR': 'A idade mediana subiu de 31,0 para 34,0 anos, a 2ª maior alta entre 27 países.',
         es: 'La edad mediana subió de 31,0 a 34,0 años, el 2.º mayor aumento entre 27 países.',
+      },
+    ],
+    [
+      'youth-unemployment',
+      [20, 20, 20, 20, 20, 20, 20, 18],
+      FALLING,
+      {
+        en: 'Youth unemployment fell from 20.0% to 18.0%, the 2nd largest fall among 27 countries.',
+        'pt-BR':
+          'O desemprego entre jovens caiu de 20,0% para 18,0%, a 2ª maior queda entre 27 países.',
+        es: 'El desempleo juvenil bajó del 20,0 % al 18,0 %, la 2.ª mayor caída entre 27 países.',
+      },
+    ],
+    [
+      'infant-mortality',
+      [15, 15, 15, 14, 14, 13, 13, 12.4],
+      FALLING,
+      {
+        en: 'The infant mortality rate fell from 15.0 to 12.4 per 1,000 live births, the 2nd largest fall among 27 countries.',
+        'pt-BR':
+          'A taxa de mortalidade infantil caiu de 15,0 para 12,4 por mil nascidos vivos, a 2ª maior queda entre 27 países.',
+        es: 'La tasa de mortalidad infantil bajó de 15,0 a 12,4 por cada 1000 nacidos vivos, la 2.ª mayor caída entre 27 países.',
+      },
+    ],
+    [
+      'aged-65-and-over',
+      [9, 9, 9.4, 9.8, 10, 10.6, 11, 11.6],
+      RISING,
+      {
+        en: 'The share of people aged 65 and over rose from 9.4% to 11.6%, the 2nd largest rise among 27 countries.',
+        'pt-BR':
+          'A proporção de pessoas com 65 anos ou mais subiu de 9,4% para 11,6%, a 2ª maior alta entre 27 países.',
+        es: 'La proporción de personas de 65 años o más subió del 9,4 % al 11,6 %, el 2.º mayor aumento entre 27 países.',
+      },
+    ],
+    [
+      'internet-users',
+      [70, 74, 81, 81, 81, 84, 84, 84.5],
+      RISING,
+      {
+        en: 'The share of internet users rose from 81.0% to 84.5%, the 2nd largest rise among 27 countries.',
+        'pt-BR':
+          'A proporção de usuários de internet subiu de 81,0% para 84,5%, a 2ª maior alta entre 27 países.',
+        es: 'La proporción de usuarios de internet subió del 81,0 % al 84,5 %, el 2.º mayor aumento entre 27 países.',
       },
     ],
   ])('describes the change of %s', (id, values, rival, sentences) => {

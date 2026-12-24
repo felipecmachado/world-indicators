@@ -2,6 +2,8 @@ import type { Messages } from '../../i18n';
 import {
   describeBandRange,
   formatSource,
+  formatWithUnit,
+  isOutput,
   type CountedBand,
   type IndicatorLens,
   type IndicatorView,
@@ -17,11 +19,12 @@ export function describeBand(
 
 export function describeReadout(
   messages: Messages,
-  { lens, withData }: IndicatorView,
+  { lens, withData, noOutputCount }: IndicatorView,
   band: CountedBand | null,
 ): string {
-  return band
-    ? `${describeBand(messages, lens, band)}.`
+  if (band) return `${describeBand(messages, lens, band)}.`;
+  return isOutput(lens.indicator)
+    ? messages.describeProducers(withData - noOutputCount)
     : messages.describeCoverage(withData);
 }
 
@@ -39,6 +42,23 @@ export function describeNoData(
   isExpanded: boolean,
 ): string {
   return isExpanded ? messages.countNoData(withoutData) : messages.noData;
+}
+
+export function describeNoOutput(
+  messages: Messages,
+  { noOutputCount }: IndicatorView,
+  isExpanded: boolean,
+): string {
+  return isExpanded ? messages.countNoOutput(noOutputCount) : messages.noOutput;
+}
+
+export function describeWorldOutput(
+  messages: Messages,
+  { lens, span, worldOutput }: IndicatorView,
+): string | null {
+  return worldOutput === null
+    ? null
+    : messages.describeWorldOutput(formatWithUnit(messages, lens.indicator, worldOutput), span.to);
 }
 
 export function describeSource(messages: Messages, { series }: IndicatorView): string {

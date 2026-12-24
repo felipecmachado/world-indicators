@@ -9,13 +9,17 @@ import {
 } from 'react';
 import type { CountriesByCode } from '../../app/atlasData';
 import type { Continent, Country } from '../../data/types';
-import { useMessages } from '../../i18n';
+import { useMessages, type Messages } from '../../i18n';
 import {
   buildLedger,
   describeLedgerPeriod,
   getHistory,
   hasOwnPeriods,
+  hasProduced,
+  isOutput,
+  LEDGER_GROUPS,
   type IndicatorView,
+  type LedgerGroup,
   type Series,
 } from '../../indicators';
 import { BottomPanel } from '../bottom-panel/BottomPanel';
@@ -42,6 +46,12 @@ export interface LedgerProps {
   selectedIso3: string | null;
   onSelect: (country: Country) => void;
   onClose: () => void;
+}
+
+interface LedgerRowGroup {
+  group: LedgerGroup;
+  title: string | null;
+  rows: LedgerRow[];
 }
 
 interface LedgerFiltersProps {
@@ -85,11 +95,31 @@ function LedgerFilters(props: LedgerFiltersProps) {
   );
 }
 
-function buildSparklines(series: Series | null): ReadonlyMap<string, Sparkline> {
+function buildSparklines(
+  series: Series | null,
+  isOutputSeries: boolean,
+): ReadonlyMap<string, Sparkline> {
   if (!series) return new Map();
   return new Map(
-    Object.keys(series.values).map((iso3) => [iso3, buildSparkline(getHistory(series, iso3))]),
+    Object.keys(series.values).flatMap((iso3): [string, Sparkline][] => {
+      const history = getHistory(series, iso3);
+      return isOutputSeries && !hasProduced(history) ? [] : [[iso3, buildSparkline(history)]];
+    }),
   );
+}
+
+function groupRows(messages: Messages, rows: readonly LedgerRow[]): LedgerRowGroup[] {
+  const titles: Record<LedgerGroup, string | null> = {
+    ranked: null,
+    estimate: messages.unrankedEstimates,
+    started: messages.unrankedStarted,
+    none: messages.unrankedNoOutput,
+  };
+  return LEDGER_GROUPS.map((group) => ({
+    group,
+    title: titles[group],
+    rows: rows.filter((row) => row.group === group),
+  })).filter(({ rows: { length } }) => length > 0);
 }
 
 function moveFocus(event: KeyboardEvent<HTMLTableElement>): void {
@@ -118,6 +148,8 @@ export function Ledger(props: LedgerProps) {
   const { indicator, windowYears } = view.lens;
   const isOwnPeriod = hasOwnPeriods(indicator);
   const hasFigures = view.series.source === 'ilo-modelled';
+  const hasOutput = isOutput(indicator);
+  const hasWorldShare = hasOutput && windowYears === null;
   const { language, locale } = messages;
 
   const allRows = useMemo(
@@ -125,15 +157,16 @@ export function Ledger(props: LedgerProps) {
     [messages, view, countries],
   );
   const scale = useMemo(() => createBarScale(allRows.map(({ value }) => value)), [allRows]);
-  const sparklines = useMemo(() => buildSparklines(annualSeries), [annualSeries]);
+  const sparklines = useMemo(
+    () => buildSparklines(annualSeries, hasOutput),
+    [annualSeries, hasOutput],
+  );
   const isSortShown = windowYears === null ? sort.key !== 'from' && sort.key !== 'to' : sort.key !== 'period';
   const shownSort = isSortShown ? sort : RANK_SORT;
   const rows = useMemo(
     () => sortRows(filterRows(language, allRows, { continent, query }), shownSort, locale),
     [language, locale, allRows, continent, query, shownSort],
   );
-  const ranked = rows.filter(({ isEstimate }) => !isEstimate);
-  const estimates = rows.filter(({ isEstimate }) => isEstimate);
   const hasSelectedRow = rows.some(({ iso3 }) => iso3 === selectedIso3);
   const tabStop = hasSelectedRow ? selectedIso3 : rows.at(0)?.iso3;
   const name = messages.indicators[indicator.id].name;
@@ -161,6 +194,7 @@ export function Ledger(props: LedgerProps) {
       isTabStop={row.iso3 === tabStop}
       hasHistory={annualSeries !== null}
       hasFigures={hasFigures}
+      hasWorldShare={hasWorldShare}
     />
   );
 
@@ -185,25 +219,32 @@ export function Ledger(props: LedgerProps) {
       }
     >
       <div ref={scroller} className="ledger-scroll">
-        <table className="ledger-table" aria-labelledby="ledger-title" onKeyDown={moveFocus}>
+        <table
+          className="ledger-table"
+          aria-labelledby="ledger-title"
+          data-wide-values={hasWorldShare}
+          onKeyDown={moveFocus}
+        >
           <LedgerHead
             view={view}
             annualSeries={annualSeries}
             sort={shownSort}
             hasFigures={hasFigures}
+            hasWorldShare={hasWorldShare}
             onSort={setSort}
           />
-          <tbody onClick={selectRow}>{ranked.map(renderRow)}</tbody>
-          {estimates.length > 0 && (
-            <tbody onClick={selectRow}>
-              <tr className="ledger-group">
-                <th scope="rowgroup" colSpan={2}>
-                  {messages.unrankedEstimates}
-                </th>
-              </tr>
-              {estimates.map(renderRow)}
+          {groupRows(messages, rows).map(({ group, title, rows: groupedRows }) => (
+            <tbody key={group} onClick={selectRow}>
+              {title !== null && (
+                <tr className="ledger-group">
+                  <th scope="rowgroup" colSpan={2}>
+                    {title}
+                  </th>
+                </tr>
+              )}
+              {groupedRows.map(renderRow)}
             </tbody>
-          )}
+          ))}
         </table>
         <p className="ledger-empty" role="status">
           {rows.length === 0 && messages.noCountryFound}

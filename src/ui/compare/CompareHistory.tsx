@@ -4,9 +4,10 @@ import { getMapLabel } from '../../data/displayName';
 import { useMessages } from '../../i18n';
 import {
   formatAxisValue,
-  formatLevel,
+  formatFigure,
   getHistory,
   getSeriesTitle,
+  isOutput,
   type Indicator,
   type Period,
   type Series,
@@ -38,6 +39,7 @@ interface LineLabelProps {
 }
 
 const AXIS_WIDTH = 48;
+const OUTPUT_AXIS_WIDTH = 72;
 const AXIS_HEIGHT = 24;
 const TOP_SPACE = 10;
 const LABEL_SPACE = 28;
@@ -48,11 +50,15 @@ const MAX_LABEL_SHARE = 0.34;
 const MIN_SIZE = 60;
 const UNKNOWN_SIZE: ElementSize = { width: 0, height: 0 };
 
-function getArea({ width, height }: ElementSize, names: readonly string[]): ChartArea {
+function getArea(
+  { width, height }: ElementSize,
+  names: readonly string[],
+  axisWidth: number,
+): ChartArea {
   const longest = Math.max(0, ...names.map((name) => name.length)) * CHARACTER_WIDTH;
   const labelWidth = Math.min(longest, width * MAX_LABEL_SHARE) + LABEL_SPACE;
   return {
-    left: AXIS_WIDTH,
+    left: axisWidth,
     right: width - labelWidth,
     top: TOP_SPACE,
     bottom: height - AXIS_HEIGHT,
@@ -130,10 +136,11 @@ export function CompareHistory({ indicator, series, compared, chosenYear }: Comp
       })),
     [messages, series, compared],
   );
-  const area = getArea(size, histories.map(({ name }) => name));
+  const axisWidth = isOutput(indicator) ? OUTPUT_AXIS_WIDTH : AXIS_WIDTH;
+  const area = getArea(size, histories.map(({ name }) => name), axisWidth);
   const chart = buildCompareChart(histories, chosenYear, area);
   const title = getSeriesTitle(messages, indicator);
-  const format = (value: number) => formatLevel(messages, indicator, value);
+  const format = (value: number) => formatFigure(messages, indicator, value);
   const summary = chart?.lines.map(({ name, points }) => describeLine(messages, name, points, format));
   const isDrawn = size.width > MIN_SIZE && size.height > MIN_SIZE;
 

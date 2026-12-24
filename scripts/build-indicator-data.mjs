@@ -1,14 +1,47 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { GINI_SERIES_CODE, SERIES_CODES } from '../src/indicators/catalogue.ts';
+import {
+  AGED_65_SERIES_CODE,
+  CO2_SERIES_CODE,
+  GINI_SERIES_CODE,
+  HEALTH_SPENDING_SERIES_CODE,
+  INFANT_MORTALITY_SERIES_CODE,
+  INTERNET_USERS_SERIES_CODE,
+  POPULATION_GROWTH_SERIES_CODE,
+  POPULATION_SERIES_CODE,
+  SERIES_CODES,
+  WOMEN_IN_PARLIAMENT_SERIES_CODE,
+} from '../src/indicators/catalogue.ts';
 import { listYears } from '../src/indicators/periods.ts';
 import { requireShape } from './downloads.mjs';
+import { buildEiaSeries, EIA_CODES } from './eia.mjs';
 import { buildIlostatSeries, ILOSTAT_CODES } from './ilostat.mjs';
 import { buildMedianAge, OUR_WORLD_IN_DATA_CODES } from './our-world-in-data.mjs';
 
 const API_URL = 'https://api.worldbank.org/v2/country/all/indicator';
-const SOURCE = 'world-bank';
+const DEFAULT_SOURCE = 'world-bank';
+const ORIGINAL_SOURCES = new Map([
+  [INFANT_MORTALITY_SERIES_CODE, 'world-bank-child-mortality'],
+  [HEALTH_SPENDING_SERIES_CODE, 'world-bank-who'],
+  [INTERNET_USERS_SERIES_CODE, 'world-bank-itu'],
+  [CO2_SERIES_CODE, 'world-bank-edgar'],
+  [WOMEN_IN_PARLIAMENT_SERIES_CODE, 'world-bank-ipu'],
+  [AGED_65_SERIES_CODE, 'world-bank-un-population'],
+  [POPULATION_GROWTH_SERIES_CODE, 'world-bank-un-population'],
+]);
+const CO2_FIGURES_TOO_LOW_TO_BE_REAL = [
+  'ASM',
+  'FRO',
+  'FSM',
+  'GUM',
+  'MHL',
+  'MNP',
+  'NRU',
+  'TUV',
+  'VIR',
+];
+const EXCLUDED_COUNTRIES = new Map([[CO2_SERIES_CODE, CO2_FIGURES_TOO_LOW_TO_BE_REAL]]);
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const WORLD_FILE = path.join(ROOT, 'public', 'data', 'world.topo.json');
 const OUTPUT_DIR = path.join(ROOT, 'public', 'data', 'indicators');
@@ -18,7 +51,7 @@ const LAST_YEAR = 2025;
 const YEARS = listYears(FIRST_YEAR, LAST_YEAR);
 const WORLD_CODE = 'WLD';
 const CODES_WITHOUT_WORLD = [GINI_SERIES_CODE];
-const OTHER_SOURCE_CODES = [...ILOSTAT_CODES, ...OUR_WORLD_IN_DATA_CODES];
+const OTHER_SOURCE_CODES = [...ILOSTAT_CODES, ...OUR_WORLD_IN_DATA_CODES, ...EIA_CODES];
 const TIMEOUT_MS = 90_000;
 
 async function readMapCodes() {
@@ -51,9 +84,11 @@ function validateResponse(code, body) {
 }
 
 function collectValues(code, rows, mapCodes) {
+  const excluded = EXCLUDED_COUNTRIES.get(code) ?? [];
   const values = new Map();
   for (const { countryiso3code: iso3, date, value } of rows) {
-    if (value === null || !(mapCodes.has(iso3) || iso3 === WORLD_CODE)) continue;
+    if (value === null || excluded.includes(iso3)) continue;
+    if (!mapCodes.has(iso3) && iso3 !== WORLD_CODE) continue;
     if (!values.has(iso3)) values.set(iso3, YEARS.map(() => null));
     values.get(iso3)[YEARS.indexOf(date)] = value;
   }
@@ -68,7 +103,7 @@ async function buildSeries(code, mapCodes) {
   return {
     code,
     name: rows[0].indicator.value,
-    source: SOURCE,
+    source: ORIGINAL_SOURCES.get(code) ?? DEFAULT_SOURCE,
     updated,
     periods: YEARS,
     values: collectValues(code, rows, mapCodes),
@@ -83,6 +118,8 @@ const allSeries = [
 for (const code of SERIES_CODES) {
   if (!OTHER_SOURCE_CODES.includes(code)) allSeries.push(await buildSeries(code, mapCodes));
 }
+const population = allSeries.find(({ code }) => code === POPULATION_SERIES_CODE);
+allSeries.push(...(await buildEiaSeries(YEARS, mapCodes, population)));
 
 await mkdir(OUTPUT_DIR, { recursive: true });
 for (const series of allSeries) {

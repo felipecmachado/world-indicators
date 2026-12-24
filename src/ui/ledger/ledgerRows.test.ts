@@ -31,7 +31,8 @@ function makeEntry(iso3: string, rank: number | null, value: number): LedgerEntr
     period: '2025',
     from: null,
     to: null,
-    isEstimate: rank === null,
+    worldShare: null,
+    group: rank === null ? 'estimate' : 'ranked',
   };
 }
 

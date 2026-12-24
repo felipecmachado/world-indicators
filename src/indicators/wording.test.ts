@@ -20,7 +20,7 @@ const GROWTH = makeSeries([2025], { AAA: [2.4], BBB: [-1.2], CCC: [0.01], DDD: [
 
 function describeIn(lens: IndicatorLens, series: Series, iso3: string): string | null {
   const view = buildIndicatorView(lens, series, COUNTRIES);
-  return describeCountry(EN, view, buildCountryView(EN, view, iso3, new Map(), NO_SOURCE));
+  return describeCountry(EN, view, buildCountryView(EN, view, iso3, new Map(), NO_SOURCE), 'Anyland');
 }
 
 function unjoin(text: string | null): string | undefined {
@@ -94,7 +94,7 @@ describe('describeCountry', () => {
     const codes = Object.keys(quarters.values);
     const describeQuarterly = (lens: IndicatorLens, iso3: string) => {
       const view = buildIndicatorView(lens, quarters, codes);
-      return unjoin(describeCountry(EN, view, buildCountryView(EN, view, iso3, new Map(), NO_SOURCE)));
+      return unjoin(describeCountry(EN, view, buildCountryView(EN, view, iso3, new Map(), NO_SOURCE), 'Anyland'));
     };
     const level = makeLevel({ timing: { type: 'quarterly' } });
     const change = makeTrend({ timing: { type: 'quarterly' } }, 1);
@@ -111,7 +111,7 @@ describe('describeCountry', () => {
 
   it('names both years of a change that ends in the past', () => {
     const view = buildIndicatorView(makeTrend({}, 1), SERIES, COUNTRIES, '2023');
-    expect(describeCountry(EN, view, buildCountryView(EN, view, 'AAA', new Map(), NO_SOURCE))).toBe(
+    expect(describeCountry(EN, view, buildCountryView(EN, view, 'AAA', new Map(), NO_SOURCE), 'Anyland')).toBe(
       'Unemployment fell from 9.2% in 2022 to 8.0% in 2023, the largest fall among 5 countries.',
     );
   });
@@ -127,6 +127,10 @@ describe('describeUnit', () => {
     expect(describeUnit(EN, makeLevel({ id: 'gdp-per-capita' }), { from: null, to: '2025' })).toBe('Current US$, 2025');
     expect(describeUnit(EN, makeTrend({ valueStyle: 'years' }, 5), { from: '2019', to: '2024' })).toBe(
       '2019 → 2024, years',
+    );
+    const electricity = makeLevel({ id: 'electricity-per-person' });
+    expect(describeUnit(EN, electricity, { from: null, to: '2025' })).toBe(
+      'kWh per person a year, 2025',
     );
     const quarterly = makeLevel({ timing: { type: 'quarterly' } });
     expect(unjoin(describeUnit(EN, quarterly, { from: '2025-Q4', to: '2026-Q3' }))).toBe(

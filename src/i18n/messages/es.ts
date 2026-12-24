@@ -1,5 +1,15 @@
-import type { IndicatorId, ValueStyle } from '../../indicators/types';
-import type { ChangeEndPhrase, Direction, RankEnd, RankPhrase } from '../phrases';
+import { isOutputStyle } from '../../indicators/lens';
+import type { IndicatorId, OutputStyle, ValueStyle } from '../../indicators/types';
+import {
+  findScale,
+  type AmountScale,
+  type ChangeEndPhrase,
+  type Direction,
+  type OutputTurn,
+  type RankEnd,
+  type RankPhrase,
+  type SharePhrase,
+} from '../phrases';
 import type { Messages } from './en';
 
 type Article = 'el' | 'la';
@@ -24,6 +34,10 @@ const GROWTH: Record<Direction, MoveWords> = {
   rise: { verb: 'creció', noun: 'crecimiento', article: 'el' },
   fall: { verb: 'se contrajo', noun: 'contracción', article: 'la' },
 };
+const POPULATION_MOVES: Record<Direction, MoveWords> = {
+  rise: GROWTH.rise,
+  fall: { verb: 'disminuyó', noun: 'disminución', article: 'la' },
+};
 const UNEMPLOYMENT: Grammar = { article: 'el', subject: 'desempleo', moves: RISE_AND_FALL };
 const GDP_PER_CAPITA: Grammar = { article: 'el', subject: 'PIB per cápita', moves: GROWTH };
 const INFLATION: Grammar = { article: 'la', subject: 'inflación', moves: RISE_AND_FALL };
@@ -40,22 +54,80 @@ const HOMICIDE_RATE: Grammar = {
   subject: 'tasa de homicidios',
   moves: RISE_AND_FALL,
 };
+const POPULATION: Grammar = { article: 'la', subject: 'población', moves: POPULATION_MOVES };
 const FERTILITY: Grammar = { article: 'la', subject: 'tasa de fecundidad', moves: RISE_AND_FALL };
 const MEDIAN_AGE: Grammar = { article: 'la', subject: 'edad mediana', moves: RISE_AND_FALL };
+const YOUTH_UNEMPLOYMENT: Grammar = {
+  article: 'el',
+  subject: 'desempleo juvenil',
+  moves: RISE_AND_FALL,
+};
+const WOMEN_IN_LABOUR_FORCE: Grammar = {
+  article: 'la',
+  subject: 'participación de las mujeres en la fuerza de trabajo',
+  moves: RISE_AND_FALL,
+};
+const INFANT_MORTALITY: Grammar = {
+  article: 'la',
+  subject: 'tasa de mortalidad infantil',
+  moves: RISE_AND_FALL,
+};
+const HEALTH_SPENDING: Grammar = {
+  article: 'el',
+  subject: 'gasto en salud como proporción del PIB',
+  moves: RISE_AND_FALL,
+};
+const WOMEN_IN_PARLIAMENT: Grammar = {
+  article: 'la',
+  subject: 'proporción de mujeres en el parlamento',
+  moves: RISE_AND_FALL,
+};
+const AGED_65: Grammar = {
+  article: 'la',
+  subject: 'proporción de personas de 65 años o más',
+  moves: RISE_AND_FALL,
+};
+const CO2: Grammar = { article: 'la', subject: 'emisión de CO2 por persona', moves: RISE_AND_FALL };
+const OIL: Grammar = { article: 'la', subject: 'producción de petróleo', moves: RISE_AND_FALL };
+const GAS: Grammar = { article: 'la', subject: 'producción de gas natural', moves: RISE_AND_FALL };
+const COAL: Grammar = { article: 'la', subject: 'producción de carbón', moves: RISE_AND_FALL };
+const ELECTRICITY: Grammar = {
+  article: 'la',
+  subject: 'generación de electricidad por persona',
+  moves: RISE_AND_FALL,
+};
+const INTERNET_USERS: Grammar = {
+  article: 'la',
+  subject: 'proporción de usuarios de internet',
+  moves: RISE_AND_FALL,
+};
 
 const GRAMMAR: Record<IndicatorId, Grammar> = {
   unemployment: UNEMPLOYMENT,
   'unemployment-quarterly': UNEMPLOYMENT,
+  'youth-unemployment': YOUTH_UNEMPLOYMENT,
+  'women-in-labour-force': WOMEN_IN_LABOUR_FORCE,
   'gdp-per-capita': GDP_PER_CAPITA,
   'gdp-per-capita-growth': GDP_PER_CAPITA,
   'gdp-growth': GDP,
   inflation: INFLATION,
   'life-expectancy': LIFE_EXPECTANCY,
+  'infant-mortality': INFANT_MORTALITY,
+  'health-spending': HEALTH_SPENDING,
   poverty: POVERTY,
   inequality: INEQUALITY,
   'homicide-rate': HOMICIDE_RATE,
+  'women-in-parliament': WOMEN_IN_PARLIAMENT,
+  'population-growth': POPULATION,
   fertility: FERTILITY,
   'median-age': MEDIAN_AGE,
+  'aged-65-and-over': AGED_65,
+  'co2-per-person': CO2,
+  'oil-production': OIL,
+  'gas-production': GAS,
+  'coal-production': COAL,
+  'electricity-per-person': ELECTRICITY,
+  'internet-users': INTERNET_USERS,
 };
 const CHANGE_GRAMMAR: Record<IndicatorId, Grammar> = {
   ...GRAMMAR,
@@ -66,8 +138,48 @@ const CHANGE_GRAMMAR: Record<IndicatorId, Grammar> = {
     moves: RISE_AND_FALL,
   },
   'gdp-growth': { article: 'el', subject: 'crecimiento del PIB', moves: RISE_AND_FALL },
+  'population-growth': {
+    article: 'el',
+    subject: 'crecimiento de la población',
+    moves: RISE_AND_FALL,
+  },
 };
 
+const OUTPUT_GRAMMAR: Record<OutputStyle, Grammar> = {
+  'barrels-a-day': OIL,
+  'cubic-metres': GAS,
+  'coal-tonnes': COAL,
+};
+const OUTPUT_UNITS: Record<OutputStyle, string> = {
+  'barrels-a-day': 'barriles al día',
+  'cubic-metres': 'm³',
+  'coal-tonnes': 'toneladas',
+};
+const OUTPUT_SCALES: Record<OutputStyle, readonly AmountScale[]> = {
+  'barrels-a-day': [
+    { from: 999.5, divisor: 1e3, minDecimals: 1, maxDecimals: 1, unit: ' millones' },
+    { from: 10, divisor: 1, minDecimals: 0, maxDecimals: 0, unit: ' mil' },
+    { from: 0, divisor: 1e-3, minDecimals: 0, maxDecimals: 0, unit: '' },
+  ],
+  'cubic-metres': [
+    { from: 99.95, divisor: 1, minDecimals: 0, maxDecimals: 0, unit: ' mil millones' },
+    { from: 0.9995, divisor: 1, minDecimals: 1, maxDecimals: 1, unit: ' mil millones' },
+    { from: 0.0015, divisor: 1e-3, minDecimals: 0, maxDecimals: 0, unit: ' millones' },
+    { from: 0.0009995, divisor: 1e-3, minDecimals: 0, maxDecimals: 0, unit: ' millón' },
+    { from: 1e-6, divisor: 1e-6, minDecimals: 0, maxDecimals: 0, unit: ' mil' },
+  ],
+  'coal-tonnes': [
+    { from: 99950, divisor: 1e3, minDecimals: 0, maxDecimals: 0, unit: ' millones' },
+    { from: 999.5, divisor: 1e3, minDecimals: 1, maxDecimals: 1, unit: ' millones' },
+    { from: 10, divisor: 1, minDecimals: 0, maxDecimals: 0, unit: ' mil' },
+    { from: 0, divisor: 1e-3, minDecimals: 0, maxDecimals: 0, unit: '' },
+  ],
+};
+const TAKES_DE = /mill(ón|ones)$/;
+const TURN_WORDS: Record<OutputTurn, string> = {
+  started: 'a producir',
+  stopped: 'de producir',
+};
 const LEVEL_WORDS: Record<RankEnd, Record<Article, string>> = {
   highest: { el: 'más alto', la: 'más alta' },
   lowest: { el: 'más bajo', la: 'más baja' },
@@ -83,7 +195,11 @@ const VALUE_UNITS: Record<ValueStyle, string> = {
   money: '',
   index: '',
   'per-100k': 'por cada 100.000 habitantes',
+  'per-1000-births': 'por cada 1000 nacidos vivos',
   births: 'hijos por mujer',
+  tonnes: 'toneladas',
+  kwh: 'kWh',
+  ...OUTPUT_UNITS,
 };
 const CHANGE_UNITS: Record<ValueStyle, string> = {
   ...VALUE_UNITS,
@@ -92,6 +208,15 @@ const CHANGE_UNITS: Record<ValueStyle, string> = {
   index: 'puntos',
 };
 const LIST = new Intl.ListFormat('es');
+
+function nameOutputUnit(style: OutputStyle, value: number): string {
+  const word = findScale(OUTPUT_SCALES[style], value)?.unit ?? '';
+  return TAKES_DE.test(word) ? `de ${OUTPUT_UNITS[style]}` : OUTPUT_UNITS[style];
+}
+
+function describeShare({ value, isBelow }: SharePhrase): string {
+  return `${isBelow ? 'menos del' : 'el'} ${value} de la producción mundial`;
+}
 
 function openSentence({ article, subject }: Grammar): string {
   return `${OPENING_ARTICLES[article]} ${subject}`;
@@ -106,7 +231,8 @@ function describePlace(position: number, article: Article): string {
   return position === 1 ? article : `${article} ${position}${ORDINAL_SIGNS[article]}`;
 }
 
-function describeRivals({ isSurveyOnly }: RankPhrase): string {
+function describeRivals({ isSurveyOnly, isProducersOnly }: RankPhrase): string {
+  if (isProducersOnly) return 'países productores';
   return isSurveyOnly ? 'países con datos de encuestas' : 'países';
 }
 
@@ -131,7 +257,8 @@ function describeEnd(preposition: string, { value, period }: ChangeEndPhrase): s
   return period === null ? end : `${end} en ${period}`;
 }
 
-function describeEnds(from: ChangeEndPhrase, to: ChangeEndPhrase): string {
+function describeEnds(from: ChangeEndPhrase | null, to: ChangeEndPhrase): string {
+  if (from === null) return `hasta ${to.value}${to.period === null ? '' : ` en ${to.period}`}`;
   return `${describeEnd('de', from)} ${describeEnd('a', to)}`;
 }
 
@@ -146,8 +273,10 @@ export const es: Messages = {
   brand: 'Indicadores Mundiales',
   quarterLetter: 'T',
   units: { currency: 'US$\u00a0', percent: '\u00a0%', thousand: '\u00a0mil', years: ' años' },
-  getValueUnit: (style) => VALUE_UNITS[style],
+  getValueUnit: (style, value) =>
+    isOutputStyle(style) ? nameOutputUnit(style, value) : VALUE_UNITS[style],
   getChangeUnit: (style) => CHANGE_UNITS[style],
+  outputScales: OUTPUT_SCALES,
   populationScales: [
     { from: 1e9, divisor: 1e6, minDecimals: 0, maxDecimals: 0, unit: ' millones' },
     { from: 1e6, divisor: 1e6, minDecimals: 1, maxDecimals: 1, unit: ' millones' },
@@ -167,6 +296,20 @@ export const es: Messages = {
       low: 'Menor',
       high: 'Mayor',
       keywords: 'tasa último trimestre paro desocupación trimestral',
+    },
+    'youth-unemployment': {
+      name: 'Desempleo juvenil',
+      unit: '% de la fuerza de trabajo de 15 a 24 años',
+      low: 'Menor',
+      high: 'Mayor',
+      keywords: 'tasa paro jóvenes desocupación juventud',
+    },
+    'women-in-labour-force': {
+      name: 'Mujeres en la fuerza de trabajo',
+      unit: '% de las mujeres de 15 años o más',
+      low: 'Menor',
+      high: 'Mayor',
+      keywords: 'participación femenina laboral empleo género',
     },
     'gdp-per-capita': {
       name: 'PIB per cápita',
@@ -203,6 +346,20 @@ export const es: Messages = {
       high: 'Mayor',
       keywords: 'expectativa',
     },
+    'infant-mortality': {
+      name: 'Mortalidad infantil',
+      unit: 'muertes antes del primer año por cada 1000 nacidos vivos',
+      low: 'Menor',
+      high: 'Mayor',
+      keywords: 'tasa bebés niños fallecimientos',
+    },
+    'health-spending': {
+      name: 'Gasto en salud',
+      unit: '% del PIB',
+      low: 'Menor',
+      high: 'Mayor',
+      keywords: 'sanidad sanitario médicos hospitales',
+    },
     poverty: {
       name: 'Pobreza',
       unit: '% de personas con menos de US$\u00a03,00 al día (PPA de 2021)',
@@ -224,6 +381,20 @@ export const es: Messages = {
       high: 'Mayor',
       keywords: 'asesinatos crimen violencia',
     },
+    'women-in-parliament': {
+      name: 'Mujeres en el parlamento',
+      unit: '% de los escaños de la cámara única o baja',
+      low: 'Menor',
+      high: 'Mayor',
+      keywords: 'política género congreso diputadas',
+    },
+    'population-growth': {
+      name: 'Crecimiento de la población',
+      unit: 'variación anual en %',
+      low: 'En descenso',
+      high: 'En crecimiento',
+      keywords: 'demográfico poblacional tasa aumento disminución',
+    },
     fertility: {
       name: 'Fecundidad',
       unit: 'hijos por mujer',
@@ -238,6 +409,55 @@ export const es: Messages = {
       high: 'Mayor',
       keywords: 'media envejecimiento jóvenes',
     },
+    'aged-65-and-over': {
+      name: 'Población de 65 años o más',
+      unit: '% de la población',
+      low: 'Menor',
+      high: 'Mayor',
+      keywords: 'mayores ancianos envejecimiento tercera edad',
+    },
+    'co2-per-person': {
+      name: 'Emisiones de CO2 por persona',
+      unit: 'toneladas al año, sin el uso de la tierra',
+      low: 'Menor',
+      high: 'Mayor',
+      keywords: 'dióxido de carbono clima per cápita',
+    },
+    'oil-production': {
+      name: 'Producción de petróleo',
+      unit: 'cuota de la producción mundial',
+      low: 'Menor',
+      high: 'Mayor',
+      keywords: 'crudo barriles combustible',
+    },
+    'gas-production': {
+      name: 'Producción de gas natural',
+      unit: 'cuota de la producción mundial',
+      low: 'Menor',
+      high: 'Mayor',
+      keywords: 'combustible fósil',
+    },
+    'coal-production': {
+      name: 'Producción de carbón',
+      unit: 'cuota de la producción mundial',
+      low: 'Menor',
+      high: 'Mayor',
+      keywords: 'combustible fósil minería',
+    },
+    'electricity-per-person': {
+      name: 'Generación de electricidad por persona',
+      unit: 'kWh por persona al año',
+      low: 'Menor',
+      high: 'Mayor',
+      keywords: 'energía eléctrica per cápita luz',
+    },
+    'internet-users': {
+      name: 'Usuarios de internet',
+      unit: '% de la población',
+      low: 'Menor',
+      high: 'Mayor',
+      keywords: 'acceso en línea red digital',
+    },
   },
   categories: {
     labour: 'Trabajo',
@@ -245,6 +465,9 @@ export const es: Messages = {
     health: 'Salud',
     society: 'Sociedad',
     population: 'Población',
+    environment: 'Medio ambiente',
+    energy: 'Energía',
+    technology: 'Tecnología',
   },
   changeUnits: {
     percent: 'puntos porcentuales',
@@ -253,7 +476,11 @@ export const es: Messages = {
     years: 'años',
     index: 'puntos',
     'per-100k': 'homicidios por cada 100.000 habitantes',
+    'per-1000-births': 'muertes por cada 1000 nacidos vivos',
     births: 'hijos por mujer',
+    tonnes: 'toneladas por persona',
+    kwh: 'kWh por persona',
+    ...OUTPUT_UNITS,
   },
   population: 'Población',
   continents: {
@@ -267,6 +494,8 @@ export const es: Messages = {
   },
 
   noData: 'Sin datos',
+  noOutput: 'Sin producción',
+  outputStates: { none: 'Sin producción', started: 'Empezó', stopped: 'Dejó' },
   world: 'Mundo',
   estimate: 'Estimación',
   markEstimate: (value) => `${value} est.`,
@@ -284,6 +513,8 @@ export const es: Messages = {
   sincePeriod: (period) => `desde ${period}`,
   betweenPeriods: (from, to) => `de ${from} a ${to}`,
   againstYearsEarlier: (years) => `frente a ${years} ${years === 1 ? 'año' : 'años'} antes`,
+  inNeitherPeriod: (from, to) => `en ${from} y en ${to}`,
+  producingBetween: (turn, from, to) => `${TURN_WORDS[turn]} entre ${from} y ${to}`,
   estimatedCaption: (caption) => `${caption}, estimación de la OIT`,
 
   describeLevel: ({ indicatorId, value, period, end, rank }) => {
@@ -302,6 +533,19 @@ export const es: Messages = {
     const subject = openSentence(CHANGE_GRAMMAR[indicatorId]);
     return `${subject} se mantuvo estable ${withArticle('en', value)} entre ${from} y ${to}.`;
   },
+  describeOutputLevel: ({ style, value, period, share, rank }) => {
+    const grammar = OUTPUT_GRAMMAR[style];
+    const ranking = describeRank(rank, grammar.article, 'mayor');
+    return `${openSentence(grammar)} fue de ${value} en ${period}, ${describeShare(share)}, ${ranking}.`;
+  },
+  describeNoOutput: ({ style, from, to }) => {
+    const when = from === null ? to : `${from} ni en ${to}`;
+    return `No hubo ${OUTPUT_GRAMMAR[style].subject} en ${when}.`;
+  },
+  describeStartedOutput: ({ style, value, from, to }) =>
+    `No hubo ${OUTPUT_GRAMMAR[style].subject} en ${from}; en ${to}, fue de ${value}.`,
+  describeStoppedOutput: ({ style, value, from, to }) =>
+    `${openSentence(OUTPUT_GRAMMAR[style])} fue de ${value} en ${from}; en ${to}, no hubo producción.`,
   describeGrowth: ({ indicatorId, direction, value, period, rank }) => {
     const grammar = GRAMMAR[indicatorId];
     const move = grammar.moves[direction];
@@ -358,6 +602,10 @@ export const es: Messages = {
   describeBand: (countryCount, range) =>
     `${countryCount} ${countryCount === 1 ? 'país' : 'países'}: ${range}`,
   describeCoverage: (withData) => `${withData} países con datos. Elige una barra para leer su tramo.`,
+  describeProducers: (producerCount) =>
+    `${producerCount} países productores. Elige una barra para leer su tramo.`,
+  countNoOutput: (noOutputCount) => `Sin producción: ${noOutputCount} países`,
+  describeWorldOutput: (value, period) => `Total mundial: ${value} en ${period}`,
   countEstimates: (estimateCount, withData) =>
     `Estimación: ${estimateCount} de los ${withData} países`,
   countNoData: (withoutData) => `Sin datos: ${withoutData} países y territorios`,
@@ -367,6 +615,15 @@ export const es: Messages = {
     'ilo-modelled': 'estimaciones modeladas de la OIT',
     'ilostat-quarterly': 'ILOSTAT (OIT), datos trimestrales nacionales',
     'un-population': 'World Population Prospects 2024 de la ONU, vía Our World in Data',
+    'world-bank-child-mortality':
+      'Grupo Interinstitucional de la ONU para la Estimación de la Mortalidad en la Niñez, vía Banco Mundial',
+    'world-bank-who': 'Global Health Expenditure Database de la OMS, vía Banco Mundial',
+    'world-bank-itu': 'UIT, vía Banco Mundial',
+    'world-bank-edgar': 'EDGAR, JRC de la Comisión Europea, vía Banco Mundial',
+    'world-bank-ipu': 'Unión Interparlamentaria, vía Banco Mundial',
+    'world-bank-un-population': 'World Population Prospects de la ONU, vía Banco Mundial',
+    eia: 'U.S. Energy Information Administration',
+    'eia-per-person': 'Banco Mundial (población); U.S. Energy Information Administration',
   },
 
   findIndicator: 'Buscar un indicador',
@@ -405,6 +662,9 @@ export const es: Messages = {
   figures: 'Datos',
   survey: 'Encuesta',
   unrankedEstimates: 'Estimaciones de la OIT, sin posición',
+  unrankedStarted: 'Empezaron a producir, sin posición',
+  unrankedNoOutput: 'Sin producción, sin posición',
+  worldShare: '% del mundo',
 
   compare: 'Comparar',
   compareCountries: 'Comparar países',

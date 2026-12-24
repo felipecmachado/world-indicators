@@ -106,6 +106,25 @@ describe('parseViewLink', () => {
     expect(parseViewLink('gdp-per-capitals-bra').indicator).toBe(OPENING_VIEW.indicator);
   });
 
+  it.each<[string, string, string | null]>([
+    ['youth-unemployment', 'youth-unemployment', null],
+    ['women-in-labour-force-change-3y-swe', 'women-in-labour-force', 'SWE'],
+    ['women-in-parliament-2019-rwa', 'women-in-parliament', 'RWA'],
+    ['aged-65-and-over-and', 'aged-65-and-over', 'AND'],
+    ['co2-per-person-per', 'co2-per-person', 'PER'],
+    ['infant-mortality-change-10y', 'infant-mortality', null],
+    ['health-spending-change-5y-fra', 'health-spending', 'FRA'],
+    ['internet-users-usa', 'internet-users', 'USA'],
+    ['oil-production-2004', 'oil-production', null],
+    ['oil-production-change-5y-bra', 'oil-production', 'BRA'],
+    ['coal-production-change-10y-2015-pol', 'coal-production', 'POL'],
+    ['gas-production-ledger', 'gas-production', null],
+    ['electricity-per-person-per', 'electricity-per-person', 'PER'],
+    ['population-growth-change-3y-jpn', 'population-growth', 'JPN'],
+  ])('tells the name of the indicator from the country in %s', (link, id, iso3) => {
+    expect(parseViewLink(link)).toMatchObject({ indicator: { id }, iso3 });
+  });
+
   it('reads the panel after the view', () => {
     expect(parseViewLink('unemployment-change-5y-2019-bra-vs-arg-chl-panel-ranking')).toMatchObject({
       windowYears: 5,

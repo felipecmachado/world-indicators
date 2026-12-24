@@ -1,6 +1,10 @@
-import type { IndicatorId } from '../indicators/types';
+import type { IndicatorId, OutputStyle } from '../indicators/types';
 
 export type Direction = 'rise' | 'fall';
+
+export type OutputTurn = 'started' | 'stopped';
+
+export type OutputStateWord = OutputTurn | 'none';
 
 export type RankEnd = 'highest' | 'lowest';
 
@@ -19,12 +23,16 @@ export interface UnitWords {
   years: string;
 }
 
-export interface PopulationScale {
+export interface AmountScale {
   from: number;
   divisor: number;
   minDecimals: number;
   maxDecimals: number;
   unit: string;
+}
+
+export function findScale(scales: readonly AmountScale[], value: number): AmountScale | undefined {
+  return scales.find(({ from }) => value >= from);
 }
 
 export interface RankPhrase {
@@ -33,6 +41,7 @@ export interface RankPhrase {
   total: number;
   isBehindMost: boolean;
   isSurveyOnly: boolean;
+  isProducersOnly: boolean;
 }
 
 export interface LevelPhrase {
@@ -52,13 +61,44 @@ export interface ChangePhrase {
   indicatorId: IndicatorId;
   direction: Direction;
   amount: string | null;
-  from: ChangeEndPhrase;
+  from: ChangeEndPhrase | null;
   to: ChangeEndPhrase;
   rank: RankPhrase;
 }
 
 export interface SteadyPhrase {
   indicatorId: IndicatorId;
+  value: string;
+  from: string;
+  to: string;
+}
+
+export interface SharePhrase {
+  value: string;
+  isBelow: boolean;
+}
+
+export interface OutputLevelPhrase {
+  style: OutputStyle;
+  country: string;
+  amount: string;
+  value: string;
+  period: string;
+  share: SharePhrase;
+  rank: RankPhrase;
+}
+
+export interface NoOutputPhrase {
+  style: OutputStyle;
+  country: string;
+  from: string | null;
+  to: string;
+}
+
+export interface OutputTurnPhrase {
+  style: OutputStyle;
+  country: string;
+  amount: string;
   value: string;
   from: string;
   to: string;

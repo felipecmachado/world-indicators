@@ -1,19 +1,30 @@
 import type { Messages } from '../i18n/messages';
-import { isGrowth } from './lens';
+import { findScale, type AmountScale } from '../i18n/phrases';
+import { isGrowth, isOutput, isOutputStyle } from './lens';
+import type { Measurement } from './measurements';
 import type { Period } from './periods';
-import type { Indicator, IndicatorLens, Series, ValueStyle } from './types';
+import type { Indicator, IndicatorLens, OutputStyle, Series, ValueStyle } from './types';
 
 const MINUS = '\u2212';
 const WORD_JOINER = '\u2060';
 const THOUSAND = 1e3;
-const DECIMALS: Record<ValueStyle, number> = {
+export const SMALLEST_SHOWN_SHARE = 0.1;
+const BASE_UNITS: Record<OutputStyle, number> = {
+  'barrels-a-day': 1e3,
+  'cubic-metres': 1e9,
+  'coal-tonnes': 1e3,
+};
+const DECIMALS: Record<Exclude<ValueStyle, OutputStyle>, number> = {
   percent: 1,
   'percent-change': 1,
   money: 0,
   years: 1,
   index: 1,
   'per-100k': 1,
+  'per-1000-births': 1,
   births: 2,
+  tonnes: 2,
+  kwh: 0,
 };
 
 const formatters = new Map<string, Intl.NumberFormat>();
@@ -39,6 +50,21 @@ function formatAbsolute(
   return getFormatter(locale, minDecimals, maxDecimals).format(Math.abs(value));
 }
 
+function formatScaled(
+  messages: Messages,
+  value: number,
+  scales: readonly AmountScale[],
+): string {
+  const scale = findScale(scales, value);
+  if (!scale) return formatAbsolute(messages, value, 0, 0);
+  const { divisor, minDecimals, maxDecimals, unit } = scale;
+  return `${formatAbsolute(messages, value / divisor, minDecimals, maxDecimals)}${unit}`;
+}
+
+function formatCompact({ locale }: Messages, value: number): string {
+  return new Intl.NumberFormat(locale, { notation: 'compact' }).format(value);
+}
+
 function isShownAsZero(absoluteText: string): boolean {
   return !/[1-9]/.test(absoluteText);
 }
@@ -50,6 +76,7 @@ function getSign(value: number, absoluteText: string, showPlus: boolean): string
 }
 
 function formatStyledAbsolute(messages: Messages, value: number, style: ValueStyle): string {
+  if (isOutputStyle(style)) return formatScaled(messages, value, messages.outputScales[style]);
   const text = formatAbsolute(messages, value, DECIMALS[style], DECIMALS[style]);
   return style === 'money' ? `${messages.units.currency}${text}` : text;
 }
@@ -97,6 +124,26 @@ export function formatShownValue(messages: Messages, lens: IndicatorLens, value:
     : formatChange(messages, value, lens.valueStyle);
 }
 
+export function formatMeasurement(
+  messages: Messages,
+  lens: IndicatorLens,
+  { value, output }: Measurement,
+): string {
+  return output?.state === 'none' || output?.state === 'started'
+    ? messages.outputStates[output.state]
+    : formatShownValue(messages, lens, value);
+}
+
+export function isShareShown(share: number): boolean {
+  return !isShownAsZero(share.toFixed(DECIMALS.percent));
+}
+
+export function formatShare(messages: Messages, share: number): string {
+  return isShareShown(share)
+    ? formatValue(messages, share, 'percent')
+    : `<${formatValue(messages, SMALLEST_SHOWN_SHARE, 'percent')}`;
+}
+
 export function withUnit(messages: Messages, text: string, value: number, style: ValueStyle): string {
   return `${text} ${messages.getValueUnit(style, value)}`.trim();
 }
@@ -105,14 +152,26 @@ export function formatWithUnit(messages: Messages, indicator: Indicator, value: 
   return withUnit(messages, formatLevel(messages, indicator, value), value, indicator.valueStyle);
 }
 
-export function formatTick(messages: Messages, { scale }: IndicatorLens, threshold: number): string {
+export function formatFigure(messages: Messages, indicator: Indicator, value: number): string {
+  return isOutput(indicator)
+    ? formatWithUnit(messages, indicator, value)
+    : formatLevel(messages, indicator, value);
+}
+
+function getScaleSuffix({ units }: Messages, { indicator, windowYears }: IndicatorLens): string {
+  return windowYears === null && isOutput(indicator) ? units.percent : '';
+}
+
+export function formatTick(messages: Messages, lens: IndicatorLens, threshold: number): string {
   const isCompact = Math.abs(threshold) >= THOUSAND;
   const text = formatAbsolute(messages, isCompact ? threshold / THOUSAND : threshold, 0, 2);
-  const sign = getSign(threshold, text, scale.type === 'diverging');
-  return `${sign}${text}${isCompact ? messages.units.thousand : ''}`;
+  const sign = getSign(threshold, text, lens.scale.type === 'diverging');
+  const suffix = isCompact ? messages.units.thousand : getScaleSuffix(messages, lens);
+  return `${sign}${text}${suffix}`;
 }
 
 export function formatAxisValue(messages: Messages, value: number, style: ValueStyle): string {
+  if (isOutputStyle(style)) return formatCompact(messages, value * BASE_UNITS[style]);
   const { units } = messages;
   const isCompact = style === 'money' && Math.abs(value) >= THOUSAND;
   const text = formatAbsolute(messages, isCompact ? value / THOUSAND : value, 0, 2);
@@ -122,19 +181,17 @@ export function formatAxisValue(messages: Messages, value: number, style: ValueS
 
 export function formatThreshold(
   messages: Messages,
-  { scale, valueStyle }: IndicatorLens,
+  lens: IndicatorLens,
   threshold: number,
 ): string {
   const text = formatAbsolute(messages, threshold, 0, 2);
-  const sign = getSign(threshold, text, scale.type === 'diverging');
-  return `${sign}${valueStyle === 'money' ? messages.units.currency : ''}${text}`;
+  const sign = getSign(threshold, text, lens.scale.type === 'diverging');
+  const currency = lens.valueStyle === 'money' ? messages.units.currency : '';
+  return `${sign}${currency}${text}${getScaleSuffix(messages, lens)}`;
 }
 
 export function formatPopulation(messages: Messages, value: number): string {
-  const scale = messages.populationScales.find(({ from }) => value >= from);
-  if (!scale) return formatAbsolute(messages, value, 0, 0);
-  const { divisor, minDecimals, maxDecimals, unit } = scale;
-  return `${formatAbsolute(messages, value / divisor, minDecimals, maxDecimals)}${unit}`;
+  return formatScaled(messages, value, messages.populationScales);
 }
 
 export function getPeriodLabel({ quarterLetter }: Messages, period: Period): string {

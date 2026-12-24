@@ -1,4 +1,4 @@
-import type { ChangeEndPhrase, Direction, RankPhrase } from '../i18n/phrases';
+import type { ChangeEndPhrase, Direction, RankPhrase, SharePhrase } from '../i18n/phrases';
 import type { Messages } from '../i18n/messages';
 import { getHistoryCodes, INDICATORS } from './catalogue';
 import {
@@ -13,19 +13,25 @@ import {
   formatMagnitude,
   formatRangeStart,
   formatThreshold,
+  formatValue,
   formatWithUnit,
   getPeriodLabel,
+  isShareShown,
+  SMALLEST_SHOWN_SHARE,
   withUnit,
 } from './format';
 import type { IndicatorView } from './indicatorView';
 import type { Measurement } from './measurements';
-import { isGrowth, isQuarterly, isSparse } from './lens';
+import { isGrowth, isOutput, isOutputStyle, isQuarterly, isSparse } from './lens';
 import type { Period, PeriodSpan } from './periods';
-import type { Indicator, IndicatorLens } from './types';
+import type { Indicator, IndicatorLens, OutputStyle } from './types';
+
+const OPENS_WITH_SYMBOL = /^\p{Ll}*\p{Lu}/u;
 
 type PhraseEnds = Record<'from' | 'to', ChangeEndPhrase>;
 
 function capitalize(text: string): string {
+  if (OPENS_WITH_SYMBOL.test(text)) return text;
   return `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
 }
 
@@ -34,7 +40,7 @@ function getDirection(value: number): Direction {
 }
 
 function rankFrom(
-  { estimateCount }: IndicatorView,
+  { lens, estimateCount }: IndicatorView,
   position: number,
   { tiedWith, total }: CountryRank,
 ): RankPhrase {
@@ -44,6 +50,7 @@ function rankFrom(
     total,
     isBehindMost: position > total / 2,
     isSurveyOnly: estimateCount > 0,
+    isProducersOnly: isOutput(lens.indicator),
   };
 }
 
@@ -76,6 +83,10 @@ function isSteady({ from, to }: ChangeEnds): boolean {
   return from.text === to.text;
 }
 
+function isUnmoved(messages: Messages, { valueStyle }: IndicatorLens, value: number): boolean {
+  return formatMagnitude(messages, value, valueStyle) === formatMagnitude(messages, 0, valueStyle);
+}
+
 function describeAmount(messages: Messages, { valueStyle }: IndicatorLens, value: number): string | null {
   return valueStyle === 'percent-change' ? formatMagnitude(messages, value, valueStyle) : null;
 }
@@ -89,7 +100,9 @@ function describeChange(
 ): string {
   const { lens } = view;
   const { from, to } = change;
-  if (isSteady(change)) {
+  const isSameText = isSteady(change);
+  const amount = describeAmount(messages, lens, value);
+  if (isSameText && (amount === null || isUnmoved(messages, lens, value))) {
     return messages.describeSteady({
       indicatorId: lens.indicator.id,
       value: describeEnd(messages, view, to),
@@ -97,11 +110,13 @@ function describeChange(
       to: getPeriodLabel(messages, to.period),
     });
   }
+  const ends = describeEnds(messages, view, change);
   return messages.describeChange({
     indicatorId: lens.indicator.id,
     direction: getDirection(value),
-    amount: describeAmount(messages, lens, value),
-    ...describeEnds(messages, view, change),
+    amount,
+    from: isSameText ? null : ends.from,
+    to: ends.to,
     rank: rankMove(view, value, rank),
   });
 }
@@ -145,6 +160,65 @@ function describeLevel(
   });
 }
 
+function describeShare(messages: Messages, share: number): SharePhrase {
+  const isBelow = !isShareShown(share);
+  return {
+    value: formatValue(messages, isBelow ? SMALLEST_SHOWN_SHARE : share, 'percent'),
+    isBelow,
+  };
+}
+
+function describeOutputTurn(
+  messages: Messages,
+  view: IndicatorView,
+  style: OutputStyle,
+  country: string,
+  { from, to }: ChangeEnds,
+): string {
+  const hasStopped = to.value === 0;
+  const end = hasStopped ? from : to;
+  const phrase = {
+    style,
+    country,
+    amount: end.text,
+    value: describeEnd(messages, view, end),
+    from: from.period,
+    to: to.period,
+  };
+  return hasStopped
+    ? messages.describeStoppedOutput(phrase)
+    : messages.describeStartedOutput(phrase);
+}
+
+function describeOutput(
+  messages: Messages,
+  view: IndicatorView,
+  country: string,
+  { measurement, rank, change }: CountryView,
+): string | null {
+  const { indicator } = view.lens;
+  const style = indicator.valueStyle;
+  if (!measurement?.output || !isOutputStyle(style)) return null;
+  const { value, period, basePeriod, output } = measurement;
+  const { state, worldShare } = output;
+  if (state === 'none') {
+    return messages.describeNoOutput({ style, country, from: basePeriod, to: period });
+  }
+  if (change) {
+    return state === 'producing' ? null : describeOutputTurn(messages, view, style, country, change);
+  }
+  if (rank === null || worldShare === null) return null;
+  return messages.describeOutputLevel({
+    style,
+    country,
+    amount: formatValue(messages, value, style),
+    value: formatWithUnit(messages, indicator, value),
+    period,
+    share: describeShare(messages, worldShare),
+    rank: rankFrom(view, rank.fromHighest, rank),
+  });
+}
+
 function describeEstimate(
   messages: Messages,
   view: IndicatorView,
@@ -185,11 +259,15 @@ function describeEstimate(
 function describeMeasurement(
   messages: Messages,
   view: IndicatorView,
-  { rank, change }: CountryView,
+  name: string,
+  country: CountryView,
   headline: Headline,
   measurement: Measurement,
 ): string {
+  const { rank, change } = country;
   const { period } = measurement;
+  const outputSentence = describeOutput(messages, view, name, country);
+  if (outputSentence !== null) return outputSentence;
   if (!rank) return describeEstimate(messages, view, headline, change, measurement);
   if (change) return describeChange(messages, view, headline.value, change, rank);
   return isGrowth(view.lens.indicator)
@@ -201,10 +279,11 @@ export function describeCountry(
   messages: Messages,
   view: IndicatorView,
   country: CountryView,
+  name: string,
 ): string | null {
   const { headline, measurement } = country;
   if (!headline || !measurement) return null;
-  const sentence = describeMeasurement(messages, view, country, headline, measurement);
+  const sentence = describeMeasurement(messages, view, name, country, headline, measurement);
   if (measurement.breakPeriods.length === 0) return sentence;
   const breaks = measurement.breakPeriods.map((period) => getPeriodLabel(messages, period));
   return `${sentence} ${messages.describeBreaks(breaks)}`;

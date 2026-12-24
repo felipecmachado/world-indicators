@@ -4,7 +4,7 @@ import { matchesCountry } from '../../data/searchCountries';
 import type { Continent, Country } from '../../data/types';
 import type { Messages } from '../../i18n';
 import type { Language } from '../../i18n/languages';
-import type { LedgerEntry } from '../../indicators';
+import { LEDGER_GROUPS, type LedgerEntry } from '../../indicators';
 
 export interface LedgerRow extends LedgerEntry {
   country: Country;
@@ -94,6 +94,8 @@ export function sortRows(
   const sign = isDescending ? -1 : 1;
   return rows.toSorted(
     (a, b) =>
-      Number(a.isEstimate) - Number(b.isEstimate) || sign * compare(a, b) || compareNames(a, b),
+      LEDGER_GROUPS.indexOf(a.group) - LEDGER_GROUPS.indexOf(b.group) ||
+      sign * compare(a, b) ||
+      compareNames(a, b),
   );
 }

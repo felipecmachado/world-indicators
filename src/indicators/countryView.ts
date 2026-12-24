@@ -2,19 +2,20 @@ import type { Messages } from '../i18n/messages';
 import { getHistoryCodes, INDICATORS, POPULATION_SERIES_CODE } from './catalogue';
 import {
   formatLevel,
+  formatMeasurement,
   formatPopulation,
-  formatShownValue,
   formatValue,
   getPeriodLabel,
 } from './format';
 import { readFigure, type FigureSource } from './figures';
-import { isEstimate, type IndicatorView } from './indicatorView';
-import { isGrowth, isQuarterly, isSparse } from './lens';
-import type { Measurement } from './measurements';
+import type { IndicatorView } from './indicatorView';
+import { isOutput, isQuarterly, isSparse } from './lens';
+import { isEstimate, isRanked, type Measurement, type OutputFigure } from './measurements';
 import { getYearEarlier, type Period } from './periods';
-import { getHistory, getLatest, getValueIn, WORLD_CODE } from './series';
+import { getHistory, getLatest, getValueIn, hasProduced, WORLD_CODE } from './series';
 import type {
   Indicator,
+  IndicatorId,
   IndicatorLens,
   NeighbourIndex,
   PeriodValue,
@@ -90,6 +91,17 @@ export interface CountryView {
 type ValueFormatter = (value: number) => string;
 
 const FIRST_CHART_QUARTER: Period = '2016-Q1';
+const LISTED_LEVELS: readonly IndicatorId[] = [
+  'unemployment',
+  'gdp-per-capita',
+  'inflation',
+  'life-expectancy',
+  'poverty',
+  'inequality',
+  'homicide-rate',
+  'fertility',
+  'median-age',
+];
 
 function describeWhen(
   messages: Messages,
@@ -122,6 +134,9 @@ function describeSpan(
 export function getComparisonPeriod(messages: Messages, view: IndicatorView): string {
   const { span, lens } = view;
   const { indicator, windowYears, valueStyle } = lens;
+  if (isOutput(indicator) && windowYears === null) {
+    return `${messages.changeUnits[valueStyle]}, ${span.to}`;
+  }
   const unit = messages.getChangeUnit(valueStyle, null);
   if (isQuarterly(indicator)) {
     return windowYears === null ? messages.latestQuarter : messages.onYearEarlier(unit);
@@ -133,6 +148,21 @@ export function getComparisonPeriod(messages: Messages, view: IndicatorView): st
     : describeSpan(messages, view, span.from, span.to, null);
 }
 
+function getOutputHeadline(
+  messages: Messages,
+  { period, basePeriod, value }: Measurement,
+  { state }: OutputFigure,
+): Headline | null {
+  if (state === 'producing') return null;
+  const text = messages.outputStates[state];
+  if (basePeriod === null) return { value, text, caption: messages.inPeriod(period) };
+  const caption =
+    state === 'none'
+      ? messages.inNeitherPeriod(basePeriod, period)
+      : messages.producingBetween(state, basePeriod, period);
+  return { value, text, caption };
+}
+
 export function getHeadline(
   messages: Messages,
   view: IndicatorView,
@@ -140,14 +170,16 @@ export function getHeadline(
 ): Headline | null {
   const measurement = view.measurements.get(iso3);
   if (!measurement) return null;
-  const { value, period, basePeriod } = measurement;
+  const { value, period, basePeriod, output } = measurement;
+  const outputHeadline = output && getOutputHeadline(messages, measurement, output);
+  if (outputHeadline) return outputHeadline;
   const caption =
     basePeriod === null
       ? describeWhen(messages, view.lens, period, value)
       : describeSpan(messages, view, basePeriod, period, value);
   return {
     value,
-    text: formatShownValue(messages, view.lens, value),
+    text: formatMeasurement(messages, view.lens, measurement),
     caption: isEstimate(measurement) ? messages.estimatedCaption(caption) : caption,
   };
 }
@@ -175,7 +207,7 @@ export function getChangeEnds(
 
 export function getRank(measurements: Iterable<Measurement>, value: number): CountryRank {
   const known = [...measurements]
-    .filter((measurement) => !isEstimate(measurement))
+    .filter(isRanked)
     .map((measurement) => measurement.value);
   const lower = known.filter((other) => other < value).length;
   const higher = known.filter((other) => other > value).length;
@@ -205,7 +237,7 @@ function getNeighbourValues(
       return {
         iso3: neighbour,
         value: measurement.value,
-        text: formatShownValue(messages, view.lens, measurement.value),
+        text: formatMeasurement(messages, view.lens, measurement),
         isEstimate: isEstimate(measurement),
       };
     })
@@ -249,8 +281,7 @@ function getFacts(
   const until = getShownYear(view);
   const { annual } = getHistoryCodes(view.lens.indicator);
   const levels = INDICATORS.filter(
-    (indicator) =>
-      !isQuarterly(indicator) && !isGrowth(indicator) && indicator.seriesCode !== annual,
+    ({ id, seriesCode }) => LISTED_LEVELS.includes(id) && seriesCode !== annual,
   );
   return [
     ...levels.map((indicator) => ({
@@ -270,8 +301,13 @@ function hasValue({ value }: PeriodValue): boolean {
   return value !== null;
 }
 
-function getAnnualHistory(series: Series, iso3: string): CountryHistory | null {
+function getAnnualHistory(
+  indicator: Indicator,
+  series: Series,
+  iso3: string,
+): CountryHistory | null {
   const country = getHistory(series, iso3);
+  if (isOutput(indicator)) return hasProduced(country) ? { country, world: [] } : null;
   const world = getHistory(series, WORLD_CODE);
   return country.some(hasValue) ? { country, world: world.some(hasValue) ? world : [] } : null;
 }
@@ -296,7 +332,7 @@ function getHistories(
   const annual = find(codes.annual);
   const quarterly = codes.quarterly === null ? undefined : find(codes.quarterly);
   return {
-    annual: annual ? getAnnualHistory(annual, iso3) : null,
+    annual: annual ? getAnnualHistory(view.lens.indicator, annual, iso3) : null,
     quarterly: quarterly ? getQuarterlyHistory(quarterly, iso3) : null,
   };
 }
@@ -309,13 +345,15 @@ export function buildCountryView(
   source: FigureSource,
 ): CountryView {
   const measurement = view.measurements.get(iso3) ?? null;
-  const isRanked = measurement !== null && !isEstimate(measurement);
   return {
     iso3,
     measurement,
     headline: getHeadline(messages, view, iso3),
     change: getChangeEnds(messages, view, iso3, measurement),
-    rank: isRanked ? getRank(view.measurements.values(), measurement.value) : null,
+    rank:
+      measurement && isRanked(measurement)
+        ? getRank(view.measurements.values(), measurement.value)
+        : null,
     histories: getHistories(view, iso3, source.allSeries),
     neighbours: getNeighbourValues(messages, view, iso3, neighbours),
     facts: getFacts(messages, view, iso3, source),

@@ -168,6 +168,10 @@
   width: 22%;
 }
 
+.neighbours[data-wide-values='true'] td:last-child {
+  width: 34%;
+}
+
 .neighbours tr[data-selected='true'] th,
 .neighbours tr[data-selected='true'] td {
   font-weight: 600;

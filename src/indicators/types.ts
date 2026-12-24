@@ -3,22 +3,45 @@ import type { Period } from './periods';
 export type IndicatorId =
   | 'unemployment'
   | 'unemployment-quarterly'
+  | 'youth-unemployment'
+  | 'women-in-labour-force'
   | 'gdp-per-capita'
   | 'gdp-per-capita-growth'
   | 'gdp-growth'
   | 'inflation'
   | 'life-expectancy'
+  | 'infant-mortality'
+  | 'health-spending'
   | 'poverty'
   | 'inequality'
   | 'homicide-rate'
+  | 'women-in-parliament'
+  | 'population-growth'
   | 'fertility'
-  | 'median-age';
+  | 'median-age'
+  | 'aged-65-and-over'
+  | 'co2-per-person'
+  | 'oil-production'
+  | 'gas-production'
+  | 'coal-production'
+  | 'electricity-per-person'
+  | 'internet-users';
 
-export type IndicatorCategory = 'labour' | 'economy' | 'health' | 'society' | 'population';
+export type IndicatorCategory =
+  | 'labour'
+  | 'economy'
+  | 'health'
+  | 'society'
+  | 'population'
+  | 'environment'
+  | 'energy'
+  | 'technology';
 
 export type IndicatorMode = 'level' | 'change';
 
 export type ChangeWindow = 1 | 3 | 5 | 10;
+
+export type OutputStyle = 'barrels-a-day' | 'cubic-metres' | 'coal-tonnes';
 
 export type ValueStyle =
   | 'percent'
@@ -27,7 +50,11 @@ export type ValueStyle =
   | 'years'
   | 'index'
   | 'per-100k'
-  | 'births';
+  | 'per-1000-births'
+  | 'births'
+  | 'tonnes'
+  | 'kwh'
+  | OutputStyle;
 
 export type GoodDirection = 'up' | 'down';
 
@@ -86,7 +113,19 @@ export interface IndicatorLens {
 
 export type SeriesValue = number | null;
 
-export type SeriesSource = 'world-bank' | 'ilo-modelled' | 'ilostat-quarterly' | 'un-population';
+export type SeriesSource =
+  | 'world-bank'
+  | 'ilo-modelled'
+  | 'ilostat-quarterly'
+  | 'un-population'
+  | 'world-bank-child-mortality'
+  | 'world-bank-who'
+  | 'world-bank-itu'
+  | 'world-bank-edgar'
+  | 'world-bank-ipu'
+  | 'world-bank-un-population'
+  | 'eia'
+  | 'eia-per-person';
 
 export interface Series {
   code: string;

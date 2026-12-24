@@ -1,6 +1,27 @@
-import type { ChangeWindow, Indicator, IndicatorLens, IndicatorMode } from './types';
+import type {
+  ChangeWindow,
+  Indicator,
+  IndicatorLens,
+  IndicatorMode,
+  OutputStyle,
+  ValueStyle,
+} from './types';
 
 export const CHANGE_WINDOWS: readonly ChangeWindow[] = [1, 3, 5, 10];
+
+const OUTPUT_STYLES: readonly ValueStyle[] = [
+  'barrels-a-day',
+  'cubic-metres',
+  'coal-tonnes',
+] satisfies OutputStyle[];
+
+export function isOutputStyle(style: ValueStyle): style is OutputStyle {
+  return OUTPUT_STYLES.includes(style);
+}
+
+export function isOutput({ valueStyle }: Indicator): boolean {
+  return isOutputStyle(valueStyle);
+}
 
 export function isGrowth({ scale }: Indicator): boolean {
   return scale.type === 'diverging';

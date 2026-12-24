@@ -1,0 +1,310 @@
+import { describe, expect, it } from 'vitest';
+import { getMessages, type Messages } from '../i18n/messages';
+import { findIndicator } from './catalogue';
+import { NO_DATA_FILL, NO_OUTPUT_FILL } from './colors';
+import { buildComparison } from './comparison';
+import { buildCountryView, getRank } from './countryView';
+import { makeSeries, NO_SOURCE } from './fixtures';
+import {
+  formatAxisValue,
+  formatMeasurement,
+  formatShare,
+  formatTick,
+  formatValue,
+  formatWithUnit,
+} from './format';
+import { buildIndicatorView, type IndicatorView } from './indicatorView';
+import { buildLedger } from './ledger';
+import { createChangeLens, createLevelLens } from './lens';
+import type { IndicatorId, OutputStyle } from './types';
+import { describeCountry } from './wording';
+
+const LANGUAGES = [getMessages('en'), getMessages('pt-BR'), getMessages('es')];
+const [EN] = LANGUAGES;
+const OIL = findIndicator('oil-production')!;
+
+const COUNTRIES = ['USA', 'BRA', 'BLZ', 'MRT', 'PRT', 'NLD', 'FRA'];
+const SERIES = makeSeries([2020, 2025], {
+  USA: [11000, 13750],
+  BRA: [3000, 3799.6],
+  BLZ: [0, 0.787],
+  MRT: [5.247, 0],
+  PRT: [0, 0],
+  NLD: [20, 20],
+  FRA: [null, null],
+  WLD: [80000, 84500],
+});
+const LEVEL = buildIndicatorView(createLevelLens(OIL), SERIES, COUNTRIES);
+const CHANGE = buildIndicatorView(createChangeLens(OIL, 5), SERIES, COUNTRIES);
+
+function clean(text: string | null): string | null {
+  return text?.replaceAll('\u00a0', ' ') ?? null;
+}
+
+function describeIn(messages: Messages, view: IndicatorView, iso3: string, name: string) {
+  const country = buildCountryView(messages, view, iso3, new Map(), NO_SOURCE);
+  return clean(describeCountry(messages, view, country, name));
+}
+
+function describeInAll(view: IndicatorView, iso3: string, name: string) {
+  return LANGUAGES.map((messages) => describeIn(messages, view, iso3, name));
+}
+
+function getHeadline(messages: Messages, view: IndicatorView, iso3: string) {
+  const { headline } = buildCountryView(messages, view, iso3, new Map(), NO_SOURCE);
+  return [headline?.text, headline?.caption];
+}
+
+describe('level of an output', () => {
+  it('keeps the amount and works out the share of the world', () => {
+    const brazil = LEVEL.measurements.get('BRA');
+    expect(brazil?.value).toBe(3799.6);
+    expect(brazil?.output?.state).toBe('producing');
+    expect(brazil?.output?.worldShare).toBeCloseTo(4.4966, 4);
+  });
+
+  it('places the country in a band by its share', () => {
+    const counts = LEVEL.bands.map(({ countryCount }) => countryCount);
+    expect(counts).toEqual([1, 1, 0, 1, 0, 1]);
+    expect(LEVEL.getFill('BRA').color).toBe(LEVEL.bands[3].color);
+  });
+
+  it('tells no production from no data, outside the bands', () => {
+    expect(LEVEL.getFill('PRT')).toEqual(NO_OUTPUT_FILL);
+    expect(LEVEL.getFill('FRA')).toEqual(NO_DATA_FILL);
+    expect(LEVEL.bands.map(({ color }) => color)).not.toContain(NO_OUTPUT_FILL.color);
+    expect([LEVEL.noOutputCount, LEVEL.withoutData]).toEqual([2, 1]);
+  });
+
+  it('has a world total and no world marker', () => {
+    expect([LEVEL.worldOutput, LEVEL.world]).toEqual([84500, null]);
+  });
+
+  it('ranks the producers only', () => {
+    const measurements = [...LEVEL.measurements.values()];
+    expect(getRank(measurements, 3799.6)).toEqual({
+      fromLowest: 3,
+      fromHighest: 2,
+      tiedWith: 0,
+      total: 4,
+    });
+  });
+
+  it('has no share in a year without a world total', () => {
+    const series = makeSeries([2025], { BRA: [3000], WLD: [null] });
+    const view = buildIndicatorView(createLevelLens(OIL), series, ['BRA']);
+    expect(view.measurements.size).toBe(0);
+  });
+});
+
+describe('change of an output', () => {
+  it('compares the amounts in percent', () => {
+    expect(CHANGE.measurements.get('USA')?.value).toBe(25);
+    expect(CHANGE.measurements.get('NLD')?.value).toBe(0);
+    expect(CHANGE.measurements.get('NLD')?.output?.state).toBe('producing');
+  });
+
+  it('puts a country that started or stopped in the outermost bands', () => {
+    expect(CHANGE.measurements.get('BLZ')?.output?.state).toBe('started');
+    expect(CHANGE.measurements.get('MRT')?.output?.state).toBe('stopped');
+    expect(CHANGE.getFill('BLZ').color).toBe(CHANGE.bands.at(-1)?.color);
+    expect(CHANGE.getFill('MRT').color).toBe(CHANGE.bands[0].color);
+  });
+
+  it('shows none for a country without output in both years', () => {
+    expect(CHANGE.getFill('PRT')).toEqual(NO_OUTPUT_FILL);
+    expect(CHANGE.noOutputCount).toBe(1);
+  });
+});
+
+describe('sentences about an output', () => {
+  it('gives the amount, the share and the rank', () => {
+    expect(describeInAll(LEVEL, 'BRA', 'Brazil')).toEqual([
+      'Brazil produced 3.8 million barrels of oil a day in 2025, 4.5% of world output, the 2nd largest producer.',
+      'A produção de petróleo foi de 3,8 milhões de barris por dia em 2025, 4,5% da produção mundial, a 2ª maior entre 4 países produtores.',
+      'La producción de petróleo fue de 3,8 millones de barriles al día en 2025, el 4,5 % de la producción mundial, la 2.ª mayor entre 4 países productores.',
+    ]);
+    expect(describeIn(EN, LEVEL, 'USA', 'United States of America')).toBe(
+      'The United States of America produced 13.8 million barrels of oil a day in 2025, 16.3% of world output, the largest producer.',
+    );
+    expect(describeIn(EN, LEVEL, 'BLZ', 'Belize')).toBe(
+      'Belize produced 787 barrels of oil a day in 2025, less than 0.1% of world output, the 4th largest producer.',
+    );
+  });
+
+  it('says that a country produced none', () => {
+    expect(describeInAll(LEVEL, 'PRT', 'Portugal')).toEqual([
+      'Portugal produced no oil in 2025.',
+      'Não houve produção de petróleo em 2025.',
+      'No hubo producción de petróleo en 2025.',
+    ]);
+    expect(describeIn(EN, CHANGE, 'PRT', 'Portugal')).toBe(
+      'Portugal produced no oil in 2020 or 2025.',
+    );
+  });
+
+  it('gives both ends of a change', () => {
+    expect(describeInAll(CHANGE, 'BRA', 'Brazil')).toEqual([
+      'Oil production rose 26.7%, from 3.0 million to 3.8 million barrels a day, the largest rise among 4 producing countries.',
+      'A produção de petróleo subiu 26,7%, de 3,0 milhões para 3,8 milhões de barris por dia, a maior alta entre 4 países produtores.',
+      'La producción de petróleo subió un 26,7 %, de 3,0 millones a 3,8 millones de barriles al día, el mayor aumento entre 4 países productores.',
+    ]);
+  });
+
+  it('says that a country started or stopped', () => {
+    expect(describeIn(EN, CHANGE, 'BLZ', 'Belize')).toBe(
+      'Belize produced no oil in 2020 and 787 barrels a day in 2025.',
+    );
+    expect(describeIn(EN, CHANGE, 'MRT', 'Mauritania')).toBe(
+      'Mauritania produced 5,247 barrels of oil a day in 2020 and none in 2025.',
+    );
+    expect(describeInAll(CHANGE, 'BLZ', 'Belize').slice(1)).toEqual([
+      'Não houve produção de petróleo em 2020; em 2025, foi de 787 barris por dia.',
+      'No hubo producción de petróleo en 2020; en 2025, fue de 787 barriles al día.',
+    ]);
+    expect(describeInAll(CHANGE, 'MRT', 'Mauritania').slice(1)).toEqual([
+      'A produção de petróleo foi de 5.247 barris por dia em 2020; em 2025, não houve produção.',
+      'La producción de petróleo fue de 5247 barriles al día en 2020; en 2025, no hubo producción.',
+    ]);
+  });
+
+  it('heads the sheet with the amount or the state', () => {
+    expect(getHeadline(EN, LEVEL, 'BRA')).toEqual(['3.8 million', 'barrels a day in 2025']);
+    expect(getHeadline(LANGUAGES[1], LEVEL, 'BRA')).toEqual([
+      '3,8 milhões',
+      'de barris por dia em 2025',
+    ]);
+    expect(getHeadline(EN, LEVEL, 'PRT')).toEqual(['None', 'in 2025']);
+    expect(getHeadline(EN, CHANGE, 'BLZ')).toEqual(['Started', 'producing between 2020 and 2025']);
+    expect(getHeadline(EN, CHANGE, 'MRT')).toEqual(['Stopped', 'producing between 2020 and 2025']);
+  });
+});
+
+describe('ledger of an output', () => {
+  it('ranks by amount with the share, and closes with the countries that produce none', () => {
+    const rows = buildLedger(EN, LEVEL).map(({ iso3, rank, text, worldShare, group }) => [
+      iso3,
+      rank,
+      text,
+      worldShare,
+      group,
+    ]);
+    expect(rows).toEqual([
+      ['USA', 1, '13.8 million', '16.3%', 'ranked'],
+      ['BRA', 2, '3.8 million', '4.5%', 'ranked'],
+      ['NLD', 3, '20 thousand', '<0.1%', 'ranked'],
+      ['BLZ', 4, '787', '<0.1%', 'ranked'],
+      ['MRT', null, 'None', null, 'none'],
+      ['PRT', null, 'None', null, 'none'],
+    ]);
+  });
+
+  it('keeps a start out of the ranks of a change', () => {
+    const groups = buildLedger(EN, CHANGE).map(({ iso3, rank, group }) => [iso3, rank, group]);
+    expect(groups).toEqual([
+      ['BRA', 1, 'ranked'],
+      ['USA', 2, 'ranked'],
+      ['NLD', 3, 'ranked'],
+      ['MRT', 4, 'ranked'],
+      ['BLZ', null, 'started'],
+      ['PRT', null, 'none'],
+    ]);
+  });
+});
+
+describe('amounts', () => {
+  it.each<[IndicatorId, number, string[]]>([
+    [
+      'oil-production',
+      3799.6,
+      ['3.8 million barrels a day', '3,8 milhões de barris por dia', '3,8 millones de barriles al día'],
+    ],
+    [
+      'oil-production',
+      1200,
+      ['1.2 million barrels a day', '1,2 milhão de barris por dia', '1,2 millones de barriles al día'],
+    ],
+    [
+      'oil-production',
+      44.2,
+      ['44 thousand barrels a day', '44 mil barris por dia', '44 mil barriles al día'],
+    ],
+    ['oil-production', 0.787, ['787 barrels a day', '787 barris por dia', '787 barriles al día']],
+    [
+      'gas-production',
+      1113.4,
+      ['1,113 billion m³', '1.113 bilhões de m³', '1113 mil millones de m³'],
+    ],
+    ['gas-production', 25.83, ['25.8 billion m³', '25,8 bilhões de m³', '25,8 mil millones de m³']],
+    ['gas-production', 0.055, ['55 million m³', '55 milhões de m³', '55 millones de m³']],
+    ['gas-production', 0.000072, ['72 thousand m³', '72 mil m³', '72 mil m³']],
+    [
+      'coal-production',
+      4_780_000,
+      ['4,780 million tonnes', '4.780 milhões de toneladas', '4780 millones de toneladas'],
+    ],
+    [
+      'coal-production',
+      5_640,
+      ['5.6 million tonnes', '5,6 milhões de toneladas', '5,6 millones de toneladas'],
+    ],
+    ['coal-production', 310, ['310 thousand tonnes', '310 mil toneladas', '310 mil toneladas']],
+    ['electricity-per-person', 3489.2, ['3,489 kWh', '3.489 kWh', '3489 kWh']],
+  ])('formats %s of %d in each language', (id, value, texts) => {
+    const indicator = findIndicator(id)!;
+    const formatted = LANGUAGES.map((messages) =>
+      clean(formatWithUnit(messages, indicator, value)),
+    );
+    expect(formatted).toEqual(texts);
+  });
+
+  it('never shows a producer as zero', () => {
+    const smallest: [OutputStyle, number][] = [
+      ['barrels-a-day', 0.001],
+      ['cubic-metres', 0.000001],
+      ['coal-tonnes', 0.001],
+    ];
+    for (const [style, value] of smallest) {
+      expect(formatValue(EN, value, style)).toMatch(/^1( thousand)?$/);
+    }
+  });
+
+  it('gives a share too small to show as a limit', () => {
+    const format = (share: number) =>
+      LANGUAGES.map((messages) => clean(formatShare(messages, share)));
+    expect(format(4.4966)).toEqual(['4.5%', '4,5%', '4,5 %']);
+    expect(format(0.004)).toEqual(['<0.1%', '<0,1%', '<0,1 %']);
+  });
+
+  it('shows shares on the scale and amounts on the axis', () => {
+    expect([0.01, 10].map((share) => formatTick(EN, LEVEL.lens, share))).toEqual(['0.01%', '10%']);
+    expect(formatTick(EN, CHANGE.lens, 40)).toBe('+40');
+    expect(formatAxisValue(EN, 3000, 'barrels-a-day')).toBe('3M');
+    expect(formatAxisValue(EN, 500, 'cubic-metres')).toBe('500B');
+    expect(formatAxisValue(EN, 1000, 'coal-tonnes')).toBe('1M');
+  });
+
+  it('names the states in each language', () => {
+    const none = LEVEL.measurements.get('PRT')!;
+    expect(LANGUAGES.map((messages) => formatMeasurement(messages, LEVEL.lens, none))).toEqual([
+      'None',
+      'Sem produção',
+      'Sin producción',
+    ]);
+  });
+});
+
+describe('comparison of an output', () => {
+  it('shows the amounts with their unit in the label', () => {
+    const [level, change] = buildComparison(EN, {
+      view: LEVEL,
+      codes: ['BRA', 'PRT'],
+      changeWindow: 5,
+      countryCodes: COUNTRIES,
+      source: NO_SOURCE,
+    });
+    expect(level.label).toBe('Oil production, barrels a day, 2025');
+    expect(level.cells.map((cell) => cell?.text)).toEqual(['3.8 million', 'None']);
+    expect(change.cells.map((cell) => cell?.text)).toEqual(['+26.7%', 'None']);
+  });
+});

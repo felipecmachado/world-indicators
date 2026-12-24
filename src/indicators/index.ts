@@ -6,33 +6,37 @@ export {
   POPULATION_SERIES_CODE,
   SERIES_CODES,
 } from './catalogue';
-export { NO_DATA_FILL } from './colors';
+export { NO_DATA_FILL, NO_OUTPUT_FILL } from './colors';
 export {
   CHANGE_WINDOWS,
   createChangeLens,
   createLevelLens,
   getMode,
   isGrowth,
+  isOutput,
   isQuarterly,
 } from './lens';
-export { getHistory } from './series';
+export { getHistory, hasProduced } from './series';
 export { getCoverage } from './coverage';
 export type { Coverage, YearRange } from './coverage';
 export { searchIndicators } from './searchIndicators';
 export { comparePeriods, getYear } from './periods';
 export type { Period, PeriodSpan } from './periods';
+export { isEstimate } from './measurements';
 export type { Measurement } from './measurements';
 export type { FigureSource, SpansById } from './figures';
 export type { Band, ScaleTick } from './bands';
 export {
   formatAxisValue,
   formatChange,
+  formatFigure,
   formatLevel,
   formatPopulation,
   formatShownValue,
   formatSource,
   formatTick,
   formatValue,
+  formatWithUnit,
   getPeriodLabel,
 } from './format';
 export { loadAllSeries, loadSeries, SeriesError } from './loadSeries';
@@ -60,8 +64,14 @@ export type {
 } from './countryView';
 export { buildComparison } from './comparison';
 export type { ComparisonCell, ComparisonRequest, ComparisonRow } from './comparison';
-export { buildLedger, describeLedgerPeriod, getFirstRank, hasOwnPeriods } from './ledger';
-export type { LedgerEntry } from './ledger';
+export {
+  buildLedger,
+  describeLedgerPeriod,
+  getFirstRank,
+  hasOwnPeriods,
+  LEDGER_GROUPS,
+} from './ledger';
+export type { LedgerEntry, LedgerGroup } from './ledger';
 export { selectClosestNeighbours } from './selectNeighbours';
 export type { KnownNeighbour } from './selectNeighbours';
 export {

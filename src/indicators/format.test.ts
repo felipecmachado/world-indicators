@@ -33,6 +33,8 @@ describe('format', () => {
   it('names the unit of a value in a sentence', () => {
     const births = makeLevel({ valueStyle: 'births' });
     const homicides = makeLevel({ valueStyle: 'per-100k' });
+    const deaths = makeLevel({ valueStyle: 'per-1000-births' });
+    const emissions = makeLevel({ valueStyle: 'tonnes' });
     const format = ({ indicator }: IndicatorLens, value: number) =>
       LANGUAGES.map((messages) => formatWithUnit(messages, indicator, value));
     expect(format(births, 1.614)).toEqual([
@@ -46,6 +48,13 @@ describe('format', () => {
       '19,3 por 100 mil habitantes',
       '19,3 por cada 100.000 habitantes',
     ]);
+    expect(format(deaths, 12.4)).toEqual([
+      '12.4 per 1,000 live births',
+      '12,4 por mil nascidos vivos',
+      '12,4 por cada 1000 nacidos vivos',
+    ]);
+    expect(format(emissions, 1.99)).toEqual(['1.99 tonnes', '1,99 tonelada', '1,99 toneladas']);
+    expect(format(emissions, 1.996)[1]).toBe('2,00 toneladas');
     expect(format(makeLevel({ valueStyle: 'index' }), 50.3)).toEqual(['50.3', '50,3', '50,3']);
   });
 

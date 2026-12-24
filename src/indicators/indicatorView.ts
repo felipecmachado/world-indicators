@@ -1,11 +1,19 @@
 import { getBandIndex, getBands, getScalePosition, getTicks } from './bands';
 import type { Band, ScaleTick } from './bands';
 import type { CountryFill } from '../theme/fill';
-import { NO_DATA_FILL } from './colors';
-import { planMeasure, type Measurement } from './measurements';
+import { NO_DATA_FILL, NO_OUTPUT_FILL } from './colors';
+import { isOutput } from './lens';
+import {
+  getScaleValue,
+  isEstimate,
+  isRanked,
+  planMeasure,
+  producesNone,
+  type Measurement,
+} from './measurements';
 import type { Period, PeriodSpan } from './periods';
-import { WORLD_CODE } from './series';
-import type { IndicatorLens, IndicatorScale, Series } from './types';
+import { getValueIn, WORLD_CODE } from './series';
+import type { IndicatorLens, IndicatorScale, Series, SeriesValue } from './types';
 
 export interface CountedBand extends Band {
   countryCount: number;
@@ -38,17 +46,15 @@ export interface IndicatorView {
   withData: number;
   withoutData: number;
   estimateCount: number;
+  noOutputCount: number;
   world: WorldMarker | null;
+  worldOutput: SeriesValue;
   extremes: Extremes | null;
   getBandIndex(iso3: string): number | null;
   getFill(iso3: string): CountryFill;
 }
 
 type CountryMeasurement = [iso3: string, measurement: Measurement];
-
-export function isEstimate({ estimatedPeriods }: Measurement): boolean {
-  return estimatedPeriods.length > 0;
-}
 
 function getExtreme(entries: CountryMeasurement[], value: number): Extreme {
   return {
@@ -94,14 +100,19 @@ export function buildIndicatorView(
   });
   const measurements = new Map(entries);
   const bandIndexes = new Map(
-    entries.map(([iso3, { value }]) => [iso3, getBandIndex(value, lens.scale.thresholds)]),
+    entries
+      .filter(([, measurement]) => !producesNone(measurement))
+      .map(([iso3, measurement]) => [
+        iso3,
+        getBandIndex(getScaleValue(measurement), lens.scale.thresholds),
+      ]),
   );
   const bands = getBands(lens.scale).map((band, index) => ({
     ...band,
     countryCount: [...bandIndexes.values()].filter((other) => other === index).length,
   }));
   const findBandIndex = (iso3: string) => bandIndexes.get(iso3) ?? null;
-  const measured = entries.filter(([, measurement]) => !isEstimate(measurement));
+  const hasOutput = isOutput(lens.indicator);
 
   return {
     lens,
@@ -113,14 +124,17 @@ export function buildIndicatorView(
     ticks: getTicks(lens.scale),
     withData: entries.length,
     withoutData: countryCodes.length - entries.length,
-    estimateCount: entries.length - measured.length,
-    world: getWorldMarker(lens.scale, plan.measure(WORLD_CODE)),
-    extremes: getExtremes(measured),
+    estimateCount: entries.filter(([, measurement]) => isEstimate(measurement)).length,
+    noOutputCount: entries.length - bandIndexes.size,
+    world: hasOutput ? null : getWorldMarker(lens.scale, plan.measure(WORLD_CODE)),
+    worldOutput: hasOutput ? getValueIn(series, WORLD_CODE, plan.span.to).value : null,
+    extremes: getExtremes(entries.filter(([, measurement]) => isRanked(measurement))),
     getBandIndex: findBandIndex,
     getFill(iso3) {
       const index = findBandIndex(iso3);
       const measurement = measurements.get(iso3);
-      if (index === null || !measurement) return NO_DATA_FILL;
+      if (!measurement) return NO_DATA_FILL;
+      if (index === null) return NO_OUTPUT_FILL;
       return { color: bands[index].color, pattern: isEstimate(measurement) ? 'estimate' : 'solid' };
     },
   };

@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { WorldTopology } from '../data/types';
 import { getMessages, type Messages } from '../i18n/messages';
 import {
+  CO2_SERIES_CODE,
   findIndicator,
   INDICATORS,
   GINI_SERIES_CODE,
@@ -10,9 +11,11 @@ import {
   QUARTERLY_UNEMPLOYMENT_SERIES_CODE,
   SERIES_CODES,
   UNEMPLOYMENT_SERIES_CODE,
+  WOMEN_IN_LABOUR_FORCE_SERIES_CODE,
+  YOUTH_UNEMPLOYMENT_SERIES_CODE,
 } from './catalogue';
 import { buildIndicatorView, type IndicatorView } from './indicatorView';
-import { CHANGE_WINDOWS, createChangeLens, createLevelLens } from './lens';
+import { CHANGE_WINDOWS, createChangeLens, createLevelLens, isOutput } from './lens';
 import { getCoverage } from './coverage';
 import { buildNeighbourIndex, getCountryCodes } from './neighbours';
 import { parseSeries } from './parseSeries';
@@ -39,7 +42,13 @@ const EN = getMessages('en');
 const topology: WorldTopology = readData('world.topo.json');
 const countryCodes = getCountryCodes(topology);
 
+const OUTPUTS: readonly IndicatorId[] = ['oil-production', 'gas-production', 'coal-production'];
 const MAX_BAND_SHARE = 0.4;
+const FEWER_WINDOWS: Partial<Record<IndicatorId, readonly ChangeWindow[]>> = {
+  'unemployment-quarterly': [1],
+  'women-in-parliament': [3, 5, 10],
+  'population-growth': [3, 5, 10],
+};
 
 function listChanges(): [IndicatorId, ChangeWindow][] {
   return INDICATORS.flatMap(({ id, change }) =>
@@ -60,6 +69,11 @@ function viewChange(id: IndicatorId, windowYears: ChangeWindow): IndicatorView {
   return buildIndicatorView(lens, readSeries(indicator.seriesCode), countryCodes);
 }
 
+function getLargestBandShare({ bands, withData, noOutputCount }: IndicatorView): number {
+  const largest = Math.max(...bands.map(({ countryCount }) => countryCount));
+  return largest / (withData - noOutputCount);
+}
+
 describe('generated snapshot', () => {
   it.each(SERIES_CODES)('has a valid file for %s', (code) => {
     const series = readSeries(code);
@@ -75,19 +89,56 @@ describe('generated snapshot', () => {
     expect(view.withData).toBeGreaterThan(countryCodes.length * minShare);
     expect(view.withData + view.withoutData).toBe(countryCodes.length);
     expect(view.bands.filter((band) => band.countryCount === 0).length).toBeLessThanOrEqual(1);
-    expect(view.world !== null).toBe(!CODES_WITHOUT_WORLD.includes(indicator.seriesCode));
+    const hasWorldFigure = !CODES_WITHOUT_WORLD.includes(indicator.seriesCode);
+    expect(view.world !== null).toBe(hasWorldFigure && !isOutput(indicator));
+    expect(view.worldOutput !== null).toBe(isOutput(indicator));
   });
 
   it.each(listChanges())('spreads the change of %s over %i years across the bands', (id, windowYears) => {
-    const { bands, withData } = viewChange(id, windowYears);
-    const largest = Math.max(...bands.map(({ countryCount }) => countryCount));
-    expect(withData).toBeGreaterThan(50);
-    expect(largest / withData).toBeLessThanOrEqual(MAX_BAND_SHARE);
+    const view = viewChange(id, windowYears);
+    expect(view.withData).toBeGreaterThan(50);
+    expect(getLargestBandShare(view)).toBeLessThanOrEqual(MAX_BAND_SHARE);
+  });
+
+  it.each<IndicatorId>([
+    ...OUTPUTS,
+    'electricity-per-person',
+    'co2-per-person',
+    'population-growth',
+  ])('spreads the level of %s across the bands', (id) => {
+    expect(getLargestBandShare(viewLevel(id))).toBeLessThanOrEqual(MAX_BAND_SHARE);
+  });
+
+  it.each(OUTPUTS)('tells the producers of %s from the countries that produce none', (id) => {
+    const { measurements, noOutputCount, withData, worldOutput } = viewLevel(id);
+    const shares = [...measurements.values()].map(({ output }) => output?.worldShare ?? 0);
+    const total = shares.reduce((sum, share) => sum + share, 0);
+    expect(withData - noOutputCount).toBeGreaterThan(50);
+    expect(noOutputCount).toBeGreaterThan(90);
+    expect(worldOutput).toBeGreaterThan(0);
+    expect(total).toBeGreaterThan(98);
+    expect(total).toBeLessThan(100.5);
+  });
+
+  it.each(OUTPUTS)('puts every start and stop of %s in the outermost bands', (id) => {
+    for (const windowYears of CHANGE_WINDOWS) {
+      const { bands, measurements, getFill } = viewChange(id, windowYears);
+      for (const [iso3, { output }] of measurements) {
+        if (output?.state === 'started') expect(getFill(iso3).color).toBe(bands.at(-1)?.color);
+        if (output?.state === 'stopped') expect(getFill(iso3).color).toBe(bands[0].color);
+      }
+    }
+  });
+
+  it('leaves out the CO2 figures too low to be real', () => {
+    const { values } = readSeries(CO2_SERIES_CODE);
+    const figures = Object.values(values).flat().filter((value) => value !== null);
+    expect(Math.min(...figures)).toBeGreaterThanOrEqual(0.02);
   });
 
   it.each(INDICATORS)('supports every window the catalogue gives $id', (indicator) => {
     const { windows } = getCoverage(indicator, readSeries(indicator.seriesCode), countryCodes);
-    expect(windows).toEqual(indicator.id === 'unemployment-quarterly' ? [1] : CHANGE_WINDOWS);
+    expect(windows).toEqual(FEWER_WINDOWS[indicator.id] ?? CHANGE_WINDOWS);
   });
 
   it('has a plausible unemployment rate for Brazil', () => {
@@ -129,6 +180,36 @@ describe('generated snapshot', () => {
     expect(readSeries(QUARTERLY_UNEMPLOYMENT_SERIES_CODE).estimates).toEqual({});
   });
 
+  it.each<[string, string, string]>([
+    [YOUTH_UNEMPLOYMENT_SERIES_CODE, 'BRA', 'CHN'],
+    [WOMEN_IN_LABOUR_FORCE_SERIES_CODE, 'BRA', 'CHN'],
+  ])('tells the survey figures of %s from the estimates', (code, surveyed, imputed) => {
+    const { source, edition, periods, estimates } = readSeries(code);
+    expect([source, edition !== null]).toEqual(['ilo-modelled', true]);
+    expect(estimates[surveyed][periods.indexOf('2024')]).toBe('0');
+    expect(estimates[imputed][periods.indexOf('2024')]).toBe('1');
+  });
+
+  it.each<[IndicatorId, string, number]>([
+    ['youth-unemployment', '2025', 175],
+    ['women-in-labour-force', '2025', 175],
+    ['infant-mortality', '2024', 190],
+    ['health-spending', '2023', 185],
+    ['women-in-parliament', '2025', 180],
+    ['aged-65-and-over', '2025', 210],
+    ['co2-per-person', '2024', 190],
+    ['population-growth', '2025', 210],
+    ['oil-production', '2025', 205],
+    ['gas-production', '2025', 205],
+    ['coal-production', '2025', 205],
+    ['electricity-per-person', '2025', 195],
+    ['internet-users', '2024', 175],
+  ])('shows %s in its latest well-covered year', (id, year, minCountries) => {
+    const { span, withData } = viewLevel(id);
+    expect(getYear(span.to)).toBeGreaterThanOrEqual(Number(year));
+    expect(withData).toBeGreaterThanOrEqual(minCountries);
+  });
+
   it('tells the surveys of a merged quarterly series apart', () => {
     const { surveys, breaks, values } = readSeries(QUARTERLY_UNEMPLOYMENT_SERIES_CODE);
     expect(Object.values(surveys).every((marks) => marks.includes('A') && marks.includes('B'))).toBe(true);
@@ -149,17 +230,36 @@ describe('searchIndicators', () => {
     expect(searchIndicators(EN, 'LABOUR').map(({ id }) => id)).toEqual([
       'unemployment',
       'unemployment-quarterly',
+      'youth-unemployment',
+      'women-in-labour-force',
     ]);
     expect(searchIndicators(EN, 'unemployment quarter').map(({ id }) => id)).toEqual([
       'unemployment-quarterly',
     ]);
     expect(searchIndicators(EN, ' life health ').map(({ id }) => id)).toEqual(['life-expectancy']);
+    expect(searchIndicators(EN, 'health').map(({ id }) => id)).toEqual([
+      'life-expectancy',
+      'infant-mortality',
+      'health-spending',
+    ]);
     expect(searchIndicators(EN, 'society').map(({ id }) => id)).toEqual([
       'poverty',
       'inequality',
       'homicide-rate',
+      'women-in-parliament',
     ]);
-    expect(searchIndicators(EN, 'population').map(({ id }) => id)).toEqual(['fertility', 'median-age']);
+    expect(searchIndicators(EN, 'population').map(({ id }) => id)).toEqual([
+      'population-growth',
+      'fertility',
+      'median-age',
+      'aged-65-and-over',
+    ]);
+    expect(searchIndicators(EN, 'environment').map(({ id }) => id)).toEqual(['co2-per-person']);
+    expect(searchIndicators(EN, 'energy').map(({ id }) => id)).toEqual([
+      ...OUTPUTS,
+      'electricity-per-person',
+    ]);
+    expect(searchIndicators(EN, 'technology').map(({ id }) => id)).toEqual(['internet-users']);
     expect(searchIndicators(EN, '')).toHaveLength(INDICATORS.length);
     expect(searchIndicators(EN, 'xyz')).toEqual([]);
   });
@@ -177,6 +277,12 @@ describe('searchIndicators', () => {
     expect(find(portuguese, 'homicidios')).toEqual(['homicide-rate']);
     expect(find(spanish, 'natalidad')).toEqual(['fertility']);
     expect(find(portuguese, 'saude expectativa')).toEqual(['life-expectancy']);
+    expect(find(portuguese, 'meio ambiente')).toEqual(['co2-per-person']);
+    expect(find(portuguese, 'petroleo')).toEqual(['oil-production']);
+    expect(find(spanish, 'carbon mineria')).toEqual(['coal-production']);
+    expect(find(spanish, 'tecnologia')).toEqual(['internet-users']);
+    expect(find(portuguese, 'mulheres')).toEqual(['women-in-labour-force', 'women-in-parliament']);
+    expect(find(spanish, 'desempleo juvenil')).toEqual(['youth-unemployment']);
     expect(find(EN, 'inflacao')).toEqual([]);
   });
 });

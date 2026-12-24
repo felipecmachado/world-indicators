@@ -1,15 +1,33 @@
 import {
   QUARTERLY_UNEMPLOYMENT_SERIES_CODE,
   UNEMPLOYMENT_SERIES_CODE,
+  WOMEN_IN_LABOUR_FORCE_SERIES_CODE,
+  YOUTH_UNEMPLOYMENT_SERIES_CODE,
 } from '../src/indicators/catalogue.ts';
 import { formatPeriod, getYear, listQuarters, readPeriod } from '../src/indicators/periods.ts';
 import { parseCsv, requireShape } from './downloads.mjs';
 import { dropUnfinishedQuarters, labelSurveys, mergeSources } from './quarterly-sources.mjs';
 
-export const ILOSTAT_CODES = [UNEMPLOYMENT_SERIES_CODE, QUARTERLY_UNEMPLOYMENT_SERIES_CODE];
-
 const API_URL = 'https://rplumber.ilo.org';
 const ADULTS = 'sex=SEX_T&classif1=AGE_YTHADULT_YGE15';
+const ANNUAL_SLICES = [
+  { code: UNEMPLOYMENT_SERIES_CODE, dataset: UNEMPLOYMENT_SERIES_CODE, people: ADULTS },
+  {
+    code: YOUTH_UNEMPLOYMENT_SERIES_CODE,
+    dataset: UNEMPLOYMENT_SERIES_CODE,
+    people: 'sex=SEX_T&classif1=AGE_YTHADULT_Y15-24',
+  },
+  {
+    code: WOMEN_IN_LABOUR_FORCE_SERIES_CODE,
+    dataset: 'EAP_2WAP_SEX_AGE_RT_A',
+    people: 'sex=SEX_F&classif1=AGE_AGGREGATE_YGE15',
+  },
+];
+const QUARTERLY_SLICE = {
+  code: QUARTERLY_UNEMPLOYMENT_SERIES_CODE,
+  dataset: QUARTERLY_UNEMPLOYMENT_SERIES_CODE,
+  people: ADULTS,
+};
 const REAL_VALUE = 'R';
 const SERIES_BREAK = 'B';
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -20,6 +38,8 @@ const MAP_CODES = new Map([
   ['X01', WORLD_CODE],
   ['KOS', 'XKX'],
 ]);
+
+export const ILOSTAT_CODES = [...ANNUAL_SLICES, QUARTERLY_SLICE].map(({ code }) => code);
 
 async function downloadCsv(resource) {
   const signal = AbortSignal.timeout(TIMEOUT_MS);
@@ -34,10 +54,10 @@ async function requireWorldCode() {
   requireShape(MAP_CODES.get(world?.ref_area) === WORLD_CODE, 'ref_area', 'World has another code');
 }
 
-function readRow(code, row) {
+function readRow({ code, dataset }, row) {
   const parts = readPeriod(row.time);
   const value = Number(row.obs_value);
-  requireShape(code.startsWith(`${row.indicator}_`), code, 'row of another series');
+  requireShape(dataset.startsWith(`${row.indicator}_`), code, 'row of another series');
   requireShape(parts !== null, code, `unexpected period "${row.time}"`);
   requireShape(Number.isFinite(value), code, `non-numeric value "${row.obs_value}"`);
   return {
@@ -50,18 +70,19 @@ function readRow(code, row) {
   };
 }
 
-async function downloadRows(code, firstYear, mapCodes) {
-  const query = `id=${code}&${ADULTS}&timefrom=${firstYear}&format=.csv`;
+async function downloadRows(slice, firstYear, mapCodes) {
+  const { code, dataset, people } = slice;
+  const query = `id=${dataset}&${people}&timefrom=${firstYear}&format=.csv`;
   const rows = await downloadCsv(`data/indicator/?${query}`);
   requireShape(rows.length > 0, code, 'no rows');
   return rows
     .filter(({ obs_value: value }) => value !== '')
-    .map((row) => readRow(code, row))
+    .map((row) => readRow(slice, row))
     .filter(({ iso3 }) => mapCodes.has(iso3) || iso3 === WORLD_CODE);
 }
 
-function readCatalogue(catalogue, code) {
-  const entry = catalogue.find(({ id }) => id === code);
+function readCatalogue(catalogue, { code, dataset }) {
+  const entry = catalogue.find(({ id }) => id === dataset);
   requireShape(entry !== undefined, code, 'not in the ILOSTAT catalogue');
   const [, day, month, year] = /^(\d{2})\/(\d{2})\/(\d{4})/.exec(entry['last.update']) ?? [];
   requireShape(year !== undefined, code, 'bad "last.update"');
@@ -88,9 +109,10 @@ function setKnown(record, iso3, marks) {
   if (marks !== null) record[iso3] = marks;
 }
 
-async function buildAnnual(code, catalogue, years, mapCodes) {
-  const { name, updated } = readCatalogue(catalogue, code);
-  const downloaded = await downloadRows(code, years[0], mapCodes);
+async function buildAnnual(slice, catalogue, years, mapCodes) {
+  const { code } = slice;
+  const { name, updated } = readCatalogue(catalogue, slice);
+  const downloaded = await downloadRows(slice, years[0], mapCodes);
   const rows = downloaded.filter(({ period }) => years.includes(period));
   const values = {};
   const estimates = {};
@@ -109,9 +131,9 @@ async function buildAnnual(code, catalogue, years, mapCodes) {
   return { code, name, source, edition, updated, periods: years, values, estimates, breaks };
 }
 
-async function buildQuarterly(code, catalogue, mapCodes) {
-  const { name, updated } = readCatalogue(catalogue, code);
-  const downloaded = await downloadRows(code, getYear(FIRST_QUARTER), mapCodes);
+async function buildQuarterly(slice, catalogue, mapCodes) {
+  const { name, updated } = readCatalogue(catalogue, slice);
+  const downloaded = await downloadRows(slice, getYear(FIRST_QUARTER), mapCodes);
   const rows = dropUnfinishedQuarters(downloaded, new Date());
   const newest = rows.map(({ period }) => period).sort().at(-1);
   const periods = listQuarters(FIRST_QUARTER, newest);
@@ -125,14 +147,24 @@ async function buildQuarterly(code, catalogue, mapCodes) {
     setKnown(breaks, iso3, flagBreaks(entries));
     setKnown(surveys, iso3, labelSurveys(entries));
   }
-  return { code, name, source: 'ilostat-quarterly', updated, periods, values, breaks, surveys };
+  return {
+    code: slice.code,
+    name,
+    source: 'ilostat-quarterly',
+    updated,
+    periods,
+    values,
+    breaks,
+    surveys,
+  };
 }
 
 export async function buildIlostatSeries(years, mapCodes) {
   await requireWorldCode();
   const catalogue = await downloadCsv('metadata/toc/indicator/?lang=en&format=.csv');
-  return [
-    await buildAnnual(UNEMPLOYMENT_SERIES_CODE, catalogue, years, mapCodes),
-    await buildQuarterly(QUARTERLY_UNEMPLOYMENT_SERIES_CODE, catalogue, mapCodes),
-  ];
+  const allSeries = [];
+  for (const slice of ANNUAL_SLICES) {
+    allSeries.push(await buildAnnual(slice, catalogue, years, mapCodes));
+  }
+  return [...allSeries, await buildQuarterly(QUARTERLY_SLICE, catalogue, mapCodes)];
 }

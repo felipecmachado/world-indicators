@@ -66,6 +66,7 @@ export function getValueRange(values: readonly SeriesValue[]): Range {
   const known = values.filter(isKnown);
   const min = Math.min(...known);
   const max = Math.max(...known);
+  if (min === 0 && max === 0) return [0, 1];
   return min === max ? [min - FLAT_RANGE_PADDING, max + FLAT_RANGE_PADDING] : [min, max];
 }
 

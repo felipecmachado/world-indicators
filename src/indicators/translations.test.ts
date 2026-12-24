@@ -2,11 +2,15 @@ import { describe, expect, it } from 'vitest';
 import type { Language } from '../i18n/languages';
 import { getMessages } from '../i18n/messages';
 import {
+  ELECTRICITY_SERIES_CODE,
   findIndicator,
   GINI_SERIES_CODE,
   MEDIAN_AGE_SERIES_CODE,
+  POPULATION_GROWTH_SERIES_CODE,
   QUARTERLY_UNEMPLOYMENT_SERIES_CODE,
   UNEMPLOYMENT_SERIES_CODE,
+  WOMEN_IN_LABOUR_FORCE_SERIES_CODE,
+  YOUTH_UNEMPLOYMENT_SERIES_CODE,
 } from './catalogue';
 import { buildCountryView, getHeadline } from './countryView';
 import { makeSeries, makeTrend, NO_SOURCE } from './fixtures';
@@ -116,6 +120,55 @@ const SERIES: Readonly<Record<string, Series>> = {
     DEU: [45.147],
     ARG: [32.3],
   }),
+  [YOUTH_UNEMPLOYMENT_SERIES_CODE]: makeSeries(
+    [2025],
+    { BRA: [16.2], CHN: [15.1], USA: [9.8], DEU: [6.6], JPN: [4.1], ARG: [19] },
+    { estimates: { CHN: '1' } },
+  ),
+  [WOMEN_IN_LABOUR_FORCE_SERIES_CODE]: makeSeries(
+    [2022, 2025],
+    { BRA: [52.6, 53.7], CHN: [59.9, 58.1], USA: [56, 56.2], DEU: [56.1, 56.8], JPN: [54.3, 56], ARG: [51.6, 52] },
+    { estimates: { CHN: '11' } },
+  ),
+  'SP.DYN.IMRT.IN': makeSeries([2024], { BRA: [12.4], CHN: [4.3], USA: [5.4], DEU: [3], ARG: [8] }),
+  'SH.XPD.CHEX.GD.ZS': makeSeries([2020, 2023], {
+    BRA: [10.1, 9.7],
+    CHN: [5.6, 5.9],
+    USA: [18.6, 16.7],
+    DEU: [12.7, 11.8],
+    ARG: [10.4, 9.9],
+  }),
+  'SG.GEN.PARL.ZS': makeSeries([2022, 2025], {
+    BRA: [14.8, 18.1],
+    CHN: [24.9, 26.5],
+    USA: [28.4, 28.7],
+    DEU: [35.1, 32.4],
+    ARG: [44.8, 42.4],
+  }),
+  'SP.POP.65UP.TO.ZS': makeSeries([2025], { BRA: [11.6], CHN: [14.9], USA: [18.4], DEU: [23.7], ARG: [12.6] }),
+  'EN.GHG.CO2.PC.CE.AR5': makeSeries([2021, 2024], {
+    BRA: [2.41, 2.25],
+    CHN: [8.8, 9.29],
+    USA: [14.6, 13.6],
+    DEU: [7.9, 1.5],
+    ARG: [4.2, 3.9],
+  }),
+  [POPULATION_GROWTH_SERIES_CODE]: makeSeries([2022, 2025], {
+    BRA: [0.45, 0.38],
+    CHN: [-0.01, -0.21],
+    USA: [0.58, 0.5],
+    DEU: [0.72, 0.02],
+    JPN: [-0.44, -0.47],
+    ARG: [0.2, 0.6],
+  }),
+  [ELECTRICITY_SERIES_CODE]: makeSeries([2022, 2025], {
+    BRA: [3200, 3489.19],
+    CHN: [6200, 7300],
+    USA: [12800, 13100],
+    DEU: [6700, 5900],
+    ARG: [3400, 3500],
+  }),
+  'IT.NET.USER.ZS': makeSeries([2024], { BRA: [84.5], CHN: [91.6], USA: [94.7], DEU: [93.5], ARG: [89.7] }),
 };
 
 function viewIndicator(id: IndicatorId, windowYears: ChangeWindow | null = null): IndicatorView {
@@ -133,7 +186,7 @@ function clean(text: string | null | undefined): string | null {
 function describeIn(language: Language, view: IndicatorView, iso3: string): string | null {
   const messages = getMessages(language);
   const country = buildCountryView(messages, view, iso3, new Map(), NO_SOURCE);
-  return clean(describeCountry(messages, view, country));
+  return clean(describeCountry(messages, view, country, iso3));
 }
 
 function describeInAll(view: IndicatorView, iso3: string): Sentences {
@@ -259,6 +312,124 @@ describe('sheet sentences', () => {
       },
     ],
     ['median-age', 'JPN', NO_DATA],
+    [
+      'youth-unemployment',
+      'BRA',
+      {
+        en: 'Youth unemployment was 16.2% in 2025, the 2nd highest among 5 countries with survey figures.',
+        'pt-BR':
+          'O desemprego entre jovens foi de 16,2% em 2025, o 2º mais alto entre 5 países com dados de pesquisas.',
+        es: 'El desempleo juvenil fue del 16,2 % en 2025, el 2.º más alto entre 5 países con datos de encuestas.',
+      },
+    ],
+    [
+      'women-in-labour-force',
+      'CHN',
+      {
+        en: "Women's participation in the labour force is estimated at 58.1% in 2025. ILO estimate: there is no national survey figure for 2025.",
+        'pt-BR':
+          'A participação das mulheres na força de trabalho foi de 58,1% em 2025, segundo estimativa da OIT. Não há dados de pesquisas nacionais para 2025.',
+        es: 'La participación de las mujeres en la fuerza de trabajo fue del 58,1 % en 2025, según una estimación de la OIT. No hay datos de encuestas nacionales para 2025.',
+      },
+    ],
+    [
+      'infant-mortality',
+      'BRA',
+      {
+        en: 'The infant mortality rate was 12.4 per 1,000 live births in 2024, the highest among 5 countries.',
+        'pt-BR':
+          'A taxa de mortalidade infantil foi de 12,4 por mil nascidos vivos em 2024, a mais alta entre 5 países.',
+        es: 'La tasa de mortalidad infantil fue de 12,4 por cada 1000 nacidos vivos en 2024, la más alta entre 5 países.',
+      },
+    ],
+    [
+      'health-spending',
+      'BRA',
+      {
+        en: 'Health spending as a share of GDP was 9.7% in 2023, the 2nd lowest among 5 countries.',
+        'pt-BR':
+          'O gasto com saúde como proporção do PIB foi de 9,7% em 2023, o 2º mais baixo entre 5 países.',
+        es: 'El gasto en salud como proporción del PIB fue del 9,7 % en 2023, el 2.º más bajo entre 5 países.',
+      },
+    ],
+    [
+      'women-in-parliament',
+      'BRA',
+      {
+        en: "Women's share of seats in parliament was 18.1% in 2025, the lowest among 5 countries.",
+        'pt-BR':
+          'A participação das mulheres no parlamento foi de 18,1% em 2025, a mais baixa entre 5 países.',
+        es: 'La proporción de mujeres en el parlamento fue del 18,1 % en 2025, la más baja entre 5 países.',
+      },
+    ],
+    [
+      'aged-65-and-over',
+      'DEU',
+      {
+        en: 'The share of people aged 65 and over was 23.7% in 2025, the highest among 5 countries.',
+        'pt-BR':
+          'A proporção de pessoas com 65 anos ou mais foi de 23,7% em 2025, a mais alta entre 5 países.',
+        es: 'La proporción de personas de 65 años o más fue del 23,7 % en 2025, la más alta entre 5 países.',
+      },
+    ],
+    [
+      'co2-per-person',
+      'BRA',
+      {
+        en: 'The amount of CO2 emitted per person was 2.25 tonnes in 2024, the 2nd lowest among 5 countries.',
+        'pt-BR':
+          'A emissão de CO2 por pessoa foi de 2,25 toneladas em 2024, a 2ª mais baixa entre 5 países.',
+        es: 'La emisión de CO2 por persona fue de 2,25 toneladas en 2024, la 2.ª más baja entre 5 países.',
+      },
+    ],
+    [
+      'internet-users',
+      'USA',
+      {
+        en: 'The share of internet users was 94.7% in 2024, the highest among 5 countries.',
+        'pt-BR':
+          'A proporção de usuários de internet foi de 94,7% em 2024, a mais alta entre 5 países.',
+        es: 'La proporción de usuarios de internet fue del 94,7 % en 2024, la más alta entre 5 países.',
+      },
+    ],
+    ['internet-users', 'JPN', NO_DATA],
+    [
+      'population-growth',
+      'BRA',
+      {
+        en: 'The population grew 0.4% in 2025, the 3rd fastest growth among 6 countries.',
+        'pt-BR': 'A população cresceu 0,4% em 2025, o 3º maior crescimento entre 6 países.',
+        es: 'La población creció un 0,4 % en 2025, el 3.º mayor crecimiento entre 6 países.',
+      },
+    ],
+    [
+      'population-growth',
+      'JPN',
+      {
+        en: 'The population shrank 0.5% in 2025, the fastest decline among 6 countries.',
+        'pt-BR': 'A população diminuiu 0,5% em 2025, a maior redução entre 6 países.',
+        es: 'La población disminuyó un 0,5 % en 2025, la mayor disminución entre 6 países.',
+      },
+    ],
+    [
+      'population-growth',
+      'DEU',
+      {
+        en: 'The population barely changed in 2025.',
+        'pt-BR': 'A população ficou praticamente estável em 2025.',
+        es: 'La población se mantuvo prácticamente estable en 2025.',
+      },
+    ],
+    [
+      'electricity-per-person',
+      'BRA',
+      {
+        en: 'Electricity generation per person was 3,489 kWh in 2025, the lowest among 5 countries.',
+        'pt-BR':
+          'A geração de eletricidade por pessoa foi de 3.489 kWh em 2025, a mais baixa entre 5 países.',
+        es: 'La generación de electricidad por persona fue de 3489 kWh en 2025, la más baja entre 5 países.',
+      },
+    ],
   ])('describes %s in %s', (id, iso3, sentences) => {
     expect(describeInAll(viewIndicator(id), iso3)).toEqual(sentences);
   });
@@ -306,6 +477,71 @@ describe('sheet sentences', () => {
         en: 'Inflation fell from 9.3% to 5.0%, a smaller fall than in 3 of 6 countries.',
         'pt-BR': 'A inflação caiu de 9,3% para 5,0%, queda menor que a de 3 dos 6 países.',
         es: 'La inflación bajó del 9,3 % al 5,0 %, una caída menor que la de 3 de los 6 países.',
+      },
+    ],
+    [
+      'women-in-labour-force',
+      3,
+      'BRA',
+      {
+        en: "Women's participation in the labour force rose from 52.6% to 53.7%, the 2nd largest rise among 5 countries with survey figures.",
+        'pt-BR':
+          'A participação das mulheres na força de trabalho subiu de 52,6% para 53,7%, a 2ª maior alta entre 5 países com dados de pesquisas.',
+        es: 'La participación de las mujeres en la fuerza de trabajo subió del 52,6 % al 53,7 %, el 2.º mayor aumento entre 5 países con datos de encuestas.',
+      },
+    ],
+    [
+      'co2-per-person',
+      3,
+      'DEU',
+      {
+        en: 'The amount of CO2 emitted per person fell from 7.90 to 1.50 tonnes, the largest fall among 5 countries.',
+        'pt-BR':
+          'A emissão de CO2 por pessoa caiu de 7,90 para 1,50 tonelada, a maior queda entre 5 países.',
+        es: 'La emisión de CO2 por persona bajó de 7,90 a 1,50 toneladas, la mayor caída entre 5 países.',
+      },
+    ],
+    [
+      'health-spending',
+      3,
+      'USA',
+      {
+        en: 'Health spending as a share of GDP fell from 18.6% to 16.7%, the largest fall among 5 countries.',
+        'pt-BR':
+          'O gasto com saúde como proporção do PIB caiu de 18,6% para 16,7%, a maior queda entre 5 países.',
+        es: 'El gasto en salud como proporción del PIB bajó del 18,6 % al 16,7 %, la mayor caída entre 5 países.',
+      },
+    ],
+    [
+      'women-in-parliament',
+      3,
+      'BRA',
+      {
+        en: "Women's share of seats in parliament rose from 14.8% to 18.1%, the largest rise among 5 countries.",
+        'pt-BR':
+          'A participação das mulheres no parlamento subiu de 14,8% para 18,1%, a maior alta entre 5 países.',
+        es: 'La proporción de mujeres en el parlamento subió del 14,8 % al 18,1 %, el mayor aumento entre 5 países.',
+      },
+    ],
+    [
+      'population-growth',
+      3,
+      'ARG',
+      {
+        en: 'Population growth rose from 0.2% to 0.6%, the largest rise among 6 countries.',
+        'pt-BR': 'O crescimento populacional subiu de 0,2% para 0,6%, a maior alta entre 6 países.',
+        es: 'El crecimiento de la población subió del 0,2 % al 0,6 %, el mayor aumento entre 6 países.',
+      },
+    ],
+    [
+      'electricity-per-person',
+      3,
+      'DEU',
+      {
+        en: 'Electricity generation per person fell 11.9%, from 6,700 to 5,900 kWh, the largest fall among 5 countries.',
+        'pt-BR':
+          'A geração de eletricidade por pessoa caiu 11,9%, de 6.700 para 5.900 kWh, a maior queda entre 5 países.',
+        es: 'La generación de electricidad por persona bajó un 11,9 %, de 6700 a 5900 kWh, la mayor caída entre 5 países.',
       },
     ],
   ])('describes the change of %s over %i years in %s', (id, windowYears, iso3, sentences) => {

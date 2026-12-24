@@ -3,6 +3,8 @@ import { getDisplayName } from '../../data/displayName';
 import { useMessages } from '../../i18n';
 import {
   getComparisonPeriod,
+  isEstimate,
+  isOutput,
   markEstimate,
   selectClosestNeighbours,
   type CountryView,
@@ -26,9 +28,9 @@ export function NeighbourTable({ view, country, headline, countries }: Neighbour
   const neighbours = selectClosestNeighbours(country.neighbours, headline.value, MAX_NEIGHBOURS);
   if (neighbours.length === 0) return null;
 
-  const { iso3, rank } = country;
+  const { iso3, measurement } = country;
   const { value, text } = headline;
-  const rows = [{ iso3, value, text, isEstimate: rank === null }, ...neighbours];
+  const rows = [{ iso3, value, text, isEstimate: measurement !== null && isEstimate(measurement) }, ...neighbours];
   const scale = createBarScale(rows.map((row) => row.value));
   const nameOf = (code: string) => {
     const match = countries.get(code);
@@ -40,7 +42,11 @@ export function NeighbourTable({ view, country, headline, countries }: Neighbour
       <h3 className="small-caps" id="neighbours-title">
         {messages.neighbours}, {getComparisonPeriod(messages, view)}
       </h3>
-      <table className="sheet-table neighbours" aria-labelledby="neighbours-title">
+      <table
+        className="sheet-table neighbours"
+        aria-labelledby="neighbours-title"
+        data-wide-values={isOutput(view.lens.indicator)}
+      >
         <tbody>
           {rows.map((row) => {
             const { leftPercent, widthPercent } = scale.place(row.value);

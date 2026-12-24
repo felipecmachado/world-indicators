@@ -1,10 +1,23 @@
 import { useState } from 'react';
 import { useMessages } from '../../i18n';
-import { describeUnit, NO_DATA_FILL, type IndicatorView } from '../../indicators';
+import {
+  describeUnit,
+  isOutput,
+  NO_DATA_FILL,
+  NO_OUTPUT_FILL,
+  type IndicatorView,
+} from '../../indicators';
 import { toCssBackground, type CountryFill } from '../../theme/fill';
 import { LegendDistribution } from './LegendDistribution';
 import { LegendKey } from './LegendKey';
-import { describeEstimates, describeNoData, describeReadout, describeSource } from './describeLegend';
+import {
+  describeEstimates,
+  describeNoData,
+  describeNoOutput,
+  describeReadout,
+  describeSource,
+  describeWorldOutput,
+} from './describeLegend';
 
 export interface LegendBodyProps {
   view: IndicatorView;
@@ -31,6 +44,7 @@ export function LegendBody({ view, isExpanded }: LegendBodyProps) {
   const [pickedIndex, setPickedIndex] = useState<number | null>(null);
   const messages = useMessages();
   const { lens, span, estimateCount } = view;
+  const worldOutput = describeWorldOutput(messages, view);
   const picked = pickedIndex === null ? null : view.bands[pickedIndex];
 
   return (
@@ -52,8 +66,15 @@ export function LegendBody({ view, isExpanded }: LegendBodyProps) {
             text={describeEstimates(messages, view, isExpanded)}
           />
         )}
+        {isOutput(lens.indicator) && (
+          <LegendMark
+            fill={NO_OUTPUT_FILL}
+            text={describeNoOutput(messages, view, isExpanded)}
+          />
+        )}
         <LegendMark fill={NO_DATA_FILL} text={describeNoData(messages, view, isExpanded)} />
       </div>
+      {isExpanded && worldOutput !== null && <p className="legend-source">{worldOutput}</p>}
       {isExpanded && <p className="legend-source">{describeSource(messages, view)}</p>}
     </>
   );

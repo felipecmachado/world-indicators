@@ -19,7 +19,7 @@ const SERIES = makeSeries([2022, 2023, 2024, 2025], {
 const NEIGHBOURS: NeighbourIndex = new Map([['AAA', ['DDD', 'BBB', 'CCC']]]);
 
 function makeMeasurement(value: number, estimatedPeriods: string[] = []): Measurement {
-  return { value, period: '2025', basePeriod: null, estimatedPeriods, breakPeriods: [] };
+  return { value, period: '2025', basePeriod: null, estimatedPeriods, breakPeriods: [], output: null };
 }
 
 describe('getRank', () => {
@@ -134,6 +134,24 @@ describe('buildCountryView', () => {
     });
     expect(facts[1].latest).toBeNull();
     expect(facts.at(-1)?.latest?.text).toBe('212.8 million');
+  });
+
+  it('lists the same levels when the indicator on the map is not one of them', () => {
+    const emissions = makeLevel({ id: 'co2-per-person', seriesCode: 'EN.GHG.CO2.PC.CE.AR5' });
+    const view = buildIndicatorView(emissions, SERIES, COUNTRIES);
+    const { facts } = buildCountryView(EN, view, 'AAA', NEIGHBOURS, NO_SOURCE);
+    expect(facts.map(({ id }) => id)).toEqual([
+      'unemployment',
+      'gdp-per-capita',
+      'inflation',
+      'life-expectancy',
+      'poverty',
+      'inequality',
+      'homicide-rate',
+      'fertility',
+      'median-age',
+      'population',
+    ]);
   });
 
   it('lists the other levels as they were in the chosen year', () => {

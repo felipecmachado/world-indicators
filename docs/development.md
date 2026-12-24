@@ -9,7 +9,7 @@ How the app is put together, for anyone changing it. The [README](../README.md) 
 - `npm run build`: type-check and build into `dist/`
 - `npm test`: run the unit tests
 - `npm run build:map`: regenerate `public/data/` (needed only after changing the source data or `src/map/projection.ts`, because the coastal water lines are stored in projected map units)
-- `npm run build:data`: download the indicator data again into `public/data/indicators/`
+- `npm run build:data`: download the indicator data again into `public/data/indicators/` (needs `curl`, which comes with Windows, macOS and most Linux systems)
 
 ## Drawing the map
 
@@ -17,13 +17,20 @@ How the app is put together, for anyone changing it. The [README](../README.md) 
 
 ## Indicators, modes and windows
 
-`INDICATORS` in `src/indicators/catalogue.ts` has one entry per indicator, and so does the search. An entry holds the series code, its `timing` (`yearly`, `quarterly`, or `sparse` with a `spanYears`), the unit and scale of the level, and a `change`: its unit, the direction that is good (or none), and one row of thresholds per window. A window of 1, 3, 5 or 10 years without a row is not offered. The quarterly entry only has 1.
+`INDICATORS` in `src/indicators/catalogue.ts` has one entry per indicator, and so does the search. An entry holds the series code, its `timing` (`yearly`, `quarterly`, or `sparse` with a `spanYears`), the unit and scale of the level, and a `change`: its unit, the direction that is good (or none), and one row of thresholds per window. A window of 1, 3, 5 or 10 years without a row is not offered. The quarterly entry only has 1. Women in parliament has 3, 5 and 10: seats change at elections, so over one year more than 40% of the countries do not move at all. Population growth has the same three: over one year most countries move by less than the 0.1 points the app can show.
 
 An indicator seen as a level or as a change is an `IndicatorLens` (`src/indicators/lens.ts`). The map, legend, sheet and chart take the lens and never ask which indicator it is. `getCoverage` works out which years and windows a series can show.
 
 `src/app/viewChoice.ts` keeps what the person chose (indicator, mode, window, year, country) and turns it into what the app can show. A window or a year the indicator does not have falls back to the nearest one, and the choice itself is kept for the next indicator.
 
-**Change.** Money changes in percent; everything else in its own unit, so percentages change in percentage points. The thresholds are fixed, so a colour means the same in every year. They were set from the spread of the changes in the latest year, and `snapshot.test.ts` checks that no band takes more than 40% of the countries in the latest year, for every indicator and window. A year with a crisis can go over it. When you change them, look at the distribution in the expanded legend.
+**Totals.** Oil, gas and coal are amounts, not rates. An indicator is a total when its `valueStyle` is an `OutputStyle` (`isOutput` in `lens.ts`), and these rules follow:
+
+- The level thresholds are percentages of the world total: the country divided by `WLD` in the same year (`worldShare` in `measurements.ts`). The value itself stays the amount, and the sheet, the ledger and the comparison show it in real units, scaled by `outputScales` in each language file.
+- A country with a zero is not in any band. It gets `NO_OUTPUT_FILL` and its own legend entry, and it is not ranked. The rule that no band takes more than 40% counts the producers only.
+- The change is in percent. A country at zero in both years is *None*. One that started has no percentage: it goes in the highest band without a rank. One that stopped is at −100%, in the lowest band. The sheet says both in words.
+- There is no world marker in the legend and no world line in the chart. The expanded legend gives the world total instead.
+
+**Change.** Money, amounts and electricity change in percent; everything else in its own unit, so percentages change in percentage points. The thresholds are fixed, so a colour means the same in every year. They were set from the spread of the changes in the latest year, and `snapshot.test.ts` checks that no band takes more than 40% of the countries in the latest year, for every indicator and window. A year with a crisis can go over it. When you change them, look at the distribution in the expanded legend.
 
 **Years.** The timeline is off until the person turns it on in the Tools menu (`src/app/useTimelineSwitch.ts`). A link with a year turns it on for that visit without saving the choice, and turning it off goes back to the latest year. It covers the years that at least 60% of the map's countries have data for; in Change it starts one window later. A sparse indicator starts when its first full span ends.
 
@@ -34,17 +41,32 @@ The app never calls a data provider: it reads one JSON file per series from `pub
 | Data | Source |
 | --- | --- |
 | Unemployment, yearly from 2000 | [ILOSTAT](https://ilostat.ilo.org/), ILO modelled estimates (`UNE_2EAP_SEX_AGE_RT_A`) |
+| Youth unemployment (15 to 24), yearly from 2000 | The same ILOSTAT dataset, another age band; stored as `youth-unemployment` |
+| Women in the labour force (15 and over), yearly from 2000 | ILOSTAT, ILO modelled estimates (`EAP_2WAP_SEX_AGE_RT_A`); stored as `women-in-labour-force` |
 | Unemployment, quarterly from 2015 | ILOSTAT, national figures, not seasonally adjusted (`UNE_DEAP_SEX_AGE_RT_Q`) |
 | Median age, yearly from 2000 | UN World Population Prospects 2024, via [Our World in Data](https://ourworldindata.org/grapher/median-age); the estimates only, which end in 2023, never the projections |
+| Infant mortality, yearly from 2000 | UN Inter-agency Group for Child Mortality Estimation, via the World Bank (`SP.DYN.IMRT.IN`) |
+| Health spending, yearly from 2000 | WHO Global Health Expenditure Database, via the World Bank (`SH.XPD.CHEX.GD.ZS`) |
+| Women in parliament, yearly from 2000 | Inter-Parliamentary Union, via the World Bank (`SG.GEN.PARL.ZS`) |
+| Population aged 65 and over, yearly from 2000 | UN World Population Prospects, via the World Bank (`SP.POP.65UP.TO.ZS`) |
+| CO2 emissions per person, yearly from 2000 | EDGAR, European Commission Joint Research Centre, via the World Bank (`EN.GHG.CO2.PC.CE.AR5`), without land use |
+| Internet users, yearly from 2000 | International Telecommunication Union (ITU), via the World Bank (`IT.NET.USER.ZS`) |
+| Population growth, yearly from 2000 | UN World Population Prospects, via the World Bank (`SP.POP.GROW`) |
+| Oil, natural gas and coal production, yearly from 2000 | [U.S. Energy Information Administration](https://www.eia.gov/international/data/world), international data, public domain (`INTL.57-1-TBPD.A`, `INTL.26-1-BCM.A`, `INTL.7-1-MT.A`); stored as `oil-production`, `gas-production` and `coal-production` |
+| Electricity generation per person, yearly from 2000 | Net generation from the same EIA file (`INTL.2-12-BKWH.A`), divided by the World Bank population (`SP.POP.TOTL`); stored as `electricity-per-person` |
 | Everything else, yearly from 2000 | [World Bank, World Development Indicators](https://data.worldbank.org/) |
 
 **Periods.** A year is `2025` and a quarter is `2026-Q1`, in the files and in the code, so they sort as text. `src/indicators/periods.ts` reads, labels and shifts them.
 
-**Real values and estimates.** ILOSTAT marks which yearly values come from a national survey and which the ILO model filled in. The file keeps that in `estimates`: one character per period and country, `1` for an estimate and `0` for a real or missing value. A series without `estimates` is all measured, and the world aggregate has no flag. A change is an estimate when either of its two years is one. The ILO says estimates should not be used for rankings, so they are hatched on the map, labelled in the sheet, and never ranked or counted in a rank.
+**Real values and estimates.** ILOSTAT marks which yearly values come from a national survey and which the ILO model filled in. The file keeps that in `estimates`: one character per period and country, `1` for an estimate and `0` for a real or missing value. A series without `estimates` is all measured, and the world aggregate has no flag. A change is an estimate when either of its two years is one. The ILO says estimates should not be used for rankings, so they are hatched on the map, labelled in the sheet, and never ranked or counted in a rank. In the labour force dataset ILOSTAT sets the mark only on the `AGE_AGGREGATE_…` age bands: `AGE_YTHADULT_YGE15` has the same values with no marks, which would turn every country into an estimate.
 
 **Quarterly figures.** A few countries have several sources: the one with the newest quarter wins and the others fill the quarters it lacks. `surveys` keeps, for those countries only, a letter per quarter for the source behind it. A quarter that has not ended yet is left out. On the quarterly maps each country shows its own latest quarter, if it falls in the four quarters that end at the newest quarter at least five countries have. Changes compare with the same quarter a year earlier, never with the previous quarter, because the figures swing with the season, and only between two quarters of the same source: the newest quarter that has one is used, and a country without any has no data.
 
 **Sparse series.** Poverty, the Gini index and the homicide rate do not come out every year in every country, so one year would leave most of the map empty. Their timing is `sparse`: each country shows its own latest year from a span of years. The span is 6 years for poverty and the Gini index and 4 for the homicide rate, set in the catalogue so that 110 to 140 countries show. On the latest view it is counted back from the newest year at least 25 countries have, and newer figures count too. For a past year it ends at that year. A change compares the country's figure with its own figure closest to the start of the window; `src/indicators/measurements.ts` has the tolerance, and an equal distance goes to the earlier year. The World Bank publishes no world figure for the Gini index, so it has no world marker or line.
+
+**EIA figures.** `scripts/eia.mjs` downloads one zip file with every international series and `scripts/zip.mjs` unpacks it. The EIA server refuses the requests of Node, so the script runs `curl`; without it the script stops and says so. The file marks missing figures in several ways (`--`, `NA`, `ie` and others): only a number counts, and everything else is no data. Amounts are rounded to six decimals, which turns the rounding noise of a few sums into zero. EIA files Kosovo under `XKS`, which the script turns into the `XKX` of the map. The credit shows the month of the file inside the zip. Oil starts in 2004 on the timeline, because before that too few countries have a figure or a zero. Electricity per person has no figure for Taiwan and a few territories, because the World Bank publishes no population for them. The EIA logo may not be used.
+
+**CO2 figures left out.** The World Bank series gives American Samoa, Guam, Micronesia, the Marshall Islands, Nauru, the Northern Mariana Islands, Tuvalu and the U.S. Virgin Islands less than 0.003 tonnes per person in every year, and the Faroe Islands 0.04. The real figures are far higher, so `CO2_FIGURES_TOO_LOW_TO_BE_REAL` in `scripts/build-indicator-data.mjs` leaves these nine out and the map shows no data. `snapshot.test.ts` fails when any other country is below 0.02 tonnes in any year: check the figure, then add the country to the list if it is not real.
 
 **Breaks.** ILOSTAT flags the period where a series changes its method. The file keeps that in `breaks`, for the countries that have one, and the country sheet says so when a change spans it.
 
@@ -53,10 +75,10 @@ To refresh the data, run `npm run build:data`, then `npm test`. When a new year 
 To add an indicator:
 
 1. Add an entry to `INDICATORS` in `src/indicators/catalogue.ts`: its series code, timing, unit and level thresholds, and the unit, good direction and thresholds of its change for each window. Add its id to `IndicatorId`, and its name and words to each table in `src/i18n/messages/`; the type check lists what is missing.
-2. If the series is new, run `npm run build:data`. A code the script does not know is downloaded from the World Bank; ILOSTAT series are built in `scripts/ilostat.mjs` and the median age in `scripts/our-world-in-data.mjs`. A series without a world figure goes in `CODES_WITHOUT_WORLD`, in the build script and in `snapshot.test.ts`.
-3. A unit that is not a percentage, money or years needs a `ValueStyle`, with its decimals in `format.ts` and its words in each language file.
+2. If the series is new, run `npm run build:data`. A code the script does not know is downloaded from the World Bank; ILOSTAT series are built in `scripts/ilostat.mjs`, where `ANNUAL_SLICES` has the dataset, sex and age band of each yearly one, the median age in `scripts/our-world-in-data.mjs`, and the EIA series in `scripts/eia.mjs`. A World Bank series that comes from another organisation gets a `SeriesSource` in `ORIGINAL_SOURCES`, in the build script, and its credit in each language file. A series without a world figure goes in `CODES_WITHOUT_WORLD`, in the build script and in `snapshot.test.ts`.
+3. A unit that is not a percentage, money or years needs a `ValueStyle`, with its decimals in `format.ts` and its words in each language file. A total needs an `OutputStyle` instead: list it in `lens.ts`, give its base unit in `format.ts`, and its scales and words in each language file.
 
-A sequential scale needs 5 thresholds, a diverging one (every change, and the growth levels) 4 or 6; other counts need a palette in `src/indicators/colors.ts`. The search, legend, map and country sheet pick the new entry up on their own. "Other indicators" in the sheet lists the levels of the yearly and sparse indicators at the timeline's year, each with the year of its figure (`src/indicators/figures.ts`); the quarterly one stays out.
+A sequential scale needs 5 thresholds, a diverging one (every change, and the growth levels) 4 or 6; other counts need a palette in `src/indicators/colors.ts`. The search, legend, map and country sheet pick the new entry up on their own. "Other indicators" in the sheet and the table of the comparison keep fixed lists, `LISTED_LEVELS` in `countryView.ts` and `COMPARED_LEVELS` in `comparison.ts`, so a new indicator does not make them longer. They show levels at the timeline's year, each with the year of its figure (`src/indicators/figures.ts`).
 
 Keep the ids stable: they are part of the links people share.
 

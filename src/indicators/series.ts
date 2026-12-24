@@ -23,6 +23,10 @@ export function getHistory(series: Series, code: string): PeriodValue[] {
   return series.periods.map((_, index) => readAt(series, code, index));
 }
 
+export function hasProduced(history: readonly PeriodValue[]): boolean {
+  return history.some(({ value }) => value !== null && value > 0);
+}
+
 export function getLatest(
   series: Series,
   code: string,

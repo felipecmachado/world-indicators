@@ -1,11 +1,14 @@
 import type { Messages } from '../i18n/messages';
 import type { RankEnd } from '../i18n/phrases';
 import { getChangeEnds, type DatedText } from './countryView';
-import { formatShownValue } from './format';
-import { isEstimate, type IndicatorView } from './indicatorView';
+import { formatMeasurement, formatShare } from './format';
+import type { IndicatorView } from './indicatorView';
 import { isQuarterly, isSparse } from './lens';
+import { hasStarted, isEstimate, producesNone, type Measurement } from './measurements';
 import type { Period } from './periods';
 import type { Indicator } from './types';
+
+export type LedgerGroup = 'ranked' | 'estimate' | 'started' | 'none';
 
 export interface LedgerEntry {
   iso3: string;
@@ -16,8 +19,11 @@ export interface LedgerEntry {
   period: Period;
   from: DatedText | null;
   to: DatedText | null;
-  isEstimate: boolean;
+  worldShare: string | null;
+  group: LedgerGroup;
 }
+
+export const LEDGER_GROUPS: readonly LedgerGroup[] = ['ranked', 'estimate', 'started', 'none'];
 
 export function getFirstRank({ lens }: IndicatorView): RankEnd {
   return lens.indicator.change.goodDirection === 'down' ? 'lowest' : 'highest';
@@ -44,8 +50,20 @@ function placeEntries(entries: LedgerEntry[]): LedgerEntry[] {
   let position = 0;
   return entries.map((entry, index) => {
     if (index === 0 || entry.value !== entries[index - 1].value) position = index + 1;
-    return { ...entry, position, rank: entry.isEstimate ? null : position };
+    return { ...entry, position, rank: entry.group === 'ranked' ? position : null };
   });
+}
+
+function getGroup(measurement: Measurement): LedgerGroup {
+  if (isEstimate(measurement)) return 'estimate';
+  if (hasStarted(measurement)) return 'started';
+  return producesNone(measurement) ? 'none' : 'ranked';
+}
+
+function getWorldShare(messages: Messages, { output }: Measurement): string | null {
+  return output?.state === 'producing' && output.worldShare !== null
+    ? formatShare(messages, output.worldShare)
+    : null;
 }
 
 export function buildLedger(messages: Messages, view: IndicatorView): LedgerEntry[] {
@@ -58,16 +76,16 @@ export function buildLedger(messages: Messages, view: IndicatorView): LedgerEntr
         position: 0,
         rank: null,
         value: measurement.value,
-        text: formatShownValue(messages, view.lens, measurement.value),
+        text: formatMeasurement(messages, view.lens, measurement),
         period: measurement.period,
         from: ends?.from ?? null,
         to: ends?.to ?? null,
-        isEstimate: isEstimate(measurement),
+        worldShare: getWorldShare(messages, measurement),
+        group: getGroup(measurement),
       };
     })
     .sort((a, b) => sign * (a.value - b.value));
-  return [
-    ...placeEntries(entries.filter((entry) => !entry.isEstimate)),
-    ...placeEntries(entries.filter((entry) => entry.isEstimate)),
-  ];
+  return LEDGER_GROUPS.flatMap((group) =>
+    placeEntries(entries.filter((entry) => entry.group === group)),
+  );
 }

@@ -5,13 +5,13 @@ import {
   getShownYear,
   type DatedText,
 } from './countryView';
-import { formatShownValue, getPeriodLabel } from './format';
+import { formatMeasurement, getPeriodLabel } from './format';
 import type { FigureSource } from './figures';
-import { isEstimate, type IndicatorView } from './indicatorView';
+import type { IndicatorView } from './indicatorView';
 import { INDICATORS } from './catalogue';
-import { createChangeLens, createLevelLens, isQuarterly } from './lens';
-import { planMeasure, type Measurement } from './measurements';
-import type { ChangeWindow, IndicatorId, IndicatorLens } from './types';
+import { createChangeLens, createLevelLens, isOutput, isQuarterly } from './lens';
+import { isEstimate, planMeasure, type Measurement } from './measurements';
+import type { ChangeWindow, Indicator, IndicatorId, IndicatorLens } from './types';
 
 export interface ComparisonCell {
   iso3: string;
@@ -67,6 +67,11 @@ function labelLevel(name: string): LabelRow {
   return (period) => (period === null ? name : `${name}, ${period}`);
 }
 
+function nameLevel({ indicators, changeUnits }: Messages, indicator: Indicator): string {
+  const { name } = indicators[indicator.id];
+  return isOutput(indicator) ? `${name}, ${changeUnits[indicator.valueStyle]}` : name;
+}
+
 function labelChange(messages: Messages, { indicator, valueStyle }: IndicatorLens, years: ChangeWindow): LabelRow {
   const unit = messages.getChangeUnit(valueStyle, null);
   if (isQuarterly(indicator)) return () => messages.changeOnYearEarlier(unit);
@@ -88,7 +93,7 @@ function createMeasureCell(messages: Messages, lens: IndicatorLens, request: Com
     if (!measurement) return toCell(messages, iso3, null);
     return {
       iso3,
-      text: formatShownValue(messages, lens, measurement.value),
+      text: formatMeasurement(messages, lens, measurement),
       period: describePeriods(messages, measurement),
       isEstimate: isEstimate(measurement),
     };
@@ -99,14 +104,13 @@ export function buildComparison(messages: Messages, request: ComparisonRequest):
   const { view, codes, changeWindow, source } = request;
   const { indicator } = view.lens;
   const until = getShownYear(view);
-  const nameOf = (id: IndicatorId) => messages.indicators[id].name;
   const level = createLevelLens(indicator);
   const change = changeWindow === null ? null : createChangeLens(indicator, changeWindow);
   const others = INDICATORS.filter(
     ({ id, seriesCode }) => COMPARED_LEVELS.includes(id) && seriesCode !== indicator.seriesCode,
   );
   return [
-    buildRow('level', codes, labelLevel(nameOf(indicator.id)), createMeasureCell(messages, level, request)),
+    buildRow('level', codes, labelLevel(nameLevel(messages, indicator)), createMeasureCell(messages, level, request)),
     ...(change && changeWindow !== null
       ? [
           buildRow(
@@ -118,7 +122,7 @@ export function buildComparison(messages: Messages, request: ComparisonRequest):
         ]
       : []),
     ...others.map((other) =>
-      buildRow(other.id, codes, labelLevel(nameOf(other.id)), (iso3) =>
+      buildRow(other.id, codes, labelLevel(nameLevel(messages, other)), (iso3) =>
         toCell(messages, iso3, getLevelText(messages, other, iso3, source, until)),
       ),
     ),

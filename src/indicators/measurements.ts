@@ -1,4 +1,5 @@
 import { getYearEarlier, shiftQuarters, shiftYears, type Period, type PeriodSpan } from './periods';
+import { isOutput } from './lens';
 import {
   findLatestCovered,
   findReferenceYear,
@@ -6,6 +7,7 @@ import {
   getValueIn,
   isSameSurvey,
   subtract,
+  WORLD_CODE,
 } from './series';
 import type {
   ChangeWindow,
@@ -17,13 +19,23 @@ import type {
   ValueStyle,
 } from './types';
 
+export type OutputState = 'producing' | 'none' | 'started' | 'stopped';
+
+export interface OutputFigure {
+  state: OutputState;
+  worldShare: number | null;
+}
+
 export interface Measurement {
   value: number;
   period: Period;
   basePeriod: Period | null;
   estimatedPeriods: Period[];
   breakPeriods: Period[];
+  output: OutputFigure | null;
 }
+
+type Figure = Pick<Measurement, 'value' | 'output'>;
 
 export interface MeasurePlan {
   span: PeriodSpan;
@@ -37,21 +49,67 @@ const MIN_COUNTRIES_IN_NEWEST_QUARTER = 5;
 const MIN_COUNTRIES_IN_NEWEST_YEAR = 25;
 const BASE_TOLERANCE_YEARS: Readonly<Record<ChangeWindow, number>> = { 1: 0, 3: 1, 5: 1, 10: 2 };
 
+export function isEstimate({ estimatedPeriods }: Measurement): boolean {
+  return estimatedPeriods.length > 0;
+}
+
+export function producesNone({ output }: Measurement): boolean {
+  return output?.state === 'none';
+}
+
+export function hasStarted({ output }: Measurement): boolean {
+  return output?.state === 'started';
+}
+
+export function isRanked(measurement: Measurement): boolean {
+  return !isEstimate(measurement) && !producesNone(measurement) && !hasStarted(measurement);
+}
+
+export function getScaleValue({ value, output }: Measurement): number {
+  return output?.worldShare ?? value;
+}
+
+function compareOutput(latest: number, base: number): Figure {
+  if (base === 0) {
+    return latest === 0
+      ? { value: 0, output: { state: 'none', worldShare: null } }
+      : { value: Infinity, output: { state: 'started', worldShare: null } };
+  }
+  const state = latest === 0 ? 'stopped' : 'producing';
+  return { value: ((latest - base) / base) * 100, output: { state, worldShare: null } };
+}
+
+function measureOutput(series: Series, latest: PeriodValue, base: PeriodValue | null): Figure | null {
+  if (latest.value === null) return null;
+  if (base) return base.value === null ? null : compareOutput(latest.value, base.value);
+  const world = getValueIn(series, WORLD_CODE, latest.period).value;
+  if (!world) return null;
+  const state = latest.value === 0 ? 'none' : 'producing';
+  return { value: latest.value, output: { state, worldShare: (latest.value / world) * 100 } };
+}
+
 function compare(latest: PeriodValue, base: PeriodValue, style: ValueStyle): SeriesValue {
   const difference = subtract(latest.value, base.value);
   if (style !== 'percent-change' || difference === null) return difference;
   return base.value ? (difference / base.value) * 100 : null;
 }
 
-function createMeasureIn(series: Series, { valueStyle }: IndicatorLens): MeasureIn {
+function measureRate(latest: PeriodValue, base: PeriodValue | null, style: ValueStyle): Figure | null {
+  const value = base ? compare(latest, base, style) : latest.value;
+  return value === null ? null : { value, output: null };
+}
+
+function createMeasureIn(series: Series, { indicator, valueStyle }: IndicatorLens): MeasureIn {
   return (code, period, basePeriod) => {
     const latest = getValueIn(series, code, period);
     const base = basePeriod === null ? null : getValueIn(series, code, basePeriod);
-    const value = base ? compare(latest, base, valueStyle) : latest.value;
-    if (value === null) return null;
+    const figure = isOutput(indicator)
+      ? measureOutput(series, latest, base)
+      : measureRate(latest, base, valueStyle);
+    if (figure === null) return null;
     const estimated = [base, latest].filter((entry) => entry?.isEstimate);
     return {
-      value,
+      ...figure,
       period,
       basePeriod,
       estimatedPeriods: estimated.flatMap((entry) => (entry ? [entry.period] : [])),

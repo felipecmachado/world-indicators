@@ -1,24 +1,27 @@
 # World Indicators
 
-A world map, drawn like a 19th-century engraved atlas, that paints every country by an economic or social indicator. Pick an indicator and the map answers at a glance: where unemployment is falling and where it is rising, which countries are richer, where prices climb fastest, where people live longest.
+A world map, drawn like a 19th-century engraved atlas, that paints every country by an economic, social, environmental or energy indicator. Pick an indicator and the map answers at a glance: where unemployment is falling and where it is rising, which countries are richer, where prices climb fastest, where people live longest.
 
 ![The world painted by the change in unemployment since 2022: green where it fell, red where it rose](docs/screenshots/map.jpg)
 
 ## What you can do
 
-**Paint the map by an indicator.** Press the button at the top (or `/`) and type a few letters. Twelve indicators are available today:
+**Paint the map by an indicator.** Press the button at the top (or `/`) and type a few letters. Twenty-five indicators are available today:
 
 | Theme | Indicators |
 | --- | --- |
-| Labour | Unemployment · Unemployment, quarterly |
+| Labour | Unemployment · Unemployment, quarterly · Youth unemployment · Women in the labour force |
 | Economy | GDP per capita · GDP per capita growth · GDP growth · Inflation |
-| Health | Life expectancy |
-| Society | Poverty · Inequality (Gini index) · Homicide rate |
-| Population | Fertility · Median age |
+| Health | Life expectancy · Infant mortality · Health spending |
+| Society | Poverty · Inequality (Gini index) · Homicide rate · Women in parliament |
+| Population | Population growth · Fertility · Median age · Population aged 65 and over |
+| Environment | CO2 emissions per person |
+| Energy | Oil production · Natural gas production · Coal production · Electricity generation per person |
+| Technology | Internet users |
 
 ![Search list of indicators](docs/screenshots/search.jpg)
 
-**Choose level or change.** *Level* paints the figure itself. *Change* paints how far it moved over 1, 3, 5 or 10 years, for every indicator. The app opens on the change in unemployment over three years, and your choice stays when you move to another indicator. The quarterly figures always compare with the same quarter a year earlier.
+**Choose level or change.** *Level* paints the figure itself. *Change* paints how far it moved over 1, 3, 5 or 10 years, for every indicator. The app opens on the change in unemployment over three years, and your choice stays when you move to another indicator. The quarterly figures always compare with the same quarter a year earlier, women in parliament has no one-year change, because most parliaments hold no election in a given year, and neither has population growth, because it hardly moves from one year to the next.
 
 **Turn on the tools you need.** The *Tools* button below the title opens a short menu with three switches: the timeline, the ledger and the comparison. The ledger and the comparison share the bottom of the window, so turning one on turns the other off.
 
@@ -28,13 +31,15 @@ A world map, drawn like a 19th-century engraved atlas, that paints every country
 
 ![Life expectancy in 2008, with the timeline at the bottom](docs/screenshots/timeline.jpg)
 
-**Read the legend.** On a change, green means the indicator is improving, red means it is getting worse, and ochre and blue mean it is rising or falling with no better or worse side. On a level, the colour runs from light to dark. Expand the legend to see how many countries fall in each band, where the world average sits, and where the figures come from. The arrow in its corner collapses it to a small *Legend* button, and the app remembers that too.
+**Read the legend.** On a change, green means the indicator is improving, red means it is getting worse, and ochre and blue mean it is rising or falling with no better or worse side. On a level, the colour runs from light to dark; growth rates keep two sides, shrinking and growing. Expand the legend to see how many countries fall in each band, where the world average sits, and where the figures come from. The arrow in its corner collapses it to a small *Legend* button, and the app remembers that too.
+
+Oil, gas and coal are painted by each country's share of world output. A country that produces none has its own pale colour, *None*, so it is never confused with a country without data. The country sheet, the ledger and the comparison show the real amounts, in barrels a day, cubic metres or tonnes.
 
 Poverty, inequality and homicide figures do not come out every year in every country. On those maps each country shows its latest figure from the few years up to the one you picked: the legend states the span, and the country sheet states the year.
 
 ![Legend expanded, with the number of countries in each band](docs/screenshots/legend.jpg)
 
-**Open a country.** Click any country for its figure in one sentence, its rank among the countries that can be compared, its history since 2000 against the world, its neighbours, and its other indicators. Unemployment also has a quarterly chart for the countries that publish one. The other indicators follow the year on the timeline, each with the year of its figure.
+**Open a country.** Click any country for its figure in one sentence, its rank among the countries that can be compared, its history since 2000 against the world, its neighbours, and a short list of its main other indicators. Unemployment also has a quarterly chart for the countries that publish one. The other indicators follow the year on the timeline, each with the year of its figure.
 
 ![Brazil selected: headline figure, history, neighbours and other indicators](docs/screenshots/country.jpg)
 
@@ -58,9 +63,18 @@ Poverty, inequality and homicide figures do not come out every year in every cou
 
 | Data | Source |
 | --- | --- |
-| Unemployment, yearly from 2000 | [ILOSTAT](https://ilostat.ilo.org/), International Labour Organization, modelled estimates |
+| Unemployment, youth unemployment, women in the labour force, yearly from 2000 | [ILOSTAT](https://ilostat.ilo.org/), International Labour Organization, modelled estimates |
 | Unemployment, quarterly from 2015 | ILOSTAT, national figures, not seasonally adjusted |
 | GDP per capita, GDP growth, inflation, life expectancy, poverty, inequality, homicide rate, fertility, population | [World Bank, World Development Indicators](https://data.worldbank.org/), CC BY 4.0 |
+| Infant mortality | UN Inter-agency Group for Child Mortality Estimation, via the [World Bank](https://data.worldbank.org/indicator/SP.DYN.IMRT.IN), CC BY 4.0 |
+| Health spending | World Health Organization, Global Health Expenditure Database, via the [World Bank](https://data.worldbank.org/indicator/SH.XPD.CHEX.GD.ZS), CC BY 4.0 |
+| Women in parliament | Inter-Parliamentary Union, via the [World Bank](https://data.worldbank.org/indicator/SG.GEN.PARL.ZS), CC BY 4.0 |
+| Population growth | UN World Population Prospects, via the [World Bank](https://data.worldbank.org/indicator/SP.POP.GROW), CC BY 4.0 |
+| Population aged 65 and over | UN World Population Prospects, via the [World Bank](https://data.worldbank.org/indicator/SP.POP.65UP.TO.ZS), CC BY 4.0 |
+| CO2 emissions per person | EDGAR, European Commission Joint Research Centre, via the [World Bank](https://data.worldbank.org/indicator/EN.GHG.CO2.PC.CE.AR5), CC BY 4.0; land use is not included, and nine small islands and territories are shown without data because their published figures are far too low |
+| Oil, natural gas and coal production | U.S. Energy Information Administration, [international data](https://www.eia.gov/international/data/world), December 2026, public domain |
+| Electricity generation per person | U.S. Energy Information Administration, international data, December 2026, divided by the World Bank population |
+| Internet users | International Telecommunication Union (ITU), via the [World Bank](https://data.worldbank.org/indicator/IT.NET.USER.ZS), CC BY 4.0 |
 | Median age | UN World Population Prospects 2024, via [Our World in Data](https://ourworldindata.org/grapher/median-age), estimates up to 2023 |
 | Country shapes and names | [Natural Earth](https://www.naturalearthdata.com/), public domain |
 

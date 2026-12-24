@@ -17,6 +17,7 @@ export interface LedgerRowViewProps {
   isTabStop: boolean;
   hasHistory: boolean;
   hasFigures: boolean;
+  hasWorldShare: boolean;
 }
 
 interface EndCellProps {
@@ -52,7 +53,7 @@ function HistoryLine({ sparkline, year }: HistoryLineProps) {
 
 export const LedgerRowView = memo(function LedgerRowView(props: LedgerRowViewProps) {
   const { row, fill, scale, sparkline, isOwnPeriod, isSelected, isTabStop } = props;
-  const { hasHistory, hasFigures } = props;
+  const { hasHistory, hasFigures, hasWorldShare } = props;
   const messages = useMessages();
   const { leftPercent, widthPercent } = scale.place(row.value);
   const isLevel = row.from === null || row.to === null;
@@ -74,26 +75,29 @@ export const LedgerRowView = memo(function LedgerRowView(props: LedgerRowViewPro
       <td className="ledger-measure">
         <div className="ledger-bar">
           <div className="bar">
-            <span
-              className="bar-fill"
-              style={{
-                left: `${leftPercent}%`,
-                width: `${widthPercent}%`,
-                background: toCssBackground(fill),
-              }}
-            />
+            {row.group !== 'none' && (
+              <span
+                className="bar-fill"
+                style={{
+                  left: `${leftPercent}%`,
+                  width: `${widthPercent}%`,
+                  background: toCssBackground(fill),
+                }}
+              />
+            )}
             <span className="bar-zero" style={{ left: `${scale.zeroPercent}%` }} />
           </div>
           <span>{row.text}</span>
         </div>
       </td>
+      {hasWorldShare && <td className="ledger-share">{row.worldShare}</td>}
       {hasHistory && (
         <td className="ledger-history">
           {sparkline && <HistoryLine sparkline={sparkline} year={getYear(row.period)} />}
         </td>
       )}
       {hasFigures && (
-        <td className="ledger-figures">{row.isEstimate ? messages.estimate : messages.survey}</td>
+        <td className="ledger-figures">{row.group === 'estimate' ? messages.estimate : messages.survey}</td>
       )}
     </tr>
   );

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useMessages, type Messages } from '../../i18n';
 import {
-  formatLevel,
+  formatFigure,
   getYear,
   type CountryHistories,
   type CountryHistory,
@@ -64,7 +64,7 @@ function describeTitle(title: string, { periods }: Chart): string {
 }
 
 function createFormat(messages: Messages, indicator: Indicator): FormatSeriesValue {
-  return (value) => formatLevel(messages, indicator, value);
+  return (value) => formatFigure(messages, indicator, value);
 }
 
 function FrequencySwitch({ frequency, onChange }: FrequencySwitchProps) {

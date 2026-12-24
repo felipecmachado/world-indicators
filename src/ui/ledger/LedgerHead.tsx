@@ -3,6 +3,7 @@ import {
   getFirstRank,
   getYear,
   hasOwnPeriods,
+  isOutput,
   isQuarterly,
   type IndicatorView,
   type Series,
@@ -15,6 +16,7 @@ export interface LedgerHeadProps {
   annualSeries: Series | null;
   sort: LedgerSort;
   hasFigures: boolean;
+  hasWorldShare: boolean;
   onSort: (sort: LedgerSort) => void;
 }
 
@@ -50,12 +52,14 @@ function SortHeader({ column, label, description, sort, onSort }: SortHeaderProp
 }
 
 function getMeasureLabel(messages: Messages, { lens }: IndicatorView): string {
-  return lens.windowYears === null
-    ? messages.modes.level
-    : messages.changeIn(messages.getChangeUnit(lens.valueStyle, null));
+  if (lens.windowYears !== null) {
+    return messages.changeIn(messages.getChangeUnit(lens.valueStyle, null));
+  }
+  return isOutput(lens.indicator) ? messages.changeUnits[lens.valueStyle] : messages.modes.level;
 }
 
-export function LedgerHead({ view, annualSeries, sort, hasFigures, onSort }: LedgerHeadProps) {
+export function LedgerHead(props: LedgerHeadProps) {
+  const { view, annualSeries, sort, hasFigures, hasWorldShare, onSort } = props;
   const messages = useMessages();
   const { lens, span } = view;
   const isOwnPeriod = hasOwnPeriods(lens.indicator);
@@ -91,6 +95,11 @@ export function LedgerHead({ view, annualSeries, sort, hasFigures, onSort }: Led
           </>
         )}
         <SortHeader column="measure" label={getMeasureLabel(messages, view)} {...shared} />
+        {hasWorldShare && (
+          <th scope="col" className="ledger-share">
+            {messages.worldShare}
+          </th>
+        )}
         {annualSeries && (
           <th scope="col" className="ledger-history">
             {messages.sinceYear(`${getYear(annualSeries.periods[0])}`)}

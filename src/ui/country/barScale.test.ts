@@ -16,6 +16,11 @@ it('starts levels at the left edge', () => {
   expect(place(5).widthPercent).toBeCloseTo(49);
 });
 
+it('draws a rise without a base as long as the largest one', () => {
+  const { place } = createBarScale([-20, 40, Infinity]);
+  expect(place(Infinity)).toEqual(place(40));
+});
+
 it('copes with only zeros', () => {
   expect(createBarScale([0]).place(0).widthPercent).toBe(0);
 });

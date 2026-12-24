@@ -2,6 +2,7 @@ import type { CountryFill } from '../theme/fill';
 import type { DivergingScale, IndicatorScale } from './types';
 
 export const NO_DATA_FILL: CountryFill = { color: '#ece8dc', pattern: 'no-data' };
+export const NO_OUTPUT_FILL: CountryFill = { color: '#f8f4ea', pattern: 'solid' };
 
 interface SideColors {
   strong: string;
