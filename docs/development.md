@@ -1,6 +1,6 @@
 # Development notes
 
-How the app is put together, for anyone changing it. The [README](../README.md) describes the app itself.
+How the app is put together, for anyone changing it. The [README](../README.md) introduces the app, [Features](features.md) describes each part of it, and [Indicators and sources](indicators.md) lists the indicators and where their figures come from.
 
 ## Commands
 
@@ -81,6 +81,7 @@ To add an indicator:
 1. Add an entry to `INDICATORS` in `src/indicators/catalogue.ts`: its series code, timing, unit and level thresholds, and the unit, good direction and thresholds of its change for each window. Add its id to `IndicatorId`, and its name and words to each table in `src/i18n/messages/`; the type check lists what is missing.
 2. If the series is new, run `npm run build:data`. A code the script does not know is downloaded from the World Bank; ILOSTAT series are built in `scripts/ilostat.mjs`, where `ANNUAL_SLICES` has the dataset, sex and age band of each yearly one, the median age and the FAO series in `scripts/our-world-in-data.mjs`, and the EIA series in `scripts/eia.mjs`. A World Bank series that comes from another organisation gets a `SeriesSource` in `ORIGINAL_SOURCES`, in the build script, and its credit in each language file. A series without a world figure goes in `CODES_WITHOUT_WORLD`, in the build script and in `snapshot.test.ts`.
 3. A unit that is not a percentage, money or years needs a `ValueStyle`, with its decimals in `format.ts` and its words in each language file. A total needs its id in `OutputId` and, for a new unit, an `OutputStyle` instead: list both in `lens.ts`, give its base unit in `format.ts`, and its scales and words in each language file.
+4. Add the indicator to its theme in [`indicators.md`](indicators.md), and its source and licence to the table there. Check the terms of a new source first: the snapshots are republished with the app.
 
 A sequential scale needs 5 thresholds, a diverging one (every change, and the growth levels) 4 or 6; other counts need a palette in `src/indicators/colors.ts`. The search, legend, map and country sheet pick the new entry up on their own. "Other indicators" in the sheet and the table of the comparison keep fixed lists, `LISTED_LEVELS` in `countryView.ts` and `COMPARED_LEVELS` in `comparison.ts`, so a new indicator does not make them longer. They show levels at the timeline's year, each with the year of its figure (`src/indicators/figures.ts`).
 
