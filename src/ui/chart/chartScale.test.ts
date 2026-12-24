@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { getMessages } from '../../i18n/messages';
 import type { PeriodValue, SeriesValue } from '../../indicators';
 import {
   buildChart,
@@ -16,6 +17,8 @@ import {
   type AxisLabel,
 } from './chartScale';
 import { describeAnnualPoint, describeLine, describeQuarter } from './describeHistory';
+
+const EN = getMessages('en');
 
 function makeHistory(values: SeriesValue[], firstYear = 2000): PeriodValue[] {
   return values.map((value, index) => ({
@@ -136,29 +139,29 @@ describe('readouts', () => {
 
   it('compares a quarter with the same quarter a year earlier', () => {
     const quarter = at('2026-Q3', 5.6);
-    expect(readQuarter('Brazil', quarter, at('2025-Q3', 6.4), format)).toBe(
+    expect(readQuarter(EN, 'Brazil', quarter, at('2025-Q3', 6.4), format)).toBe(
       'Brazil 5.6% in 2026-Q3, 6.4% a year earlier',
     );
-    expect(readQuarter('Brazil', quarter, at('2025-Q3', null), format)).toBe(
+    expect(readQuarter(EN, 'Brazil', quarter, at('2025-Q3', null), format)).toBe(
       'Brazil 5.6% in 2026-Q3, no figure a year earlier',
     );
-    expect(readQuarter('Brazil', at('2026-Q3', null), at('2025-Q3', 6), format)).toBe(
+    expect(readQuarter(EN, 'Brazil', at('2026-Q3', null), at('2025-Q3', 6), format)).toBe(
       'Brazil: no data in 2026-Q3',
     );
   });
 
   it('marks an estimated year', () => {
-    expect(describeAnnualPoint('China', at('2025', 4.7, true), '2025', format)).toBe(
+    expect(describeAnnualPoint(EN, 'China', at('2025', 4.7, true), '2025', format)).toBe(
       'China 4.7%, ILO estimate',
     );
-    expect(describeAnnualPoint('Brazil', at('2024', 6), '2025', format)).toBe('Brazil 6% (2024)');
+    expect(describeAnnualPoint(EN, 'Brazil', at('2024', 6), '2025', format)).toBe('Brazil 6% (2024)');
   });
 });
 
 describe('describeLine', () => {
   const describe = (values: SeriesValue[]) => {
     const chart = buildChart({ country: makeHistory(values), world: makeHistory([1]) });
-    return describeLine('Brazil', chart?.country ?? [], (value) => `${value}%`);
+    return describeLine(EN, 'Brazil', chart?.country ?? [], (value) => `${value}%`);
   };
 
   it('tells the start, the peak and the end', () => {

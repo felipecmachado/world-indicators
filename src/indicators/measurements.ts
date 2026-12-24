@@ -1,6 +1,13 @@
 import { isQuarterly } from './measures';
-import { getPeriodLabel, getYearEarlier, shiftQuarters, shiftYears, type Period } from './periods';
-import { findLatestCovered, findReferenceYear, getHistory, getValueIn, subtract } from './series';
+import { getYearEarlier, shiftQuarters, shiftYears, type Period, type PeriodSpan } from './periods';
+import {
+  findLatestCovered,
+  findReferenceYear,
+  getBreaksAfter,
+  getValueIn,
+  isSameSurvey,
+  subtract,
+} from './series';
 import type { IndicatorMeasure, QuarterlyMeasure, Series } from './types';
 
 export interface Measurement {
@@ -8,11 +15,11 @@ export interface Measurement {
   period: Period;
   basePeriod: Period | null;
   estimatedPeriods: Period[];
+  breakPeriods: Period[];
 }
 
 export interface MeasurePlan {
-  latestPeriod: Period;
-  label: string;
+  span: PeriodSpan;
   measure: (code: string) => Measurement | null;
 }
 
@@ -35,7 +42,19 @@ function measureIn(
     period,
     basePeriod,
     estimatedPeriods: estimated.flatMap((entry) => (entry ? [entry.period] : [])),
+    breakPeriods: basePeriod === null ? [] : getBreaksAfter(series, code, basePeriod, period),
   };
+}
+
+function measureQuarter(
+  measure: QuarterlyMeasure,
+  series: Series,
+  code: string,
+  quarter: Period,
+): Measurement | null {
+  if (measure.type === 'latest-quarter') return measureIn(series, code, quarter, null);
+  const base = getYearEarlier(quarter);
+  return isSameSurvey(series, code, base, quarter) ? measureIn(series, code, quarter, base) : null;
 }
 
 function planQuarters(
@@ -45,17 +64,17 @@ function planQuarters(
 ): MeasurePlan | null {
   const newest = findLatestCovered(series, countryCodes, MIN_COUNTRIES_IN_NEWEST_QUARTER);
   if (newest === null) return null;
-  const oldest = shiftQuarters(newest, 1 - WINDOW_QUARTERS);
+  const quarters = Array.from({ length: WINDOW_QUARTERS }, (_, index) =>
+    shiftQuarters(newest, -index),
+  );
   return {
-    latestPeriod: newest,
-    label: `latest quarter, ${getPeriodLabel(oldest)} to ${getPeriodLabel(newest)}`,
+    span: { from: quarters[WINDOW_QUARTERS - 1], to: newest },
     measure: (code) => {
-      const latest = getHistory(series, code).findLast(
-        ({ period, value }) => value !== null && period >= oldest && period <= newest,
-      );
-      if (!latest) return null;
-      const base = measure.type === 'quarter-change' ? getYearEarlier(latest.period) : null;
-      return measureIn(series, code, latest.period, base);
+      for (const quarter of quarters) {
+        const measurement = measureQuarter(measure, series, code, quarter);
+        if (measurement) return measurement;
+      }
+      return null;
     },
   };
 }
@@ -70,8 +89,7 @@ export function planMeasure(
   if (year === null) return null;
   const base = measure.type === 'change' ? shiftYears(year, -measure.spanYears) : null;
   return {
-    latestPeriod: year,
-    label: base === null ? year : `${base} → ${year}`,
+    span: { from: base, to: year },
     measure: (code) => measureIn(series, code, year, base),
   };
 }

@@ -1,4 +1,5 @@
-import type { IndicatorView, WorldMarker } from '../../indicators';
+import { useMessages } from '../../i18n';
+import { formatIndicatorValue, type Indicator, type IndicatorView, type WorldMarker } from '../../indicators';
 import { describeBand } from './describeLegend';
 
 export interface LegendDistributionProps {
@@ -8,6 +9,7 @@ export interface LegendDistributionProps {
 }
 
 interface WorldLineProps {
+  indicator: Indicator;
   world: WorldMarker;
 }
 
@@ -15,20 +17,24 @@ const TALLEST_BAR = 56;
 const SHORTEST_BAR = 2;
 const LABEL_FLIP_POSITION = 0.34;
 
-function WorldLine({ world }: WorldLineProps) {
+function WorldLine({ indicator, world }: WorldLineProps) {
+  const messages = useMessages();
   return (
     <div
       className="legend-world"
       data-label-side={world.position < LABEL_FLIP_POSITION ? 'right' : 'left'}
       style={{ left: `${world.position * 100}%` }}
     >
-      <span>World {world.text}</span>
+      <span>
+        {messages.world} {formatIndicatorValue(messages, indicator, world.value)}
+      </span>
     </div>
   );
 }
 
 export function LegendDistribution({ view, pickedIndex, onPick }: LegendDistributionProps) {
-  const { bands, world } = view;
+  const messages = useMessages();
+  const { indicator, bands, world } = view;
   const largestCount = Math.max(...bands.map(({ countryCount }) => countryCount));
   const heightOf = (count: number) =>
     Math.max(SHORTEST_BAR, Math.round((count / largestCount) * TALLEST_BAR));
@@ -40,7 +46,7 @@ export function LegendDistribution({ view, pickedIndex, onPick }: LegendDistribu
           key={band.color}
           type="button"
           className="legend-bar"
-          aria-label={describeBand(band)}
+          aria-label={describeBand(messages, indicator, band)}
           aria-pressed={index === pickedIndex}
           onClick={() => onPick(index === pickedIndex ? null : index)}
         >
@@ -51,7 +57,7 @@ export function LegendDistribution({ view, pickedIndex, onPick }: LegendDistribu
           />
         </button>
       ))}
-      {world && <WorldLine world={world} />}
+      {world && <WorldLine indicator={indicator} world={world} />}
     </div>
   );
 }

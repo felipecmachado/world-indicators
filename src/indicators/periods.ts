@@ -1,12 +1,16 @@
 export type Period = string;
 
+export interface PeriodSpan {
+  from: Period | null;
+  to: Period;
+}
+
 export interface PeriodParts {
   year: number;
   quarter: number | null;
 }
 
 const PERIOD_PATTERN = /^(\d{4})(?:-?Q([1-4]))?$/;
-const WORD_JOINER = '\u2060';
 const QUARTERS_PER_YEAR = 4;
 const MONTHS_PER_QUARTER = 3;
 
@@ -19,10 +23,6 @@ export function readPeriod(text: string): PeriodParts | null {
 
 export function formatPeriod({ year, quarter }: PeriodParts): Period {
   return quarter === null ? `${year}` : `${year}-Q${quarter}`;
-}
-
-export function getPeriodLabel(period: Period): string {
-  return period.replace('-', `-${WORD_JOINER}`);
 }
 
 export function isPeriod(value: unknown): value is Period {

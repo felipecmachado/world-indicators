@@ -1,11 +1,25 @@
 import type { MultiPolygon, Polygon } from 'geojson';
 import type { GeometryCollection, Topology } from 'topojson-specification';
+import type { Language } from '../i18n/languages';
+
+export type Continent =
+  | 'Africa'
+  | 'Asia'
+  | 'Europe'
+  | 'North America'
+  | 'South America'
+  | 'Oceania'
+  | 'Seven seas (open ocean)';
+
+export type TranslatedNames = Partial<Record<Exclude<Language, 'en'>, string>>;
 
 export interface Country {
   iso3: string;
   name: string;
   nameLong: string;
-  continent: string;
+  names?: TranslatedNames;
+  shortNames?: TranslatedNames;
+  continent: Continent;
   mapColor: number;
   labelX: number;
   labelY: number;

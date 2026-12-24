@@ -35,6 +35,9 @@ describe('loadSeries', () => {
     ['malformed', async () => Response.json({ ...FILE, values: { AAA: ['1'] } })],
     ['malformed', async () => Response.json({ ...FILE, periods: ['2025-Q5'] })],
     ['malformed', async () => Response.json({ ...FILE, estimates: { AAA: '01' } })],
+    ['malformed', async () => Response.json({ ...FILE, breaks: { AAA: '2' } })],
+    ['malformed', async () => Response.json({ ...FILE, surveys: { AAA: 'AB' } })],
+    ['malformed', async () => Response.json({ ...FILE, source: 'elsewhere' })],
     ['malformed', async () => Response.json({ ...FILE, code: 'OTHER' })],
   ])('reports a %s error', async (reason, respond) => {
     stubFetch(respond);

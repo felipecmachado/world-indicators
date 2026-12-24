@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, type RefObject } from 'react';
 import { createCountryLookup } from './countryLookup';
 import { createMapCamera, type MapCamera } from './mapCamera';
+import type { CountryGlyph } from './labelGlyphs';
 import type { CountryShape, MapGeometry } from './mapGeometry';
 import { attachMapGestures } from './mapGestures';
 import type { GetFill } from './mapLayers';
@@ -14,6 +15,7 @@ export interface MapRendererRequest {
   visibleArea: RefObject<HTMLDivElement | null>;
   controls: RefObject<HTMLDivElement | null>;
   geometry: MapGeometry | null;
+  glyphs: CountryGlyph[];
   getFill: GetFill;
   hovered: CountryShape | null;
   selected: CountryShape | null;
@@ -30,7 +32,7 @@ export interface MapZoomControls {
 const BUTTON_ZOOM_FACTOR = 1.7;
 
 export function useMapRenderer(request: MapRendererRequest): MapZoomControls {
-  const { viewport, visibleArea, controls, geometry, getFill, hovered, selected } = request;
+  const { viewport, visibleArea, controls, geometry, glyphs, getFill, hovered, selected } = request;
   const latest = useRef(request);
   const cameraRef = useRef<MapCamera | null>(null);
   const rendererRef = useRef<MapRenderer | null>(null);
@@ -49,6 +51,7 @@ export function useMapRenderer(request: MapRendererRequest): MapZoomControls {
     const renderer = createMapRenderer({
       parent,
       geometry,
+      glyphs: latest.current.glyphs,
       getFill: latest.current.getFill,
       onResize: (screen) => camera.resize(screen),
     });
@@ -97,6 +100,7 @@ export function useMapRenderer(request: MapRendererRequest): MapZoomControls {
   }, [selected, viewport, visibleArea, controls]);
 
   useEffect(() => rendererRef.current?.highlight({ hovered, selected }), [hovered, selected]);
+  useEffect(() => rendererRef.current?.label(glyphs), [glyphs]);
   useEffect(() => rendererRef.current?.paint(getFill), [getFill]);
 
   return useMemo(

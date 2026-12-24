@@ -57,3 +57,13 @@
   color: var(--ink-soft);
   font-size: 14px;
 }
+
+@media (max-width: 444px) {
+  .cartouche {
+    flex: 1;
+    min-width: 0;
+    padding: 8px 14px;
+    font-size: 14px;
+    line-height: 1.25;
+  }
+}

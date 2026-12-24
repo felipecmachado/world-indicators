@@ -1,5 +1,6 @@
 import type { CountriesByCode, SelectedCountry } from '../../app/useAtlas';
-import { getContinentName, getDisplayName } from '../../data/displayName';
+import { getDisplayName } from '../../data/displayName';
+import { useMessages } from '../../i18n';
 import {
   describeCountry,
   getSeriesTitle,
@@ -27,8 +28,9 @@ interface CountryHeadlineProps {
 }
 
 function CountryHeadline({ view, country }: CountryHeadlineProps) {
+  const messages = useMessages();
   const { headline, iso3 } = country;
-  if (!headline) return <p className="sheet-no-data">No data for this indicator</p>;
+  if (!headline) return <p className="sheet-no-data">{messages.noIndicatorData}</p>;
   return (
     <div>
       <p className="sheet-headline">
@@ -36,27 +38,28 @@ function CountryHeadline({ view, country }: CountryHeadlineProps) {
         <span className="sheet-value">{headline.text}</span>
         <span className="sheet-caption">{headline.caption}</span>
       </p>
-      <p className="sheet-sentence">{describeCountry(view, country)}</p>
+      <p className="sheet-sentence">{describeCountry(messages, view, country)}</p>
     </div>
   );
 }
 
 export function CountrySheet({ view, selected, countries, onClose }: CountrySheetProps) {
+  const messages = useMessages();
   const { country, view: countryView } = selected;
-  const name = getDisplayName(country);
+  const name = getDisplayName(messages.language, country);
 
   return (
     <aside className="sheet" aria-label={name}>
       <div key={country.iso3} className="sheet-scroll">
         <header className="sheet-header">
           <div className="sheet-heading">
-            <p className="small-caps">{getContinentName(country)}</p>
+            <p className="small-caps">{messages.continents[country.continent]}</p>
             <h2>{name}</h2>
           </div>
           <button
             type="button"
             className="sheet-close"
-            aria-label={`Close the ${name} sheet`}
+            aria-label={messages.closeSheet(name)}
             onClick={onClose}
           >
             <CloseIcon />
@@ -65,7 +68,7 @@ export function CountrySheet({ view, selected, countries, onClose }: CountryShee
         <CountryHeadline view={view} country={countryView} />
         <HistoryChart
           key={view.indicator.id}
-          title={getSeriesTitle(view.indicator)}
+          title={getSeriesTitle(messages, view.indicator)}
           countryName={name}
           indicator={view.indicator}
           histories={countryView.histories}

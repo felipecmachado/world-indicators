@@ -42,6 +42,7 @@ describe('planMeasure by year', () => {
       period: '2023',
       basePeriod: '2020',
       estimatedPeriods: [],
+      breakPeriods: [],
     });
   });
 
@@ -76,8 +77,7 @@ describe('planMeasure by quarter', () => {
 
   it('ends the window at the newest quarter that several countries have', () => {
     const plan = planMeasure(level, series, codes);
-    expect(plan?.latestPeriod).toBe('2026-Q3');
-    expect(plan?.label.replaceAll('\u2060', '')).toBe('latest quarter, 2025-Q4 to 2026-Q3');
+    expect(plan?.span).toEqual({ from: '2025-Q4', to: '2026-Q3' });
   });
 
   it('takes the latest quarter of each country inside the window', () => {
@@ -94,5 +94,26 @@ describe('planMeasure by quarter', () => {
     });
     expect(measure(change, series, codes, 'NEW')).toBeNull();
     expect(measure(change, series, codes, 'LATE')).toBeNull();
+  });
+
+  it('falls back to the newest quarter whose survey also ran a year earlier', () => {
+    const surveys = { AAA: 'AAAAAABB', BBB: 'AAABBBB-' };
+    const mixed = makeSeries(series.periods, series.values, { surveys });
+    expect(measure(change, mixed, codes, 'AAA')).toMatchObject({
+      value: 0,
+      period: '2026-Q2',
+      basePeriod: '2025-Q2',
+    });
+    expect(measure(change, mixed, codes, 'BBB')).toBeNull();
+    expect(measure(level, mixed, codes, 'BBB')).toMatchObject({ value: 6.5, period: '2026-Q3' });
+  });
+
+  it('reports the breaks after the first quarter, up to the last', () => {
+    const breaks = { AAA: '00100100', BBB: '00010010' };
+    const broken = makeSeries(series.periods, series.values, { breaks });
+    expect(measure(change, broken, codes, 'AAA')?.breakPeriods).toEqual(['2026-Q2']);
+    expect(measure(change, broken, codes, 'BBB')?.breakPeriods).toEqual(['2025-Q4', '2026-Q3']);
+    expect(measure(change, broken, codes, 'CCC')?.breakPeriods).toEqual([]);
+    expect(measure(level, broken, codes, 'BBB')?.breakPeriods).toEqual([]);
   });
 });

@@ -1,4 +1,5 @@
 import { useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { useMessages } from '../../i18n';
 import { formatAxisValue, type ValueStyle } from '../../indicators';
 import {
   buildLinePath,
@@ -52,6 +53,7 @@ function describeReading({ period, country, world }: ChartReading): string {
 
 export function LineChart(props: LineChartProps) {
   const { chart, axisLabels, valueStyle, summary, readerLabel, read } = props;
+  const messages = useMessages();
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const { country, world, gridLines, periods } = chart;
   const lastIndex = periods.length - 1;
@@ -93,7 +95,7 @@ export function LineChart(props: LineChartProps) {
           ))}
           {gridLines.map((line) => (
             <text key={line.value} x={PLOT_LEFT} y={line.labelY}>
-              {formatAxisValue(line.value, valueStyle)}
+              {formatAxisValue(messages, line.value, valueStyle)}
             </text>
           ))}
           {activeIndex !== null && (

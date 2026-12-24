@@ -1,11 +1,14 @@
-import type { IndicatorView } from '../../indicators';
+import { useMessages } from '../../i18n';
+import { formatTick, type IndicatorView } from '../../indicators';
 
 export interface LegendKeyProps {
   view: IndicatorView;
 }
 
 export function LegendKey({ view }: LegendKeyProps) {
-  const { bands, ticks, captions } = view;
+  const messages = useMessages();
+  const { indicator, bands, ticks } = view;
+  const { low, high } = messages.indicators[indicator.id];
 
   return (
     <div className="legend-key">
@@ -15,15 +18,15 @@ export function LegendKey({ view }: LegendKeyProps) {
         ))}
       </div>
       <div className="legend-ticks">
-        {ticks.map(({ value, label, position }) => (
+        {ticks.map(({ value, position }) => (
           <span key={value} style={{ left: `${position * 100}%` }}>
-            {label}
+            {formatTick(messages, indicator, value)}
           </span>
         ))}
       </div>
       <div className="legend-captions">
-        <span>{captions.low}</span>
-        <span>{captions.high}</span>
+        <span>{low}</span>
+        <span>{high}</span>
       </div>
     </div>
   );

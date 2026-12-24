@@ -1,5 +1,6 @@
 import type { CountriesByCode } from '../../app/useAtlas';
 import { getDisplayName } from '../../data/displayName';
+import { useMessages } from '../../i18n';
 import {
   getComparisonPeriod,
   markEstimate,
@@ -21,6 +22,7 @@ export interface NeighbourTableProps {
 const MAX_NEIGHBOURS = 5;
 
 export function NeighbourTable({ view, country, headline, countries }: NeighbourTableProps) {
+  const messages = useMessages();
   const neighbours = selectClosestNeighbours(country.neighbours, headline.value, MAX_NEIGHBOURS);
   if (neighbours.length === 0) return null;
 
@@ -30,13 +32,13 @@ export function NeighbourTable({ view, country, headline, countries }: Neighbour
   const scale = createBarScale(rows.map((row) => row.value));
   const nameOf = (code: string) => {
     const match = countries.get(code);
-    return match ? getDisplayName(match) : code;
+    return match ? getDisplayName(messages.language, match) : code;
   };
 
   return (
     <section className="sheet-section">
       <h3 className="small-caps" id="neighbours-title">
-        Neighbours, {getComparisonPeriod(view)}
+        {messages.neighbours}, {getComparisonPeriod(messages, view)}
       </h3>
       <table className="sheet-table neighbours" aria-labelledby="neighbours-title">
         <tbody>
@@ -58,7 +60,7 @@ export function NeighbourTable({ view, country, headline, countries }: Neighbour
                     <span className="bar-zero" style={{ left: `${scale.zeroPercent}%` }} />
                   </div>
                 </td>
-                <td>{markEstimate(row.text, row.isEstimate)}</td>
+                <td>{markEstimate(messages, row.text, row.isEstimate)}</td>
               </tr>
             );
           })}

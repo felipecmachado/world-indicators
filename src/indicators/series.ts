@@ -4,13 +4,13 @@ import type { PeriodValue, Series, SeriesValue } from './types';
 export const WORLD_CODE = 'WLD';
 
 const MIN_COVERAGE = 0.6;
-const ESTIMATE_FLAG = '1';
+const RAISED_FLAG = '1';
 
 function readAt(series: Series, code: string, index: number): PeriodValue {
   return {
     period: series.periods[index],
     value: series.values[code]?.[index] ?? null,
-    isEstimate: series.estimates[code]?.[index] === ESTIMATE_FLAG,
+    isEstimate: series.estimates[code]?.[index] === RAISED_FLAG,
   };
 }
 
@@ -25,6 +25,19 @@ export function getHistory(series: Series, code: string): PeriodValue[] {
 
 export function getLatest(series: Series, code: string): PeriodValue | null {
   return getHistory(series, code).findLast(({ value }) => value !== null) ?? null;
+}
+
+export function isSameSurvey(series: Series, code: string, a: Period, b: Period): boolean {
+  const surveys = series.surveys[code];
+  if (surveys === undefined) return true;
+  return surveys[series.periods.indexOf(a)] === surveys[series.periods.indexOf(b)];
+}
+
+export function getBreaksAfter(series: Series, code: string, from: Period, to: Period): Period[] {
+  const flags = series.breaks[code] ?? '';
+  return series.periods.filter(
+    (period, index) => flags[index] === RAISED_FLAG && period > from && period <= to,
+  );
 }
 
 function countCovered(series: Series, countryCodes: readonly string[], index: number): number {

@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import {
   comparePeriods,
   formatPeriod,
-  getPeriodLabel,
   getYear,
   getYearEarlier,
   hasEnded,
@@ -24,11 +23,6 @@ describe('periods', () => {
 
   it('accepts only the canonical spelling as a key', () => {
     expect(['2025', '2026-Q3', '2026Q3', 2025].map(isPeriod)).toEqual([true, true, false, false]);
-  });
-
-  it('labels a quarter so that it never breaks over two lines', () => {
-    expect(getPeriodLabel('2025')).toBe('2025');
-    expect(getPeriodLabel('2026-Q3')).toBe('2026-\u2060Q3');
   });
 
   it('sorts as text in time order', () => {

@@ -2,11 +2,9 @@ import { geoProject } from 'd3-geo-projection';
 import type { Feature, FeatureCollection, Position } from 'geojson';
 import { feature, mesh } from 'topojson-client';
 import type { Country, CountryGeometry, WaterLineTiles, World } from '../data/types';
-import { fitLabel } from './labelFit';
 import type { LabelFont } from './labelFont';
-import { layOutGlyphs, type CountryGlyph } from './labelGlyphs';
 import { buildLineTiles, buildSingleTile, type LineTile, type MapLine } from './lineTiles';
-import { ringArea, type Point, type Ring } from './polygonGeometry';
+import type { Point, Ring } from './polygonGeometry';
 import { createWorldProjection, graticule, WORLD_WIDTH } from './projection';
 import { thinLine } from './thinLine';
 import { flattenWaterLine } from './waterLinePath';
@@ -14,6 +12,7 @@ import { flattenWaterLine } from './waterLinePath';
 export interface CountryShape {
   country: Country;
   polygons: Ring[][];
+  labelAnchor: Point;
 }
 
 export interface MapLineSet {
@@ -26,7 +25,7 @@ export interface MapGeometry {
   width: number;
   height: number;
   shapes: CountryShape[];
-  glyphs: CountryGlyph[];
+  font: LabelFont;
   graticule: MapLine[];
   coarse: MapLineSet;
   fine: MapLineSet;
@@ -40,8 +39,6 @@ interface LineDetail {
 
 type MeshFilter = (a: object, b: object) => boolean;
 
-const MAX_FONT_SIZE = WORLD_WIDTH * 0.0165;
-
 export const BORDER_RANK = 0;
 export const COASTLINE_RANK = 1;
 
@@ -50,41 +47,6 @@ const FINE: LineDetail = { inkStep: 0, shadingStep: 0.7, flatness: 0.04 };
 
 function polygonsOf(geometry: CountryGeometry): Ring[][] {
   return (geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates) as Ring[][];
-}
-
-function largestPolygon(polygons: Ring[][]): Ring[] | null {
-  let largest: Ring[] | null = null;
-  let largestArea = 0;
-  for (const rings of polygons) {
-    const area = ringArea(rings[0]);
-    if (area > largestArea) {
-      largest = rings;
-      largestArea = area;
-    }
-  }
-  return largest;
-}
-
-function createLabel(
-  { country, polygons }: CountryShape,
-  fallbackAnchor: Point,
-  font: LabelFont,
-): CountryGlyph[] {
-  const rings = largestPolygon(polygons);
-  if (!rings) return [];
-  const text = country.name.toLocaleUpperCase('en');
-  const metrics = font.measure(text);
-  const placement = fitLabel({
-    rings,
-    fallbackAnchor,
-    text: { widthEm: metrics.widthEm, letterCount: text.length },
-    maxFontSize: MAX_FONT_SIZE,
-  });
-  if (!placement) return [];
-  return layOutGlyphs(text, metrics, placement, font.middleAboveBaselineEm).map((glyph) => ({
-    ...glyph,
-    country,
-  }));
 }
 
 function rankLines(lines: Position[][], rank: number): MapLine[] {
@@ -130,6 +92,7 @@ export function buildMapGeometry({ topology, waterLines }: World, font: LabelFon
     ({ properties, geometry }: Feature<CountryGeometry, Country>): CountryShape => ({
       country: properties,
       polygons: polygonsOf(geometry),
+      labelAnchor: projection([properties.labelX, properties.labelY]) as Point,
     }),
   );
 
@@ -137,10 +100,7 @@ export function buildMapGeometry({ topology, waterLines }: World, font: LabelFon
     width: WORLD_WIDTH,
     height,
     shapes,
-    glyphs: shapes.flatMap((shape) => {
-      const { labelX, labelY } = shape.country;
-      return createLabel(shape, projection([labelX, labelY]) as Point, font);
-    }),
+    font,
     graticule: rankLines(geoProject(graticule, projection).coordinates, 0),
     coarse: buildLineSet(COARSE, buildSingleTile),
     fine: buildLineSet(FINE, buildLineTiles),

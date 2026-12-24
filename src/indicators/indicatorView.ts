@@ -2,11 +2,10 @@ import { getBandIndex, getBands, getScalePosition, getTicks } from './bands';
 import type { Band, ScaleTick } from './bands';
 import type { CountryFill } from '../theme/fill';
 import { NO_DATA_FILL } from './colors';
-import { formatIndicatorValue } from './format';
 import { planMeasure, type Measurement } from './measurements';
-import type { Period } from './periods';
+import type { PeriodSpan } from './periods';
 import { WORLD_CODE } from './series';
-import type { Indicator, ScaleCaptions, Series } from './types';
+import type { Indicator, IndicatorScale, Series } from './types';
 
 export interface CountedBand extends Band {
   countryCount: number;
@@ -14,14 +13,12 @@ export interface CountedBand extends Band {
 
 export interface WorldMarker {
   value: number;
-  text: string;
   bandIndex: number;
   position: number;
 }
 
 export interface Extreme {
   value: number;
-  text: string;
   countries: string[];
 }
 
@@ -33,12 +30,10 @@ export interface Extremes {
 export interface IndicatorView {
   indicator: Indicator;
   series: Series;
-  latestPeriod: Period;
-  period: string;
+  span: PeriodSpan;
   measurements: ReadonlyMap<string, Measurement>;
   bands: CountedBand[];
   ticks: ScaleTick[];
-  captions: ScaleCaptions;
   withData: number;
   withoutData: number;
   estimateCount: number;
@@ -54,30 +49,30 @@ export function isEstimate({ estimatedPeriods }: Measurement): boolean {
   return estimatedPeriods.length > 0;
 }
 
-function getExtreme(indicator: Indicator, entries: CountryMeasurement[], value: number): Extreme {
+function getExtreme(entries: CountryMeasurement[], value: number): Extreme {
   return {
     value,
-    text: formatIndicatorValue(indicator, value),
     countries: entries.filter((entry) => entry[1].value === value).map(([iso3]) => iso3),
   };
 }
 
-function getExtremes(indicator: Indicator, entries: CountryMeasurement[]): Extremes | null {
+function getExtremes(entries: CountryMeasurement[]): Extremes | null {
   if (entries.length === 0) return null;
   const numbers = entries.map(([, { value }]) => value);
   return {
-    lowest: getExtreme(indicator, entries, Math.min(...numbers)),
-    highest: getExtreme(indicator, entries, Math.max(...numbers)),
+    lowest: getExtreme(entries, Math.min(...numbers)),
+    highest: getExtreme(entries, Math.max(...numbers)),
   };
 }
 
-function getWorldMarker(indicator: Indicator, world: Measurement | null): WorldMarker | null {
+function getWorldMarker(
+  { thresholds }: IndicatorScale,
+  world: Measurement | null,
+): WorldMarker | null {
   if (!world) return null;
   const { value } = world;
-  const { thresholds } = indicator.scale;
   return {
     value,
-    text: formatIndicatorValue(indicator, value),
     bandIndex: getBandIndex(value, thresholds),
     position: getScalePosition(value, thresholds),
   };
@@ -99,7 +94,7 @@ export function buildIndicatorView(
   const bandIndexes = new Map(
     entries.map(([iso3, { value }]) => [iso3, getBandIndex(value, indicator.scale.thresholds)]),
   );
-  const bands = getBands(indicator).map((band, index) => ({
+  const bands = getBands(indicator.scale).map((band, index) => ({
     ...band,
     countryCount: [...bandIndexes.values()].filter((other) => other === index).length,
   }));
@@ -109,17 +104,15 @@ export function buildIndicatorView(
   return {
     indicator,
     series,
-    latestPeriod: plan.latestPeriod,
-    period: plan.label,
+    span: plan.span,
     measurements,
     bands,
-    ticks: getTicks(indicator),
-    captions: indicator.scale.captions,
+    ticks: getTicks(indicator.scale),
     withData: entries.length,
     withoutData: countryCodes.length - entries.length,
     estimateCount: entries.length - measured.length,
-    world: getWorldMarker(indicator, plan.measure(WORLD_CODE)),
-    extremes: getExtremes(indicator, measured),
+    world: getWorldMarker(indicator.scale, plan.measure(WORLD_CODE)),
+    extremes: getExtremes(measured),
     getBandIndex: findBandIndex,
     getFill(iso3) {
       const index = findBandIndex(iso3);

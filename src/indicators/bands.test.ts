@@ -1,17 +1,26 @@
 import { describe, expect, it } from 'vitest';
+import { getMessages, type Messages } from '../i18n/messages';
 import { getBandIndex, getBands, getScalePosition, getTicks } from './bands';
 import { getBandColors } from './colors';
 import { makeIndicator, makeTrend, TREND_SCALE } from './fixtures';
-import type { DivergingScale } from './types';
+import type { DivergingScale, Indicator } from './types';
+import { describeBandRange } from './wording';
 
 const SEVEN_BAD_LAST = ['#2e5a07', '#5d8d40', '#96bf82', '#d8d2c4', '#f0acb1', '#da6a78', '#a73449'];
 const FIVE_BAD_LAST = ['#2e5a07', '#5d8d40', '#d8d2c4', '#da6a78', '#a73449'];
 const FIVE_BANDS: DivergingScale = {
   ...TREND_SCALE,
   thresholds: [-3, -1, 1, 3],
-  captions: { low: 'Shrinking', high: 'Growing' },
   goodDirection: 'down',
 };
+
+const EN = getMessages('en');
+
+function getRanges(messages: Messages, indicator: Indicator): string[] {
+  return getBands(indicator.scale).map(({ from, to }) =>
+    describeBandRange(messages, indicator, from, to),
+  );
+}
 
 describe('getBandIndex', () => {
   it.each([
@@ -64,7 +73,7 @@ describe('getScalePosition', () => {
 
 describe('labels', () => {
   it('describes the ranges of a level and a trend', () => {
-    expect(getBands(makeIndicator()).map((band) => band.rangeLabel)).toEqual([
+    expect(getRanges(EN, makeIndicator())).toEqual([
       'below 3',
       '3 to 5',
       '5 to 8',
@@ -72,7 +81,7 @@ describe('labels', () => {
       '12 to 20',
       '20 or more',
     ]);
-    expect(getBands(makeTrend()).map((band) => band.rangeLabel)).toEqual([
+    expect(getRanges(EN, makeTrend())).toEqual([
       'below −2',
       '−2 to −1',
       '−1 to −0.25',
@@ -83,7 +92,26 @@ describe('labels', () => {
     ]);
   });
 
+  it('describes the ranges in the other languages', () => {
+    const money = makeIndicator({
+      valueStyle: 'money',
+      scale: { type: 'sequential', thresholds: [1500, 4000, 10000, 25000, 50000] },
+    });
+    const pick = (ranges: string[]) =>
+      [ranges[0], ranges[1], ranges[5]].map((range) => range.replaceAll('\u00a0', ' '));
+    expect(pick(getRanges(getMessages('pt-BR'), money))).toEqual([
+      'abaixo de US$ 1.500',
+      'US$ 1.500 a US$ 4.000',
+      'US$ 50.000 ou mais',
+    ]);
+    expect(pick(getRanges(getMessages('es'), money))).toEqual([
+      'por debajo de US$ 1500',
+      'de US$ 1500 a US$ 4000',
+      'US$ 50.000 o más',
+    ]);
+  });
+
   it('places ticks on the edges between bands', () => {
-    expect(getTicks(makeTrend())[0]).toEqual({ value: -2, label: '−2', position: 1 / 7 });
+    expect(getTicks(TREND_SCALE)[0]).toEqual({ value: -2, position: 1 / 7 });
   });
 });

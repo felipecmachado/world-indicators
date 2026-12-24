@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useMessages, type Messages } from '../../i18n';
 import {
   formatSeriesValue,
   getYear,
@@ -47,25 +48,20 @@ interface FrequencySwitchProps {
   onChange: (frequency: ChartFrequency) => void;
 }
 
-const FREQUENCY_NAMES: Record<ChartFrequency, string> = {
-  annual: 'Annual',
-  quarterly: 'Quarterly',
-};
 const FREQUENCIES: readonly ChartFrequency[] = ['annual', 'quarterly'];
-const QUARTERLY_NOTE =
-  'National quarterly figures, not seasonally adjusted. Compare a quarter with the same quarter a year earlier.';
 
 function describeTitle(title: string, { periods }: Chart): string {
   return `${title}, ${getYear(periods[0])}–${getYear(periods[periods.length - 1])}`;
 }
 
-function createFormat(indicator: Indicator): FormatSeriesValue {
-  return (value) => formatSeriesValue(indicator, value);
+function createFormat(messages: Messages, indicator: Indicator): FormatSeriesValue {
+  return (value) => formatSeriesValue(messages, indicator, value);
 }
 
 function FrequencySwitch({ frequency, onChange }: FrequencySwitchProps) {
+  const messages = useMessages();
   return (
-    <div className="chart-switch" role="group" aria-label="Chart frequency">
+    <div className="chart-switch" role="group" aria-label={messages.chartFrequency}>
       {FREQUENCIES.map((option) => (
         <button
           key={option}
@@ -73,7 +69,7 @@ function FrequencySwitch({ frequency, onChange }: FrequencySwitchProps) {
           aria-pressed={option === frequency}
           onClick={() => onChange(option)}
         >
-          {FREQUENCY_NAMES[option]}
+          {messages[option]}
         </button>
       ))}
     </div>
@@ -81,19 +77,20 @@ function FrequencySwitch({ frequency, onChange }: FrequencySwitchProps) {
 }
 
 function AnnualChart({ title, countryName, indicator, history }: AnnualChartProps) {
+  const messages = useMessages();
   const chart = useMemo(() => buildChart(history), [history]);
   if (!chart) return null;
 
   const { country, world, periods } = chart;
-  const format = createFormat(indicator);
+  const format = createFormat(messages, indicator);
   const read: ReadChart = (activeIndex) => {
     const isLatest = activeIndex === null;
     const period = periods[activeIndex ?? periods.length - 1];
     const countryPoint = isLatest ? findLastKnown(country) : country[activeIndex];
     const worldPoint = isLatest ? findLastKnown(world) : world[activeIndex];
     return {
-      country: describeAnnualPoint(countryName, countryPoint, period, format),
-      world: describeAnnualPoint('World', worldPoint, period, format),
+      country: describeAnnualPoint(messages, countryName, countryPoint, period, format),
+      world: describeAnnualPoint(messages, messages.world, worldPoint, period, format),
       period,
     };
   };
@@ -105,8 +102,8 @@ function AnnualChart({ title, countryName, indicator, history }: AnnualChartProp
         chart={chart}
         axisLabels={getYearLabels(periods)}
         valueStyle={indicator.valueStyle}
-        summary={describeChart(title, countryName, chart, format)}
-        readerLabel={`Year shown for ${title}`}
+        summary={describeChart(messages, title, countryName, chart, format)}
+        readerLabel={messages.yearShownFor(title)}
         read={read}
       />
     </>
@@ -114,15 +111,22 @@ function AnnualChart({ title, countryName, indicator, history }: AnnualChartProp
 }
 
 function QuarterlyChart({ title, countryName, indicator, history }: QuarterlyChartProps) {
+  const messages = useMessages();
   const chart = useMemo(() => buildChart({ country: history.country, world: [] }), [history]);
   if (!chart) return null;
 
   const { country, periods } = chart;
-  const format = createFormat(indicator);
+  const format = createFormat(messages, indicator);
   const read: ReadChart = (activeIndex) => {
     const index = activeIndex ?? periods.length - 1;
     return {
-      country: describeQuarter(countryName, country[index], history.yearEarlier[index], format),
+      country: describeQuarter(
+        messages,
+        countryName,
+        country[index],
+        history.yearEarlier[index],
+        format,
+      ),
       world: null,
       period: null,
     };
@@ -135,11 +139,11 @@ function QuarterlyChart({ title, countryName, indicator, history }: QuarterlyCha
         chart={chart}
         axisLabels={getQuarterLabels(periods)}
         valueStyle={indicator.valueStyle}
-        summary={describeChart(title, countryName, chart, format)}
-        readerLabel={`Quarter shown for ${title}`}
+        summary={describeChart(messages, title, countryName, chart, format)}
+        readerLabel={messages.quarterShownFor(title)}
         read={read}
       />
-      <p className="chart-note">{QUARTERLY_NOTE}</p>
+      <p className="chart-note">{messages.quarterlyNote}</p>
     </>
   );
 }

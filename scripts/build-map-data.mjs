@@ -23,6 +23,49 @@ const MIN_SLIVER_STERADIANS = 2e-8;
 const QUANTIZATION = 1e5;
 
 const WORLD_BANK_CODES = { KOS: 'XKX' };
+const REGION_CODES = { KOS: 'XK' };
+const NATURAL_EARTH_NAMES = { 'pt-BR': 'NAME_PT', es: 'NAME_ES' };
+const PREFERRED_NAMES = {
+  'pt-BR': {
+    COD: 'República Democrática do Congo',
+    COG: 'Congo',
+    HKG: 'Hong Kong',
+    MAC: 'Macau',
+    MMR: 'Mianmar',
+    PSX: 'Palestina',
+    VAT: 'Vaticano',
+  },
+  es: {
+    CIV: 'Costa de Marfil',
+    HKG: 'Hong Kong',
+    MAC: 'Macao',
+    MMR: 'Myanmar',
+    PSX: 'Palestina',
+    VAT: 'Vaticano',
+    VIR: 'Islas Vírgenes Estadounidenses',
+  },
+};
+const SHORT_NAMES = {
+  'pt-BR': {
+    ATF: 'Terras Austrais Fr.',
+    CAF: 'Rep. Centro-Africana',
+    COD: 'Rep. Dem. do Congo',
+    CYN: 'Chipre do Norte',
+    DOM: 'Rep. Dominicana',
+    IOT: 'Terr. Brit. do Oc. Índico',
+    SGS: 'Geórgia do Sul',
+  },
+  es: {
+    ATF: 'Tierras Australes Fr.',
+    CAF: 'Rep. Centroafricana',
+    COD: 'Rep. Dem. del Congo',
+    CYN: 'Chipre del Norte',
+    DOM: 'Rep. Dominicana',
+    IOT: 'Terr. Brit. del Oc. Índico',
+    SGS: 'Georgia del Sur',
+  },
+};
+const nameFallbacks = [];
 
 async function downloadSource() {
   await rm(CACHE_DIR, { recursive: true, force: true });
@@ -39,11 +82,36 @@ function resolveIso3(source) {
   return WORLD_BANK_CODES[source.ADM0_A3] ?? fallback;
 }
 
+function resolveRegionCode(source) {
+  const code = [source.ISO_A2_EH, source.ISO_A2].find((value) => /^[A-Z]{2}$/.test(value));
+  return REGION_CODES[source.ADM0_A3] ?? code;
+}
+
+function translateName(source, language) {
+  const preferred = PREFERRED_NAMES[language][source.ADM0_A3];
+  if (preferred) return preferred;
+  const code = resolveRegionCode(source);
+  const regions = new Intl.DisplayNames([language], { type: 'region', fallback: 'none' });
+  const translated = code && regions.of(code);
+  if (translated) return translated;
+  const fallback = source[NATURAL_EARTH_NAMES[language]] || source.NAME_LONG;
+  nameFallbacks.push(`${source.NAME} -> ${fallback} (${language})`);
+  return fallback;
+}
+
+function mapLanguages(getName) {
+  const names = Object.keys(NATURAL_EARTH_NAMES).map((language) => [language, getName(language)]);
+  return Object.fromEntries(names.filter(([, name]) => name !== undefined));
+}
+
 function toCountry(source) {
+  const shortNames = mapLanguages((language) => SHORT_NAMES[language][source.ADM0_A3]);
   return {
     iso3: resolveIso3(source),
     name: source.NAME,
     nameLong: source.NAME_LONG,
+    names: mapLanguages((language) => translateName(source, language)),
+    ...(Object.keys(shortNames).length > 0 && { shortNames }),
     continent: source.CONTINENT,
     mapColor: source.MAPCOLOR7,
     labelX: source.LABEL_X,
@@ -140,4 +208,5 @@ console.log(`Points: ${countPoints(full)} -> ${countPoints(simplified)}`);
 console.log(`Files: world.topo.json ${sizeOf(worldJson)}, water-lines.json ${sizeOf(waterLinesJson)}`);
 console.log(`Without iso3: ${list(missingIso3)}`);
 console.log(`Without geometry: ${list(geometries.filter((g) => !g.arcs?.length).map((g) => g.properties.name))}`);
+console.log(`Names not from Intl.DisplayNames: ${list(nameFallbacks)}`);
 console.log(`Neighbours sharing a map colour: ${list(findSameColorNeighbors(geometries))}`);

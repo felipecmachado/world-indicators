@@ -1,6 +1,7 @@
 import { Deck, OrthographicView } from '@deck.gl/core';
 import { parseColor } from './color';
 import { selectVisibleGlyphs, zoomBucket, type VisibleGlyphs } from './labelVisibility';
+import type { CountryGlyph } from './labelGlyphs';
 import type { CountryShape, MapGeometry } from './mapGeometry';
 import { createLayerBuilder, type GetFill } from './mapLayers';
 import type { Point } from './polygonGeometry';
@@ -22,6 +23,7 @@ export interface MapHighlight {
 export interface MapRendererOptions {
   parent: HTMLDivElement;
   geometry: MapGeometry;
+  glyphs: CountryGlyph[];
   getFill: GetFill;
   onResize: (screen: Size) => void;
 }
@@ -29,6 +31,7 @@ export interface MapRendererOptions {
 export interface MapRenderer {
   showView: (view: MapView, frame: MapFrame) => void;
   highlight: (highlight: MapHighlight) => void;
+  label: (glyphs: CountryGlyph[]) => void;
   paint: (getFill: GetFill) => void;
   dispose: () => void;
 }
@@ -43,7 +46,7 @@ export function createMapRenderer(options: MapRendererOptions): MapRenderer {
   const { parent, geometry, onResize } = options;
   const buildLayers = createLayerBuilder(geometry);
   const isAnimated = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let { getFill } = options;
+  let { getFill, glyphs } = options;
   let highlight: MapHighlight = { hovered: null, selected: null };
   let labels = NO_LABELS;
   let zoom = 1;
@@ -71,7 +74,7 @@ export function createMapRenderer(options: MapRendererOptions): MapRenderer {
       scale = screenScale(view, frame);
       bounds = visibleBounds(view, frame);
       const bucket = zoomBucket(scale);
-      if (bucket !== labels.bucket) labels = selectVisibleGlyphs(geometry.glyphs, bucket);
+      if (bucket !== labels.bucket) labels = selectVisibleGlyphs(glyphs, bucket);
       if (shown) {
         const [right, down] = followPan(shown, view, frame);
         hatchOffset = [hatchOffset[0] + right, hatchOffset[1] + down];
@@ -85,6 +88,12 @@ export function createMapRenderer(options: MapRendererOptions): MapRenderer {
     },
     highlight: (next) => {
       highlight = next;
+      deck.setProps({ layers: layers() });
+    },
+    label: (next) => {
+      if (next === glyphs) return;
+      glyphs = next;
+      labels = selectVisibleGlyphs(glyphs, zoomBucket(scale));
       deck.setProps({ layers: layers() });
     },
     paint: (next) => {

@@ -1,9 +1,16 @@
 import { isPeriod, type Period } from './periods';
-import type { Series, SeriesValue } from './types';
+import type { Series, SeriesSource, SeriesValue } from './types';
 
 type UnknownRecord = Record<string, unknown>;
 
-const ESTIMATE_FLAGS = /^[01]+$/;
+const FLAGS = /^[01]+$/;
+const SURVEYS = /^[A-Z-]+$/;
+const EDITION = /^\d{4}-\d{2}$/;
+const SOURCES: readonly unknown[] = [
+  'world-bank',
+  'ilo-modelled',
+  'ilostat-quarterly',
+] satisfies SeriesSource[];
 
 function isRecord(value: unknown): value is UnknownRecord {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -26,22 +33,36 @@ function isValues(value: unknown, periodCount: number): value is Series['values'
   );
 }
 
-function isEstimates(value: unknown, periodCount: number): value is Series['estimates'] {
+function isMarks(
+  value: unknown,
+  periodCount: number,
+  pattern: RegExp,
+): value is Record<string, string> {
   return (
     isRecord(value) &&
     Object.values(value).every(
-      (flags) =>
-        typeof flags === 'string' && flags.length === periodCount && ESTIMATE_FLAGS.test(flags),
+      (marks) => typeof marks === 'string' && marks.length === periodCount && pattern.test(marks),
     )
   );
 }
 
+function isSource(value: unknown): value is SeriesSource {
+  return SOURCES.includes(value);
+}
+
+function isEdition(value: unknown): value is Series['edition'] {
+  return value === null || (typeof value === 'string' && EDITION.test(value));
+}
+
 export function parseSeries(data: unknown): Series | null {
   if (!isRecord(data)) return null;
-  const { code, name, source, updated, periods, values, estimates = {} } = data;
+  const { code, name, source, edition = null, updated, periods, values } = data;
+  const { estimates = {}, breaks = {}, surveys = {} } = data;
   if (typeof code !== 'string' || typeof name !== 'string') return null;
-  if (typeof source !== 'string' || typeof updated !== 'string') return null;
+  if (!isSource(source) || !isEdition(edition) || typeof updated !== 'string') return null;
   if (!isPeriods(periods) || !isValues(values, periods.length)) return null;
-  if (!isEstimates(estimates, periods.length)) return null;
-  return { code, name, source, updated, periods, values, estimates };
+  if (!isMarks(estimates, periods.length, FLAGS)) return null;
+  if (!isMarks(breaks, periods.length, FLAGS)) return null;
+  if (!isMarks(surveys, periods.length, SURVEYS)) return null;
+  return { code, name, source, edition, updated, periods, values, estimates, breaks, surveys };
 }

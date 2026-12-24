@@ -9,6 +9,7 @@ import { LABEL_FONT_FAMILY, LABEL_FONT_WEIGHT } from './labelFont';
 import type { CountryGlyph } from './labelGlyphs';
 import type { VisibleGlyphs } from './labelVisibility';
 import type { LineTile, MapLine } from './lineTiles';
+import { listLabelCharacters } from './mapLabels';
 import {
   BORDER_RANK,
   COASTLINE_RANK,
@@ -229,11 +230,11 @@ function labelLayer(
 }
 
 export function createLayerBuilder(geometry: MapGeometry): BuildLayers {
-  const { shapes, glyphs, graticule, coarse, fine } = geometry;
+  const { shapes, graticule, coarse, fine } = geometry;
   const countryPolygons = shapes.flatMap(({ country, polygons }) =>
     polygons.map((rings): CountryPolygon => ({ country, rings })),
   );
-  const characterSet = [...new Set(glyphs.map(({ character }) => character))];
+  const characterSet = listLabelCharacters(shapes);
 
   return ({ zoom, scale, bounds, getFill, hovered, selected, labels, isAnimated, hatchOffset }) => {
     const strokeScale = 1 / Math.sqrt(zoom);

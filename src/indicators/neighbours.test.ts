@@ -8,7 +8,7 @@ function makeCountry(iso3: string, arcs: number[]): Polygon<Country> {
     iso3,
     name: iso3,
     nameLong: iso3,
-    continent: 'Test',
+    continent: 'Africa',
     mapColor: 1,
     labelX: 0,
     labelY: 0,

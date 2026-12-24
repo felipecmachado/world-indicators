@@ -16,7 +16,7 @@ const SERIES = makeSeries([2022, 2023, 2024, 2025], {
 describe('buildIndicatorView', () => {
   it('counts the distribution of a level over map countries only', () => {
     const view = buildIndicatorView(makeIndicator(), SERIES, COUNTRIES);
-    expect(view.period).toBe('2025');
+    expect(view.span).toEqual({ from: null, to: '2025' });
     expect(view.bands.map((band) => band.countryCount)).toEqual([1, 1, 2, 0, 0, 0]);
     expect([view.withData, view.withoutData]).toEqual([4, 1]);
   });
@@ -32,7 +32,7 @@ describe('buildIndicatorView', () => {
 
   it('marks a trend as an estimate when either year is one', () => {
     const estimates = { AAA: '1000', BBB: '0001', CCC: '0110' };
-    const series = makeSeries([2022, 2023, 2024, 2025], SERIES.values, estimates);
+    const series = makeSeries([2022, 2023, 2024, 2025], SERIES.values, { estimates });
     const trend = buildIndicatorView(makeTrend(), series, COUNTRIES);
     expect(COUNTRIES.map((iso3) => trend.getFill(iso3).pattern)).toEqual([
       'estimate',
@@ -49,20 +49,20 @@ describe('buildIndicatorView', () => {
   it('lists tied extremes together', () => {
     const { extremes } = buildIndicatorView(makeIndicator(), SERIES, COUNTRIES);
     expect(extremes).toEqual({
-      lowest: { value: 1, text: '1.0%', countries: ['DDD'] },
-      highest: { value: 6, text: '6.0%', countries: ['AAA', 'CCC'] },
+      lowest: { value: 1, countries: ['DDD'] },
+      highest: { value: 6, countries: ['AAA', 'CCC'] },
     });
   });
 
   it('derives a trend, its period and the world marker', () => {
     const view = buildIndicatorView(makeTrend(), SERIES, COUNTRIES);
-    expect(view.period).toBe('2022 → 2025');
+    expect(view.span).toEqual({ from: '2022', to: '2025' });
     expect([...view.measurements].map(([iso3, { value }]) => [iso3, value])).toEqual([
       ['AAA', -3],
       ['BBB', 0],
       ['CCC', 1],
     ]);
-    expect(view.world).toEqual({ value: -1, text: '−1.0', bandIndex: 2, position: 2 / 7 });
+    expect(view.world).toEqual({ value: -1, bandIndex: 2, position: 2 / 7 });
   });
 
   it('has no world marker without a world value', () => {

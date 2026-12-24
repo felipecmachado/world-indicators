@@ -1,11 +1,12 @@
 import { useEffect, useRef } from 'react';
-import { describeUnit, type Indicator } from '../../indicators';
+import { useMessages } from '../../i18n';
+import { describeUnit, type Indicator, type PeriodSpan } from '../../indicators';
 import { KindIcon } from '../icons';
 
 export interface SearchResultProps {
   id: string;
   indicator: Indicator;
-  period: string | null;
+  span: PeriodSpan | null;
   isActive: boolean;
   isCurrent: boolean;
   onPoint: () => void;
@@ -13,7 +14,9 @@ export interface SearchResultProps {
 }
 
 export function SearchResult(props: SearchResultProps) {
-  const { id, indicator, period, isActive, isCurrent, onPoint, onPick } = props;
+  const { id, indicator, span, isActive, isCurrent, onPoint, onPick } = props;
+  const messages = useMessages();
+  const { name, unit } = messages.indicators[indicator.id];
   const row = useRef<HTMLLIElement>(null);
 
   useEffect(() => {
@@ -33,12 +36,12 @@ export function SearchResult(props: SearchResultProps) {
     >
       <KindIcon kind={indicator.kind} />
       <span className="search-result-text">
-        <span className="search-result-name">{indicator.name}</span>
+        <span className="search-result-name">{name}</span>
         <span className="search-result-unit">
-          {period === null ? indicator.unit : describeUnit(indicator, period)}
+          {span === null ? unit : describeUnit(messages, indicator, span)}
         </span>
       </span>
-      <span className="search-result-category">{indicator.category}</span>
+      <span className="search-result-category">{messages.categories[indicator.category]}</span>
     </li>
   );
 }

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ChangeEvent, type KeyboardEvent, type MouseEvent } from 'react';
-import type { PeriodsById } from '../../app/useAtlas';
+import type { SpansById } from '../../app/useAtlas';
+import { useMessages } from '../../i18n';
 import { searchIndicators, type Indicator } from '../../indicators';
 import { SearchIcon } from '../icons';
 import { SearchResult } from './SearchResult';
@@ -7,7 +8,7 @@ import './search.css';
 
 export interface IndicatorSearchProps {
   current: Indicator;
-  periods: PeriodsById;
+  spans: SpansById;
   onPick: (indicator: Indicator) => void;
   onClose: () => void;
 }
@@ -18,11 +19,12 @@ function getResultId(indicator: Indicator): string {
   return `indicator-${indicator.id}`;
 }
 
-export function IndicatorSearch({ current, periods, onPick, onClose }: IndicatorSearchProps) {
+export function IndicatorSearch({ current, spans, onPick, onClose }: IndicatorSearchProps) {
+  const messages = useMessages();
   const dialog = useRef<HTMLDialogElement>(null);
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
-  const results = searchIndicators(query);
+  const results = searchIndicators(messages, query);
   const active = results.at(activeIndex);
 
   useEffect(() => {
@@ -67,7 +69,7 @@ export function IndicatorSearch({ current, periods, onPick, onClose }: Indicator
     <dialog
       ref={dialog}
       className="search panel"
-      aria-label="Find an indicator"
+      aria-label={messages.findIndicator}
       onClose={onClose}
       onClick={closeOnBackdrop}
       onKeyDown={handleKey}
@@ -78,25 +80,25 @@ export function IndicatorSearch({ current, periods, onPick, onClose }: Indicator
           <input
             type="search"
             role="combobox"
-            aria-label="Find an indicator"
+            aria-label={messages.findIndicator}
             aria-expanded="true"
             aria-autocomplete="list"
             aria-controls={LIST_ID}
             aria-activedescendant={active && getResultId(active)}
-            placeholder="Find an indicator: unemployment, inflation, life…"
+            placeholder={messages.searchPlaceholder}
             autoComplete="off"
             spellCheck={false}
             value={query}
             onChange={changeQuery}
           />
         </div>
-        <ul id={LIST_ID} className="search-results" role="listbox" aria-label="Indicators">
+        <ul id={LIST_ID} className="search-results" role="listbox" aria-label={messages.searchResults}>
           {results.map((indicator, index) => (
             <SearchResult
               key={indicator.id}
               id={getResultId(indicator)}
               indicator={indicator}
-              period={periods.get(indicator.id) ?? null}
+              span={spans.get(indicator.id) ?? null}
               isActive={index === activeIndex}
               isCurrent={indicator.id === current.id}
               onPoint={() => setActiveIndex(index)}
@@ -105,11 +107,11 @@ export function IndicatorSearch({ current, periods, onPick, onClose }: Indicator
           ))}
         </ul>
         <p className="search-empty" role="status">
-          {results.length === 0 && 'No indicator has that name.'}
+          {results.length === 0 && messages.searchEmpty}
         </p>
         <div className="search-hints">
-          <span>Enter picks the highlighted indicator</span>
-          <span>Esc closes</span>
+          <span>{messages.searchEnterHint}</span>
+          <span>{messages.searchEscapeHint}</span>
         </div>
       </div>
     </dialog>

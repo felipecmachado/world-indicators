@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useMessages } from '../../i18n';
 import { describeUnit, NO_DATA_FILL, type IndicatorView } from '../../indicators';
 import { toCssBackground, type CountryFill } from '../../theme/fill';
 import { LegendDistribution } from './LegendDistribution';
@@ -28,32 +29,33 @@ function LegendMark({ fill, text }: LegendMarkProps) {
 
 export function LegendBody({ view, isExpanded }: LegendBodyProps) {
   const [pickedIndex, setPickedIndex] = useState<number | null>(null);
-  const { indicator, period, estimateCount } = view;
+  const messages = useMessages();
+  const { indicator, span, estimateCount } = view;
   const picked = pickedIndex === null ? null : view.bands[pickedIndex];
 
   return (
     <div className="legend-body">
-      <h2 className="legend-title">{indicator.name}</h2>
-      <p className="legend-unit">{describeUnit(indicator, period)}</p>
+      <h2 className="legend-title">{messages.indicators[indicator.id].name}</h2>
+      <p className="legend-unit">{describeUnit(messages, indicator, span)}</p>
       {isExpanded && (
         <LegendDistribution view={view} pickedIndex={pickedIndex} onPick={setPickedIndex} />
       )}
       <LegendKey view={view} />
       {isExpanded && (
         <p className="legend-readout" aria-live="polite">
-          {describeReadout(view, picked)}
+          {describeReadout(messages, view, picked)}
         </p>
       )}
       <div className="legend-marks">
         {estimateCount > 0 && (
           <LegendMark
             fill={{ color: view.bands[ESTIMATE_SAMPLE_BAND].color, pattern: 'estimate' }}
-            text={describeEstimates(view, isExpanded)}
+            text={describeEstimates(messages, view, isExpanded)}
           />
         )}
-        <LegendMark fill={NO_DATA_FILL} text={describeNoData(view, isExpanded)} />
+        <LegendMark fill={NO_DATA_FILL} text={describeNoData(messages, view, isExpanded)} />
       </div>
-      {isExpanded && <p className="legend-source">{describeSource(view)}</p>}
+      {isExpanded && <p className="legend-source">{describeSource(messages, view)}</p>}
     </div>
   );
 }

@@ -1,63 +1,61 @@
+import type { ChangeEndPhrase, Direction, RankPhrase } from '../i18n/phrases';
+import type { Messages } from '../i18n/messages';
 import { getHistoryCodes, INDICATORS } from './catalogue';
+import type { ChangeEnds, CountryRank, CountryView, DatedText, Headline } from './countryView';
 import {
-  ESTIMATE_LABEL,
-  type ChangeEnds,
-  type CountryRank,
-  type CountryView,
-  type Headline,
-} from './countryView';
-import { formatMagnitude, formatOrdinal, formatRange } from './format';
+  formatMagnitude,
+  formatRangeStart,
+  formatThreshold,
+  getPeriodLabel,
+} from './format';
 import type { IndicatorView } from './indicatorView';
 import type { Measurement } from './measurements';
-import { isChange, isQuarterly } from './measures';
-import { getPeriodLabel, type Period } from './periods';
-import type { DirectionWording, DivergingScale, Indicator } from './types';
+import { isQuarterly } from './measures';
+import type { Period, PeriodSpan } from './periods';
+import type { Indicator } from './types';
 
 function capitalize(text: string): string {
   return `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
 }
 
-function describeRivals({ estimateCount }: IndicatorView, { total }: CountryRank): string {
-  return estimateCount > 0 ? `${total} countries with survey figures` : `${total} countries`;
+function getDirection(value: number): Direction {
+  return value < 0 ? 'fall' : 'rise';
 }
 
-function describeRank(
-  view: IndicatorView,
+function rankFrom(
+  { estimateCount }: IndicatorView,
   position: number,
-  superlative: string,
-  rank: CountryRank,
-): string {
-  const joint = rank.tiedWith > 0 ? 'joint ' : '';
-  const ordinal = position === 1 ? '' : `${formatOrdinal(position)} `;
-  return `the ${joint}${ordinal}${superlative} among ${describeRivals(view, rank)}`;
+  { tiedWith, total }: CountryRank,
+): RankPhrase {
+  return {
+    position,
+    tiedWith,
+    total,
+    isBehindMost: position > total / 2,
+    isSurveyOnly: estimateCount > 0,
+  };
 }
 
-function getDirection(scale: DivergingScale, value: number): DirectionWording {
-  return value < 0 ? scale.fall : scale.rise;
+function rankMove(view: IndicatorView, value: number, rank: CountryRank): RankPhrase {
+  return rankFrom(view, value < 0 ? rank.fromLowest : rank.fromHighest, rank);
 }
 
-function describeDirectionRank(
-  view: IndicatorView,
-  scale: DivergingScale,
-  value: number,
-  rank: CountryRank,
-): string {
-  const { superlative, lesser } = getDirection(scale, value);
-  const position = value < 0 ? rank.fromLowest : rank.fromHighest;
-  if (position > rank.total / 2) {
-    return `${lesser} than in ${position - 1} of ${describeRivals(view, rank)}`;
+function describeEnd(messages: Messages, { period, text }: DatedText): ChangeEndPhrase {
+  return { value: text, period: getPeriodLabel(messages, period) };
+}
+
+function describeEnds(
+  messages: Messages,
+  { measure, valueStyle }: Indicator,
+  { from, to }: ChangeEnds,
+): Record<'from' | 'to', ChangeEndPhrase> {
+  if (isQuarterly(measure)) {
+    return { from: describeEnd(messages, from), to: describeEnd(messages, to) };
   }
-  return describeRank(view, position, superlative, rank);
-}
-
-function describeEnds({ measure, valueStyle }: Indicator, { from, to }: ChangeEnds): string {
-  return isQuarterly(measure)
-    ? `${from.text} in ${getPeriodLabel(from.period)} to ${to.text} in ${getPeriodLabel(to.period)}`
-    : formatRange(from.value, to.value, valueStyle);
-}
-
-function describeSpan({ from, to }: ChangeEnds): string {
-  return `${getPeriodLabel(from.period)} and ${getPeriodLabel(to.period)}`;
+  return {
+    from: { value: formatRangeStart(messages, from.value, valueStyle), period: null },
+    to: { value: to.text, period: null },
+  };
 }
 
 function isSteady({ from, to }: ChangeEnds): boolean {
@@ -65,106 +63,168 @@ function isSteady({ from, to }: ChangeEnds): boolean {
 }
 
 function describeChange(
+  messages: Messages,
   view: IndicatorView,
-  scale: DivergingScale,
-  headline: Headline,
+  value: number,
   change: ChangeEnds,
   rank: CountryRank,
 ): string {
-  const { to } = change;
-  const { subject } = view.indicator;
+  const { indicator } = view;
+  const { from, to } = change;
   if (isSteady(change)) {
-    return `${subject} held steady at ${to.text} between ${describeSpan(change)}.`;
+    return messages.describeSteady({
+      indicatorId: indicator.id,
+      value: to.text,
+      from: getPeriodLabel(messages, from.period),
+      to: getPeriodLabel(messages, to.period),
+    });
   }
-  const { verb } = getDirection(scale, headline.value);
-  const ranking = describeDirectionRank(view, scale, headline.value, rank);
-  return `${subject} ${verb} from ${describeEnds(view.indicator, change)}, ${ranking}.`;
+  return messages.describeChange({
+    indicatorId: indicator.id,
+    direction: getDirection(value),
+    ...describeEnds(messages, indicator, change),
+    rank: rankMove(view, value, rank),
+  });
 }
 
 function describeGrowth(
+  messages: Messages,
   view: IndicatorView,
-  scale: DivergingScale,
-  { value }: Headline,
+  value: number,
   period: Period,
   rank: CountryRank,
 ): string {
-  const { subject, valueStyle } = view.indicator;
-  const amount = formatMagnitude(value, valueStyle);
-  if (amount === formatMagnitude(0, valueStyle)) return `${subject} barely changed in ${period}.`;
-  const { verb } = getDirection(scale, value);
-  const ranking = describeDirectionRank(view, scale, value, rank);
-  return `${subject} ${verb} ${amount} in ${period}, ${ranking}.`;
+  const { id, valueStyle } = view.indicator;
+  const amount = formatMagnitude(messages, value, valueStyle);
+  const label = getPeriodLabel(messages, period);
+  if (amount === formatMagnitude(messages, 0, valueStyle)) {
+    return messages.describeStandstill(id, label);
+  }
+  return messages.describeGrowth({
+    indicatorId: id,
+    direction: getDirection(value),
+    value: amount,
+    period: label,
+    rank: rankMove(view, value, rank),
+  });
 }
 
 function describeLevel(
+  messages: Messages,
   view: IndicatorView,
-  headline: Headline,
+  text: string,
   period: Period,
   rank: CountryRank,
 ): string {
   const isNearTop = rank.fromHighest <= rank.fromLowest;
-  const ranking = isNearTop
-    ? describeRank(view, rank.fromHighest, 'highest', rank)
-    : describeRank(view, rank.fromLowest, 'lowest', rank);
-  return `${view.indicator.subject} was ${headline.text} in ${getPeriodLabel(period)}, ${ranking}.`;
+  return messages.describeLevel({
+    indicatorId: view.indicator.id,
+    value: text,
+    period: getPeriodLabel(messages, period),
+    end: isNearTop ? 'highest' : 'lowest',
+    rank: rankFrom(view, isNearTop ? rank.fromHighest : rank.fromLowest, rank),
+  });
 }
 
-function describeEstimatedValue(
+function describeEstimate(
+  messages: Messages,
   { indicator }: IndicatorView,
   headline: Headline,
   change: ChangeEnds | null,
-  period: Period,
+  measurement: Measurement,
 ): string {
-  const { subject, scale } = indicator;
-  if (scale.type === 'sequential' || !change) {
-    return `${subject} is estimated at ${headline.text} in ${period}.`;
+  const indicatorId = indicator.id;
+  const estimatedPeriods = measurement.estimatedPeriods.map((period) =>
+    getPeriodLabel(messages, period),
+  );
+  if (indicator.scale.type === 'sequential' || !change) {
+    return messages.describeEstimatedLevel({
+      indicatorId,
+      value: headline.text,
+      period: getPeriodLabel(messages, measurement.period),
+      estimatedPeriods,
+    });
   }
-  const { to } = change;
   if (isSteady(change)) {
-    return `${subject} is estimated to have held steady at ${to.text} between ${describeSpan(change)}.`;
+    return messages.describeEstimatedSteady({
+      indicatorId,
+      value: change.to.text,
+      from: getPeriodLabel(messages, change.from.period),
+      to: getPeriodLabel(messages, change.to.period),
+      estimatedPeriods,
+    });
   }
-  const { participle } = getDirection(scale, headline.value);
-  return `${subject} is estimated to have ${participle} from ${describeEnds(indicator, change)}.`;
+  return messages.describeEstimatedChange({
+    indicatorId,
+    direction: getDirection(headline.value),
+    ...describeEnds(messages, indicator, change),
+    estimatedPeriods,
+  });
 }
 
-function describeEstimateReason({ estimatedPeriods }: Measurement): string {
-  return estimatedPeriods.length > 1
-    ? `${ESTIMATE_LABEL}: there is no national survey figure for these years.`
-    : `${ESTIMATE_LABEL}: there is no national survey figure for ${estimatedPeriods[0]}.`;
-}
-
-export function describeCountry(view: IndicatorView, country: CountryView): string | null {
-  const { headline, measurement, rank, change } = country;
-  const { scale } = view.indicator;
-  if (!headline || !measurement) return null;
+function describeMeasurement(
+  messages: Messages,
+  view: IndicatorView,
+  { rank, change }: CountryView,
+  headline: Headline,
+  measurement: Measurement,
+): string {
   const { period } = measurement;
-  if (!rank) {
-    const value = describeEstimatedValue(view, headline, change, period);
-    return `${value} ${describeEstimateReason(measurement)}`;
+  if (!rank) return describeEstimate(messages, view, headline, change, measurement);
+  if (view.indicator.scale.type === 'sequential') {
+    return describeLevel(messages, view, headline.text, period, rank);
   }
-  if (scale.type === 'sequential') return describeLevel(view, headline, period, rank);
   return change
-    ? describeChange(view, scale, headline, change, rank)
-    : describeGrowth(view, scale, headline, period, rank);
+    ? describeChange(messages, view, headline.value, change, rank)
+    : describeGrowth(messages, view, headline.value, period, rank);
+}
+
+export function describeCountry(
+  messages: Messages,
+  view: IndicatorView,
+  country: CountryView,
+): string | null {
+  const { headline, measurement } = country;
+  if (!headline || !measurement) return null;
+  const sentence = describeMeasurement(messages, view, country, headline, measurement);
+  if (measurement.breakPeriods.length === 0) return sentence;
+  const breaks = measurement.breakPeriods.map((period) => getPeriodLabel(messages, period));
+  return `${sentence} ${messages.describeBreaks(breaks)}`;
 }
 
 export function describeHeadline({ text, caption }: Headline): string {
   return `${text} ${caption}`;
 }
 
-export function markEstimate(text: string, isEstimate: boolean): string {
-  return isEstimate ? `${text} est.` : text;
+export function markEstimate(messages: Messages, text: string, isEstimate: boolean): string {
+  return isEstimate ? messages.markEstimate(text) : text;
 }
 
-export function describeUnit({ measure, unit }: Indicator, period: string): string {
-  if (isQuarterly(measure)) return `${capitalize(period)}, ${unit}`;
-  return isChange(measure) ? `Change ${period}, ${unit}` : `${capitalize(unit)}, ${period}`;
+export function describeUnit(messages: Messages, indicator: Indicator, span: PeriodSpan): string {
+  const { unit } = messages.indicators[indicator.id];
+  const to = getPeriodLabel(messages, span.to);
+  if (span.from === null) return `${capitalize(unit)}, ${to}`;
+  const from = getPeriodLabel(messages, span.from);
+  return isQuarterly(indicator.measure)
+    ? messages.describeQuarterUnit(from, to, unit)
+    : messages.describeChangeUnit(from, to, unit);
 }
 
-export function getSeriesTitle(indicator: Indicator): string {
+export function describeBandRange(
+  messages: Messages,
+  indicator: Indicator,
+  from: number | null,
+  to: number | null,
+): string {
+  const format = (threshold: number | null) =>
+    threshold === null ? null : formatThreshold(messages, indicator, threshold);
+  return messages.describeRange(format(from), format(to));
+}
+
+export function getSeriesTitle({ indicators }: Messages, indicator: Indicator): string {
   const { annual } = getHistoryCodes(indicator);
   const source = INDICATORS.find(
     ({ seriesCode, measure }) => seriesCode === annual && measure.type === 'latest',
   );
-  return source?.name ?? indicator.name;
+  return indicators[source?.id ?? indicator.id].name;
 }

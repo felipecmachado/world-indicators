@@ -6,7 +6,7 @@ import { listYears } from '../src/indicators/periods.ts';
 import { buildIlostatSeries, ILOSTAT_CODES } from './ilostat.mjs';
 
 const API_URL = 'https://api.worldbank.org/v2/country/all/indicator';
-const SOURCE = 'World Bank';
+const SOURCE = 'world-bank';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const WORLD_FILE = path.join(ROOT, 'public', 'data', 'world.topo.json');
 const OUTPUT_DIR = path.join(ROOT, 'public', 'data', 'indicators');

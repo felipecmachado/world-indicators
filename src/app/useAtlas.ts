@@ -12,8 +12,10 @@ import {
   type CountryView,
   type Indicator,
   type IndicatorView,
+  type PeriodSpan,
   type SeriesByCode,
 } from '../indicators';
+import { useMessages, type Messages } from '../i18n';
 import type { GetDetail } from '../map/WorldMap';
 import type { GetFill } from '../map/mapLayers';
 import { politicalFill } from '../theme/palette';
@@ -21,7 +23,7 @@ import { useAllSeries } from './useAllSeries';
 
 export type CountriesByCode = ReadonlyMap<string, Country>;
 
-export type PeriodsById = ReadonlyMap<string, string>;
+export type SpansById = ReadonlyMap<string, PeriodSpan>;
 
 export interface SelectedCountry {
   country: Country;
@@ -31,7 +33,7 @@ export interface SelectedCountry {
 export interface Atlas {
   indicator: Indicator;
   view: IndicatorView | null;
-  periods: PeriodsById;
+  spans: SpansById;
   countries: CountriesByCode;
   selectedIso3: string | null;
   selected: SelectedCountry | null;
@@ -43,13 +45,7 @@ export interface Atlas {
   retry: () => void;
 }
 
-interface MapPaint {
-  getFill: GetFill;
-  getDetail: GetDetail;
-}
-
 const DEFAULT_INDICATOR = findIndicator('unemployment-trend') ?? INDICATORS[0];
-const UNPAINTED: MapPaint = { getFill: politicalFill, getDetail: () => null };
 
 function indexCountries(topology: WorldTopology): CountriesByCode {
   const countries = topology.objects.countries.geometries.flatMap(({ properties }) =>
@@ -68,20 +64,20 @@ function buildViews(topology: WorldTopology, allSeries: SeriesByCode): Map<strin
   );
 }
 
-function describeOnMap(view: IndicatorView, iso3: string): string {
-  const headline = getHeadline(view, iso3);
-  return headline ? describeHeadline(headline) : 'No data';
+function createGetFill(view: IndicatorView | null): GetFill {
+  return view ? ({ iso3 }) => view.getFill(iso3) : politicalFill;
 }
 
-function paintWith(view: IndicatorView | null): MapPaint {
-  if (!view) return UNPAINTED;
-  return {
-    getFill: ({ iso3 }) => view.getFill(iso3),
-    getDetail: ({ iso3 }) => describeOnMap(view, iso3),
+function createGetDetail(messages: Messages, view: IndicatorView | null): GetDetail {
+  return ({ iso3 }) => {
+    if (!view) return null;
+    const headline = getHeadline(messages, view, iso3);
+    return headline ? describeHeadline(headline) : messages.noData;
   };
 }
 
 export function useAtlas(world: World | null): Atlas {
+  const messages = useMessages();
   const { allSeries, hasFailed, retry } = useAllSeries();
   const [indicator, selectIndicator] = useState(DEFAULT_INDICATOR);
   const [country, selectCountry] = useState<Country | null>(null);
@@ -96,26 +92,28 @@ export function useAtlas(world: World | null): Atlas {
     () => (topology && allSeries ? buildViews(topology, allSeries) : new Map<string, IndicatorView>()),
     [topology, allSeries],
   );
-  const periods = useMemo<PeriodsById>(
-    () => new Map([...views].map(([id, { period }]) => [id, period])),
+  const spans = useMemo<SpansById>(
+    () => new Map([...views].map(([id, { span }]) => [id, span])),
     [views],
   );
   const view = views.get(indicator.id) ?? null;
-  const paint = useMemo(() => paintWith(view), [view]);
+  const getFill = useMemo(() => createGetFill(view), [view]);
+  const getDetail = useMemo(() => createGetDetail(messages, view), [messages, view]);
   const selected = useMemo<SelectedCountry | null>(() => {
     if (!country || !view || !neighbours || !allSeries) return null;
-    return { country, view: buildCountryView(view, country.iso3, neighbours, allSeries) };
-  }, [country, view, neighbours, allSeries]);
+    return { country, view: buildCountryView(messages, view, country.iso3, neighbours, allSeries) };
+  }, [messages, country, view, neighbours, allSeries]);
 
   return {
     indicator,
     view,
-    periods,
+    spans,
     countries,
     selectedIso3: country?.iso3 ?? null,
     selected,
     hasFailed,
-    ...paint,
+    getFill,
+    getDetail,
     selectIndicator,
     selectCountry,
     retry,

@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
 import { getDisplayName } from '../data/displayName';
 import type { Country, World } from '../data/types';
+import { useLanguage } from '../i18n';
 import type { CountryShape } from './mapGeometry';
+import { buildMapLabels } from './mapLabels';
 import type { GetFill } from './mapLayers';
 import { useMapGeometry } from './useMapGeometry';
 import { useMapRenderer } from './useMapRenderer';
@@ -32,6 +34,7 @@ function moveTooltip(tooltip: HTMLElement, x: number, y: number): void {
 
 export function WorldMap(props: WorldMapProps) {
   const { world, label, getFill, getDetail, selectedIso3, onSelect } = props;
+  const { language } = useLanguage();
   const viewport = useRef<HTMLDivElement>(null);
   const visibleArea = useRef<HTMLDivElement>(null);
   const controls = useRef<HTMLDivElement>(null);
@@ -39,6 +42,10 @@ export function WorldMap(props: WorldMapProps) {
   const [hovered, setHovered] = useState<CountryShape | null>(null);
 
   const geometry = useMapGeometry(world);
+  const glyphs = useMemo(
+    () => (geometry ? buildMapLabels(geometry, language) : []),
+    [geometry, language],
+  );
   const selected = useMemo(
     () => geometry?.shapes.find(({ country }) => country.iso3 === selectedIso3) ?? null,
     [geometry, selectedIso3],
@@ -55,6 +62,7 @@ export function WorldMap(props: WorldMapProps) {
     visibleArea,
     controls,
     geometry,
+    glyphs,
     getFill,
     hovered,
     selected,
@@ -91,7 +99,7 @@ export function WorldMap(props: WorldMapProps) {
       <div className="paper-grain" aria-hidden="true" />
       <div className="paper-vignette" aria-hidden="true" />
       <div ref={tooltip} className="tooltip" data-visible={hovered !== null}>
-        {hovered && <span className="tooltip-name">{getDisplayName(hovered.country)}</span>}
+        {hovered && <span className="tooltip-name">{getDisplayName(language, hovered.country)}</span>}
         {detail && <span className="tooltip-detail">{detail}</span>}
       </div>
       <ZoomControls ref={controls} {...zoomControls} />

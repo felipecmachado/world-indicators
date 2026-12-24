@@ -1,4 +1,6 @@
-import { ESTIMATE_LABEL, getPeriodLabel, type Period, type PeriodValue } from '../../indicators';
+import type { Messages } from '../../i18n';
+import type { ChartPhrase } from '../../i18n/phrases';
+import { getPeriodLabel, type Period, type PeriodValue } from '../../indicators';
 import type { Chart, ChartPoint } from './chartScale';
 
 interface KnownPoint extends ChartPoint {
@@ -16,57 +18,68 @@ export function findLastKnown(points: readonly ChartPoint[]): ChartPoint | null 
 }
 
 export function describeLine(
+  messages: Messages,
   name: string,
   points: readonly ChartPoint[],
   format: FormatSeriesValue,
 ): string {
   const known = points.filter(isKnown);
-  if (known.length === 0) return `${name}: no data.`;
+  if (known.length === 0) return `${messages.noDataFor(name)}.`;
   const first = known[0];
   const last = known[known.length - 1];
   const peak = known.reduce((highest, point) => (point.value > highest.value ? point : highest));
-  const moments = [`${format(first.value)} in ${first.period}`];
+  const label = ({ period }: KnownPoint) => getPeriodLabel(messages, period);
+  const moments = [messages.valueInPeriod(format(first.value), label(first))];
   if (peak !== first && peak !== last) {
-    moments.push(`a peak of ${format(peak.value)} in ${peak.period}`);
+    moments.push(messages.peakInPeriod(format(peak.value), label(peak)));
   }
-  if (last !== first) moments.push(`${format(last.value)} in ${last.period}`);
+  if (last !== first) moments.push(messages.valueInPeriod(format(last.value), label(last)));
   return `${name}: ${moments.join(', ')}.`;
 }
 
 export function describeAnnualPoint(
+  messages: Messages,
   name: string,
   point: PeriodValue | null,
   shownPeriod: Period,
   format: FormatSeriesValue,
 ): string {
-  if (!point || point.value === null) return `${name}: no data`;
+  if (!point || point.value === null) return messages.noDataFor(name);
   const value = `${name} ${format(point.value)}`;
   const dated = point.period === shownPeriod ? value : `${value} (${point.period})`;
-  return point.isEstimate ? `${dated}, ${ESTIMATE_LABEL}` : dated;
+  return point.isEstimate ? messages.estimatedCaption(dated) : dated;
 }
 
 export function describeQuarter(
+  messages: Messages,
   name: string,
   { period, value }: PeriodValue,
   yearEarlier: PeriodValue,
   format: FormatSeriesValue,
 ): string {
-  if (value === null) return `${name}: no data in ${getPeriodLabel(period)}`;
-  const current = `${name} ${format(value)} in ${getPeriodLabel(period)}`;
-  return yearEarlier.value === null
-    ? `${current}, no figure a year earlier`
-    : `${current}, ${format(yearEarlier.value)} a year earlier`;
+  const label = getPeriodLabel(messages, period);
+  if (value === null) return messages.noDataIn(name, label);
+  return messages.withYearEarlier(
+    messages.valueInPeriod(`${name} ${format(value)}`, label),
+    yearEarlier.value === null ? null : format(yearEarlier.value),
+  );
 }
 
 export function describeChart(
+  messages: Messages,
   title: string,
   countryName: string,
   { country, world, periods }: Chart,
   format: FormatSeriesValue,
 ): string {
-  const span = `${periods[0]} to ${periods[periods.length - 1]}`;
-  const countryLine = describeLine(countryName, country, format);
-  return world.length === 0
-    ? `${title}, ${countryName}, ${span}. ${countryLine}`
-    : `${title}, ${countryName} and the world, ${span}. ${countryLine} ${describeLine('World', world, format)}`;
+  const phrase: ChartPhrase = {
+    title,
+    country: countryName,
+    from: getPeriodLabel(messages, periods[0]),
+    to: getPeriodLabel(messages, periods[periods.length - 1]),
+  };
+  const countryLine = describeLine(messages, countryName, country, format);
+  if (world.length === 0) return `${messages.describeCountryChart(phrase)} ${countryLine}`;
+  const worldLine = describeLine(messages, messages.world, world, format);
+  return `${messages.describeWorldChart(phrase)} ${countryLine} ${worldLine}`;
 }

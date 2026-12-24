@@ -1,13 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { PeriodsById } from '../../app/useAtlas';
+import type { SpansById } from '../../app/useAtlas';
+import { useMessages } from '../../i18n';
 import type { Indicator } from '../../indicators';
 import { SearchIcon } from '../icons';
+import { LanguageSwitch } from '../language/LanguageSwitch';
 import { IndicatorSearch } from '../search/IndicatorSearch';
 import './top-bar.css';
 
 export interface TopBarProps {
   indicator: Indicator;
-  periods: PeriodsById;
+  spans: SpansById;
   onPick: (indicator: Indicator) => void;
 }
 
@@ -18,7 +20,8 @@ function isTextField(target: EventTarget | null): boolean {
   );
 }
 
-export function TopBar({ indicator, periods, onPick }: TopBarProps) {
+export function TopBar({ indicator, spans, onPick }: TopBarProps) {
+  const messages = useMessages();
   const [isSearching, setIsSearching] = useState(false);
   const searchButton = useRef<HTMLButtonElement>(null);
 
@@ -40,7 +43,8 @@ export function TopBar({ indicator, periods, onPick }: TopBarProps) {
 
   return (
     <header className="top-bar">
-      <h1 className="cartouche panel">World Indicators</h1>
+      <h1 className="cartouche panel">{messages.brand}</h1>
+      <LanguageSwitch />
       <button
         ref={searchButton}
         type="button"
@@ -51,14 +55,14 @@ export function TopBar({ indicator, periods, onPick }: TopBarProps) {
       >
         <SearchIcon size={18} />
         <span className="indicator-button-text">
-          <span className="indicator-button-name">{indicator.name}</span>
-          <span className="indicator-button-hint">Change indicator</span>
+          <span className="indicator-button-name">{messages.indicators[indicator.id].name}</span>
+          <span className="indicator-button-hint">{messages.changeIndicator}</span>
         </span>
       </button>
       {isSearching && (
         <IndicatorSearch
           current={indicator}
-          periods={periods}
+          spans={spans}
           onPick={onPick}
           onClose={closeSearch}
         />
