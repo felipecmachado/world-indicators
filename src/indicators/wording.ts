@@ -22,9 +22,9 @@ import {
 } from './format';
 import type { IndicatorView } from './indicatorView';
 import type { Measurement } from './measurements';
-import { isGrowth, isOutput, isOutputStyle, isQuarterly, isSparse } from './lens';
+import { isGrowth, isOutput, isOutputId, isQuarterly, isSparse } from './lens';
 import type { Period, PeriodSpan } from './periods';
-import type { Indicator, IndicatorLens, OutputStyle } from './types';
+import type { Indicator, IndicatorLens, OutputId } from './types';
 
 const OPENS_WITH_SYMBOL = /^\p{Ll}*\p{Lu}/u;
 
@@ -171,14 +171,14 @@ function describeShare(messages: Messages, share: number): SharePhrase {
 function describeOutputTurn(
   messages: Messages,
   view: IndicatorView,
-  style: OutputStyle,
+  indicatorId: OutputId,
   country: string,
   { from, to }: ChangeEnds,
 ): string {
   const hasStopped = to.value === 0;
   const end = hasStopped ? from : to;
   const phrase = {
-    style,
+    indicatorId,
     country,
     amount: end.text,
     value: describeEnd(messages, view, end),
@@ -197,21 +197,23 @@ function describeOutput(
   { measurement, rank, change }: CountryView,
 ): string | null {
   const { indicator } = view.lens;
-  const style = indicator.valueStyle;
-  if (!measurement?.output || !isOutputStyle(style)) return null;
+  const { id: indicatorId, valueStyle } = indicator;
+  if (!measurement?.output || !isOutputId(indicatorId)) return null;
   const { value, period, basePeriod, output } = measurement;
   const { state, worldShare } = output;
   if (state === 'none') {
-    return messages.describeNoOutput({ style, country, from: basePeriod, to: period });
+    return messages.describeNoOutput({ indicatorId, country, from: basePeriod, to: period });
   }
   if (change) {
-    return state === 'producing' ? null : describeOutputTurn(messages, view, style, country, change);
+    return state === 'producing'
+      ? null
+      : describeOutputTurn(messages, view, indicatorId, country, change);
   }
   if (rank === null || worldShare === null) return null;
   return messages.describeOutputLevel({
-    style,
+    indicatorId,
     country,
-    amount: formatValue(messages, value, style),
+    amount: formatValue(messages, value, valueStyle),
     value: formatWithUnit(messages, indicator, value),
     period,
     share: describeShare(messages, worldShare),

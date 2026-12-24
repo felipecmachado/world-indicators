@@ -17,7 +17,7 @@ import {
 import { buildIndicatorView, type IndicatorView } from './indicatorView';
 import { buildLedger } from './ledger';
 import { createChangeLens, createLevelLens } from './lens';
-import type { IndicatorId, OutputStyle } from './types';
+import type { IndicatorId, OutputId, OutputStyle } from './types';
 import { describeCountry } from './wording';
 
 const LANGUAGES = [getMessages('en'), getMessages('pt-BR'), getMessages('es')];
@@ -169,6 +169,53 @@ describe('sentences about an output', () => {
     ]);
   });
 
+  it.each<[OutputId, string[], string[]]>([
+    [
+      'wheat-production',
+      [
+        'Brazil produced 7.5 million tonnes of wheat in 2024, 7.5% of world output, the largest producer.',
+        'A produção de trigo foi de 7,5 milhões de toneladas em 2024, 7,5% da produção mundial, a maior entre 1 países produtores.',
+        'La producción de trigo fue de 7,5 millones de toneladas en 2024, el 7,5 % de la producción mundial, la mayor entre 1 países productores.',
+      ],
+      [
+        'Portugal produced no wheat in 2024.',
+        'Não houve produção de trigo em 2024.',
+        'No hubo producción de trigo en 2024.',
+      ],
+    ],
+    [
+      'coffee-production',
+      [
+        'Brazil produced 7.5 million tonnes of green coffee beans in 2024, 7.5% of world output, the largest producer.',
+        'A produção de café verde foi de 7,5 milhões de toneladas em 2024, 7,5% da produção mundial, a maior entre 1 países produtores.',
+        'La producción de café verde fue de 7,5 millones de toneladas en 2024, el 7,5 % de la producción mundial, la mayor entre 1 países productores.',
+      ],
+      [
+        'Portugal produced no coffee in 2024.',
+        'Não houve produção de café verde em 2024.',
+        'No hubo producción de café verde en 2024.',
+      ],
+    ],
+    [
+      'beef-production',
+      [
+        'Brazil produced 7.5 million tonnes of beef and buffalo meat in 2024, 7.5% of world output, the largest producer.',
+        'A produção de carne bovina e de búfalo foi de 7,5 milhões de toneladas em 2024, 7,5% da produção mundial, a maior entre 1 países produtores.',
+        'La producción de carne de vacuno y de búfalo fue de 7,5 millones de toneladas en 2024, el 7,5 % de la producción mundial, la mayor entre 1 países productores.',
+      ],
+      [
+        'Portugal produced no beef or buffalo meat in 2024.',
+        'Não houve produção de carne bovina e de búfalo em 2024.',
+        'No hubo producción de carne de vacuno y de búfalo en 2024.',
+      ],
+    ],
+  ])('names the product of %s', (id, produced, none) => {
+    const series = makeSeries([2024], { BRA: [7_500_000], PRT: [0], WLD: [100_000_000] });
+    const view = buildIndicatorView(createLevelLens(findIndicator(id)!), series, ['BRA', 'PRT']);
+    expect(describeInAll(view, 'BRA', 'Brazil')).toEqual(produced);
+    expect(describeInAll(view, 'PRT', 'Portugal')).toEqual(none);
+  });
+
   it('heads the sheet with the amount or the state', () => {
     expect(getHeadline(EN, LEVEL, 'BRA')).toEqual(['3.8 million', 'barrels a day in 2025']);
     expect(getHeadline(LANGUAGES[1], LEVEL, 'BRA')).toEqual([
@@ -250,6 +297,19 @@ describe('amounts', () => {
       ['5.6 million tonnes', '5,6 milhões de toneladas', '5,6 millones de toneladas'],
     ],
     ['coal-production', 310, ['310 thousand tonnes', '310 mil toneladas', '310 mil toneladas']],
+    [
+      'wheat-production',
+      140_100_000,
+      ['140 million tonnes', '140 milhões de toneladas', '140 millones de toneladas'],
+    ],
+    [
+      'coffee-production',
+      1_200_000,
+      ['1.2 million tonnes', '1,2 milhão de toneladas', '1,2 millones de toneladas'],
+    ],
+    ['rice-production', 310_000, ['310 thousand tonnes', '310 mil toneladas', '310 mil toneladas']],
+    ['soybean-production', 2906, ['2,906 tonnes', '2.906 toneladas', '2906 toneladas']],
+    ['beef-production', 1.82, ['1.8 tonnes', '1,8 toneladas', '1,8 toneladas']],
     ['electricity-per-person', 3489.2, ['3,489 kWh', '3.489 kWh', '3489 kWh']],
   ])('formats %s of %d in each language', (id, value, texts) => {
     const indicator = findIndicator(id)!;
@@ -268,6 +328,7 @@ describe('amounts', () => {
     for (const [style, value] of smallest) {
       expect(formatValue(EN, value, style)).toMatch(/^1( thousand)?$/);
     }
+    expect(formatValue(EN, 0.12, 'farm-tonnes')).toBe('0.1');
   });
 
   it('gives a share too small to show as a limit', () => {
@@ -310,6 +371,13 @@ describe('amounts', () => {
       250,
       ['thousand tonnes', 'mil toneladas', 'mil toneladas'],
       ['250', '250', '250'],
+    ],
+    [
+      'farm-tonnes',
+      140_100_000,
+      50_000_000,
+      ['million tonnes', 'milhões de toneladas', 'millones de toneladas'],
+      ['50', '50', '50'],
     ],
     ['coal-tonnes', 0, 0, ['tonnes', 'toneladas', 'toneladas'], ['0', '0', '0']],
   ])('names one unit for an axis of %s up to %d', (style, highest, value, names, texts) => {

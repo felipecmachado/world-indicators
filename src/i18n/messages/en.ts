@@ -4,6 +4,7 @@ import type {
   IndicatorId,
   IndicatorMode,
   SeriesSource,
+  OutputId,
   OutputStyle,
   ValueStyle,
 } from '../../indicators/types';
@@ -105,6 +106,11 @@ const ELECTRICITY: Grammar = {
   subject: 'Electricity generation per person',
   moves: RISE_AND_FALL,
 };
+const WHEAT: Grammar = { subject: 'Wheat production', moves: RISE_AND_FALL };
+const RICE: Grammar = { subject: 'Rice production', moves: RISE_AND_FALL };
+const SOYBEAN: Grammar = { subject: 'Soybean production', moves: RISE_AND_FALL };
+const COFFEE: Grammar = { subject: 'Green coffee bean production', moves: RISE_AND_FALL };
+const BEEF: Grammar = { subject: 'Beef and buffalo meat production', moves: RISE_AND_FALL };
 const INTERNET_USERS: Grammar = { subject: 'The share of internet users', moves: RISE_AND_FALL };
 
 const GRAMMAR: Record<IndicatorId, Grammar> = {
@@ -132,6 +138,11 @@ const GRAMMAR: Record<IndicatorId, Grammar> = {
   'gas-production': GAS,
   'coal-production': COAL,
   'electricity-per-person': ELECTRICITY,
+  'wheat-production': WHEAT,
+  'rice-production': RICE,
+  'soybean-production': SOYBEAN,
+  'coffee-production': COFFEE,
+  'beef-production': BEEF,
   'internet-users': INTERNET_USERS,
 };
 const CHANGE_GRAMMAR: Record<IndicatorId, Grammar> = {
@@ -142,10 +153,18 @@ const CHANGE_GRAMMAR: Record<IndicatorId, Grammar> = {
   'population-growth': { subject: 'Population growth', moves: RISE_AND_FALL },
 };
 
-const OUTPUT_WORDS: Record<OutputStyle, OutputWords> = {
-  'barrels-a-day': { product: 'oil', measure: 'barrels of oil a day' },
-  'cubic-metres': { product: 'natural gas', measure: 'm³ of natural gas' },
-  'coal-tonnes': { product: 'coal', measure: 'tonnes of coal' },
+const OUTPUT_WORDS: Record<OutputId, OutputWords> = {
+  'oil-production': { product: 'oil', measure: 'barrels of oil a day' },
+  'gas-production': { product: 'natural gas', measure: 'm³ of natural gas' },
+  'coal-production': { product: 'coal', measure: 'tonnes of coal' },
+  'wheat-production': { product: 'wheat', measure: 'tonnes of wheat' },
+  'rice-production': { product: 'rice', measure: 'tonnes of rice' },
+  'soybean-production': { product: 'soybeans', measure: 'tonnes of soybeans' },
+  'coffee-production': { product: 'coffee', measure: 'tonnes of green coffee beans' },
+  'beef-production': {
+    product: 'beef or buffalo meat',
+    measure: 'tonnes of beef and buffalo meat',
+  },
 };
 const TAKES_ARTICLE =
   /^(United|Isle|Dominican|Central African|Democratic|Republic|French Southern|Netherlands|Philippines|Bahamas|Gambia|Maldives|Comoros)\b| (Islands|Territory|States)$/;
@@ -170,6 +189,7 @@ const VALUE_UNITS: Record<ValueStyle, string> = {
   'barrels-a-day': 'barrels a day',
   'cubic-metres': 'm³',
   'coal-tonnes': 'tonnes',
+  'farm-tonnes': 'tonnes',
 };
 const CHANGE_UNITS: Record<ValueStyle, string> = {
   ...VALUE_UNITS,
@@ -251,6 +271,13 @@ export const en = {
       { from: 999.5, divisor: 1e3, minDecimals: 1, maxDecimals: 1, unit: ' million' },
       { from: 10, divisor: 1, minDecimals: 0, maxDecimals: 0, unit: ' thousand' },
       { from: 0, divisor: 1e-3, minDecimals: 0, maxDecimals: 0, unit: '' },
+    ],
+    'farm-tonnes': [
+      { from: 99.95e6, divisor: 1e6, minDecimals: 0, maxDecimals: 0, unit: ' million' },
+      { from: 0.9995e6, divisor: 1e6, minDecimals: 1, maxDecimals: 1, unit: ' million' },
+      { from: 1e4, divisor: 1e3, minDecimals: 0, maxDecimals: 0, unit: ' thousand' },
+      { from: 9.95, divisor: 1, minDecimals: 0, maxDecimals: 0, unit: '' },
+      { from: 0, divisor: 1, minDecimals: 0, maxDecimals: 1, unit: '' },
     ],
   } as Record<OutputStyle, readonly AmountScale[]>,
 
@@ -423,6 +450,41 @@ export const en = {
       high: 'Higher',
       keywords: 'power energy capita',
     },
+    'wheat-production': {
+      name: 'Wheat production',
+      unit: 'share of world output',
+      low: 'Smaller',
+      high: 'Larger',
+      keywords: 'farming crop cereal grain food',
+    },
+    'rice-production': {
+      name: 'Rice production',
+      unit: 'share of world output',
+      low: 'Smaller',
+      high: 'Larger',
+      keywords: 'farming crop cereal grain food',
+    },
+    'soybean-production': {
+      name: 'Soybean production',
+      unit: 'share of world output',
+      low: 'Smaller',
+      high: 'Larger',
+      keywords: 'farming crop soya soy oilseed food',
+    },
+    'coffee-production': {
+      name: 'Coffee production',
+      unit: 'share of world output, green coffee beans',
+      low: 'Smaller',
+      high: 'Larger',
+      keywords: 'farming crop',
+    },
+    'beef-production': {
+      name: 'Beef production',
+      unit: 'share of world output, buffalo meat included',
+      low: 'Smaller',
+      high: 'Larger',
+      keywords: 'farming livestock cattle buffalo meat food',
+    },
     'internet-users': {
       name: 'Internet users',
       unit: '% of population',
@@ -439,6 +501,7 @@ export const en = {
     population: 'Population',
     environment: 'Environment',
     energy: 'Energy',
+    agriculture: 'Agriculture',
     technology: 'Technology',
   } as Record<IndicatorCategory, string>,
   changeUnits: {
@@ -455,6 +518,7 @@ export const en = {
     'barrels-a-day': 'barrels a day',
     'cubic-metres': 'm³',
     'coal-tonnes': 'tonnes',
+    'farm-tonnes': 'tonnes',
   } as Record<ValueStyle, string>,
   population: 'Population',
   continents: {
@@ -508,20 +572,20 @@ export const en = {
   },
   describeSteady: ({ indicatorId, value, from, to }: SteadyPhrase) =>
     `${CHANGE_GRAMMAR[indicatorId].subject} held steady at ${value} between ${from} and ${to}.`,
-  describeOutputLevel: ({ style, country, amount, period, share, rank }: OutputLevelPhrase) => {
-    const { measure } = OUTPUT_WORDS[style];
+  describeOutputLevel: ({ indicatorId, country, amount, period, share, rank }: OutputLevelPhrase) => {
+    const { measure } = OUTPUT_WORDS[indicatorId];
     const output = `${openWithCountry(country)} produced ${amount} ${measure} in ${period}`;
     return `${output}, ${describeShare(share)}, ${placeRank(rank, 'largest producer')}.`;
   },
-  describeNoOutput: ({ style, country, from, to }: NoOutputPhrase) => {
-    const { product } = OUTPUT_WORDS[style];
+  describeNoOutput: ({ indicatorId, country, from, to }: NoOutputPhrase) => {
+    const { product } = OUTPUT_WORDS[indicatorId];
     const when = from === null ? to : `${from} or ${to}`;
     return `${openWithCountry(country)} produced no ${product} in ${when}.`;
   },
-  describeStartedOutput: ({ style, country, value, from, to }: OutputTurnPhrase) =>
-    `${openWithCountry(country)} produced no ${OUTPUT_WORDS[style].product} in ${from} and ${value} in ${to}.`,
-  describeStoppedOutput: ({ style, country, amount, from, to }: OutputTurnPhrase) =>
-    `${openWithCountry(country)} produced ${amount} ${OUTPUT_WORDS[style].measure} in ${from} and none in ${to}.`,
+  describeStartedOutput: ({ indicatorId, country, value, from, to }: OutputTurnPhrase) =>
+    `${openWithCountry(country)} produced no ${OUTPUT_WORDS[indicatorId].product} in ${from} and ${value} in ${to}.`,
+  describeStoppedOutput: ({ indicatorId, country, amount, from, to }: OutputTurnPhrase) =>
+    `${openWithCountry(country)} produced ${amount} ${OUTPUT_WORDS[indicatorId].measure} in ${from} and none in ${to}.`,
   describeGrowth: ({ indicatorId, direction, value, period, rank }: GrowthPhrase) => {
     const { subject, moves } = GRAMMAR[indicatorId];
     const ranking = describeMoveRank(rank, moves[direction]);
@@ -603,6 +667,7 @@ export const en = {
     eia: 'U.S. Energy Information Administration',
     'eia-per-person':
       'World Bank (population); U.S. Energy Information Administration',
+    fao: 'FAO, FAOSTAT (Crops and livestock products), via Our World in Data',
   } as Record<SeriesSource, string>,
 
   findIndicator: 'Find an indicator',

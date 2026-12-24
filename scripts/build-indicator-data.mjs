@@ -17,7 +17,7 @@ import { listYears } from '../src/indicators/periods.ts';
 import { requireShape } from './downloads.mjs';
 import { buildEiaSeries, EIA_CODES } from './eia.mjs';
 import { buildIlostatSeries, ILOSTAT_CODES } from './ilostat.mjs';
-import { buildMedianAge, OUR_WORLD_IN_DATA_CODES } from './our-world-in-data.mjs';
+import { buildOurWorldInDataSeries, OUR_WORLD_IN_DATA_CODES } from './our-world-in-data.mjs';
 
 const API_URL = 'https://api.worldbank.org/v2/country/all/indicator';
 const DEFAULT_SOURCE = 'world-bank';
@@ -113,7 +113,7 @@ async function buildSeries(code, mapCodes) {
 const mapCodes = await readMapCodes();
 const allSeries = [
   ...(await buildIlostatSeries(YEARS, mapCodes)),
-  await buildMedianAge(YEARS, mapCodes),
+  ...(await buildOurWorldInDataSeries(YEARS, mapCodes)),
 ];
 for (const code of SERIES_CODES) {
   if (!OTHER_SOURCE_CODES.includes(code)) allSeries.push(await buildSeries(code, mapCodes));

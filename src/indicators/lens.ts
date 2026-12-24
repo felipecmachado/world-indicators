@@ -1,8 +1,10 @@
 import type {
   ChangeWindow,
   Indicator,
+  IndicatorId,
   IndicatorLens,
   IndicatorMode,
+  OutputId,
   OutputStyle,
   ValueStyle,
 } from './types';
@@ -13,10 +15,26 @@ const OUTPUT_STYLES: readonly ValueStyle[] = [
   'barrels-a-day',
   'cubic-metres',
   'coal-tonnes',
+  'farm-tonnes',
 ] satisfies OutputStyle[];
+
+const OUTPUT_IDS: readonly IndicatorId[] = [
+  'oil-production',
+  'gas-production',
+  'coal-production',
+  'wheat-production',
+  'rice-production',
+  'soybean-production',
+  'coffee-production',
+  'beef-production',
+] satisfies OutputId[];
 
 export function isOutputStyle(style: ValueStyle): style is OutputStyle {
   return OUTPUT_STYLES.includes(style);
+}
+
+export function isOutputId(id: IndicatorId): id is OutputId {
+  return OUTPUT_IDS.includes(id);
 }
 
 export function isOutput({ valueStyle }: Indicator): boolean {

@@ -96,6 +96,15 @@ const ELECTRICITY: Grammar = {
   subject: 'geração de eletricidade por pessoa',
   moves: RISE_AND_FALL,
 };
+const WHEAT: Grammar = { article: 'a', subject: 'produção de trigo', moves: RISE_AND_FALL };
+const RICE: Grammar = { article: 'a', subject: 'produção de arroz', moves: RISE_AND_FALL };
+const SOYBEAN: Grammar = { article: 'a', subject: 'produção de soja', moves: RISE_AND_FALL };
+const COFFEE: Grammar = { article: 'a', subject: 'produção de café verde', moves: RISE_AND_FALL };
+const BEEF: Grammar = {
+  article: 'a',
+  subject: 'produção de carne bovina e de búfalo',
+  moves: RISE_AND_FALL,
+};
 const INTERNET_USERS: Grammar = {
   article: 'a',
   subject: 'proporção de usuários de internet',
@@ -127,6 +136,11 @@ const GRAMMAR: Record<IndicatorId, Grammar> = {
   'gas-production': GAS,
   'coal-production': COAL,
   'electricity-per-person': ELECTRICITY,
+  'wheat-production': WHEAT,
+  'rice-production': RICE,
+  'soybean-production': SOYBEAN,
+  'coffee-production': COFFEE,
+  'beef-production': BEEF,
   'internet-users': INTERNET_USERS,
 };
 const CHANGE_GRAMMAR: Record<IndicatorId, Grammar> = {
@@ -145,15 +159,11 @@ const CHANGE_GRAMMAR: Record<IndicatorId, Grammar> = {
   },
 };
 
-const OUTPUT_GRAMMAR: Record<OutputStyle, Grammar> = {
-  'barrels-a-day': OIL,
-  'cubic-metres': GAS,
-  'coal-tonnes': COAL,
-};
 const OUTPUT_UNITS: Record<OutputStyle, string> = {
   'barrels-a-day': 'barris por dia',
   'cubic-metres': 'm³',
   'coal-tonnes': 'toneladas',
+  'farm-tonnes': 'toneladas',
 };
 const OUTPUT_SCALES: Record<OutputStyle, readonly AmountScale[]> = {
   'barrels-a-day': [
@@ -176,6 +186,14 @@ const OUTPUT_SCALES: Record<OutputStyle, readonly AmountScale[]> = {
     { from: 999.5, divisor: 1e3, minDecimals: 1, maxDecimals: 1, unit: ' milhão' },
     { from: 10, divisor: 1, minDecimals: 0, maxDecimals: 0, unit: ' mil' },
     { from: 0, divisor: 1e-3, minDecimals: 0, maxDecimals: 0, unit: '' },
+  ],
+  'farm-tonnes': [
+    { from: 99.95e6, divisor: 1e6, minDecimals: 0, maxDecimals: 0, unit: ' milhões' },
+    { from: 1.95e6, divisor: 1e6, minDecimals: 1, maxDecimals: 1, unit: ' milhões' },
+    { from: 0.9995e6, divisor: 1e6, minDecimals: 1, maxDecimals: 1, unit: ' milhão' },
+    { from: 1e4, divisor: 1e3, minDecimals: 0, maxDecimals: 0, unit: ' mil' },
+    { from: 9.95, divisor: 1, minDecimals: 0, maxDecimals: 0, unit: '' },
+    { from: 0, divisor: 1, minDecimals: 0, maxDecimals: 1, unit: '' },
   ],
 };
 const TAKES_DE = /lh(ão|ões)$/;
@@ -478,6 +496,41 @@ export const ptBR: Messages = {
       high: 'Maior',
       keywords: 'energia elétrica per capita',
     },
+    'wheat-production': {
+      name: 'Produção de trigo',
+      unit: 'parcela da produção mundial',
+      low: 'Menor',
+      high: 'Maior',
+      keywords: 'agricultura lavoura cereal grão alimento',
+    },
+    'rice-production': {
+      name: 'Produção de arroz',
+      unit: 'parcela da produção mundial',
+      low: 'Menor',
+      high: 'Maior',
+      keywords: 'agricultura lavoura cereal grão alimento',
+    },
+    'soybean-production': {
+      name: 'Produção de soja',
+      unit: 'parcela da produção mundial',
+      low: 'Menor',
+      high: 'Maior',
+      keywords: 'agricultura lavoura grão oleaginosa',
+    },
+    'coffee-production': {
+      name: 'Produção de café',
+      unit: 'parcela da produção mundial, café verde em grão',
+      low: 'Menor',
+      high: 'Maior',
+      keywords: 'agricultura lavoura cafezinho',
+    },
+    'beef-production': {
+      name: 'Produção de carne bovina',
+      unit: 'parcela da produção mundial, inclui carne de búfalo',
+      low: 'Menor',
+      high: 'Maior',
+      keywords: 'pecuária gado boi vaca búfalo abate',
+    },
     'internet-users': {
       name: 'Usuários de internet',
       unit: '% da população',
@@ -494,6 +547,7 @@ export const ptBR: Messages = {
     population: 'População',
     environment: 'Meio ambiente',
     energy: 'Energia',
+    agriculture: 'Agropecuária',
     technology: 'Tecnologia',
   },
   changeUnits: {
@@ -559,19 +613,19 @@ export const ptBR: Messages = {
   },
   describeSteady: ({ indicatorId, value, from, to }) =>
     `${openSentence(CHANGE_GRAMMAR[indicatorId])} ficou estável em ${value} entre ${from} e ${to}.`,
-  describeOutputLevel: ({ style, value, period, share, rank }) => {
-    const grammar = OUTPUT_GRAMMAR[style];
+  describeOutputLevel: ({ indicatorId, value, period, share, rank }) => {
+    const grammar = GRAMMAR[indicatorId];
     const ranking = describeRank(rank, grammar.article, 'maior');
     return `${openSentence(grammar)} foi de ${value} em ${period}, ${describeShare(share)}, ${ranking}.`;
   },
-  describeNoOutput: ({ style, from, to }) => {
+  describeNoOutput: ({ indicatorId, from, to }) => {
     const when = from === null ? to : `${from} nem em ${to}`;
-    return `Não houve ${OUTPUT_GRAMMAR[style].subject} em ${when}.`;
+    return `Não houve ${GRAMMAR[indicatorId].subject} em ${when}.`;
   },
-  describeStartedOutput: ({ style, value, from, to }) =>
-    `Não houve ${OUTPUT_GRAMMAR[style].subject} em ${from}; em ${to}, foi de ${value}.`,
-  describeStoppedOutput: ({ style, value, from, to }) =>
-    `${openSentence(OUTPUT_GRAMMAR[style])} foi de ${value} em ${from}; em ${to}, não houve produção.`,
+  describeStartedOutput: ({ indicatorId, value, from, to }) =>
+    `Não houve ${GRAMMAR[indicatorId].subject} em ${from}; em ${to}, foi de ${value}.`,
+  describeStoppedOutput: ({ indicatorId, value, from, to }) =>
+    `${openSentence(GRAMMAR[indicatorId])} foi de ${value} em ${from}; em ${to}, não houve produção.`,
   describeGrowth: ({ indicatorId, direction, value, period, rank }) => {
     const grammar = GRAMMAR[indicatorId];
     const move = grammar.moves[direction];
@@ -647,6 +701,7 @@ export const ptBR: Messages = {
     'world-bank-un-population': 'World Population Prospects da ONU, via Banco Mundial',
     eia: 'U.S. Energy Information Administration',
     'eia-per-person': 'Banco Mundial (população); U.S. Energy Information Administration',
+    fao: 'FAO, FAOSTAT (Crops and livestock products), via Our World in Data',
   },
 
   findIndicator: 'Buscar um indicador',

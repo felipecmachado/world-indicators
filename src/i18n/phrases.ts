@@ -1,4 +1,4 @@
-import type { IndicatorId, OutputStyle } from '../indicators/types';
+import type { IndicatorId, OutputId } from '../indicators/types';
 
 export type Direction = 'rise' | 'fall';
 
@@ -79,7 +79,7 @@ export interface SharePhrase {
 }
 
 export interface OutputLevelPhrase {
-  style: OutputStyle;
+  indicatorId: OutputId;
   country: string;
   amount: string;
   value: string;
@@ -89,14 +89,14 @@ export interface OutputLevelPhrase {
 }
 
 export interface NoOutputPhrase {
-  style: OutputStyle;
+  indicatorId: OutputId;
   country: string;
   from: string | null;
   to: string;
 }
 
 export interface OutputTurnPhrase {
-  style: OutputStyle;
+  indicatorId: OutputId;
   country: string;
   amount: string;
   value: string;

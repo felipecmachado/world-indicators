@@ -1,6 +1,17 @@
 import type { Period } from './periods';
 
+export type OutputId =
+  | 'oil-production'
+  | 'gas-production'
+  | 'coal-production'
+  | 'wheat-production'
+  | 'rice-production'
+  | 'soybean-production'
+  | 'coffee-production'
+  | 'beef-production';
+
 export type IndicatorId =
+  | OutputId
   | 'unemployment'
   | 'unemployment-quarterly'
   | 'youth-unemployment'
@@ -21,9 +32,6 @@ export type IndicatorId =
   | 'median-age'
   | 'aged-65-and-over'
   | 'co2-per-person'
-  | 'oil-production'
-  | 'gas-production'
-  | 'coal-production'
   | 'electricity-per-person'
   | 'internet-users';
 
@@ -35,13 +43,14 @@ export type IndicatorCategory =
   | 'population'
   | 'environment'
   | 'energy'
+  | 'agriculture'
   | 'technology';
 
 export type IndicatorMode = 'level' | 'change';
 
 export type ChangeWindow = 1 | 3 | 5 | 10;
 
-export type OutputStyle = 'barrels-a-day' | 'cubic-metres' | 'coal-tonnes';
+export type OutputStyle = 'barrels-a-day' | 'cubic-metres' | 'coal-tonnes' | 'farm-tonnes';
 
 export type ValueStyle =
   | 'percent'
@@ -125,7 +134,8 @@ export type SeriesSource =
   | 'world-bank-ipu'
   | 'world-bank-un-population'
   | 'eia'
-  | 'eia-per-person';
+  | 'eia-per-person'
+  | 'fao';
 
 export interface Series {
   code: string;

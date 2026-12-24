@@ -19,6 +19,7 @@ const SOURCES: readonly unknown[] = [
   'world-bank-un-population',
   'eia',
   'eia-per-person',
+  'fao',
 ] satisfies SeriesSource[];
 
 function isRecord(value: unknown): value is UnknownRecord {

@@ -1,12 +1,12 @@
 # World Indicators
 
-A world map, drawn like a 19th-century engraved atlas, that paints every country by an economic, social, environmental or energy indicator. Pick an indicator and the map answers at a glance: where unemployment is falling and where it is rising, which countries are richer, where prices climb fastest, where people live longest.
+A world map, drawn like a 19th-century engraved atlas, that paints every country by an economic, social, environmental, energy or agricultural indicator. Pick an indicator and the map answers at a glance: where unemployment is falling and where it is rising, which countries are richer, where prices climb fastest, where people live longest.
 
 ![The world painted by the change in unemployment since 2022: green where it fell, red where it rose](docs/screenshots/map.jpg)
 
 ## What you can do
 
-**Paint the map by an indicator.** Press the button at the top (or `/`) and type a few letters. Twenty-five indicators are available today:
+**Paint the map by an indicator.** Press the button at the top (or `/`) and type a few letters. Thirty indicators are available today:
 
 | Theme | Indicators |
 | --- | --- |
@@ -17,6 +17,7 @@ A world map, drawn like a 19th-century engraved atlas, that paints every country
 | Population | Population growth · Fertility · Median age · Population aged 65 and over |
 | Environment | CO2 emissions per person |
 | Energy | Oil production · Natural gas production · Coal production · Electricity generation per person |
+| Agriculture | Wheat production · Rice production · Soybean production · Coffee production · Beef production |
 | Technology | Internet users |
 
 ![Search list of indicators](docs/screenshots/search.jpg)
@@ -33,7 +34,7 @@ A world map, drawn like a 19th-century engraved atlas, that paints every country
 
 **Read the legend.** On a change, green means the indicator is improving, red means it is getting worse, and ochre and blue mean it is rising or falling with no better or worse side. On a level, the colour runs from light to dark; growth rates keep two sides, shrinking and growing. Expand the legend to see how many countries fall in each band, where the world average sits, and where the figures come from. The arrow in its corner collapses it to a small *Legend* button, and the app remembers that too.
 
-Oil, gas and coal are painted by each country's share of world output. A country that produces none has its own pale colour, *None*, so it is never confused with a country without data. The country sheet, the ledger and the comparison show the real amounts, in barrels a day, cubic metres or tonnes.
+Oil, gas, coal, wheat, rice, soybeans, coffee and beef are painted by each country's share of world output. A country that produces none has its own pale colour, *None*, so it is never confused with a country without data. The country sheet, the ledger and the comparison show the real amounts, in barrels a day, cubic metres or tonnes. Coffee is counted as green beans, and beef includes buffalo meat.
 
 Poverty, inequality and homicide figures do not come out every year in every country. On those maps each country shows its latest figure from the few years up to the one you picked: the legend states the span, and the country sheet states the year.
 
@@ -74,6 +75,7 @@ Poverty, inequality and homicide figures do not come out every year in every cou
 | CO2 emissions per person | EDGAR, European Commission Joint Research Centre, via the [World Bank](https://data.worldbank.org/indicator/EN.GHG.CO2.PC.CE.AR5), CC BY 4.0; land use is not included, and nine small islands and territories are shown without data because their published figures are far too low |
 | Oil, natural gas and coal production | U.S. Energy Information Administration, [international data](https://www.eia.gov/international/data/world), December 2026, public domain |
 | Electricity generation per person | U.S. Energy Information Administration, international data, December 2026, divided by the World Bank population |
+| Wheat, rice, soybean, coffee and beef production | Food and Agriculture Organization of the United Nations (FAO), FAOSTAT, [Crops and livestock products](https://www.fao.org/faostat/en/#data/QCL), via Our World in Data ([wheat](https://ourworldindata.org/grapher/wheat-production), [rice](https://ourworldindata.org/grapher/rice-production), [soybeans](https://ourworldindata.org/grapher/soybean-production), [coffee](https://ourworldindata.org/grapher/coffee-bean-production), [beef and buffalo meat](https://ourworldindata.org/grapher/beef-and-buffalo-meat-production-tonnes)), CC BY 4.0, figures up to 2024; a country that FAO covers but that has no figure for a product since 2000 is shown as producing none |
 | Internet users | International Telecommunication Union (ITU), via the [World Bank](https://data.worldbank.org/indicator/IT.NET.USER.ZS), CC BY 4.0 |
 | Median age | UN World Population Prospects 2024, via [Our World in Data](https://ourworldindata.org/grapher/median-age), estimates up to 2023 |
 | Country shapes and names | [Natural Earth](https://www.naturalearthdata.com/), public domain |

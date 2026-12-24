@@ -160,6 +160,11 @@ describe('parseViewLink', () => {
     ['gas-production-ledger', 'gas-production', null],
     ['electricity-per-person-per', 'electricity-per-person', 'PER'],
     ['population-growth-change-3y-jpn', 'population-growth', 'JPN'],
+    ['wheat-production-2010', 'wheat-production', null],
+    ['rice-production-change-3y-ind', 'rice-production', 'IND'],
+    ['soybean-production-bra', 'soybean-production', 'BRA'],
+    ['coffee-production-ledger', 'coffee-production', null],
+    ['beef-production-change-10y-2015-ury', 'beef-production', 'URY'],
   ])('tells the name of the indicator from the country in %s', (link, id, iso3) => {
     expect(parseViewLink(link)).toMatchObject({ indicator: { id }, iso3 });
   });

@@ -96,6 +96,15 @@ const ELECTRICITY: Grammar = {
   subject: 'generación de electricidad por persona',
   moves: RISE_AND_FALL,
 };
+const WHEAT: Grammar = { article: 'la', subject: 'producción de trigo', moves: RISE_AND_FALL };
+const RICE: Grammar = { article: 'la', subject: 'producción de arroz', moves: RISE_AND_FALL };
+const SOYBEAN: Grammar = { article: 'la', subject: 'producción de soja', moves: RISE_AND_FALL };
+const COFFEE: Grammar = { article: 'la', subject: 'producción de café verde', moves: RISE_AND_FALL };
+const BEEF: Grammar = {
+  article: 'la',
+  subject: 'producción de carne de vacuno y de búfalo',
+  moves: RISE_AND_FALL,
+};
 const INTERNET_USERS: Grammar = {
   article: 'la',
   subject: 'proporción de usuarios de internet',
@@ -127,6 +136,11 @@ const GRAMMAR: Record<IndicatorId, Grammar> = {
   'gas-production': GAS,
   'coal-production': COAL,
   'electricity-per-person': ELECTRICITY,
+  'wheat-production': WHEAT,
+  'rice-production': RICE,
+  'soybean-production': SOYBEAN,
+  'coffee-production': COFFEE,
+  'beef-production': BEEF,
   'internet-users': INTERNET_USERS,
 };
 const CHANGE_GRAMMAR: Record<IndicatorId, Grammar> = {
@@ -145,15 +159,11 @@ const CHANGE_GRAMMAR: Record<IndicatorId, Grammar> = {
   },
 };
 
-const OUTPUT_GRAMMAR: Record<OutputStyle, Grammar> = {
-  'barrels-a-day': OIL,
-  'cubic-metres': GAS,
-  'coal-tonnes': COAL,
-};
 const OUTPUT_UNITS: Record<OutputStyle, string> = {
   'barrels-a-day': 'barriles al día',
   'cubic-metres': 'm³',
   'coal-tonnes': 'toneladas',
+  'farm-tonnes': 'toneladas',
 };
 const OUTPUT_SCALES: Record<OutputStyle, readonly AmountScale[]> = {
   'barrels-a-day': [
@@ -173,6 +183,13 @@ const OUTPUT_SCALES: Record<OutputStyle, readonly AmountScale[]> = {
     { from: 999.5, divisor: 1e3, minDecimals: 1, maxDecimals: 1, unit: ' millones' },
     { from: 10, divisor: 1, minDecimals: 0, maxDecimals: 0, unit: ' mil' },
     { from: 0, divisor: 1e-3, minDecimals: 0, maxDecimals: 0, unit: '' },
+  ],
+  'farm-tonnes': [
+    { from: 99.95e6, divisor: 1e6, minDecimals: 0, maxDecimals: 0, unit: ' millones' },
+    { from: 0.9995e6, divisor: 1e6, minDecimals: 1, maxDecimals: 1, unit: ' millones' },
+    { from: 1e4, divisor: 1e3, minDecimals: 0, maxDecimals: 0, unit: ' mil' },
+    { from: 9.95, divisor: 1, minDecimals: 0, maxDecimals: 0, unit: '' },
+    { from: 0, divisor: 1, minDecimals: 0, maxDecimals: 1, unit: '' },
   ],
 };
 const TAKES_DE = /mill(ón|ones)$/;
@@ -451,6 +468,41 @@ export const es: Messages = {
       high: 'Mayor',
       keywords: 'energía eléctrica per cápita luz',
     },
+    'wheat-production': {
+      name: 'Producción de trigo',
+      unit: 'cuota de la producción mundial',
+      low: 'Menor',
+      high: 'Mayor',
+      keywords: 'cultivo cereal grano alimento',
+    },
+    'rice-production': {
+      name: 'Producción de arroz',
+      unit: 'cuota de la producción mundial',
+      low: 'Menor',
+      high: 'Mayor',
+      keywords: 'cultivo cereal grano alimento',
+    },
+    'soybean-production': {
+      name: 'Producción de soja',
+      unit: 'cuota de la producción mundial',
+      low: 'Menor',
+      high: 'Mayor',
+      keywords: 'cultivo soya grano oleaginosa',
+    },
+    'coffee-production': {
+      name: 'Producción de café',
+      unit: 'cuota de la producción mundial, café verde en grano',
+      low: 'Menor',
+      high: 'Mayor',
+      keywords: 'cultivo cafeto',
+    },
+    'beef-production': {
+      name: 'Producción de carne de vacuno',
+      unit: 'cuota de la producción mundial, incluye carne de búfalo',
+      low: 'Menor',
+      high: 'Mayor',
+      keywords: 'res bovina vaca ternera búfalo ganado',
+    },
     'internet-users': {
       name: 'Usuarios de internet',
       unit: '% de la población',
@@ -467,6 +519,7 @@ export const es: Messages = {
     population: 'Población',
     environment: 'Medio ambiente',
     energy: 'Energía',
+    agriculture: 'Agricultura y ganadería',
     technology: 'Tecnología',
   },
   changeUnits: {
@@ -533,19 +586,19 @@ export const es: Messages = {
     const subject = openSentence(CHANGE_GRAMMAR[indicatorId]);
     return `${subject} se mantuvo estable ${withArticle('en', value)} entre ${from} y ${to}.`;
   },
-  describeOutputLevel: ({ style, value, period, share, rank }) => {
-    const grammar = OUTPUT_GRAMMAR[style];
+  describeOutputLevel: ({ indicatorId, value, period, share, rank }) => {
+    const grammar = GRAMMAR[indicatorId];
     const ranking = describeRank(rank, grammar.article, 'mayor');
     return `${openSentence(grammar)} fue de ${value} en ${period}, ${describeShare(share)}, ${ranking}.`;
   },
-  describeNoOutput: ({ style, from, to }) => {
+  describeNoOutput: ({ indicatorId, from, to }) => {
     const when = from === null ? to : `${from} ni en ${to}`;
-    return `No hubo ${OUTPUT_GRAMMAR[style].subject} en ${when}.`;
+    return `No hubo ${GRAMMAR[indicatorId].subject} en ${when}.`;
   },
-  describeStartedOutput: ({ style, value, from, to }) =>
-    `No hubo ${OUTPUT_GRAMMAR[style].subject} en ${from}; en ${to}, fue de ${value}.`,
-  describeStoppedOutput: ({ style, value, from, to }) =>
-    `${openSentence(OUTPUT_GRAMMAR[style])} fue de ${value} en ${from}; en ${to}, no hubo producción.`,
+  describeStartedOutput: ({ indicatorId, value, from, to }) =>
+    `No hubo ${GRAMMAR[indicatorId].subject} en ${from}; en ${to}, fue de ${value}.`,
+  describeStoppedOutput: ({ indicatorId, value, from, to }) =>
+    `${openSentence(GRAMMAR[indicatorId])} fue de ${value} en ${from}; en ${to}, no hubo producción.`,
   describeGrowth: ({ indicatorId, direction, value, period, rank }) => {
     const grammar = GRAMMAR[indicatorId];
     const move = grammar.moves[direction];
@@ -624,6 +677,7 @@ export const es: Messages = {
     'world-bank-un-population': 'World Population Prospects de la ONU, vía Banco Mundial',
     eia: 'U.S. Energy Information Administration',
     'eia-per-person': 'Banco Mundial (población); U.S. Energy Information Administration',
+    fao: 'FAO, FAOSTAT (Crops and livestock products), vía Our World in Data',
   },
 
   findIndicator: 'Buscar un indicador',

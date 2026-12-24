@@ -23,6 +23,11 @@ export const OIL_SERIES_CODE = 'oil-production';
 export const GAS_SERIES_CODE = 'gas-production';
 export const COAL_SERIES_CODE = 'coal-production';
 export const ELECTRICITY_SERIES_CODE = 'electricity-per-person';
+export const WHEAT_SERIES_CODE = 'wheat-production';
+export const RICE_SERIES_CODE = 'rice-production';
+export const SOYBEAN_SERIES_CODE = 'soybean-production';
+export const COFFEE_SERIES_CODE = 'coffee-production';
+export const BEEF_SERIES_CODE = 'beef-production';
 
 const UNEMPLOYMENT_THRESHOLDS: readonly number[] = [3, 5, 8, 12, 20];
 const WORLD_SHARE_THRESHOLDS: readonly number[] = [0.01, 0.1, 1, 5, 10];
@@ -451,6 +456,96 @@ export const INDICATORS: readonly Indicator[] = [
         3: mirror(2.5, 10, 20),
         5: mirror(2.5, 10, 25),
         10: mirror(5, 20, 50),
+      },
+    },
+  },
+  {
+    id: 'wheat-production',
+    category: 'agriculture',
+    seriesCode: WHEAT_SERIES_CODE,
+    timing: { type: 'yearly' },
+    valueStyle: 'farm-tonnes',
+    scale: { type: 'sequential', thresholds: WORLD_SHARE_THRESHOLDS },
+    change: {
+      valueStyle: 'percent-change',
+      goodDirection: null,
+      thresholds: {
+        1: mirror(2.5, 10, 25),
+        3: mirror(5, 15, 30),
+        5: mirror(5, 20, 40),
+        10: mirror(10, 25, 50),
+      },
+    },
+  },
+  {
+    id: 'rice-production',
+    category: 'agriculture',
+    seriesCode: RICE_SERIES_CODE,
+    timing: { type: 'yearly' },
+    valueStyle: 'farm-tonnes',
+    scale: { type: 'sequential', thresholds: WORLD_SHARE_THRESHOLDS },
+    change: {
+      valueStyle: 'percent-change',
+      goodDirection: null,
+      thresholds: {
+        1: mirror(1, 5, 15),
+        3: mirror(2.5, 10, 25),
+        5: mirror(5, 20, 40),
+        10: mirror(5, 20, 50),
+      },
+    },
+  },
+  {
+    id: 'soybean-production',
+    category: 'agriculture',
+    seriesCode: SOYBEAN_SERIES_CODE,
+    timing: { type: 'yearly' },
+    valueStyle: 'farm-tonnes',
+    scale: { type: 'sequential', thresholds: WORLD_SHARE_THRESHOLDS },
+    change: {
+      valueStyle: 'percent-change',
+      goodDirection: null,
+      thresholds: {
+        1: mirror(2.5, 10, 25),
+        3: mirror(5, 20, 40),
+        5: mirror(5, 20, 50),
+        10: mirror(10, 50, 90),
+      },
+    },
+  },
+  {
+    id: 'coffee-production',
+    category: 'agriculture',
+    seriesCode: COFFEE_SERIES_CODE,
+    timing: { type: 'yearly' },
+    valueStyle: 'farm-tonnes',
+    scale: { type: 'sequential', thresholds: WORLD_SHARE_THRESHOLDS },
+    change: {
+      valueStyle: 'percent-change',
+      goodDirection: null,
+      thresholds: {
+        1: mirror(0.25, 2.5, 10),
+        3: mirror(0.5, 5, 15),
+        5: mirror(1, 10, 25),
+        10: mirror(5, 20, 50),
+      },
+    },
+  },
+  {
+    id: 'beef-production',
+    category: 'agriculture',
+    seriesCode: BEEF_SERIES_CODE,
+    timing: { type: 'yearly' },
+    valueStyle: 'farm-tonnes',
+    scale: { type: 'sequential', thresholds: WORLD_SHARE_THRESHOLDS },
+    change: {
+      valueStyle: 'percent-change',
+      goodDirection: null,
+      thresholds: {
+        1: mirror(1, 5, 10),
+        3: mirror(2.5, 10, 20),
+        5: mirror(2.5, 10, 25),
+        10: mirror(5, 20, 40),
       },
     },
   },
