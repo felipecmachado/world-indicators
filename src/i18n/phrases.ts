@@ -51,6 +51,7 @@ export interface ChangeEndPhrase {
 export interface ChangePhrase {
   indicatorId: IndicatorId;
   direction: Direction;
+  amount: string | null;
   from: ChangeEndPhrase;
   to: ChangeEndPhrase;
   rank: RankPhrase;

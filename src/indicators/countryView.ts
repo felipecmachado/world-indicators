@@ -1,17 +1,21 @@
 import type { Messages } from '../i18n/messages';
 import { getHistoryCodes, INDICATORS, POPULATION_SERIES_CODE } from './catalogue';
 import {
-  formatIndicatorValue,
+  formatLevel,
   formatPopulation,
+  formatShownValue,
   formatValue,
   getPeriodLabel,
 } from './format';
+import { readFigure, type FigureSource } from './figures';
 import { isEstimate, type IndicatorView } from './indicatorView';
+import { isGrowth, isQuarterly, isSparse } from './lens';
 import type { Measurement } from './measurements';
 import { getYearEarlier, type Period } from './periods';
 import { getHistory, getLatest, getValueIn, WORLD_CODE } from './series';
 import type {
   Indicator,
+  IndicatorLens,
   NeighbourIndex,
   PeriodValue,
   Series,
@@ -87,23 +91,46 @@ type ValueFormatter = (value: number) => string;
 
 const FIRST_CHART_QUARTER: Period = '2016-Q1';
 
-function describeSince(
+function describeWhen(
   messages: Messages,
-  { valueStyle }: Indicator,
-  basePeriod: Period,
-  value: number | null,
+  { valueStyle }: IndicatorLens,
+  period: Period,
+  value: number,
 ): string {
-  const since = messages.sincePeriod(getPeriodLabel(messages, basePeriod));
-  return `${messages.getChangeUnit(valueStyle, value)} ${since}`.trim();
+  const when = messages.inPeriod(getPeriodLabel(messages, period));
+  return `${messages.getValueUnit(valueStyle, value)} ${when}`.trim();
 }
 
-export function getComparisonPeriod(messages: Messages, { indicator, span }: IndicatorView): string {
-  const { measure, valueStyle } = indicator;
-  if (measure.type === 'latest-quarter') return messages.latestQuarter;
-  if (measure.type === 'quarter-change') {
-    return messages.onYearEarlier(messages.getChangeUnit(valueStyle, null));
+export function needsBothPeriods({ lens: { indicator }, isLatest }: IndicatorView): boolean {
+  return !isLatest || isSparse(indicator);
+}
+
+function describeSpan(
+  messages: Messages,
+  view: IndicatorView,
+  from: Period,
+  to: Period,
+  value: number | null,
+): string {
+  const [start, end] = [from, to].map((period) => getPeriodLabel(messages, period));
+  const span = needsBothPeriods(view)
+    ? messages.betweenPeriods(start, end)
+    : messages.sincePeriod(start);
+  return `${messages.getChangeUnit(view.lens.valueStyle, value)} ${span}`.trim();
+}
+
+export function getComparisonPeriod(messages: Messages, view: IndicatorView): string {
+  const { span, lens } = view;
+  const { indicator, windowYears, valueStyle } = lens;
+  const unit = messages.getChangeUnit(valueStyle, null);
+  if (isQuarterly(indicator)) {
+    return windowYears === null ? messages.latestQuarter : messages.onYearEarlier(unit);
   }
-  return span.from === null ? span.to : describeSince(messages, indicator, span.from, null);
+  if (span.from === null) return span.to;
+  if (windowYears === null) return messages.describeLatestFigure(span.from, span.to);
+  return isSparse(indicator)
+    ? `${unit} ${messages.againstYearsEarlier(windowYears)}`
+    : describeSpan(messages, view, span.from, span.to, null);
 }
 
 export function getHeadline(
@@ -116,11 +143,11 @@ export function getHeadline(
   const { value, period, basePeriod } = measurement;
   const caption =
     basePeriod === null
-      ? messages.inPeriod(getPeriodLabel(messages, period))
-      : describeSince(messages, view.indicator, basePeriod, value);
+      ? describeWhen(messages, view.lens, period, value)
+      : describeSpan(messages, view, basePeriod, period, value);
   return {
     value,
-    text: formatIndicatorValue(messages, view.indicator, value),
+    text: formatShownValue(messages, view.lens, value),
     caption: isEstimate(measurement) ? messages.estimatedCaption(caption) : caption,
   };
 }
@@ -130,7 +157,7 @@ function getDatedText(entry: PeriodValue | null, format: ValueFormatter): DatedT
   return { ...entry, value: entry.value, text: format(entry.value) };
 }
 
-function getChangeEnds(
+export function getChangeEnds(
   messages: Messages,
   view: IndicatorView,
   iso3: string,
@@ -139,7 +166,7 @@ function getChangeEnds(
   if (!measurement || measurement.basePeriod === null) return null;
   const read = (period: Period) =>
     getDatedText(getValueIn(view.series, iso3, period), (value) =>
-      formatValue(messages, value, view.indicator.valueStyle),
+      formatValue(messages, value, view.lens.indicator.valueStyle),
     );
   const from = read(measurement.basePeriod);
   const to = read(measurement.period);
@@ -178,46 +205,63 @@ function getNeighbourValues(
       return {
         iso3: neighbour,
         value: measurement.value,
-        text: formatIndicatorValue(messages, view.indicator, measurement.value),
+        text: formatShownValue(messages, view.lens, measurement.value),
         isEstimate: isEstimate(measurement),
       };
     })
     .sort(compareValues);
 }
 
-function getLatestText(
-  series: Series | undefined,
+export function getShownYear({ lens, span }: IndicatorView): Period | null {
+  return isQuarterly(lens.indicator) ? null : span.to;
+}
+
+export function getLevelText(
+  messages: Messages,
+  indicator: Indicator,
   iso3: string,
-  format: ValueFormatter,
+  source: FigureSource,
+  until: Period | null,
 ): DatedText | null {
-  return series ? getDatedText(getLatest(series, iso3), format) : null;
+  return getDatedText(readFigure(indicator, iso3, source, until), (value) =>
+    formatLevel(messages, indicator, value),
+  );
+}
+
+export function getPopulationText(
+  messages: Messages,
+  iso3: string,
+  { allSeries }: FigureSource,
+  until: Period | null,
+): DatedText | null {
+  const series = allSeries.get(POPULATION_SERIES_CODE);
+  return getDatedText(series ? getLatest(series, iso3, null, until) : null, (value) =>
+    formatPopulation(messages, value),
+  );
 }
 
 function getFacts(
   messages: Messages,
   view: IndicatorView,
   iso3: string,
-  allSeries: SeriesByCode,
+  source: FigureSource,
 ): CountryFact[] {
-  const { annual } = getHistoryCodes(view.indicator);
+  const until = getShownYear(view);
+  const { annual } = getHistoryCodes(view.lens.indicator);
   const levels = INDICATORS.filter(
-    ({ kind, measure, seriesCode }) =>
-      kind === 'level' && measure.type === 'latest' && seriesCode !== annual,
+    (indicator) =>
+      !isQuarterly(indicator) && !isGrowth(indicator) && indicator.seriesCode !== annual,
   );
   return [
     ...levels.map((indicator) => ({
       id: indicator.id,
       name: messages.indicators[indicator.id].name,
-      latest: getLatestText(allSeries.get(indicator.seriesCode), iso3, (value) =>
-        formatIndicatorValue(messages, indicator, value),
-      ),
+      latest: getLevelText(messages, indicator, iso3, source, until),
     })),
     {
       id: 'population',
       name: messages.population,
-      latest: getLatestText(allSeries.get(POPULATION_SERIES_CODE), iso3, (value) =>
-        formatPopulation(messages, value),
-      ),
+      latest: getPopulationText(messages, iso3, source, until),
     },
   ];
 }
@@ -228,7 +272,8 @@ function hasValue({ value }: PeriodValue): boolean {
 
 function getAnnualHistory(series: Series, iso3: string): CountryHistory | null {
   const country = getHistory(series, iso3);
-  return country.some(hasValue) ? { country, world: getHistory(series, WORLD_CODE) } : null;
+  const world = getHistory(series, WORLD_CODE);
+  return country.some(hasValue) ? { country, world: world.some(hasValue) ? world : [] } : null;
 }
 
 function getQuarterlyHistory(series: Series, iso3: string): QuarterlyHistory | null {
@@ -246,7 +291,7 @@ function getHistories(
   iso3: string,
   allSeries: SeriesByCode,
 ): CountryHistories {
-  const codes = getHistoryCodes(view.indicator);
+  const codes = getHistoryCodes(view.lens.indicator);
   const find = (code: string) => (code === view.series.code ? view.series : allSeries.get(code));
   const annual = find(codes.annual);
   const quarterly = codes.quarterly === null ? undefined : find(codes.quarterly);
@@ -261,7 +306,7 @@ export function buildCountryView(
   view: IndicatorView,
   iso3: string,
   neighbours: NeighbourIndex,
-  allSeries: SeriesByCode,
+  source: FigureSource,
 ): CountryView {
   const measurement = view.measurements.get(iso3) ?? null;
   const isRanked = measurement !== null && !isEstimate(measurement);
@@ -271,8 +316,8 @@ export function buildCountryView(
     headline: getHeadline(messages, view, iso3),
     change: getChangeEnds(messages, view, iso3, measurement),
     rank: isRanked ? getRank(view.measurements.values(), measurement.value) : null,
-    histories: getHistories(view, iso3, allSeries),
+    histories: getHistories(view, iso3, source.allSeries),
     neighbours: getNeighbourValues(messages, view, iso3, neighbours),
-    facts: getFacts(messages, view, iso3, allSeries),
+    facts: getFacts(messages, view, iso3, source),
   };
 }

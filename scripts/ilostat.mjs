@@ -3,6 +3,7 @@ import {
   UNEMPLOYMENT_SERIES_CODE,
 } from '../src/indicators/catalogue.ts';
 import { formatPeriod, getYear, listQuarters, readPeriod } from '../src/indicators/periods.ts';
+import { parseCsv, requireShape } from './downloads.mjs';
 import { dropUnfinishedQuarters, labelSurveys, mergeSources } from './quarterly-sources.mjs';
 
 export const ILOSTAT_CODES = [UNEMPLOYMENT_SERIES_CODE, QUARTERLY_UNEMPLOYMENT_SERIES_CODE];
@@ -19,22 +20,6 @@ const MAP_CODES = new Map([
   ['X01', WORLD_CODE],
   ['KOS', 'XKX'],
 ]);
-const CSV_FIELD = /("(?:[^"]|"")*"|[^,\r\n]*)(,|\r?\n|$)/g;
-
-function requireShape(isValid, code, problem) {
-  if (!isValid) throw new Error(`${code}: malformed response, ${problem}`);
-}
-
-function parseCsv(text) {
-  const lines = [[]];
-  for (const [, field, separator] of text.trim().matchAll(CSV_FIELD)) {
-    lines.at(-1).push(field.startsWith('"') ? field.slice(1, -1).replaceAll('""', '"') : field);
-    if (!separator) break;
-    if (separator !== ',') lines.push([]);
-  }
-  const [header, ...rows] = lines;
-  return rows.map((row) => Object.fromEntries(header.map((name, index) => [name, row[index]])));
-}
 
 async function downloadCsv(resource) {
   const signal = AbortSignal.timeout(TIMEOUT_MS);

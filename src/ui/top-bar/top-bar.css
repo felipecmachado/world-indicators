@@ -3,14 +3,30 @@
   top: 20px;
   left: 20px;
   right: calc(var(--map-inset-right, 0px) + 20px);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: stretch;
+  display: grid;
+  grid-template:
+    'brand indicator end' auto
+    'tools . .' auto / max-content max-content minmax(max-content, 1fr);
   gap: 10px;
   pointer-events: none;
 }
 
+.top-bar[data-fit='two-rows'] {
+  grid-template:
+    'brand brand end' auto
+    'tools indicator indicator' auto / auto 1fr auto;
+}
+
+.top-bar[data-fit='three-rows'] {
+  grid-template:
+    'brand brand' auto
+    'tools indicator' auto
+    'end end' auto / auto minmax(0, 1fr);
+}
+
 .cartouche {
+  grid-area: brand;
+  justify-self: start;
   display: flex;
   align-items: center;
   margin: 0;
@@ -22,7 +38,32 @@
   text-transform: uppercase;
 }
 
+.top-bar .tools {
+  grid-area: tools;
+  justify-self: start;
+}
+
 .indicator-button {
+  grid-area: indicator;
+  justify-self: start;
+}
+
+.top-bar-end {
+  grid-area: end;
+  justify-self: end;
+  display: flex;
+  gap: 10px;
+}
+
+.top-bar[data-fit='three-rows'] .top-bar-end {
+  justify-self: start;
+}
+
+.top-bar[data-fit='three-rows'] .indicator-button .icon {
+  display: none;
+}
+
+.top-button {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -36,16 +77,16 @@
   pointer-events: auto;
 }
 
-.indicator-button:hover {
+.top-button:hover {
   background: var(--parchment-dark);
 }
 
-.indicator-button-text {
+.top-button-text {
   display: flex;
   flex-direction: column;
 }
 
-.indicator-button-name {
+.top-button-name {
   font-family: var(--display-font);
   font-size: 16px;
   font-weight: 500;
@@ -53,17 +94,53 @@
   line-height: 1.2;
 }
 
-.indicator-button-hint {
+.top-button-hint {
   color: var(--ink-soft);
   font-size: 14px;
 }
 
+.top-bar:not([data-fit='full']) .copy-link {
+  padding: 6px 16px;
+}
+
+.top-bar[data-fit='three-rows'] .tools-button {
+  padding: 4px 13px;
+}
+
+.top-bar:not([data-fit='full']) .copy-link .top-button-text,
+.top-bar[data-fit='three-rows'] .tools-button .top-button-text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
 @media (max-width: 444px) {
+  .top-bar {
+    top: 10px;
+    right: 10px;
+    left: 10px;
+    gap: 6px;
+  }
+
   .cartouche {
-    flex: 1;
-    min-width: 0;
+    justify-self: stretch;
     padding: 8px 14px;
     font-size: 14px;
     line-height: 1.25;
+  }
+
+  .indicator-button {
+    justify-self: stretch;
+    padding: 4px 13px;
+  }
+
+  .top-bar-end {
+    gap: 6px;
+  }
+
+  .top-bar:not([data-fit='full']) .copy-link {
+    padding: 4px 13px;
   }
 }

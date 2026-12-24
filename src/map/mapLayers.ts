@@ -22,6 +22,12 @@ import { overlaps, type Bounds } from './viewState';
 
 export type GetFill = (country: Country) => CountryFill;
 
+export interface ComparedShape {
+  slot: number;
+  color: string;
+  shape: CountryShape;
+}
+
 export interface MapScene {
   zoom: number;
   scale: number;
@@ -29,6 +35,7 @@ export interface MapScene {
   getFill: GetFill;
   hovered: CountryShape | null;
   selected: CountryShape | null;
+  compared: ComparedShape[];
   labels: VisibleGlyphs;
   isAnimated: boolean;
   hatchOffset: Point;
@@ -64,6 +71,7 @@ interface Highlight {
   id: string;
   shape: CountryShape | null;
   outlineWidth: number;
+  color?: Rgba;
 }
 
 const INK = LABEL_INK.ink;
@@ -84,6 +92,7 @@ const LAYER_OPACITY_GAMMA = 2.2;
 const FINE_DETAIL_SCALE = 2.5;
 const STROKE_MARGIN = 3;
 const FILL_TRANSITION_MS = 600;
+const COMPARED_OUTLINE_WIDTH = 4;
 const LABEL_OPACITY = 0.9;
 const OVERSIZED_LABEL_OPACITY = 0.3;
 const LABEL_ATLAS: TextLayerProps['fontSettings'] = {
@@ -189,7 +198,7 @@ function outlinesOf(shape: CountryShape): MapLine[] {
   return outlines;
 }
 
-function highlightLayers({ id, shape, outlineWidth }: Highlight): Layer[] {
+function highlightLayers({ id, shape, outlineWidth, color = INK_COLOR }: Highlight): Layer[] {
   if (!shape) return [];
   return [
     lineLayer(`${id}-casing`, outlinesOf(shape), {
@@ -197,7 +206,7 @@ function highlightLayers({ id, shape, outlineWidth }: Highlight): Layer[] {
       widths: [outlineWidth + 2 * CASING_WIDTH],
     }),
     lineLayer(`${id}-outline`, outlinesOf(shape), {
-      colors: [INK_COLOR],
+      colors: [color],
       widths: [outlineWidth],
     }),
   ];
@@ -236,7 +245,9 @@ export function createLayerBuilder(geometry: MapGeometry): BuildLayers {
   );
   const characterSet = listLabelCharacters(shapes);
 
-  return ({ zoom, scale, bounds, getFill, hovered, selected, labels, isAnimated, hatchOffset }) => {
+  return (scene) => {
+    const { zoom, scale, bounds, getFill, labels, isAnimated, hatchOffset } = scene;
+    const { hovered, selected, compared } = scene;
     const strokeScale = 1 / Math.sqrt(zoom);
     const isFine = scale >= FINE_DETAIL_SCALE;
 
@@ -290,6 +301,14 @@ export function createLayerBuilder(geometry: MapGeometry): BuildLayers {
         shape: selected,
         outlineWidth: 2.6,
       }),
+      ...compared.flatMap(({ slot, color, shape }) =>
+        highlightLayers({
+          id: `compared-${slot}`,
+          shape,
+          outlineWidth: COMPARED_OUTLINE_WIDTH,
+          color: parseColor(color),
+        }),
+      ),
       ...shadeLayers('shade-wide', 4, 0.12),
       ...shadeLayers('shade-narrow', 1.8, 0.16),
       ...tileLayers('ink', 'ink', 1, inkLayer),

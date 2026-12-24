@@ -1,4 +1,4 @@
-import type { Indicator } from './types';
+import type { ChangeThresholds, Indicator } from './types';
 
 export interface HistoryCodes {
   annual: string;
@@ -8,124 +8,222 @@ export interface HistoryCodes {
 export const POPULATION_SERIES_CODE = 'SP.POP.TOTL';
 export const UNEMPLOYMENT_SERIES_CODE = 'UNE_2EAP_SEX_AGE_RT_A';
 export const QUARTERLY_UNEMPLOYMENT_SERIES_CODE = 'UNE_DEAP_SEX_AGE_RT_Q';
+export const GINI_SERIES_CODE = 'SI.POV.GINI';
+export const MEDIAN_AGE_SERIES_CODE = 'median-age';
 
 const UNEMPLOYMENT_THRESHOLDS: readonly number[] = [3, 5, 8, 12, 20];
+const GROWTH_THRESHOLDS: readonly number[] = [-5, -3, -1, 1, 3, 5];
+const GROWTH_CHANGE_THRESHOLDS: ChangeThresholds = {
+  1: mirror(0.5, 1, 2.5),
+  3: mirror(1, 2, 5),
+  5: mirror(2, 5, 10),
+  10: mirror(0.5, 2, 5),
+};
+
+function mirror(...steps: readonly number[]): readonly number[] {
+  return [...steps.toReversed().map((step) => -step), ...steps];
+}
 
 export const INDICATORS: readonly Indicator[] = [
   {
-    id: 'unemployment-rate',
+    id: 'unemployment',
     category: 'labour',
-    kind: 'level',
     seriesCode: UNEMPLOYMENT_SERIES_CODE,
-    measure: { type: 'latest' },
+    timing: { type: 'yearly' },
     valueStyle: 'percent',
     scale: { type: 'sequential', thresholds: UNEMPLOYMENT_THRESHOLDS },
-  },
-  {
-    id: 'unemployment-trend',
-    category: 'labour',
-    kind: 'trend',
-    seriesCode: UNEMPLOYMENT_SERIES_CODE,
-    measure: { type: 'change', spanYears: 3 },
-    valueStyle: 'percent',
-    scale: {
-      type: 'diverging',
-      thresholds: [-2, -1, -0.25, 0.25, 1, 2],
+    change: {
+      valueStyle: 'percent',
       goodDirection: 'down',
+      thresholds: {
+        1: mirror(0.05, 0.25, 0.75),
+        3: mirror(0.25, 1, 2),
+        5: mirror(0.5, 1, 2.5),
+        10: mirror(0.5, 1, 2.5),
+      },
     },
   },
   {
-    id: 'unemployment-latest-quarter',
+    id: 'unemployment-quarterly',
     category: 'labour',
-    kind: 'level',
     seriesCode: QUARTERLY_UNEMPLOYMENT_SERIES_CODE,
-    measure: { type: 'latest-quarter' },
+    timing: { type: 'quarterly' },
     valueStyle: 'percent',
     scale: { type: 'sequential', thresholds: UNEMPLOYMENT_THRESHOLDS },
-  },
-  {
-    id: 'unemployment-quarter-change',
-    category: 'labour',
-    kind: 'trend',
-    seriesCode: QUARTERLY_UNEMPLOYMENT_SERIES_CODE,
-    measure: { type: 'quarter-change' },
-    valueStyle: 'percent',
-    scale: {
-      type: 'diverging',
-      thresholds: [-1, -0.5, -0.25, 0.25, 0.5, 1],
+    change: {
+      valueStyle: 'percent',
       goodDirection: 'down',
+      thresholds: { 1: mirror(0.25, 0.5, 1) },
     },
   },
   {
     id: 'gdp-per-capita',
     category: 'economy',
-    kind: 'level',
     seriesCode: 'NY.GDP.PCAP.CD',
-    measure: { type: 'latest' },
+    timing: { type: 'yearly' },
     valueStyle: 'money',
-    scale: {
-      type: 'sequential',
-      thresholds: [1500, 4000, 10000, 25000, 50000],
+    scale: { type: 'sequential', thresholds: [1500, 4000, 10000, 25000, 50000] },
+    change: {
+      valueStyle: 'percent-change',
+      goodDirection: 'up',
+      thresholds: {
+        1: mirror(2.5, 5, 10),
+        3: mirror(5, 20, 40),
+        5: mirror(10, 30, 50),
+        10: mirror(20, 50, 100),
+      },
     },
   },
   {
     id: 'gdp-per-capita-growth',
     category: 'economy',
-    kind: 'trend',
     seriesCode: 'NY.GDP.PCAP.KD.ZG',
-    measure: { type: 'latest' },
+    timing: { type: 'yearly' },
     valueStyle: 'percent',
-    scale: {
-      type: 'diverging',
-      thresholds: [-3, -1, 1, 3],
+    scale: { type: 'diverging', thresholds: GROWTH_THRESHOLDS, goodDirection: 'up' },
+    change: {
+      valueStyle: 'percent',
       goodDirection: 'up',
+      thresholds: GROWTH_CHANGE_THRESHOLDS,
+    },
+  },
+  {
+    id: 'gdp-growth',
+    category: 'economy',
+    seriesCode: 'NY.GDP.MKTP.KD.ZG',
+    timing: { type: 'yearly' },
+    valueStyle: 'percent',
+    scale: { type: 'diverging', thresholds: GROWTH_THRESHOLDS, goodDirection: 'up' },
+    change: {
+      valueStyle: 'percent',
+      goodDirection: 'up',
+      thresholds: GROWTH_CHANGE_THRESHOLDS,
     },
   },
   {
     id: 'inflation',
     category: 'economy',
-    kind: 'level',
     seriesCode: 'FP.CPI.TOTL.ZG',
-    measure: { type: 'latest' },
+    timing: { type: 'yearly' },
     valueStyle: 'percent',
     scale: { type: 'sequential', thresholds: [2, 4, 6, 10, 20] },
-  },
-  {
-    id: 'inflation-trend',
-    category: 'economy',
-    kind: 'trend',
-    seriesCode: 'FP.CPI.TOTL.ZG',
-    measure: { type: 'change', spanYears: 3 },
-    valueStyle: 'percent',
-    scale: {
-      type: 'diverging',
-      thresholds: [-5, -2, -0.5, 0.5, 2, 5],
+    change: {
+      valueStyle: 'percent',
       goodDirection: 'down',
+      thresholds: {
+        1: mirror(0.25, 1, 2.5),
+        3: mirror(1, 5, 10),
+        5: mirror(0.5, 2, 5),
+        10: mirror(0.5, 2, 5),
+      },
     },
   },
   {
     id: 'life-expectancy',
     category: 'health',
-    kind: 'level',
     seriesCode: 'SP.DYN.LE00.IN',
-    measure: { type: 'latest' },
+    timing: { type: 'yearly' },
     valueStyle: 'years',
-    scale: {
-      type: 'sequential',
-      thresholds: [60, 65, 70, 75, 80],
+    scale: { type: 'sequential', thresholds: [60, 65, 70, 75, 80] },
+    change: {
+      valueStyle: 'years',
+      goodDirection: 'up',
+      thresholds: {
+        1: mirror(0.15, 0.2, 0.5),
+        3: mirror(0.5, 1, 2.5),
+        5: mirror(0.5, 1, 2),
+        10: mirror(0.5, 1.5, 3),
+      },
     },
   },
   {
-    id: 'life-expectancy-trend',
-    category: 'health',
-    kind: 'trend',
-    seriesCode: 'SP.DYN.LE00.IN',
-    measure: { type: 'change', spanYears: 5 },
+    id: 'poverty',
+    category: 'society',
+    seriesCode: 'SI.POV.DDAY',
+    timing: { type: 'sparse', spanYears: 6 },
+    valueStyle: 'percent',
+    scale: { type: 'sequential', thresholds: [0.5, 2, 5, 15, 40] },
+    change: {
+      valueStyle: 'percent',
+      goodDirection: 'down',
+      thresholds: {
+        1: mirror(0.05, 0.25, 1),
+        3: mirror(0.1, 0.5, 2.5),
+        5: mirror(0.1, 0.5, 2.5),
+        10: mirror(0.5, 2.5, 10),
+      },
+    },
+  },
+  {
+    id: 'inequality',
+    category: 'society',
+    seriesCode: GINI_SERIES_CODE,
+    timing: { type: 'sparse', spanYears: 6 },
+    valueStyle: 'index',
+    scale: { type: 'sequential', thresholds: [28, 32, 36, 40, 45] },
+    change: {
+      valueStyle: 'index',
+      goodDirection: 'down',
+      thresholds: {
+        1: mirror(0.25, 0.5, 1),
+        3: mirror(0.25, 1, 2.5),
+        5: mirror(0.5, 1, 2.5),
+        10: mirror(1, 2.5, 5),
+      },
+    },
+  },
+  {
+    id: 'homicide-rate',
+    category: 'society',
+    seriesCode: 'VC.IHR.PSRC.P5',
+    timing: { type: 'sparse', spanYears: 4 },
+    valueStyle: 'per-100k',
+    scale: { type: 'sequential', thresholds: [1, 2, 5, 10, 20] },
+    change: {
+      valueStyle: 'per-100k',
+      goodDirection: 'down',
+      thresholds: {
+        1: mirror(0.1, 0.5, 2),
+        3: mirror(0.1, 0.5, 2.5),
+        5: mirror(0.25, 1, 5),
+        10: mirror(0.25, 1, 5),
+      },
+    },
+  },
+  {
+    id: 'fertility',
+    category: 'population',
+    seriesCode: 'SP.DYN.TFRT.IN',
+    timing: { type: 'yearly' },
+    valueStyle: 'births',
+    scale: { type: 'sequential', thresholds: [1.5, 1.8, 2.1, 3, 4] },
+    change: {
+      valueStyle: 'births',
+      goodDirection: null,
+      thresholds: {
+        1: mirror(0.01, 0.02, 0.05),
+        3: mirror(0.05, 0.1, 0.2),
+        5: mirror(0.1, 0.25, 0.5),
+        10: mirror(0.1, 0.25, 0.5),
+      },
+    },
+  },
+  {
+    id: 'median-age',
+    category: 'population',
+    seriesCode: MEDIAN_AGE_SERIES_CODE,
+    timing: { type: 'yearly' },
     valueStyle: 'years',
-    scale: {
-      type: 'diverging',
-      thresholds: [-1, -0.25, 0.25, 1],
-      goodDirection: 'up',
+    scale: { type: 'sequential', thresholds: [20, 25, 30, 35, 40] },
+    change: {
+      valueStyle: 'years',
+      goodDirection: null,
+      thresholds: {
+        1: mirror(0.1, 0.25, 0.4),
+        3: mirror(0.25, 0.75, 1.25),
+        5: mirror(0.75, 1.5, 2.5),
+        10: mirror(1, 2.5, 4),
+      },
     },
   },
 ];

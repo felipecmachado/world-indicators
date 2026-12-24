@@ -10,7 +10,7 @@ export const DEFAULT_LANGUAGE: Language = 'en';
 
 export const LANGUAGE_OPTIONS: readonly LanguageOption[] = [
   { language: 'en', code: 'EN', name: 'English' },
-  { language: 'pt-BR', code: 'PT', name: 'Português (Brasil)' },
+  { language: 'pt-BR', code: 'PT', name: 'Português' },
   { language: 'es', code: 'ES', name: 'Español' },
 ];
 

@@ -30,6 +30,11 @@
   stroke: var(--frame-inner);
 }
 
+.chart-chosen {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
 .chart-world {
   stroke: var(--world-line);
   stroke-width: 2.4;
@@ -41,6 +46,10 @@
   stroke-width: 3;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+.chart-lone-point {
+  fill: var(--ink);
 }
 
 .chart-country-dot,

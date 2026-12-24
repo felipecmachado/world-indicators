@@ -1,0 +1,79 @@
+import {
+  createChangeLens,
+  createLevelLens,
+  INDICATORS,
+  type ChangeWindow,
+  type Coverage,
+  type Indicator,
+  type IndicatorLens,
+  type IndicatorMode,
+  type YearRange,
+} from '../indicators';
+import type { ComparedSlots } from './comparison';
+
+export type PanelName = 'ledger' | 'compare';
+
+export interface MapChoice {
+  indicator: Indicator;
+  mode: IndicatorMode;
+  windowYears: ChangeWindow;
+  year: number | null;
+}
+
+export interface ViewChoice extends MapChoice {
+  iso3: string | null;
+  panel: PanelName | null;
+  compared: ComparedSlots;
+}
+
+export interface ChosenYear {
+  years: YearRange;
+  year: number;
+  isLatest: boolean;
+}
+
+export interface ResolvedView {
+  lens: IndicatorLens;
+  chosenYear: ChosenYear | null;
+  changeWindow: ChangeWindow | null;
+}
+
+export function getPastYear({ chosenYear }: ResolvedView): number | null {
+  return chosenYear === null || chosenYear.isLatest ? null : chosenYear.year;
+}
+
+export const DEFAULT_WINDOW: ChangeWindow = 3;
+
+export const OPENING_VIEW: ViewChoice = {
+  indicator: INDICATORS[0],
+  mode: 'change',
+  windowYears: DEFAULT_WINDOW,
+  year: null,
+  iso3: null,
+  panel: null,
+  compared: [],
+};
+
+function pickWindow(windows: readonly ChangeWindow[], wanted: ChangeWindow): ChangeWindow | undefined {
+  return windows.findLast((window) => window <= wanted) ?? windows.at(0);
+}
+
+function pickLens({ indicator, mode }: MapChoice, window: ChangeWindow | null): IndicatorLens {
+  return mode === 'level' || window === null
+    ? createLevelLens(indicator)
+    : createChangeLens(indicator, window);
+}
+
+function pickYear(years: YearRange, { windowYears }: IndicatorLens, wanted: number | null): ChosenYear {
+  const { last } = years;
+  const first = years.first + (windowYears ?? 0);
+  const year = Math.min(last, Math.max(first, wanted ?? last));
+  return { years: { first, last }, year, isLatest: year === last };
+}
+
+export function resolveView(choice: MapChoice, coverage: Coverage): ResolvedView {
+  const { years, windows } = coverage;
+  const changeWindow = pickWindow(windows, choice.windowYears) ?? null;
+  const lens = pickLens(choice, changeWindow);
+  return { lens, chosenYear: years && pickYear(years, lens, choice.year), changeWindow };
+}

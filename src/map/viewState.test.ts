@@ -5,6 +5,7 @@ import {
   followPan,
   homeView,
   interpolateView,
+  NO_INSET,
   overlaps,
   panBy,
   revealBesideControls,
@@ -19,7 +20,7 @@ import {
 const frame: MapFrame = {
   world: { width: 1600, height: 900 },
   screen: { width: 1000, height: 900 },
-  insetRight: 0,
+  inset: NO_INSET,
 };
 const home = homeView(frame);
 
@@ -61,7 +62,7 @@ describe('panBy', () => {
 });
 
 describe('revealBounds', () => {
-  const covered: MapFrame = { ...frame, insetRight: 400 };
+  const covered: MapFrame = { ...frame, inset: { ...NO_INSET, right: 400 } };
   const area = { minX: 16, minY: 80, maxX: 584, maxY: 884 };
   const boxAt = (x: number, width: number) => ({ minX: x, minY: 400, maxX: x + width, maxY: 500 });
 
@@ -73,6 +74,15 @@ describe('revealBounds', () => {
     const view = revealBounds(home, boxAt(1400, 160), area, covered);
     expect(view.zoom).toBe(home.zoom);
     expect(toScreen([1560, 450], view, covered)[0]).toBeCloseTo(area.maxX);
+  });
+
+  it('lifts a box out from under a panel at the bottom', () => {
+    const lifted: MapFrame = { ...frame, inset: { ...NO_INSET, bottom: 400 } };
+    const south = { minX: 400, minY: 700, maxX: 500, maxY: 860 };
+    const view = revealBounds(home, south, { ...area, maxY: 484 }, lifted);
+    expect(view.zoom).toBe(home.zoom);
+    expect(toScreen([450, 860], view, lifted)[1]).toBeCloseTo(484);
+    expect(clampView(view, frame)).toEqual(home);
   });
 
   it('centres a box that is wider than the area', () => {

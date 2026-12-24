@@ -1,5 +1,10 @@
 import { useMessages } from '../../i18n';
-import { formatIndicatorValue, type Indicator, type IndicatorView, type WorldMarker } from '../../indicators';
+import {
+  formatShownValue,
+  type IndicatorLens,
+  type IndicatorView,
+  type WorldMarker,
+} from '../../indicators';
 import { describeBand } from './describeLegend';
 
 export interface LegendDistributionProps {
@@ -9,7 +14,7 @@ export interface LegendDistributionProps {
 }
 
 interface WorldLineProps {
-  indicator: Indicator;
+  lens: IndicatorLens;
   world: WorldMarker;
 }
 
@@ -17,7 +22,7 @@ const TALLEST_BAR = 56;
 const SHORTEST_BAR = 2;
 const LABEL_FLIP_POSITION = 0.34;
 
-function WorldLine({ indicator, world }: WorldLineProps) {
+function WorldLine({ lens, world }: WorldLineProps) {
   const messages = useMessages();
   return (
     <div
@@ -26,7 +31,7 @@ function WorldLine({ indicator, world }: WorldLineProps) {
       style={{ left: `${world.position * 100}%` }}
     >
       <span>
-        {messages.world} {formatIndicatorValue(messages, indicator, world.value)}
+        {messages.world} {formatShownValue(messages, lens, world.value)}
       </span>
     </div>
   );
@@ -34,7 +39,7 @@ function WorldLine({ indicator, world }: WorldLineProps) {
 
 export function LegendDistribution({ view, pickedIndex, onPick }: LegendDistributionProps) {
   const messages = useMessages();
-  const { indicator, bands, world } = view;
+  const { lens, bands, world } = view;
   const largestCount = Math.max(...bands.map(({ countryCount }) => countryCount));
   const heightOf = (count: number) =>
     Math.max(SHORTEST_BAR, Math.round((count / largestCount) * TALLEST_BAR));
@@ -46,7 +51,7 @@ export function LegendDistribution({ view, pickedIndex, onPick }: LegendDistribu
           key={band.color}
           type="button"
           className="legend-bar"
-          aria-label={describeBand(messages, indicator, band)}
+          aria-label={describeBand(messages, lens, band)}
           aria-pressed={index === pickedIndex}
           onClick={() => onPick(index === pickedIndex ? null : index)}
         >
@@ -57,7 +62,7 @@ export function LegendDistribution({ view, pickedIndex, onPick }: LegendDistribu
           />
         </button>
       ))}
-      {world && <WorldLine indicator={indicator} world={world} />}
+      {world && <WorldLine lens={lens} world={world} />}
     </div>
   );
 }

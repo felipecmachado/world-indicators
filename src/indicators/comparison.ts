@@ -1,0 +1,129 @@
+import type { Messages } from '../i18n/messages';
+import {
+  getLevelText,
+  getPopulationText,
+  getShownYear,
+  type DatedText,
+} from './countryView';
+import { formatShownValue, getPeriodLabel } from './format';
+import type { FigureSource } from './figures';
+import { isEstimate, type IndicatorView } from './indicatorView';
+import { INDICATORS } from './catalogue';
+import { createChangeLens, createLevelLens, isQuarterly } from './lens';
+import { planMeasure, type Measurement } from './measurements';
+import type { ChangeWindow, IndicatorId, IndicatorLens } from './types';
+
+export interface ComparisonCell {
+  iso3: string;
+  text: string | null;
+  period: string | null;
+  isEstimate: boolean;
+}
+
+export interface ComparisonRow {
+  id: string;
+  label: string;
+  cells: ComparisonCell[];
+}
+
+export interface ComparisonRequest {
+  view: IndicatorView;
+  codes: readonly string[];
+  changeWindow: ChangeWindow | null;
+  countryCodes: readonly string[];
+  source: FigureSource;
+}
+
+type ReadCell = (iso3: string) => ComparisonCell;
+
+type LabelRow = (period: string | null) => string;
+
+const COMPARED_LEVELS: readonly IndicatorId[] = [
+  'gdp-per-capita',
+  'inflation',
+  'life-expectancy',
+  'fertility',
+  'median-age',
+];
+
+function buildRow(id: string, codes: readonly string[], label: LabelRow, read: ReadCell): ComparisonRow {
+  const cells = codes.map(read);
+  const periods = new Set(cells.flatMap(({ period }) => (period === null ? [] : [period])));
+  const [shared] = periods;
+  if (periods.size > 1) return { id, label: label(null), cells };
+  return { id, label: label(shared ?? null), cells: cells.map((cell) => ({ ...cell, period: null })) };
+}
+
+function toCell(messages: Messages, iso3: string, figure: DatedText | null): ComparisonCell {
+  return {
+    iso3,
+    text: figure?.text ?? null,
+    period: figure && getPeriodLabel(messages, figure.period),
+    isEstimate: figure?.isEstimate ?? false,
+  };
+}
+
+function labelLevel(name: string): LabelRow {
+  return (period) => (period === null ? name : `${name}, ${period}`);
+}
+
+function labelChange(messages: Messages, { indicator, valueStyle }: IndicatorLens, years: ChangeWindow): LabelRow {
+  const unit = messages.getChangeUnit(valueStyle, null);
+  if (isQuarterly(indicator)) return () => messages.changeOnYearEarlier(unit);
+  return (period) =>
+    period === null ? messages.changeOverYears(years, unit) : messages.changeBetween(period, unit);
+}
+
+function describePeriods(messages: Messages, { period, basePeriod }: Measurement): string {
+  const end = getPeriodLabel(messages, period);
+  return basePeriod === null ? end : `${getPeriodLabel(messages, basePeriod)} → ${end}`;
+}
+
+function createMeasureCell(messages: Messages, lens: IndicatorLens, request: ComparisonRequest): ReadCell {
+  const { view, countryCodes } = request;
+  const chosenYear = view.isLatest ? null : view.span.to;
+  const plan = planMeasure(lens, view.series, countryCodes, chosenYear);
+  return (iso3) => {
+    const measurement = plan?.measure(iso3) ?? null;
+    if (!measurement) return toCell(messages, iso3, null);
+    return {
+      iso3,
+      text: formatShownValue(messages, lens, measurement.value),
+      period: describePeriods(messages, measurement),
+      isEstimate: isEstimate(measurement),
+    };
+  };
+}
+
+export function buildComparison(messages: Messages, request: ComparisonRequest): ComparisonRow[] {
+  const { view, codes, changeWindow, source } = request;
+  const { indicator } = view.lens;
+  const until = getShownYear(view);
+  const nameOf = (id: IndicatorId) => messages.indicators[id].name;
+  const level = createLevelLens(indicator);
+  const change = changeWindow === null ? null : createChangeLens(indicator, changeWindow);
+  const others = INDICATORS.filter(
+    ({ id, seriesCode }) => COMPARED_LEVELS.includes(id) && seriesCode !== indicator.seriesCode,
+  );
+  return [
+    buildRow('level', codes, labelLevel(nameOf(indicator.id)), createMeasureCell(messages, level, request)),
+    ...(change && changeWindow !== null
+      ? [
+          buildRow(
+            'change',
+            codes,
+            labelChange(messages, change, changeWindow),
+            createMeasureCell(messages, change, request),
+          ),
+        ]
+      : []),
+    ...others.map((other) =>
+      buildRow(other.id, codes, labelLevel(nameOf(other.id)), (iso3) =>
+        toCell(messages, iso3, getLevelText(messages, other, iso3, source, until)),
+      ),
+    ),
+    buildRow('population', codes, labelLevel(messages.population), (iso3) =>
+      toCell(messages, iso3, getPopulationText(messages, iso3, source, until)),
+    ),
+  ];
+}

@@ -1,14 +1,21 @@
 import { useMemo, useState } from 'react';
 import { useMessages, type Messages } from '../../i18n';
 import {
-  formatSeriesValue,
+  formatLevel,
   getYear,
   type CountryHistories,
   type CountryHistory,
   type Indicator,
+  type Period,
   type QuarterlyHistory,
 } from '../../indicators';
-import { buildChart, getQuarterLabels, getYearLabels, type Chart } from './chartScale';
+import {
+  buildChart,
+  getQuarterLabels,
+  getYearLabels,
+  type Chart,
+  type ChartPoint,
+} from './chartScale';
 import {
   describeAnnualPoint,
   describeChart,
@@ -26,6 +33,7 @@ export interface HistoryChartProps {
   countryName: string;
   indicator: Indicator;
   histories: CountryHistories;
+  chosenYear: Period | null;
   defaultFrequency: ChartFrequency;
 }
 
@@ -37,6 +45,7 @@ interface FrequencyChartProps {
 
 interface AnnualChartProps extends FrequencyChartProps {
   history: CountryHistory;
+  chosenYear: Period | null;
 }
 
 interface QuarterlyChartProps extends FrequencyChartProps {
@@ -55,7 +64,7 @@ function describeTitle(title: string, { periods }: Chart): string {
 }
 
 function createFormat(messages: Messages, indicator: Indicator): FormatSeriesValue {
-  return (value) => formatSeriesValue(messages, indicator, value);
+  return (value) => formatLevel(messages, indicator, value);
 }
 
 function FrequencySwitch({ frequency, onChange }: FrequencySwitchProps) {
@@ -76,21 +85,27 @@ function FrequencySwitch({ frequency, onChange }: FrequencySwitchProps) {
   );
 }
 
-function AnnualChart({ title, countryName, indicator, history }: AnnualChartProps) {
+function AnnualChart({ title, countryName, indicator, history, chosenYear }: AnnualChartProps) {
   const messages = useMessages();
   const chart = useMemo(() => buildChart(history), [history]);
   if (!chart) return null;
 
   const { country, world, periods } = chart;
   const format = createFormat(messages, indicator);
+  const chosenIndex = chosenYear !== null && periods.includes(chosenYear) ? periods.indexOf(chosenYear) : null;
+  const restIndex = chosenIndex ?? periods.length - 1;
   const read: ReadChart = (activeIndex) => {
-    const isLatest = activeIndex === null;
-    const period = periods[activeIndex ?? periods.length - 1];
-    const countryPoint = isLatest ? findLastKnown(country) : country[activeIndex];
-    const worldPoint = isLatest ? findLastKnown(world) : world[activeIndex];
+    const period = periods[activeIndex ?? restIndex];
+    const readLine = (points: readonly ChartPoint[]) =>
+      activeIndex === null ? findLastKnown(points, restIndex) : points[activeIndex];
+    const countryPoint = readLine(country);
+    const worldPoint = readLine(world);
     return {
       country: describeAnnualPoint(messages, countryName, countryPoint, period, format),
-      world: describeAnnualPoint(messages, messages.world, worldPoint, period, format),
+      world:
+        world.length === 0
+          ? null
+          : describeAnnualPoint(messages, messages.world, worldPoint, period, format),
       period,
     };
   };
@@ -104,6 +119,7 @@ function AnnualChart({ title, countryName, indicator, history }: AnnualChartProp
         valueStyle={indicator.valueStyle}
         summary={describeChart(messages, title, countryName, chart, format)}
         readerLabel={messages.yearShownFor(title)}
+        chosenIndex={chosenIndex}
         read={read}
       />
     </>
@@ -141,6 +157,7 @@ function QuarterlyChart({ title, countryName, indicator, history }: QuarterlyCha
         valueStyle={indicator.valueStyle}
         summary={describeChart(messages, title, countryName, chart, format)}
         readerLabel={messages.quarterShownFor(title)}
+        chosenIndex={null}
         read={read}
       />
       <p className="chart-note">{messages.quarterlyNote}</p>
@@ -148,7 +165,7 @@ function QuarterlyChart({ title, countryName, indicator, history }: QuarterlyCha
   );
 }
 
-export function HistoryChart({ histories, defaultFrequency, ...chart }: HistoryChartProps) {
+export function HistoryChart({ histories, chosenYear, defaultFrequency, ...chart }: HistoryChartProps) {
   const [chosen, setChosen] = useState(defaultFrequency);
   const { annual, quarterly } = histories;
   if (!annual && !quarterly) return null;
@@ -158,7 +175,7 @@ export function HistoryChart({ histories, defaultFrequency, ...chart }: HistoryC
     <section className="sheet-section chart">
       {annual && quarterly && <FrequencySwitch frequency={chosen} onChange={setChosen} />}
       {isQuarterly && <QuarterlyChart {...chart} history={quarterly} />}
-      {!isQuarterly && annual && <AnnualChart {...chart} history={annual} />}
+      {!isQuarterly && annual && <AnnualChart {...chart} history={annual} chosenYear={chosenYear} />}
     </section>
   );
 }

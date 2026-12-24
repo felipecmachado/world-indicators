@@ -6,27 +6,51 @@ A world map, drawn like a 19th-century engraved atlas, that paints every country
 
 ## What you can do
 
-**Paint the map by an indicator.** Press the button at the top (or `/`) and type a few letters. Ten views are available today:
+**Paint the map by an indicator.** Press the button at the top (or `/`) and type a few letters. Twelve indicators are available today:
 
-| Theme | Views |
+| Theme | Indicators |
 | --- | --- |
-| Labour | Unemployment rate · Unemployment trend over three years · Latest quarter · Change on a year earlier |
-| Economy | GDP per capita · GDP per capita growth · Inflation · Inflation trend |
-| Health | Life expectancy · Life expectancy trend |
+| Labour | Unemployment · Unemployment, quarterly |
+| Economy | GDP per capita · GDP per capita growth · GDP growth · Inflation |
+| Health | Life expectancy |
+| Society | Poverty · Inequality (Gini index) · Homicide rate |
+| Population | Fertility · Median age |
 
 ![Search list of indicators](docs/screenshots/search.jpg)
 
-**Read the legend.** On a trend, green means the indicator is improving and red means it is getting worse. On a level, the colour runs from light to dark. Expand the legend to see how many countries fall in each band, where the world average sits, and where the figures come from.
+**Choose level or change.** *Level* paints the figure itself. *Change* paints how far it moved over 1, 3, 5 or 10 years, for every indicator. The app opens on the change in unemployment over three years, and your choice stays when you move to another indicator. The quarterly figures always compare with the same quarter a year earlier.
+
+**Turn on the tools you need.** The *Tools* button below the title opens a short menu with three switches: the timeline, the ledger and the comparison. The ledger and the comparison share the bottom of the window, so turning one on turns the other off.
+
+![The Tools menu, with switches for the timeline, the ledger and the comparison](docs/screenshots/tools.jpg)
+
+**Move through time.** Turn on *Timeline* in the Tools menu, then drag it, or press play and watch the map change year by year from the early 2000s. The legend, the country sheet and the chart follow the year. *Latest* brings you back to the newest figures, and so does turning the timeline off. The app remembers whether you keep it on, and a link to a past year always shows it.
+
+![Life expectancy in 2008, with the timeline at the bottom](docs/screenshots/timeline.jpg)
+
+**Read the legend.** On a change, green means the indicator is improving, red means it is getting worse, and ochre and blue mean it is rising or falling with no better or worse side. On a level, the colour runs from light to dark. Expand the legend to see how many countries fall in each band, where the world average sits, and where the figures come from. The arrow in its corner collapses it to a small *Legend* button, and the app remembers that too.
+
+Poverty, inequality and homicide figures do not come out every year in every country. On those maps each country shows its latest figure from the few years up to the one you picked: the legend states the span, and the country sheet states the year.
 
 ![Legend expanded, with the number of countries in each band](docs/screenshots/legend.jpg)
 
-**Open a country.** Click any country for its figure in one sentence, its rank among the countries that can be compared, its history since 2000 against the world, its neighbours, and its other indicators. Unemployment also has a quarterly chart for the countries that publish one.
+**Open a country.** Click any country for its figure in one sentence, its rank among the countries that can be compared, its history since 2000 against the world, its neighbours, and its other indicators. Unemployment also has a quarterly chart for the countries that publish one. The other indicators follow the year on the timeline, each with the year of its figure.
 
 ![Brazil selected: headline figure, history, neighbours and other indicators](docs/screenshots/country.jpg)
 
+**Rank the countries.** *Ledger*, in the Tools menu, opens a table of every country with a figure for what the map shows: its rank, region, value and history since 2000. Sort it by a column, keep one region, or type a name to find a country. Click a row and that country opens, just as it does on the map.
+
+![The ledger: countries ranked by the change in unemployment](docs/screenshots/ledger.jpg)
+
+**Compare up to four countries.** Hold Shift and click a country, turn on *Compare countries* in the Tools menu, or press the compare button in the country sheet, and click the others on the map or add them by name. The tray draws their histories in one chart and puts their figures side by side: the indicator and its change, GDP per capita, inflation, life expectancy, fertility, median age and population. On the map, each country is outlined in the colour of its line.
+
+![Brazil, Argentina and Mexico compared in the tray](docs/screenshots/compare.jpg)
+
 **See what is measured and what is estimated.** A solid colour is a figure from a national survey. A hatched colour is an estimate from the International Labour Organization's model, and estimates are never ranked. Grey hatching means no data.
 
-**Use it in your language.** English, Brazilian Portuguese and Spanish, including the country names on the map. The app opens in your browser's language and remembers your choice.
+**Share what you see.** *Copy link*, at the top right, copies the address of the view on screen: the indicator, level or change, the year, the open country, and the ledger or the comparison if one is open. Whoever opens it sees the same map. The country sheet has its own copy button.
+
+**Use it in your language.** English, Brazilian Portuguese and Spanish, including the country names on the map. The app opens in your browser's language; the list at the top right changes it, and the app remembers your choice.
 
 ![GDP per capita, in Portuguese](docs/screenshots/gdp-per-capita-pt.jpg)
 
@@ -36,10 +60,11 @@ A world map, drawn like a 19th-century engraved atlas, that paints every country
 | --- | --- |
 | Unemployment, yearly from 2000 | [ILOSTAT](https://ilostat.ilo.org/), International Labour Organization, modelled estimates |
 | Unemployment, quarterly from 2015 | ILOSTAT, national figures, not seasonally adjusted |
-| GDP per capita, inflation, life expectancy, population | [World Bank, World Development Indicators](https://data.worldbank.org/), CC BY 4.0 |
+| GDP per capita, GDP growth, inflation, life expectancy, poverty, inequality, homicide rate, fertility, population | [World Bank, World Development Indicators](https://data.worldbank.org/), CC BY 4.0 |
+| Median age | UN World Population Prospects 2024, via [Our World in Data](https://ourworldindata.org/grapher/median-age), estimates up to 2023 |
 | Country shapes and names | [Natural Earth](https://www.naturalearthdata.com/), public domain |
 
-The figures are a snapshot stored with the app, last refreshed in November 2026. The app does not call any data provider while you use it.
+The figures are a snapshot stored with the app, last refreshed in December 2026. The app does not call any data provider while you use it.
 
 Fonts: Cinzel and EB Garamond, both under the SIL Open Font License 1.1.
 
@@ -59,3 +84,7 @@ How the app is built, how to refresh the data, and how to add an indicator or a 
 [PolyForm Strict 1.0.0](LICENSE.md). In short: you may use and run this app for free for any noncommercial purpose. You may not sell it, use it commercially, redistribute it, or publish changed versions. The licence file is the text that counts.
 
 The data, the map shapes and the fonts belong to their sources and keep their own terms, listed above.
+
+## Contributing
+
+Issues and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) explains how to report a problem, how to send a pull request, the exception to the licence that lets you change the code for that purpose, and the rights you give in what you send.

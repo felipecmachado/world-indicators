@@ -111,12 +111,23 @@ export function placeGridLabel(y: number, points: readonly ChartPoint[]): number
   return countCovered(below) < countCovered(above) ? below : above;
 }
 
+function isDrawn(point: ChartPoint | undefined): boolean {
+  return point !== undefined && point.y !== null;
+}
+
+export function findLonePoints(points: readonly ChartPoint[]): ChartPoint[] {
+  return points.filter(
+    (point, index) =>
+      isDrawn(point) && !isDrawn(points[index - 1]) && !isDrawn(points[index + 1]),
+  );
+}
+
 export function buildLinePath(points: readonly ChartPoint[]): string {
   return points
     .map(({ x, y }, index) => {
       if (y === null) return '';
-      const isStart = (points[index - 1]?.y ?? null) === null;
-      const isAlone = isStart && (points[index + 1]?.y ?? null) === null;
+      const isStart = !isDrawn(points[index - 1]);
+      const isAlone = isStart && !isDrawn(points[index + 1]);
       const position = `${x.toFixed(1)} ${y.toFixed(1)}`;
       if (isAlone) return `M${position}h0`;
       return `${isStart ? 'M' : 'L'}${position}`;
@@ -136,15 +147,18 @@ function placeLabels(indexes: readonly number[], periods: readonly Period[]): Ax
   });
 }
 
-export function getYearLabels(years: readonly Period[]): AxisLabel[] {
+export function listLabelledYears(years: readonly Period[]): number[] {
   const first = getYear(years[0]);
   const last = getYear(years[years.length - 1]);
-  const indexes = years.flatMap((period, index) => {
+  return years.flatMap((period, index) => {
     const year = getYear(period);
     const isDecade = year % 10 === 0 && last - year >= MIN_YEARS_BEFORE_LAST;
     return year === first || year === last || isDecade ? [index] : [];
   });
-  return placeLabels(indexes, years);
+}
+
+export function getYearLabels(years: readonly Period[]): AxisLabel[] {
+  return placeLabels(listLabelledYears(years), years);
 }
 
 export function getQuarterLabels(quarters: readonly Period[]): AxisLabel[] {

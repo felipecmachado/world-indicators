@@ -3,7 +3,7 @@ import type { Point } from './polygonGeometry';
 
 export interface GestureListeners {
   onHover: (point: Point | null) => void;
-  onTap: (point: Point) => void;
+  onTap: (point: Point, hasShift: boolean) => void;
 }
 
 interface PanSample {
@@ -120,7 +120,7 @@ export function attachMapGestures(
     delete element.dataset.dragging;
     if (event.type === 'pointercancel') return;
     if (wasDragging) camera.fling(velocityOf(samples, event.timeStamp));
-    else onTap(pointOf(event));
+    else onTap(pointOf(event), event.shiftKey);
   };
 
   const handleDoubleClick = (event: MouseEvent) => {

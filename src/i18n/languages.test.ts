@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { detectLanguage } from './languages';
+import { detectLanguage, LANGUAGE_OPTIONS } from './languages';
 import { readSavedLanguage, saveLanguage } from './savedLanguage';
 
 describe('detectLanguage', () => {
@@ -19,6 +19,12 @@ describe('detectLanguage', () => {
   ])('reads %j as %s', (browserLanguages, language) => {
     expect(detectLanguage(null, browserLanguages)).toBe(language);
     expect(detectLanguage('klingon', browserLanguages)).toBe(language);
+  });
+});
+
+describe('LANGUAGE_OPTIONS', () => {
+  it('names each language in its own language', () => {
+    expect(LANGUAGE_OPTIONS.map(({ name }) => name)).toEqual(['English', 'Português', 'Español']);
   });
 });
 

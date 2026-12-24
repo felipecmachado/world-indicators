@@ -1,11 +1,11 @@
 import type { CountryShape } from './mapGeometry';
 import { ringArea } from './polygonGeometry';
-import type { Bounds } from './viewState';
+import type { Bounds, MapInset } from './viewState';
 
 export interface VisibleArea {
   bounds: Bounds;
   controls: Bounds | null;
-  insetRight: number;
+  inset: MapInset;
 }
 
 const MIN_WIDTH = 160;
@@ -30,10 +30,10 @@ function readControls(controls: HTMLElement, left: number, top: number): Bounds 
   };
 }
 
-export function readVisibleArea(elements: MapElements): VisibleArea | null {
+export function readVisibleArea(elements: MapElements, hasPanel: boolean): VisibleArea | null {
   const area = elements.visibleArea.getBoundingClientRect();
   if (area.width < MIN_WIDTH) return null;
-  const { left, top, right } = elements.viewport.getBoundingClientRect();
+  const { left, top, right, bottom } = elements.viewport.getBoundingClientRect();
   return {
     controls: readControls(elements.controls, left, top),
     bounds: {
@@ -42,7 +42,11 @@ export function readVisibleArea(elements: MapElements): VisibleArea | null {
       maxX: area.right - left - MARGIN,
       maxY: area.bottom - top - MARGIN,
     },
-    insetRight: right - area.right,
+    inset: {
+      left: area.left - left,
+      right: right - area.right,
+      bottom: hasPanel ? bottom - area.bottom : 0,
+    },
   };
 }
 

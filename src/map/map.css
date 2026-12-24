@@ -1,4 +1,5 @@
 .world-map {
+  --map-lift: 160px;
   position: absolute;
   inset: 0;
   overflow: hidden;
@@ -29,7 +30,7 @@
 
 .visible-area {
   position: absolute;
-  inset: 80px var(--map-inset-right, 0px) 0 0;
+  inset: 80px var(--map-inset-right, 0px) var(--map-inset-bottom, 0px) var(--map-inset-left, 0px);
   visibility: hidden;
   pointer-events: none;
 }
@@ -87,7 +88,7 @@
 .zoom-controls {
   position: absolute;
   right: calc(var(--map-inset-right, 0px) + 20px);
-  bottom: 20px;
+  bottom: calc(var(--panel-space, 0px) + 20px);
   display: flex;
   flex-direction: column;
   border: 1px solid var(--frame);
@@ -119,4 +120,14 @@
   fill: none;
   stroke: currentColor;
   stroke-width: 1.4;
+}
+
+@media (max-width: 444px) {
+  .world-map {
+    top: calc(-1 * var(--map-lift));
+  }
+
+  .visible-area {
+    top: calc(var(--map-lift) + 80px);
+  }
 }

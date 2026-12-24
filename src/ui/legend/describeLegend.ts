@@ -3,25 +3,25 @@ import {
   describeBandRange,
   formatSource,
   type CountedBand,
-  type Indicator,
+  type IndicatorLens,
   type IndicatorView,
 } from '../../indicators';
 
 export function describeBand(
   messages: Messages,
-  indicator: Indicator,
+  lens: IndicatorLens,
   { countryCount, from, to }: CountedBand,
 ): string {
-  return messages.describeBand(countryCount, describeBandRange(messages, indicator, from, to));
+  return messages.describeBand(countryCount, describeBandRange(messages, lens, from, to));
 }
 
 export function describeReadout(
   messages: Messages,
-  { indicator, withData }: IndicatorView,
+  { lens, withData }: IndicatorView,
   band: CountedBand | null,
 ): string {
   return band
-    ? `${describeBand(messages, indicator, band)}.`
+    ? `${describeBand(messages, lens, band)}.`
     : messages.describeCoverage(withData);
 }
 

@@ -1,22 +1,33 @@
 import type { Period } from './periods';
 
 export type IndicatorId =
-  | 'unemployment-rate'
-  | 'unemployment-trend'
-  | 'unemployment-latest-quarter'
-  | 'unemployment-quarter-change'
+  | 'unemployment'
+  | 'unemployment-quarterly'
   | 'gdp-per-capita'
   | 'gdp-per-capita-growth'
+  | 'gdp-growth'
   | 'inflation'
-  | 'inflation-trend'
   | 'life-expectancy'
-  | 'life-expectancy-trend';
+  | 'poverty'
+  | 'inequality'
+  | 'homicide-rate'
+  | 'fertility'
+  | 'median-age';
 
-export type IndicatorCategory = 'labour' | 'economy' | 'health';
+export type IndicatorCategory = 'labour' | 'economy' | 'health' | 'society' | 'population';
 
-export type IndicatorKind = 'level' | 'trend';
+export type IndicatorMode = 'level' | 'change';
 
-export type ValueStyle = 'percent' | 'money' | 'years';
+export type ChangeWindow = 1 | 3 | 5 | 10;
+
+export type ValueStyle =
+  | 'percent'
+  | 'percent-change'
+  | 'money'
+  | 'years'
+  | 'index'
+  | 'per-100k'
+  | 'births';
 
 export type GoodDirection = 'up' | 'down';
 
@@ -28,45 +39,54 @@ export interface SequentialScale {
 export interface DivergingScale {
   type: 'diverging';
   thresholds: readonly number[];
-  goodDirection: GoodDirection;
+  goodDirection: GoodDirection | null;
 }
 
 export type IndicatorScale = SequentialScale | DivergingScale;
 
-export interface LatestMeasure {
-  type: 'latest';
+export interface YearlyTiming {
+  type: 'yearly';
 }
 
-export interface ChangeMeasure {
-  type: 'change';
+export interface QuarterlyTiming {
+  type: 'quarterly';
+}
+
+export interface SparseTiming {
+  type: 'sparse';
   spanYears: number;
 }
 
-export interface LatestQuarterMeasure {
-  type: 'latest-quarter';
+export type IndicatorTiming = YearlyTiming | QuarterlyTiming | SparseTiming;
+
+export type ChangeThresholds = Partial<Record<ChangeWindow, readonly number[]>>;
+
+export interface IndicatorChange {
+  valueStyle: ValueStyle;
+  goodDirection: GoodDirection | null;
+  thresholds: ChangeThresholds;
 }
-
-export interface QuarterChangeMeasure {
-  type: 'quarter-change';
-}
-
-export type QuarterlyMeasure = LatestQuarterMeasure | QuarterChangeMeasure;
-
-export type IndicatorMeasure = LatestMeasure | ChangeMeasure | QuarterlyMeasure;
 
 export interface Indicator {
   id: IndicatorId;
   category: IndicatorCategory;
-  kind: IndicatorKind;
   seriesCode: string;
-  measure: IndicatorMeasure;
+  timing: IndicatorTiming;
+  valueStyle: ValueStyle;
+  scale: IndicatorScale;
+  change: IndicatorChange;
+}
+
+export interface IndicatorLens {
+  indicator: Indicator;
+  windowYears: ChangeWindow | null;
   valueStyle: ValueStyle;
   scale: IndicatorScale;
 }
 
 export type SeriesValue = number | null;
 
-export type SeriesSource = 'world-bank' | 'ilo-modelled' | 'ilostat-quarterly';
+export type SeriesSource = 'world-bank' | 'ilo-modelled' | 'ilostat-quarterly' | 'un-population';
 
 export interface Series {
   code: string;

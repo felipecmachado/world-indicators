@@ -77,6 +77,8 @@ async function downloadSource() {
   return JSON.parse(await readFile(file, 'utf8'));
 }
 
+const ISLAND_CONTINENTS = { MDV: 'Asia', MUS: 'Africa', SHN: 'Africa', SYC: 'Africa' };
+
 function resolveIso3(source) {
   const fallback = source.ISO_A3_EH === '-99' ? source.ADM0_A3 : source.ISO_A3_EH;
   return WORLD_BANK_CODES[source.ADM0_A3] ?? fallback;
@@ -112,7 +114,7 @@ function toCountry(source) {
     nameLong: source.NAME_LONG,
     names: mapLanguages((language) => translateName(source, language)),
     ...(Object.keys(shortNames).length > 0 && { shortNames }),
-    continent: source.CONTINENT,
+    continent: ISLAND_CONTINENTS[resolveIso3(source)] ?? source.CONTINENT,
     mapColor: source.MAPCOLOR7,
     labelX: source.LABEL_X,
     labelY: source.LABEL_Y,

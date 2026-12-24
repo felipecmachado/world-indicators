@@ -30,13 +30,12 @@ function LegendMark({ fill, text }: LegendMarkProps) {
 export function LegendBody({ view, isExpanded }: LegendBodyProps) {
   const [pickedIndex, setPickedIndex] = useState<number | null>(null);
   const messages = useMessages();
-  const { indicator, span, estimateCount } = view;
+  const { lens, span, estimateCount } = view;
   const picked = pickedIndex === null ? null : view.bands[pickedIndex];
 
   return (
-    <div className="legend-body">
-      <h2 className="legend-title">{messages.indicators[indicator.id].name}</h2>
-      <p className="legend-unit">{describeUnit(messages, indicator, span)}</p>
+    <>
+      <p className="legend-unit">{describeUnit(messages, lens, span)}</p>
       {isExpanded && (
         <LegendDistribution view={view} pickedIndex={pickedIndex} onPick={setPickedIndex} />
       )}
@@ -56,6 +55,6 @@ export function LegendBody({ view, isExpanded }: LegendBodyProps) {
         <LegendMark fill={NO_DATA_FILL} text={describeNoData(messages, view, isExpanded)} />
       </div>
       {isExpanded && <p className="legend-source">{describeSource(messages, view)}</p>}
-    </div>
+    </>
   );
 }

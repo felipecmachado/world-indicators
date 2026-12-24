@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type ChangeEvent, type KeyboardEvent, type MouseEvent } from 'react';
-import type { SpansById } from '../../app/useAtlas';
 import { useMessages } from '../../i18n';
-import { searchIndicators, type Indicator } from '../../indicators';
+import { searchIndicators, type Indicator, type SpansById } from '../../indicators';
 import { SearchIcon } from '../icons';
 import { SearchResult } from './SearchResult';
 import './search.css';

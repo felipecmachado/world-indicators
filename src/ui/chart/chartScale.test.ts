@@ -4,6 +4,7 @@ import type { PeriodValue, SeriesValue } from '../../indicators';
 import {
   buildChart,
   buildLinePath,
+  findLonePoints,
   findNearestIndex,
   getQuarterLabels,
   getValueRange,
@@ -102,6 +103,8 @@ describe('buildLinePath', () => {
     expect(buildLinePath(chart?.country ?? [])).toBe(
       'M6.0 164.0L97.3 6.0M280.0 85.0h0M462.7 164.0L554.0 164.0',
     );
+    expect(findLonePoints(chart?.country ?? []).map(({ value }) => value)).toEqual([5]);
+    expect(findLonePoints(chart?.world ?? [])).toEqual([]);
   });
 });
 

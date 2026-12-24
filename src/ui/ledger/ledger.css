@@ -1,0 +1,345 @@
+.ledger-regions {
+  flex: 0 1 auto;
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.bottom-panel-title:has(+ .ledger-regions) {
+  flex-shrink: 99;
+  min-width: 150px;
+}
+
+.ledger-chip {
+  flex: none;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--frame);
+  background: none;
+  font-size: 16px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.ledger-chip:hover {
+  background: var(--parchment-dark);
+}
+
+.ledger-chip[aria-pressed='true'] {
+  background: var(--ink);
+  color: #f6ecd4;
+}
+
+.bottom-panel .ledger-regions + .panel-field {
+  flex: none;
+  margin-left: auto;
+}
+
+.bottom-panel .ledger-regions ~ .bottom-panel-close {
+  margin-left: -8px;
+}
+
+.ledger-scroll {
+  flex: 1;
+  min-height: 0;
+  margin-right: -8px;
+  overflow: hidden auto;
+  scroll-padding-top: 34px;
+}
+
+.ledger-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 17px;
+}
+
+.ledger-table th,
+.ledger-table td {
+  height: 38px;
+  padding: 0 14px 0 0;
+  border-bottom: 1px solid var(--rule);
+  font-weight: 400;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.ledger-table thead th {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  height: 34px;
+  border-bottom-color: var(--frame-inner);
+  background: var(--parchment);
+  color: var(--ink-soft);
+  font-family: var(--display-font);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.ledger-table thead button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  min-height: 34px;
+  padding: 0;
+  border: 0;
+  background: none;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+}
+
+.ledger-table thead button:hover,
+.ledger-table thead [aria-sort='ascending'],
+.ledger-table thead [aria-sort='descending'] {
+  color: var(--ink);
+}
+
+.ledger-table thead .icon {
+  width: 12px;
+  visibility: hidden;
+}
+
+.ledger-table thead [aria-sort='ascending'] .icon,
+.ledger-table thead [aria-sort='descending'] .icon {
+  visibility: visible;
+}
+
+.ledger-table thead [aria-sort='descending'] .icon {
+  transform: rotate(180deg);
+}
+
+.ledger-table .ledger-rank {
+  width: 52px;
+  color: var(--ink-soft);
+  text-align: right;
+}
+
+.ledger-table td.ledger-rank {
+  font-size: 15px;
+}
+
+.ledger-table .ledger-region {
+  width: 14%;
+}
+
+.ledger-table .ledger-from,
+.ledger-table .ledger-to,
+.ledger-table .ledger-period {
+  width: 104px;
+  text-align: right;
+}
+
+.ledger-table .ledger-measure {
+  width: 24%;
+  padding-left: 14px;
+}
+
+.ledger-table .ledger-history {
+  width: 156px;
+}
+
+.ledger-table .ledger-figures {
+  width: 88px;
+  padding-right: 0;
+}
+
+.ledger-table small {
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.ledger-table tbody tr[data-iso3] {
+  cursor: pointer;
+}
+
+.ledger-table tbody tr[data-iso3][data-selected='false']:hover > * {
+  background: var(--parchment-dark);
+}
+
+.ledger-country button {
+  max-width: 100%;
+  height: 37px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: none;
+  text-align: left;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.ledger-region {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ledger-table .ledger-region,
+.ledger-table .ledger-figures {
+  color: var(--ink-soft);
+}
+
+.ledger-bar {
+  display: grid;
+  grid-template-columns: 1fr 88px;
+  align-items: center;
+  gap: 12px;
+}
+
+.ledger-bar > span {
+  text-align: right;
+}
+
+.ledger-bar .bar-fill {
+  min-width: 4px;
+}
+
+.ledger-history svg {
+  display: block;
+  overflow: visible;
+}
+
+.ledger-history path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-linejoin: round;
+  stroke-width: 1.3;
+}
+
+.ledger-history circle {
+  fill: var(--ink);
+  stroke: var(--parchment);
+  stroke-width: 1;
+}
+
+.ledger-table tbody tr[data-selected='true'] > * {
+  border-bottom-color: var(--ink);
+  background: var(--ink);
+  color: #f6ecd4;
+}
+
+.ledger-table tr[data-selected='true'] .ledger-country {
+  font-weight: 600;
+}
+
+.ledger-table tr[data-selected='true'] :is(.ledger-rank, .ledger-region, .ledger-figures, small) {
+  color: #dccba6;
+}
+
+.ledger-table tr[data-selected='true'] :is(.bar-zero, .bar-fill) {
+  border-color: #f6ecd4;
+}
+
+.ledger-table tr[data-selected='true'] button:focus-visible {
+  outline-color: #f6ecd4;
+}
+
+.ledger-table tr[data-selected='true'] .ledger-history path {
+  stroke: #f6ecd4;
+}
+
+.ledger-table tr[data-selected='true'] .ledger-history circle {
+  fill: #f6ecd4;
+  stroke: var(--ink);
+}
+
+.ledger-table .ledger-group th {
+  height: 40px;
+  padding-top: 8px;
+  border-bottom: 0;
+  color: var(--ink-soft);
+  font-style: italic;
+  overflow: visible;
+}
+
+.ledger-empty {
+  margin: 0;
+  padding: 22px 0;
+  color: var(--ink-soft);
+  font-style: italic;
+}
+
+.ledger-empty:empty {
+  padding: 0;
+}
+
+@container panel (max-width: 1130px) {
+  .bottom-panel .bottom-panel-header:has(.ledger-regions) {
+    flex-wrap: wrap;
+  }
+
+  .bottom-panel-header:has(.ledger-regions) .bottom-panel-title {
+    flex: 1;
+  }
+
+  .bottom-panel-header .ledger-regions {
+    order: 1;
+    flex: 1 0 100%;
+  }
+
+  .ledger-table th,
+  .ledger-table td {
+    height: 36px;
+  }
+}
+
+@container panel (max-width: 960px) {
+  .ledger-table .ledger-region,
+  .ledger-table .ledger-figures {
+    display: none;
+  }
+
+  .ledger-table .ledger-measure {
+    width: 28%;
+  }
+}
+
+@container panel (max-width: 760px) {
+  .ledger-table .ledger-history {
+    display: none;
+  }
+
+  .ledger-table .ledger-measure {
+    width: 34%;
+  }
+}
+
+@container panel (max-width: 480px) {
+  .ledger-table .ledger-from,
+  .ledger-table .ledger-to {
+    display: none;
+  }
+
+  .ledger-table thead th {
+    font-size: 11px;
+    letter-spacing: 0.04em;
+  }
+
+  .ledger-table .ledger-rank {
+    width: 40px;
+  }
+
+  .ledger-table .ledger-period {
+    width: 84px;
+  }
+
+  .ledger-table .ledger-measure {
+    width: 44%;
+  }
+
+  .ledger-bar {
+    grid-template-columns: 1fr 62px;
+    gap: 8px;
+  }
+
+  .bottom-panel .panel-field {
+    width: 130px;
+  }
+}

@@ -2,10 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { getMessages } from '../i18n/messages';
 import { QUARTERLY_UNEMPLOYMENT_SERIES_CODE, UNEMPLOYMENT_SERIES_CODE } from './catalogue';
 import { buildCountryView } from './countryView';
-import { makeIndicator, makeSeries, makeTrend } from './fixtures';
+import { makeIndicator, makeLevel, makeSeries, makeTrend, NO_SOURCE, TREND_SCALE } from './fixtures';
 import { buildIndicatorView } from './indicatorView';
-import type { Indicator, Series } from './types';
-import { describeCountry, describeUnit, getSeriesTitle } from './wording';
+import type { IndicatorLens, Series } from './types';
+import { describeCountry, describeMissing, describeUnit, getSeriesTitle } from './wording';
 
 const EN = getMessages('en');
 const COUNTRIES = ['AAA', 'BBB', 'CCC', 'DDD', 'EEE'];
@@ -18,9 +18,9 @@ const SERIES = makeSeries([2022, 2023, 2024, 2025], {
 });
 const GROWTH = makeSeries([2025], { AAA: [2.4], BBB: [-1.2], CCC: [0.01], DDD: [2.4] });
 
-function describeIn(indicator: Indicator, series: Series, iso3: string): string | null {
-  const view = buildIndicatorView(indicator, series, COUNTRIES);
-  return describeCountry(EN, view, buildCountryView(EN, view, iso3, new Map(), new Map()));
+function describeIn(lens: IndicatorLens, series: Series, iso3: string): string | null {
+  const view = buildIndicatorView(lens, series, COUNTRIES);
+  return describeCountry(EN, view, buildCountryView(EN, view, iso3, new Map(), NO_SOURCE));
 }
 
 function unjoin(text: string | null): string | undefined {
@@ -43,7 +43,7 @@ describe('describeCountry', () => {
     ['CCC', 'Unemployment was 3.0% in 2025, the lowest among 4 countries.'],
     ['AAA', 'Unemployment was 6.0% in 2025, the 2nd highest among 4 countries.'],
   ])('ranks the level of %s from the nearest end', (iso3, sentence) => {
-    expect(describeIn(makeIndicator(), SERIES, iso3)).toBe(sentence);
+    expect(describeIn(makeLevel(), SERIES, iso3)).toBe(sentence);
   });
 
   it.each([
@@ -51,7 +51,7 @@ describe('describeCountry', () => {
     ['BBB', 'GDP per capita shrank 1.2% in 2025, the sharpest contraction among 4 countries.'],
     ['CCC', 'GDP per capita barely changed in 2025.'],
   ])('describes a signed yearly rate of %s', (iso3, sentence) => {
-    const growth = makeTrend({ id: 'gdp-per-capita-growth', measure: { type: 'latest' } });
+    const growth = makeLevel({ id: 'gdp-per-capita-growth', scale: TREND_SCALE });
     expect(describeIn(growth, GROWTH, iso3)).toBe(sentence);
   });
 
@@ -74,7 +74,7 @@ describe('describeCountry', () => {
     expect(describeIn(makeTrend(), series, 'DDD')).toBe(
       'Unemployment is estimated to have held steady at 3.0% between 2022 and 2025. ILO estimate: there is no national survey figure for 2025.',
     );
-    expect(describeIn(makeIndicator(), series, 'AAA')).toBe(
+    expect(describeIn(makeLevel(), series, 'AAA')).toBe(
       'Unemployment is estimated at 4.7% in 2025. ILO estimate: there is no national survey figure for 2025.',
     );
     expect(describeIn(makeTrend(), series, 'BBB')).toBe(
@@ -92,12 +92,12 @@ describe('describeCountry', () => {
       FFF: [3, 3, 3, 3, 3, 3],
     });
     const codes = Object.keys(quarters.values);
-    const describeQuarterly = (indicator: Indicator, iso3: string) => {
-      const view = buildIndicatorView(indicator, quarters, codes);
-      return unjoin(describeCountry(EN, view, buildCountryView(EN, view, iso3, new Map(), new Map())));
+    const describeQuarterly = (lens: IndicatorLens, iso3: string) => {
+      const view = buildIndicatorView(lens, quarters, codes);
+      return unjoin(describeCountry(EN, view, buildCountryView(EN, view, iso3, new Map(), NO_SOURCE)));
     };
-    const level = makeIndicator({ measure: { type: 'latest-quarter' } });
-    const change = makeTrend({ measure: { type: 'quarter-change' } });
+    const level = makeLevel({ timing: { type: 'quarterly' } });
+    const change = makeTrend({ timing: { type: 'quarterly' } }, 1);
     expect(describeQuarterly(level, 'AAA')).toBe(
       'Unemployment was 5.6% in 2026-Q3, the 2nd highest among 6 countries.',
     );
@@ -109,6 +109,13 @@ describe('describeCountry', () => {
     );
   });
 
+  it('names both years of a change that ends in the past', () => {
+    const view = buildIndicatorView(makeTrend({}, 1), SERIES, COUNTRIES, '2023');
+    expect(describeCountry(EN, view, buildCountryView(EN, view, 'AAA', new Map(), NO_SOURCE))).toBe(
+      'Unemployment fell from 9.2% in 2022 to 8.0% in 2023, the largest fall among 5 countries.',
+    );
+  });
+
   it('names the unit once in a range of years', () => {
     const sentence = describeIn(makeTrend({ valueStyle: 'years' }), SERIES, 'DDD');
     expect(sentence).toContain('rose from 7.0 to 8.0 years,');
@@ -117,25 +124,47 @@ describe('describeCountry', () => {
 
 describe('describeUnit', () => {
   it('puts the period where the measure needs it', () => {
-    expect(describeUnit(EN, makeIndicator({ id: 'gdp-per-capita' }), { from: null, to: '2025' })).toBe('Current US$, 2025');
-    expect(describeUnit(EN, makeTrend({ id: 'life-expectancy-trend' }), { from: '2019', to: '2024' })).toBe(
-      'Change 2019 → 2024, years',
+    expect(describeUnit(EN, makeLevel({ id: 'gdp-per-capita' }), { from: null, to: '2025' })).toBe('Current US$, 2025');
+    expect(describeUnit(EN, makeTrend({ valueStyle: 'years' }, 5), { from: '2019', to: '2024' })).toBe(
+      '2019 → 2024, years',
     );
-    const quarterly = makeIndicator({ measure: { type: 'latest-quarter' } });
+    const quarterly = makeLevel({ timing: { type: 'quarterly' } });
     expect(unjoin(describeUnit(EN, quarterly, { from: '2025-Q4', to: '2026-Q3' }))).toBe(
       'Latest quarter, 2025-Q4 to 2026-Q3, % of labour force',
+    );
+    const sparse = makeLevel({ id: 'poverty', timing: { type: 'sparse', spanYears: 6 } });
+    expect(describeUnit(EN, sparse, { from: '2019', to: '2024' })).toBe(
+      'Latest figure, 2019–2024, % of people below $3.00 a day (2021 PPP)',
+    );
+    const sparseChange = makeTrend({ timing: { type: 'sparse', spanYears: 6 } });
+    expect(describeUnit(EN, sparseChange, { from: '2019', to: '2024' })).toBe(
+      'Latest figure, 2019–2024, against 3 years earlier, percentage points',
+    );
+    const quarterlyChange = makeTrend({ timing: { type: 'quarterly' } }, 1);
+    expect(unjoin(describeUnit(EN, quarterlyChange, { from: '2025-Q4', to: '2026-Q3' }))).toBe(
+      'Latest quarter, 2025-Q4 to 2026-Q3, percentage points on a year earlier',
     );
   });
 });
 
 describe('getSeriesTitle', () => {
-  it('names a trend after the level it is derived from', () => {
-    expect(getSeriesTitle(EN, makeTrend({ seriesCode: UNEMPLOYMENT_SERIES_CODE }))).toBe(
-      'Unemployment rate',
+  it('names both unemployment series after the yearly one', () => {
+    expect(getSeriesTitle(EN, makeIndicator({ seriesCode: UNEMPLOYMENT_SERIES_CODE }))).toBe(
+      'Unemployment',
     );
     expect(
-      getSeriesTitle(EN, makeTrend({ seriesCode: QUARTERLY_UNEMPLOYMENT_SERIES_CODE })),
-    ).toBe('Unemployment rate');
-    expect(getSeriesTitle(EN, makeTrend({ seriesCode: 'X' }))).toBe('Unemployment trend');
+      getSeriesTitle(EN, makeIndicator({ seriesCode: QUARTERLY_UNEMPLOYMENT_SERIES_CODE })),
+    ).toBe('Unemployment');
+    expect(getSeriesTitle(EN, makeIndicator({ id: 'inflation', seriesCode: 'X' }))).toBe('Inflation');
+  });
+});
+
+describe('describeMissing', () => {
+  it.each([
+    [makeLevel(), null, 'No data for this indicator'],
+    [makeLevel(), '2023', 'No data for this period'],
+    [makeTrend(), null, 'Not enough data to show the change'],
+  ])('says what is missing', (lens, chosenYear, text) => {
+    expect(describeMissing(EN, buildIndicatorView(lens, SERIES, COUNTRIES, chosenYear))).toBe(text);
   });
 });

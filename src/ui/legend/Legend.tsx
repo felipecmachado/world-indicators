@@ -1,25 +1,64 @@
-import { useState } from 'react';
+import { useState, type Ref } from 'react';
+import type { ChangeView } from '../../app/useAtlas';
 import { useMessages } from '../../i18n';
-import type { IndicatorView } from '../../indicators';
+import { getMode, isQuarterly, type ChangeWindow, type IndicatorView } from '../../indicators';
 import { ChevronIcon } from '../icons';
 import { LegendBody } from './LegendBody';
+import { LegendButton } from './LegendButton';
+import { ModeSwitch } from './ModeSwitch';
+import { WindowPicker } from './WindowPicker';
 import './legend.css';
 
 export interface LegendProps {
   view: IndicatorView;
+  windows: readonly ChangeWindow[];
+  isOpen: boolean;
+  toggleRef: Ref<HTMLButtonElement>;
+  onToggle: () => void;
+  onChangeView: ChangeView;
 }
 
-export function Legend({ view }: LegendProps) {
+export function Legend(props: LegendProps) {
+  const { view, windows, isOpen, toggleRef, onToggle, onChangeView } = props;
   const messages = useMessages();
   const [isExpanded, setIsExpanded] = useState(false);
+  const { indicator, windowYears } = view.lens;
 
+  if (!isOpen) return <LegendButton ref={toggleRef} onOpen={onToggle} />;
   return (
-    <section className="legend panel" aria-label={messages.legend}>
-      <LegendBody
-        key={`${view.indicator.id}-${isExpanded}`}
-        view={view}
-        isExpanded={isExpanded}
-      />
+    <section
+      className="legend panel"
+      aria-label={messages.legend}
+      data-expanded={isExpanded}
+    >
+      <div className="legend-body">
+        <div className="legend-header">
+          <h2 className="legend-title">{messages.indicators[indicator.id].name}</h2>
+          <button
+            ref={toggleRef}
+            type="button"
+            className="legend-collapse"
+            aria-label={messages.collapseLegend}
+            title={messages.collapseLegend}
+            onClick={onToggle}
+          >
+            <ChevronIcon />
+          </button>
+        </div>
+        <ModeSwitch mode={getMode(view.lens)} onChange={(mode) => onChangeView({ mode })} />
+        {windowYears !== null && !isQuarterly(indicator) && (
+          <WindowPicker
+            current={windowYears}
+            supported={windows}
+            onChange={(chosen) => onChangeView({ windowYears: chosen })}
+          />
+        )}
+        <LegendBody
+          key={`${indicator.id}-${windowYears}-${isExpanded}`}
+          view={view}
+          isExpanded={isExpanded}
+        />
+      </div>
       <button
         type="button"
         className="legend-toggle"

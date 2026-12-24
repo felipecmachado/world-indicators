@@ -1,21 +1,23 @@
 import { describe, expect, it } from 'vitest';
 import { getMessages } from '../i18n/messages';
-import { makeIndicator, makeSeries, makeTrend } from './fixtures';
+import { makeLevel, makeSeries, makeTrend, TREND_SCALE } from './fixtures';
 import {
   formatAxisValue,
   formatChange,
-  formatIndicatorValue,
+  formatShownValue,
   formatPopulation,
   formatSource,
   formatThreshold,
   formatTick,
   formatValue,
+  formatWithUnit,
   getPeriodLabel,
 } from './format';
+import type { IndicatorLens } from './types';
 
 const EN = getMessages('en');
 const LANGUAGES = [EN, getMessages('pt-BR'), getMessages('es')];
-const MONEY = makeIndicator({ valueStyle: 'money' });
+const MONEY = makeLevel({ valueStyle: 'money' });
 
 describe('format', () => {
   it('formats values by style in each language', () => {
@@ -28,19 +30,39 @@ describe('format', () => {
     expect(format(76.02, 'years')).toEqual(['76.0 years', '76,0 anos', '76,0 años']);
   });
 
+  it('names the unit of a value in a sentence', () => {
+    const births = makeLevel({ valueStyle: 'births' });
+    const homicides = makeLevel({ valueStyle: 'per-100k' });
+    const format = ({ indicator }: IndicatorLens, value: number) =>
+      LANGUAGES.map((messages) => formatWithUnit(messages, indicator, value));
+    expect(format(births, 1.614)).toEqual([
+      '1.61 births per woman',
+      '1,61 filho por mulher',
+      '1,61 hijos por mujer',
+    ]);
+    expect(format(births, 1.996)[1]).toBe('2,00 filhos por mulher');
+    expect(format(homicides, 19.28)).toEqual([
+      '19.3 per 100,000 people',
+      '19,3 por 100 mil habitantes',
+      '19,3 por cada 100.000 habitantes',
+    ]);
+    expect(format(makeLevel({ valueStyle: 'index' }), 50.3)).toEqual(['50.3', '50,3', '50,3']);
+  });
+
   it('signs changes and never signs a zero', () => {
     expect(formatChange(EN, -3.27, 'percent')).toBe('−3.3');
     expect(formatChange(EN, 1.2, 'years')).toBe('+1.2');
     expect(formatChange(EN, -1200, 'money')).toBe('−US$1,200');
+    expect(formatChange(EN, 15.43, 'percent-change')).toBe('+15.4%');
     expect(formatChange(EN, -0.04, 'percent')).toBe('0.0');
     expect(formatChange(EN, 0, 'percent')).toBe('0.0');
   });
 
   it('signs a growth rate and keeps its percent sign', () => {
-    const growth = makeTrend({ measure: { type: 'latest' } });
-    expect(formatIndicatorValue(EN, growth, 2.14)).toBe('+2.1%');
-    expect(formatIndicatorValue(EN, makeTrend(), 2.14)).toBe('+2.1');
-    expect(formatIndicatorValue(EN, makeIndicator(), 2.14)).toBe('2.1%');
+    const growth = makeLevel({ scale: TREND_SCALE });
+    expect(formatShownValue(EN, growth, 2.14)).toBe('+2.1%');
+    expect(formatShownValue(EN, makeTrend(), 2.14)).toBe('+2.1');
+    expect(formatShownValue(EN, makeLevel(), 2.14)).toBe('2.1%');
   });
 
   it('formats thresholds, compact ticks and axis values', () => {

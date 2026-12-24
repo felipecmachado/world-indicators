@@ -1,9 +1,11 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SERIES_CODES } from '../src/indicators/catalogue.ts';
+import { GINI_SERIES_CODE, SERIES_CODES } from '../src/indicators/catalogue.ts';
 import { listYears } from '../src/indicators/periods.ts';
+import { requireShape } from './downloads.mjs';
 import { buildIlostatSeries, ILOSTAT_CODES } from './ilostat.mjs';
+import { buildMedianAge, OUR_WORLD_IN_DATA_CODES } from './our-world-in-data.mjs';
 
 const API_URL = 'https://api.worldbank.org/v2/country/all/indicator';
 const SOURCE = 'world-bank';
@@ -15,11 +17,9 @@ const FIRST_YEAR = 2000;
 const LAST_YEAR = 2025;
 const YEARS = listYears(FIRST_YEAR, LAST_YEAR);
 const WORLD_CODE = 'WLD';
+const CODES_WITHOUT_WORLD = [GINI_SERIES_CODE];
+const OTHER_SOURCE_CODES = [...ILOSTAT_CODES, ...OUR_WORLD_IN_DATA_CODES];
 const TIMEOUT_MS = 90_000;
-
-function requireShape(isValid, code, problem) {
-  if (!isValid) throw new Error(`${code}: malformed response, ${problem}`);
-}
 
 async function readMapCodes() {
   const world = JSON.parse(await readFile(WORLD_FILE, 'utf8'));
@@ -57,7 +57,8 @@ function collectValues(code, rows, mapCodes) {
     if (!values.has(iso3)) values.set(iso3, YEARS.map(() => null));
     values.get(iso3)[YEARS.indexOf(date)] = value;
   }
-  requireShape(values.has(WORLD_CODE), code, 'no world aggregate');
+  const hasWorld = values.has(WORLD_CODE) || CODES_WITHOUT_WORLD.includes(code);
+  requireShape(hasWorld, code, 'no world aggregate');
   requireShape(values.size > 1, code, 'no countries');
   return Object.fromEntries([...values].sort(([a], [b]) => (a < b ? -1 : 1)));
 }
@@ -75,9 +76,12 @@ async function buildSeries(code, mapCodes) {
 }
 
 const mapCodes = await readMapCodes();
-const allSeries = await buildIlostatSeries(YEARS, mapCodes);
+const allSeries = [
+  ...(await buildIlostatSeries(YEARS, mapCodes)),
+  await buildMedianAge(YEARS, mapCodes),
+];
 for (const code of SERIES_CODES) {
-  if (!ILOSTAT_CODES.includes(code)) allSeries.push(await buildSeries(code, mapCodes));
+  if (!OTHER_SOURCE_CODES.includes(code)) allSeries.push(await buildSeries(code, mapCodes));
 }
 
 await mkdir(OUTPUT_DIR, { recursive: true });

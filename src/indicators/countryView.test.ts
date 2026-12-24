@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { getMessages } from '../i18n/messages';
 import { QUARTERLY_UNEMPLOYMENT_SERIES_CODE, UNEMPLOYMENT_SERIES_CODE } from './catalogue';
-import { buildCountryView, getRank } from './countryView';
-import { makeIndicator, makeSeries, makeTrend } from './fixtures';
+import { buildCountryView, getComparisonPeriod, getRank } from './countryView';
+import { makeLevel, makeSeries, makeTrend, NO_SOURCE } from './fixtures';
 import { buildIndicatorView } from './indicatorView';
 import type { Measurement } from './measurements';
 import type { NeighbourIndex, SeriesByCode } from './types';
@@ -17,7 +17,6 @@ const SERIES = makeSeries([2022, 2023, 2024, 2025], {
   WLD: [5, 5, 5, 5],
 });
 const NEIGHBOURS: NeighbourIndex = new Map([['AAA', ['DDD', 'BBB', 'CCC']]]);
-const NO_SERIES: SeriesByCode = new Map();
 
 function makeMeasurement(value: number, estimatedPeriods: string[] = []): Measurement {
   return { value, period: '2025', basePeriod: null, estimatedPeriods, breakPeriods: [] };
@@ -38,10 +37,10 @@ describe('getRank', () => {
 
 describe('buildCountryView', () => {
   const trend = buildIndicatorView(makeTrend(), SERIES, COUNTRIES);
-  const level = buildIndicatorView(makeIndicator(), SERIES, COUNTRIES);
+  const level = buildIndicatorView(makeLevel(), SERIES, COUNTRIES);
 
   it('describes a trend with both ends', () => {
-    const view = buildCountryView(EN, trend, 'AAA', NEIGHBOURS, NO_SERIES);
+    const view = buildCountryView(EN, trend, 'AAA', NEIGHBOURS, NO_SOURCE);
     expect(view.headline).toEqual({ value: -3.2, text: '−3.2', caption: 'points since 2022' });
     expect(view.change?.from).toEqual({
       period: '2022',
@@ -58,14 +57,37 @@ describe('buildCountryView', () => {
     expect(view.rank).toEqual({ fromLowest: 1, fromHighest: 3, tiedWith: 0, total: 3 });
   });
 
+  it('names both years of a change that does not end today', () => {
+    const past = buildIndicatorView(makeTrend({}, 1), SERIES, COUNTRIES, '2024');
+    const view = buildCountryView(EN, past, 'AAA', NEIGHBOURS, NO_SOURCE);
+    expect(view.headline).toEqual({ value: -1, text: '−1.0', caption: 'points from 2023 to 2024' });
+    expect(getComparisonPeriod(EN, past)).toBe('points from 2023 to 2024');
+    expect(getComparisonPeriod(EN, trend)).toBe('points since 2022');
+  });
+
   it('describes a level', () => {
-    const view = buildCountryView(EN, level, 'AAA', NEIGHBOURS, NO_SERIES);
+    const view = buildCountryView(EN, level, 'AAA', NEIGHBOURS, NO_SOURCE);
     expect(view.headline).toEqual({ value: 6, text: '6.0%', caption: 'in 2025' });
     expect(view.change).toBeNull();
   });
 
+  it('says the unit next to the value when the value does not carry it', () => {
+    const births = makeLevel({ id: 'fertility', valueStyle: 'births' });
+    const view = buildCountryView(EN, buildIndicatorView(births, SERIES, COUNTRIES), 'AAA', NEIGHBOURS, NO_SOURCE);
+    expect(view.headline).toEqual({ value: 6, text: '6.00', caption: 'births per woman in 2025' });
+    expect(view.neighbours.map(({ text }) => text)).toEqual(['3.00', '4.00', null]);
+  });
+
+  it('leaves out the world of a series that has none', () => {
+    const { WLD: _, ...values } = SERIES.values;
+    const view = buildIndicatorView(makeLevel(), makeSeries(SERIES.periods, values), COUNTRIES);
+    const { annual } = buildCountryView(EN, view, 'AAA', NEIGHBOURS, NO_SOURCE).histories;
+    expect(annual?.country).toHaveLength(4);
+    expect(annual?.world).toEqual([]);
+  });
+
   it('sorts neighbours by value with missing ones last', () => {
-    const { neighbours } = buildCountryView(EN, trend, 'AAA', NEIGHBOURS, NO_SERIES);
+    const { neighbours } = buildCountryView(EN, trend, 'AAA', NEIGHBOURS, NO_SOURCE);
     expect(neighbours).toEqual([
       { iso3: 'CCC', value: -2, text: '−2.0', isEstimate: false },
       { iso3: 'BBB', value: 1, text: '+1.0', isEstimate: false },
@@ -74,7 +96,7 @@ describe('buildCountryView', () => {
   });
 
   it('keeps the history of a country without a current value', () => {
-    const view = buildCountryView(EN, trend, 'DDD', NEIGHBOURS, NO_SERIES);
+    const view = buildCountryView(EN, trend, 'DDD', NEIGHBOURS, NO_SOURCE);
     expect([view.headline, view.change, view.rank]).toEqual([null, null, null]);
     expect(view.neighbours).toEqual([]);
     expect(view.histories.annual?.country[0]).toEqual({
@@ -86,17 +108,22 @@ describe('buildCountryView', () => {
     expect(view.histories.annual?.world).toHaveLength(4);
   });
 
-  it('lists the other levels and the population with their own latest year', () => {
+  it('lists the other levels and the population with their own year', () => {
     const allSeries: SeriesByCode = new Map([
       [UNEMPLOYMENT_SERIES_CODE, SERIES],
       ['SP.POP.TOTL', makeSeries([2024, 2025], { DDD: [212_800_000, null] })],
     ]);
-    const { facts } = buildCountryView(EN, trend, 'DDD', NEIGHBOURS, allSeries);
+    const { facts } = buildCountryView(EN, trend, 'DDD', NEIGHBOURS, { allSeries, spans: new Map() });
     expect(facts.map((fact) => fact.id)).toEqual([
-      'unemployment-rate',
+      'unemployment',
       'gdp-per-capita',
       'inflation',
       'life-expectancy',
+      'poverty',
+      'inequality',
+      'homicide-rate',
+      'fertility',
+      'median-age',
       'population',
     ]);
     expect(facts[0].latest).toEqual({
@@ -106,16 +133,30 @@ describe('buildCountryView', () => {
       isEstimate: false,
     });
     expect(facts[1].latest).toBeNull();
-    expect(facts[4].latest?.text).toBe('212.8 million');
+    expect(facts.at(-1)?.latest?.text).toBe('212.8 million');
+  });
+
+  it('lists the other levels as they were in the chosen year', () => {
+    const allSeries: SeriesByCode = new Map([
+      [UNEMPLOYMENT_SERIES_CODE, SERIES],
+      ['SP.POP.TOTL', makeSeries([2023, 2024, 2025], { AAA: [3_000_000, null, 5_000_000] })],
+    ]);
+    const past = buildIndicatorView(makeLevel(), SERIES, COUNTRIES, '2024');
+    const { facts } = buildCountryView(EN, past, 'AAA', NEIGHBOURS, { allSeries, spans: new Map() });
+    const dates = [facts[0], facts.at(-1)].map((fact) => [fact?.latest?.period, fact?.latest?.text]);
+    expect(dates).toEqual([
+      ['2024', '7.0%'],
+      ['2023', '3.0 million'],
+    ]);
   });
 
   it('has no rank for an estimate and marks it for its neighbours', () => {
     const series = makeSeries([2022, 2023, 2024, 2025], SERIES.values, { estimates: { CCC: '0001' } });
-    const estimated = buildIndicatorView(makeIndicator(), series, COUNTRIES);
-    const view = buildCountryView(EN, estimated, 'CCC', NEIGHBOURS, NO_SERIES);
+    const estimated = buildIndicatorView(makeLevel(), series, COUNTRIES);
+    const view = buildCountryView(EN, estimated, 'CCC', NEIGHBOURS, NO_SOURCE);
     expect(view.rank).toBeNull();
     expect(view.headline?.caption).toBe('in 2025, ILO estimate');
-    const { neighbours } = buildCountryView(EN, estimated, 'AAA', NEIGHBOURS, NO_SERIES);
+    const { neighbours } = buildCountryView(EN, estimated, 'AAA', NEIGHBOURS, NO_SOURCE);
     expect(neighbours.map(({ iso3, isEstimate }) => [iso3, isEstimate])).toEqual([
       ['CCC', true],
       ['BBB', false],
@@ -133,9 +174,9 @@ describe('buildCountryView', () => {
     ]);
     const indicator = makeTrend({ seriesCode: UNEMPLOYMENT_SERIES_CODE });
     const view = buildIndicatorView(indicator, SERIES, COUNTRIES);
-    const { quarterly } = buildCountryView(EN, view, 'AAA', NEIGHBOURS, allSeries).histories;
+    const { quarterly } = buildCountryView(EN, view, 'AAA', NEIGHBOURS, { allSeries, spans: new Map() }).histories;
     expect(quarterly?.country.map(({ period, value }) => [period, value])).toEqual([['2016-Q1', 5]]);
     expect(quarterly?.yearEarlier.map(({ value }) => value)).toEqual([9]);
-    expect(buildCountryView(EN, view, 'BBB', NEIGHBOURS, allSeries).histories.quarterly).toBeNull();
+    expect(buildCountryView(EN, view, 'BBB', NEIGHBOURS, { allSeries, spans: new Map() }).histories.quarterly).toBeNull();
   });
 });

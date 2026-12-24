@@ -1,6 +1,12 @@
 import { useEffect, useRef } from 'react';
 import { useMessages } from '../../i18n';
-import { describeUnit, type Indicator, type PeriodSpan } from '../../indicators';
+import {
+  createLevelLens,
+  describeUnit,
+  isGrowth,
+  type Indicator,
+  type PeriodSpan,
+} from '../../indicators';
 import { KindIcon } from '../icons';
 
 export interface SearchResultProps {
@@ -34,11 +40,11 @@ export function SearchResult(props: SearchResultProps) {
       onPointerMove={isActive ? undefined : onPoint}
       onClick={onPick}
     >
-      <KindIcon kind={indicator.kind} />
+      <KindIcon isGrowth={isGrowth(indicator)} />
       <span className="search-result-text">
         <span className="search-result-name">{name}</span>
         <span className="search-result-unit">
-          {span === null ? unit : describeUnit(messages, indicator, span)}
+          {span === null ? unit : describeUnit(messages, createLevelLens(indicator), span)}
         </span>
       </span>
       <span className="search-result-category">{messages.categories[indicator.category]}</span>

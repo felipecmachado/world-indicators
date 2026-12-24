@@ -3,7 +3,7 @@ import { parseColor } from './color';
 import { selectVisibleGlyphs, zoomBucket, type VisibleGlyphs } from './labelVisibility';
 import type { CountryGlyph } from './labelGlyphs';
 import type { CountryShape, MapGeometry } from './mapGeometry';
-import { createLayerBuilder, type GetFill } from './mapLayers';
+import { createLayerBuilder, type ComparedShape, type GetFill } from './mapLayers';
 import type { Point } from './polygonGeometry';
 import {
   followPan,
@@ -18,6 +18,7 @@ import {
 export interface MapHighlight {
   hovered: CountryShape | null;
   selected: CountryShape | null;
+  compared: ComparedShape[];
 }
 
 export interface MapRendererOptions {
@@ -47,7 +48,7 @@ export function createMapRenderer(options: MapRendererOptions): MapRenderer {
   const buildLayers = createLayerBuilder(geometry);
   const isAnimated = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let { getFill, glyphs } = options;
-  let highlight: MapHighlight = { hovered: null, selected: null };
+  let highlight: MapHighlight = { hovered: null, selected: null, compared: [] };
   let labels = NO_LABELS;
   let zoom = 1;
   let hatchOffset: Point = [0, 0];

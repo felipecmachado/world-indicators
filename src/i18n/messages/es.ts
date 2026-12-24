@@ -25,25 +25,47 @@ const GROWTH: Record<Direction, MoveWords> = {
   fall: { verb: 'se contrajo', noun: 'contracción', article: 'la' },
 };
 const UNEMPLOYMENT: Grammar = { article: 'el', subject: 'desempleo', moves: RISE_AND_FALL };
-const GDP: Grammar = { article: 'el', subject: 'PIB per cápita', moves: GROWTH };
+const GDP_PER_CAPITA: Grammar = { article: 'el', subject: 'PIB per cápita', moves: GROWTH };
 const INFLATION: Grammar = { article: 'la', subject: 'inflación', moves: RISE_AND_FALL };
 const LIFE_EXPECTANCY: Grammar = {
   article: 'la',
   subject: 'esperanza de vida',
   moves: RISE_AND_FALL,
 };
+const GDP: Grammar = { article: 'el', subject: 'PIB', moves: GROWTH };
+const POVERTY: Grammar = { article: 'la', subject: 'tasa de pobreza', moves: RISE_AND_FALL };
+const INEQUALITY: Grammar = { article: 'el', subject: 'índice de Gini', moves: RISE_AND_FALL };
+const HOMICIDE_RATE: Grammar = {
+  article: 'la',
+  subject: 'tasa de homicidios',
+  moves: RISE_AND_FALL,
+};
+const FERTILITY: Grammar = { article: 'la', subject: 'tasa de fecundidad', moves: RISE_AND_FALL };
+const MEDIAN_AGE: Grammar = { article: 'la', subject: 'edad mediana', moves: RISE_AND_FALL };
 
 const GRAMMAR: Record<IndicatorId, Grammar> = {
-  'unemployment-rate': UNEMPLOYMENT,
-  'unemployment-trend': UNEMPLOYMENT,
-  'unemployment-latest-quarter': UNEMPLOYMENT,
-  'unemployment-quarter-change': UNEMPLOYMENT,
-  'gdp-per-capita': GDP,
-  'gdp-per-capita-growth': GDP,
+  unemployment: UNEMPLOYMENT,
+  'unemployment-quarterly': UNEMPLOYMENT,
+  'gdp-per-capita': GDP_PER_CAPITA,
+  'gdp-per-capita-growth': GDP_PER_CAPITA,
+  'gdp-growth': GDP,
   inflation: INFLATION,
-  'inflation-trend': INFLATION,
   'life-expectancy': LIFE_EXPECTANCY,
-  'life-expectancy-trend': LIFE_EXPECTANCY,
+  poverty: POVERTY,
+  inequality: INEQUALITY,
+  'homicide-rate': HOMICIDE_RATE,
+  fertility: FERTILITY,
+  'median-age': MEDIAN_AGE,
+};
+const CHANGE_GRAMMAR: Record<IndicatorId, Grammar> = {
+  ...GRAMMAR,
+  'gdp-per-capita': { article: 'el', subject: 'PIB per cápita', moves: RISE_AND_FALL },
+  'gdp-per-capita-growth': {
+    article: 'el',
+    subject: 'crecimiento del PIB per cápita',
+    moves: RISE_AND_FALL,
+  },
+  'gdp-growth': { article: 'el', subject: 'crecimiento del PIB', moves: RISE_AND_FALL },
 };
 
 const LEVEL_WORDS: Record<RankEnd, Record<Article, string>> = {
@@ -54,7 +76,21 @@ const OPENING_ARTICLES: Record<Article, string> = { el: 'El', la: 'La' };
 const INDEFINITE_ARTICLES: Record<Article, string> = { el: 'un', la: 'una' };
 const ORDINAL_SIGNS: Record<Article, string> = { el: '.º', la: '.ª' };
 const POSITIVE_PERCENT = /^\d.*%$/;
-const CHANGE_UNITS: Record<ValueStyle, string> = { percent: 'puntos', years: 'años', money: '' };
+const VALUE_UNITS: Record<ValueStyle, string> = {
+  percent: '',
+  'percent-change': '',
+  years: '',
+  money: '',
+  index: '',
+  'per-100k': 'por cada 100.000 habitantes',
+  births: 'hijos por mujer',
+};
+const CHANGE_UNITS: Record<ValueStyle, string> = {
+  ...VALUE_UNITS,
+  percent: 'puntos',
+  years: 'años',
+  index: 'puntos',
+};
 const LIST = new Intl.ListFormat('es');
 
 function openSentence({ article, subject }: Grammar): string {
@@ -110,6 +146,7 @@ export const es: Messages = {
   brand: 'Indicadores Mundiales',
   quarterLetter: 'T',
   units: { currency: 'US$\u00a0', percent: '\u00a0%', thousand: '\u00a0mil', years: ' años' },
+  getValueUnit: (style) => VALUE_UNITS[style],
   getChangeUnit: (style) => CHANGE_UNITS[style],
   populationScales: [
     { from: 1e9, divisor: 1e6, minDecimals: 0, maxDecimals: 0, unit: ' millones' },
@@ -117,33 +154,19 @@ export const es: Messages = {
   ],
 
   indicators: {
-    'unemployment-rate': {
-      name: 'Tasa de desempleo',
+    unemployment: {
+      name: 'Desempleo',
       unit: '% de la fuerza de trabajo',
       low: 'Menor',
       high: 'Mayor',
-      keywords: 'paro desocupación',
+      keywords: 'tasa paro desocupación',
     },
-    'unemployment-trend': {
-      name: 'Tendencia del desempleo',
-      unit: 'puntos porcentuales',
-      low: 'A la baja',
-      high: 'Al alza',
-      keywords: 'paro desocupación',
-    },
-    'unemployment-latest-quarter': {
-      name: 'Tasa de desempleo, último trimestre',
+    'unemployment-quarterly': {
+      name: 'Desempleo trimestral',
       unit: '% de la fuerza de trabajo',
       low: 'Menor',
       high: 'Mayor',
-      keywords: 'paro desocupación trimestral',
-    },
-    'unemployment-quarter-change': {
-      name: 'Desempleo, variación en un año',
-      unit: 'puntos porcentuales',
-      low: 'A la baja',
-      high: 'Al alza',
-      keywords: 'paro desocupación tendencia trimestral trimestre',
+      keywords: 'tasa último trimestre paro desocupación trimestral',
     },
     'gdp-per-capita': {
       name: 'PIB per cápita',
@@ -159,18 +182,18 @@ export const es: Messages = {
       high: 'En crecimiento',
       keywords: 'producto interno interior bruto',
     },
+    'gdp-growth': {
+      name: 'Crecimiento del PIB',
+      unit: 'variación anual en %',
+      low: 'En contracción',
+      high: 'En crecimiento',
+      keywords: 'producto interno interior bruto',
+    },
     inflation: {
       name: 'Inflación',
       unit: 'precios al consumidor, % anual',
       low: 'Menor',
       high: 'Mayor',
-      keywords: '',
-    },
-    'inflation-trend': {
-      name: 'Tendencia de la inflación',
-      unit: 'puntos porcentuales',
-      low: 'A la baja',
-      high: 'Al alza',
       keywords: '',
     },
     'life-expectancy': {
@@ -180,15 +203,58 @@ export const es: Messages = {
       high: 'Mayor',
       keywords: 'expectativa',
     },
-    'life-expectancy-trend': {
-      name: 'Tendencia de la esperanza de vida',
+    poverty: {
+      name: 'Pobreza',
+      unit: '% de personas con menos de US$\u00a03,00 al día (PPA de 2021)',
+      low: 'Menor',
+      high: 'Mayor',
+      keywords: 'pobres extrema',
+    },
+    inequality: {
+      name: 'Desigualdad (índice de Gini)',
+      unit: 'de 0, todos iguales, a 100',
+      low: 'Más igualdad',
+      high: 'Menos igualdad',
+      keywords: 'ingreso renta',
+    },
+    'homicide-rate': {
+      name: 'Tasa de homicidios',
+      unit: 'homicidios por cada 100.000 habitantes',
+      low: 'Menor',
+      high: 'Mayor',
+      keywords: 'asesinatos crimen violencia',
+    },
+    fertility: {
+      name: 'Fecundidad',
+      unit: 'hijos por mujer',
+      low: 'Menor',
+      high: 'Mayor',
+      keywords: 'tasa fertilidad natalidad nacimientos',
+    },
+    'median-age': {
+      name: 'Edad mediana',
       unit: 'años',
-      low: 'A la baja',
-      high: 'Al alza',
-      keywords: 'expectativa',
+      low: 'Menor',
+      high: 'Mayor',
+      keywords: 'media envejecimiento jóvenes',
     },
   },
-  categories: { labour: 'Trabajo', economy: 'Economía', health: 'Salud' },
+  categories: {
+    labour: 'Trabajo',
+    economy: 'Economía',
+    health: 'Salud',
+    society: 'Sociedad',
+    population: 'Población',
+  },
+  changeUnits: {
+    percent: 'puntos porcentuales',
+    'percent-change': 'variación en %',
+    money: 'US$ corrientes',
+    years: 'años',
+    index: 'puntos',
+    'per-100k': 'homicidios por cada 100.000 habitantes',
+    births: 'hijos por mujer',
+  },
   population: 'Población',
   continents: {
     Africa: 'África',
@@ -210,11 +276,14 @@ export const es: Messages = {
     if (to !== null) return `por debajo de ${to}`;
     return from === null ? 'cualquier valor' : `${from} o más`;
   },
-  describeChangeUnit: (from, to, unit) => `Variación ${from} → ${to}, ${unit}`,
+  describeChangeUnit: (from, to, unit) => `${from} → ${to}, ${unit}`,
   describeQuarterUnit: (from, to, unit) => `Último trimestre, de ${from} a ${to}, ${unit}`,
+  describeLatestFigure: (from, to) => `último dato, ${from}–${to}`,
 
   inPeriod: (period) => `en ${period}`,
   sincePeriod: (period) => `desde ${period}`,
+  betweenPeriods: (from, to) => `de ${from} a ${to}`,
+  againstYearsEarlier: (years) => `frente a ${years} ${years === 1 ? 'año' : 'años'} antes`,
   estimatedCaption: (caption) => `${caption}, estimación de la OIT`,
 
   describeLevel: ({ indicatorId, value, period, end, rank }) => {
@@ -222,14 +291,15 @@ export const es: Messages = {
     const ranking = describeRank(rank, grammar.article, LEVEL_WORDS[end][grammar.article]);
     return `${openSentence(grammar)} fue ${withArticle('de', value)} en ${period}, ${ranking}.`;
   },
-  describeChange: ({ indicatorId, direction, from, to, rank }) => {
-    const grammar = GRAMMAR[indicatorId];
+  describeChange: ({ indicatorId, direction, amount, from, to, rank }) => {
+    const grammar = CHANGE_GRAMMAR[indicatorId];
     const move = grammar.moves[direction];
     const ranking = describeMoveRank(rank, move);
-    return `${openSentence(grammar)} ${move.verb} ${describeEnds(from, to)}, ${ranking}.`;
+    const verb = amount === null ? move.verb : `${move.verb} un ${amount},`;
+    return `${openSentence(grammar)} ${verb} ${describeEnds(from, to)}, ${ranking}.`;
   },
   describeSteady: ({ indicatorId, value, from, to }) => {
-    const subject = openSentence(GRAMMAR[indicatorId]);
+    const subject = openSentence(CHANGE_GRAMMAR[indicatorId]);
     return `${subject} se mantuvo estable ${withArticle('en', value)} entre ${from} y ${to}.`;
   },
   describeGrowth: ({ indicatorId, direction, value, period, rank }) => {
@@ -246,13 +316,13 @@ export const es: Messages = {
     return `${level}, según una estimación de la OIT. ${describeGap(estimatedPeriods)}`;
   },
   describeEstimatedChange: ({ indicatorId, direction, from, to, estimatedPeriods }) => {
-    const grammar = GRAMMAR[indicatorId];
+    const grammar = CHANGE_GRAMMAR[indicatorId];
     const { verb } = grammar.moves[direction];
     const change = `${openSentence(grammar)} ${verb} ${describeEnds(from, to)}`;
     return `${change}, según estimaciones de la OIT. ${describeGap(estimatedPeriods)}`;
   },
   describeEstimatedSteady: ({ indicatorId, value, from, to, estimatedPeriods }) => {
-    const subject = openSentence(GRAMMAR[indicatorId]);
+    const subject = openSentence(CHANGE_GRAMMAR[indicatorId]);
     const steady = `${subject} se mantuvo estable ${withArticle('en', value)} entre ${from} y ${to}`;
     return `${steady}, según estimaciones de la OIT. ${describeGap(estimatedPeriods)}`;
   },
@@ -261,7 +331,24 @@ export const es: Messages = {
     return `ILOSTAT señala ${breaks} en esta serie en ${LIST.format(periods)}, por lo que la variación podría no ser comparable.`;
   },
 
+  timeline: 'Línea de tiempo',
+  showTimeline: 'Recorrer los años',
+  noTimeline: 'No disponible en datos trimestrales',
+  yearShown: 'Año mostrado en el mapa',
+  playYears: 'Reproducir los años',
+  pauseYears: 'Pausar',
+  latestYear: 'Más reciente',
+
   legend: 'Leyenda',
+  collapseLegend: 'Contraer leyenda',
+  showLegend: 'Mostrar leyenda',
+  chooseMode: 'Qué muestra el mapa',
+  modes: { level: 'Nivel', change: 'Variación' },
+  chooseWindow: 'Variación en cuántos años',
+  windowBefore: 'En',
+  windowAfter: 'años',
+  falling: 'A la baja',
+  rising: 'Al alza',
   showDetails: 'Mostrar distribución y detalles',
   hideDetails: 'Ocultar detalles',
   loadingData: 'Cargando los datos del indicador…',
@@ -279,6 +366,7 @@ export const es: Messages = {
     'world-bank': 'Banco Mundial',
     'ilo-modelled': 'estimaciones modeladas de la OIT',
     'ilostat-quarterly': 'ILOSTAT (OIT), datos trimestrales nacionales',
+    'un-population': 'World Population Prospects 2024 de la ONU, vía Our World in Data',
   },
 
   findIndicator: 'Buscar un indicador',
@@ -289,6 +377,50 @@ export const es: Messages = {
   searchEscapeHint: 'Esc cierra',
   changeIndicator: 'Cambiar indicador',
   chooseLanguage: 'Idioma',
+  copyLink: 'Copiar enlace',
+  toThisView: 'A esta vista',
+  copyLinkTo: (names) => `Copiar enlace: ${names}`,
+  linkCopied: (names) => `Enlace copiado: ${names}`,
+  copyByHand: 'Copia este enlace',
+  closeLink: 'Cerrar el enlace',
+
+  tools: 'Herramientas',
+
+  ledger: 'Ranking',
+  showLedger: 'Países en orden',
+  closeLedger: 'Cerrar el ranking',
+  chooseRegion: 'Región',
+  allRegions: 'Todas las regiones',
+  findCountry: 'Buscar un país',
+  noCountryFound: 'Ningún país de esta tabla tiene ese nombre.',
+  rankFrom: { lowest: 'Posición, desde el menor', highest: 'Posición, desde el mayor' },
+  country: 'País',
+  region: 'Región',
+  year: 'Año',
+  quarter: 'Trimestre',
+  from: 'De',
+  to: 'A',
+  changeIn: (unit) => (unit === '' ? 'Variación' : `Variación, ${unit}`),
+  sinceYear: (year) => `Desde ${year}`,
+  figures: 'Datos',
+  survey: 'Encuesta',
+  unrankedEstimates: 'Estimaciones de la OIT, sin posición',
+
+  compare: 'Comparar',
+  compareCountries: 'Comparar países',
+  showComparison: 'Lado a lado',
+  closeComparison: 'Cerrar la comparación',
+  compareCountry: (country) => `Comparar con otros países: ${country}`,
+  addCountry: 'Añadir país',
+  removeCountry: (country) => `Quitar: ${country}`,
+  countryLimit: 'Hasta cuatro países',
+  comparisonHint: 'Haz clic en países del mapa o añade uno aquí.',
+  comparedFigures: 'Datos lado a lado',
+  changeBetween: (periods, unit) =>
+    unit === '' ? `Variación, ${periods}` : `Variación, ${periods}, ${unit}`,
+  changeOverYears: (years, unit) =>
+    `Variación en ${years} ${years === 1 ? 'año' : 'años'}${unit === '' ? '' : `, ${unit}`}`,
+  changeOnYearEarlier: (unit) => `Variación en un año${unit === '' ? '' : `, ${unit}`}`,
 
   describeMap: (indicatorName) => `Mapa del mundo coloreado por indicador: ${indicatorName}`,
   mapZoom: 'Zoom del mapa',
@@ -298,6 +430,8 @@ export const es: Messages = {
 
   closeSheet: (country) => `Cerrar la ficha: ${country}`,
   noIndicatorData: 'Sin datos para este indicador',
+  noPeriodData: 'Sin datos para este periodo',
+  noChangeData: 'Datos insuficientes para mostrar la variación',
   neighbours: 'Vecinos',
   otherIndicators: 'Otros indicadores',
   latestQuarter: 'último trimestre',

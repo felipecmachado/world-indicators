@@ -23,8 +23,17 @@ export function getHistory(series: Series, code: string): PeriodValue[] {
   return series.periods.map((_, index) => readAt(series, code, index));
 }
 
-export function getLatest(series: Series, code: string): PeriodValue | null {
-  return getHistory(series, code).findLast(({ value }) => value !== null) ?? null;
+export function getLatest(
+  series: Series,
+  code: string,
+  from: Period | null = null,
+  to: Period | null = null,
+): PeriodValue | null {
+  const isInside = (period: Period) => period >= (from ?? period) && period <= (to ?? period);
+  return (
+    getHistory(series, code).findLast(({ period, value }) => value !== null && isInside(period)) ??
+    null
+  );
 }
 
 export function isSameSurvey(series: Series, code: string, a: Period, b: Period): boolean {
@@ -58,6 +67,17 @@ export function findLatestCovered(
 
 export function findReferenceYear(series: Series, countryCodes: readonly string[]): Period | null {
   return findLatestCovered(series, countryCodes, countryCodes.length * MIN_COVERAGE);
+}
+
+export function findFirstCoveredYear(
+  series: Series,
+  countryCodes: readonly string[],
+): Period | null {
+  const minCountries = countryCodes.length * MIN_COVERAGE;
+  return (
+    series.periods.find((_, index) => countCovered(series, countryCodes, index) >= minCountries) ??
+    null
+  );
 }
 
 export function subtract(value: SeriesValue, base: SeriesValue): SeriesValue {

@@ -5,6 +5,7 @@ import {
   buildLinePath,
   CHART_HEIGHT,
   CHART_WIDTH,
+  findLonePoints,
   findNearestIndex,
   PLOT_BOTTOM,
   PLOT_LEFT,
@@ -30,20 +31,23 @@ export interface LineChartProps {
   valueStyle: ValueStyle;
   summary: string;
   readerLabel: string;
+  chosenIndex: number | null;
   read: ReadChart;
 }
 
 interface PointMarkProps {
   point: ChartPoint | null;
   className: string;
+  radius?: number;
 }
 
 const AXIS_BASELINE = 194;
 const DOT_RADIUS = 5.5;
+const LONE_POINT_RADIUS = 3.5;
 
-function PointMark({ point, className }: PointMarkProps) {
+function PointMark({ point, className, radius = DOT_RADIUS }: PointMarkProps) {
   if (!point || point.y === null) return null;
-  return <circle className={className} cx={point.x} cy={point.y} r={DOT_RADIUS} />;
+  return <circle className={className} cx={point.x} cy={point.y} r={radius} />;
 }
 
 function describeReading({ period, country, world }: ChartReading): string {
@@ -52,13 +56,14 @@ function describeReading({ period, country, world }: ChartReading): string {
 }
 
 export function LineChart(props: LineChartProps) {
-  const { chart, axisLabels, valueStyle, summary, readerLabel, read } = props;
+  const { chart, axisLabels, valueStyle, summary, readerLabel, chosenIndex, read } = props;
   const messages = useMessages();
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const { country, world, gridLines, periods } = chart;
   const lastIndex = periods.length - 1;
-  const shownIndex = activeIndex ?? lastIndex;
-  const countryPoint = activeIndex === null ? findLastKnown(country) : country[activeIndex];
+  const restIndex = chosenIndex ?? lastIndex;
+  const shownIndex = activeIndex ?? restIndex;
+  const countryPoint = activeIndex === null ? findLastKnown(country, restIndex) : country[activeIndex];
   const worldPoint = activeIndex === null ? null : (world[activeIndex] ?? null);
   const reading = read(activeIndex);
 
@@ -98,6 +103,12 @@ export function LineChart(props: LineChartProps) {
               {formatAxisValue(messages, line.value, valueStyle)}
             </text>
           ))}
+          {chosenIndex !== null && (
+            <path
+              className="chart-chosen"
+              d={`M${country[chosenIndex].x} ${PLOT_TOP}V${PLOT_BOTTOM}`}
+            />
+          )}
           {activeIndex !== null && (
             <path
               className="chart-cursor"
@@ -106,6 +117,14 @@ export function LineChart(props: LineChartProps) {
           )}
           <path className="chart-world" d={buildLinePath(world)} />
           <path className="chart-country" d={buildLinePath(country)} />
+          {findLonePoints(country).map((point) => (
+            <PointMark
+              key={point.period}
+              className="chart-lone-point"
+              point={point}
+              radius={LONE_POINT_RADIUS}
+            />
+          ))}
           <PointMark className="chart-world-dot" point={worldPoint} />
           <PointMark className="chart-country-dot" point={countryPoint} />
           {axisLabels.map(({ text, x, anchor }) => (
@@ -123,7 +142,7 @@ export function LineChart(props: LineChartProps) {
           aria-valuemax={lastIndex}
           aria-valuenow={shownIndex}
           aria-valuetext={describeReading(reading)}
-          onFocus={() => setActiveIndex((index) => index ?? lastIndex)}
+          onFocus={() => setActiveIndex((index) => index ?? restIndex)}
           onBlur={() => setActiveIndex(null)}
           onPointerMove={readPointer}
           onPointerDown={readPointer}

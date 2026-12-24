@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { getMessages, type Messages } from '../i18n/messages';
 import { getBandIndex, getBands, getScalePosition, getTicks } from './bands';
 import { getBandColors } from './colors';
-import { makeIndicator, makeTrend, TREND_SCALE } from './fixtures';
-import type { DivergingScale, Indicator } from './types';
+import { makeLevel, makeTrend, TREND_SCALE } from './fixtures';
+import type { DivergingScale, IndicatorLens } from './types';
 import { describeBandRange } from './wording';
 
 const SEVEN_BAD_LAST = ['#2e5a07', '#5d8d40', '#96bf82', '#d8d2c4', '#f0acb1', '#da6a78', '#a73449'];
@@ -16,9 +16,9 @@ const FIVE_BANDS: DivergingScale = {
 
 const EN = getMessages('en');
 
-function getRanges(messages: Messages, indicator: Indicator): string[] {
-  return getBands(indicator.scale).map(({ from, to }) =>
-    describeBandRange(messages, indicator, from, to),
+function getRanges(messages: Messages, lens: IndicatorLens): string[] {
+  return getBands(lens.scale).map(({ from, to }) =>
+    describeBandRange(messages, lens, from, to),
   );
 }
 
@@ -53,6 +53,18 @@ describe('getBandColors', () => {
     expect(getBandColors({ ...FIVE_BANDS, goodDirection: 'up' })).toEqual(FIVE_BAD_LAST.toReversed());
   });
 
+  it('takes no side when no direction is good', () => {
+    expect(getBandColors({ ...TREND_SCALE, goodDirection: null })).toEqual([
+      '#17497b',
+      '#467ab3',
+      '#83afdf',
+      '#d8d2c4',
+      '#e3b25a',
+      '#b97a21',
+      '#844b07',
+    ]);
+  });
+
   it('rejects a scale without a matching palette', () => {
     expect(() => getBandColors({ ...FIVE_BANDS, thresholds: [0] })).toThrow('2 bands');
   });
@@ -73,7 +85,7 @@ describe('getScalePosition', () => {
 
 describe('labels', () => {
   it('describes the ranges of a level and a trend', () => {
-    expect(getRanges(EN, makeIndicator())).toEqual([
+    expect(getRanges(EN, makeLevel())).toEqual([
       'below 3',
       '3 to 5',
       '5 to 8',
@@ -93,7 +105,7 @@ describe('labels', () => {
   });
 
   it('describes the ranges in the other languages', () => {
-    const money = makeIndicator({
+    const money = makeLevel({
       valueStyle: 'money',
       scale: { type: 'sequential', thresholds: [1500, 4000, 10000, 25000, 50000] },
     });

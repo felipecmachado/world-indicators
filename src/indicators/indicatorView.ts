@@ -3,9 +3,9 @@ import type { Band, ScaleTick } from './bands';
 import type { CountryFill } from '../theme/fill';
 import { NO_DATA_FILL } from './colors';
 import { planMeasure, type Measurement } from './measurements';
-import type { PeriodSpan } from './periods';
+import type { Period, PeriodSpan } from './periods';
 import { WORLD_CODE } from './series';
-import type { Indicator, IndicatorScale, Series } from './types';
+import type { IndicatorLens, IndicatorScale, Series } from './types';
 
 export interface CountedBand extends Band {
   countryCount: number;
@@ -28,9 +28,10 @@ export interface Extremes {
 }
 
 export interface IndicatorView {
-  indicator: Indicator;
+  lens: IndicatorLens;
   series: Series;
   span: PeriodSpan;
+  isLatest: boolean;
   measurements: ReadonlyMap<string, Measurement>;
   bands: CountedBand[];
   ticks: ScaleTick[];
@@ -79,11 +80,12 @@ function getWorldMarker(
 }
 
 export function buildIndicatorView(
-  indicator: Indicator,
+  lens: IndicatorLens,
   series: Series,
   countryCodes: readonly string[],
+  chosenYear: Period | null = null,
 ): IndicatorView {
-  const plan = planMeasure(indicator.measure, series, countryCodes);
+  const plan = planMeasure(lens, series, countryCodes, chosenYear);
   if (plan === null) throw new Error(`${series.code} covers too few countries in any period`);
 
   const entries = countryCodes.flatMap((iso3): CountryMeasurement[] => {
@@ -92,9 +94,9 @@ export function buildIndicatorView(
   });
   const measurements = new Map(entries);
   const bandIndexes = new Map(
-    entries.map(([iso3, { value }]) => [iso3, getBandIndex(value, indicator.scale.thresholds)]),
+    entries.map(([iso3, { value }]) => [iso3, getBandIndex(value, lens.scale.thresholds)]),
   );
-  const bands = getBands(indicator.scale).map((band, index) => ({
+  const bands = getBands(lens.scale).map((band, index) => ({
     ...band,
     countryCount: [...bandIndexes.values()].filter((other) => other === index).length,
   }));
@@ -102,16 +104,17 @@ export function buildIndicatorView(
   const measured = entries.filter(([, measurement]) => !isEstimate(measurement));
 
   return {
-    indicator,
+    lens,
     series,
     span: plan.span,
+    isLatest: chosenYear === null,
     measurements,
     bands,
-    ticks: getTicks(indicator.scale),
+    ticks: getTicks(lens.scale),
     withData: entries.length,
     withoutData: countryCodes.length - entries.length,
     estimateCount: entries.length - measured.length,
-    world: getWorldMarker(indicator.scale, plan.measure(WORLD_CODE)),
+    world: getWorldMarker(lens.scale, plan.measure(WORLD_CODE)),
     extremes: getExtremes(measured),
     getBandIndex: findBandIndex,
     getFill(iso3) {

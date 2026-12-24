@@ -4,6 +4,7 @@ import {
   getDistance,
   clampZoom,
   homeView,
+  NO_INSET,
   interpolateView,
   panBy,
   revealBesideControls,
@@ -11,6 +12,7 @@ import {
   zoomTo,
   type Bounds,
   type MapFrame,
+  type MapInset,
   type MapView,
   type Size,
 } from './viewState';
@@ -25,7 +27,7 @@ export interface MapCamera {
   fling: (velocity: Point) => void;
   flyHome: () => void;
   reveal: (box: Bounds, area: VisibleArea) => void;
-  uncover: () => void;
+  cover: (inset: MapInset) => void;
   stop: () => void;
   resize: (screen: Size) => void;
   dispose: () => void;
@@ -49,13 +51,31 @@ function prefersReducedMotion(): boolean {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
+function blendInsets(a: MapInset, b: MapInset, blend: (a: number, b: number) => number): MapInset {
+  return {
+    left: blend(a.left, b.left),
+    right: blend(a.right, b.right),
+    bottom: blend(a.bottom, b.bottom),
+  };
+}
+
+function fadeInset(from: MapInset, to: MapInset, share: number): MapInset {
+  return blendInsets(from, to, (start, end) =>
+    Math.abs(start - end) * share < PIXEL_TOLERANCE ? end : end + (start - end) * share,
+  );
+}
+
+function isSameInset(a: MapInset, b: MapInset): boolean {
+  return a.left === b.left && a.right === b.right && a.bottom === b.bottom;
+}
+
 function easeInOut(t: number): number {
   return t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2;
 }
 
 export function createMapCamera(world: Size, screen: Size, onChange: ViewListener): MapCamera {
-  let frame: MapFrame = { world, screen, insetRight: 0 };
-  let isCovered = false;
+  let frame: MapFrame = { world, screen, inset: NO_INSET };
+  let covered = NO_INSET;
   let view = homeView(frame);
   let targetZoom = view.zoom;
   let motion: Motion | null = null;
@@ -94,23 +114,22 @@ export function createMapCamera(world: Size, screen: Size, onChange: ViewListene
     targetZoom = view.zoom;
   };
 
-  const setInset = (insetRight: number) => {
-    frame = { ...frame, insetRight };
+  const setInset = (inset: MapInset) => {
+    frame = { ...frame, inset };
     view = clampView(view, frame);
   };
 
   function uncoverRest(): void {
-    if (isCovered || frame.insetRight === 0) return;
-    const settled = clampView(view, { ...frame, insetRight: 0 });
+    if (isSameInset(frame.inset, covered)) return;
+    const settled = clampView(view, { ...frame, inset: covered });
     if (prefersReducedMotion() || getDistance(view, settled, frame) < PIXEL_TOLERANCE) {
-      setInset(0);
+      setInset(covered);
       onChange(view, frame);
       return;
     }
     start((elapsed) => {
-      const inset = frame.insetRight * Math.exp(-elapsed / UNCOVER_MS);
-      setInset(inset < PIXEL_TOLERANCE ? 0 : inset);
-      return frame.insetRight > 0;
+      setInset(fadeInset(frame.inset, covered, Math.exp(-elapsed / UNCOVER_MS)));
+      return !isSameInset(frame.inset, covered);
     });
   }
 
@@ -169,17 +188,18 @@ export function createMapCamera(world: Size, screen: Size, onChange: ViewListene
       });
     },
     flyHome: () => flyTo(homeView(frame), FLIGHT_MS),
-    reveal: (box, { bounds, controls, insetRight }) => {
-      isCovered = insetRight > 0;
-      frame = { ...frame, insetRight };
+    reveal: (box, { bounds, controls, inset }) => {
+      covered = inset;
+      frame = { ...frame, inset };
       const next = controls
         ? revealBesideControls(view, box, bounds, controls, frame)
         : revealBounds(view, box, bounds, frame);
       if (getDistance(view, next, frame) >= PIXEL_TOLERANCE) flyTo(next, REVEAL_MS);
     },
-    uncover: () => {
-      isCovered = false;
+    cover: (inset) => {
+      covered = inset;
       stop();
+      setInset(blendInsets(frame.inset, inset, Math.max));
       uncoverRest();
     },
     resize: (next) => {

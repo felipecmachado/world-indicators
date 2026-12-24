@@ -1,11 +1,10 @@
 .legend {
-  position: absolute;
-  left: 20px;
-  bottom: 20px;
+  flex: 0 1 auto;
   display: flex;
   flex-direction: column;
-  width: min(340px, calc(100% - 40px));
-  max-height: calc(100% - 40px);
+  width: min(340px, 100%);
+  min-height: 0;
+  max-height: 100%;
   overflow: auto;
 }
 
@@ -20,6 +19,51 @@
   padding: 14px 16px 12px;
 }
 
+.legend-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.legend-collapse {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: -11px -11px -9px 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.legend-collapse:hover,
+.legend-button:hover {
+  background: var(--parchment-dark);
+}
+
+.legend-collapse .icon {
+  transform: rotate(180deg);
+}
+
+.legend-button {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 4px 16px;
+  border: 1px solid var(--frame);
+  background: var(--parchment);
+  box-shadow: 0 3px 12px rgb(40 25 10 / 0.35);
+  font-family: var(--display-font);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
 .legend-title {
   margin: 0;
   font-family: var(--display-font);
@@ -27,6 +71,63 @@
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
+}
+
+.legend-choice {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 1px solid var(--frame);
+  background: none;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.legend-choice:hover {
+  background: var(--parchment-dark);
+}
+
+.legend-choice[aria-pressed='true'] {
+  background: var(--ink);
+  color: #f6ecd4;
+}
+
+.legend-choice:focus-visible {
+  outline-offset: 2px;
+}
+
+.legend-choice:disabled {
+  background: none;
+  color: var(--frame-inner);
+  cursor: not-allowed;
+}
+
+.legend-modes {
+  display: flex;
+}
+
+.legend-modes .legend-choice {
+  flex: 1;
+}
+
+.legend-modes .legend-choice + .legend-choice {
+  border-left: 0;
+}
+
+.legend-windows {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink-soft);
+  font-size: 15px;
+}
+
+.legend-window-options {
+  flex: 1;
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  color: var(--ink);
 }
 
 .legend-unit {
@@ -210,5 +311,71 @@
 @media (prefers-reduced-motion: reduce) {
   .legend-toggle .icon {
     transition: none;
+  }
+}
+
+@container dock (max-height: 340px) {
+  .legend[data-expanded='false'] .legend-captions {
+    display: none;
+  }
+}
+
+@container dock (max-height: 320px) {
+  .legend[data-expanded='false'] .legend-marks {
+    display: none;
+  }
+}
+
+@container dock (max-height: 290px) {
+  .legend[data-expanded='false'] .legend-body {
+    position: relative;
+  }
+
+  .legend[data-expanded='false'] .legend-header {
+    position: absolute;
+    top: 25px;
+    right: 16px;
+  }
+
+  .legend[data-expanded='false'] .legend-modes {
+    margin-right: 40px;
+  }
+
+  .legend[data-expanded='false'] .legend-title,
+  .legend[data-expanded='false'] .legend-toggle {
+    display: none;
+  }
+}
+
+@container dock (max-width: 679px) {
+  .legend-button {
+    align-self: flex-start;
+  }
+}
+
+@container dock (max-width: 679px) {
+  main[data-panel] .legend :is(.legend-body > :not(.legend-key), .legend-captions, .legend-toggle) {
+    display: none;
+  }
+}
+
+@container dock (max-width: 679px) and (max-height: 246px) {
+  main[data-panel] :is(.legend, .legend-button) {
+    display: none;
+  }
+}
+
+@media (max-width: 444px) {
+  .legend {
+    width: 100%;
+  }
+
+  main[data-panel] :is(.legend, .legend-button) {
+    display: none;
+  }
+
+  .legend[data-expanded='false'] .legend-captions,
+  .legend[data-expanded='false'] .legend-marks {
+    display: none;
   }
 }

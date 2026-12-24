@@ -1,0 +1,128 @@
+import { describe, expect, it } from 'vitest';
+import {
+  CHANGE_WINDOWS,
+  createChangeLens,
+  createLevelLens,
+  INDICATORS,
+  type IndicatorLens,
+} from '../indicators';
+import { OPENING_VIEW, resolveView } from './viewChoice';
+import { formatViewLink, parseViewLink, type LinkedView } from './viewLink';
+
+const RESERVED = /^(settings|sidebar|customize|upgrade|downloads|comment-)/;
+
+const LENSES: IndicatorLens[] = INDICATORS.flatMap((indicator) => [
+  createLevelLens(indicator),
+  ...CHANGE_WINDOWS.filter((window) => indicator.change.thresholds[window]).map((window) =>
+    createChangeLens(indicator, window),
+  ),
+]);
+
+type PanelPart = Pick<LinkedView, 'iso3' | 'panel' | 'compared'>;
+
+interface LinkCase extends LinkedView {
+  link: string;
+}
+
+const NO_PANEL: PanelPart = { iso3: null, panel: null, compared: [] };
+const PANELS: PanelPart[] = [
+  NO_PANEL,
+  { ...NO_PANEL, iso3: 'BRA' },
+  { ...NO_PANEL, panel: 'ledger' },
+  { ...NO_PANEL, iso3: 'BRA', panel: 'ledger' },
+  { ...NO_PANEL, panel: 'compare' },
+  { ...NO_PANEL, panel: 'compare', compared: ['BRA'] },
+  { ...NO_PANEL, panel: 'compare', compared: ['BRA', 'ARG', 'MEX', 'CHL'] },
+];
+
+const LINKS: LinkCase[] = LENSES.flatMap((lens) =>
+  [null, 2019].flatMap((pastYear) =>
+    PANELS.map((panel) => ({
+      link: formatViewLink({ lens, pastYear, ...panel }),
+      lens,
+      pastYear,
+      ...panel,
+    })),
+  ),
+);
+
+describe('formatViewLink', () => {
+  it('leaves out the defaults', () => {
+    const [unemployment] = INDICATORS;
+    const level = createLevelLens(unemployment);
+    const change = createChangeLens(unemployment, 3);
+    expect(formatViewLink({ lens: level, pastYear: null, ...NO_PANEL })).toBe('unemployment');
+    expect(formatViewLink({ lens: change, pastYear: 2019, ...NO_PANEL, iso3: 'BRA' })).toBe(
+      'unemployment-change-3y-2019-bra',
+    );
+  });
+
+  it('names the open panel after the view', () => {
+    const lens = createChangeLens(INDICATORS[0], 3);
+    const view: LinkedView = { lens, pastYear: null, ...NO_PANEL };
+    expect(formatViewLink({ ...view, panel: 'ledger' })).toBe('unemployment-change-3y-ledger');
+    expect(formatViewLink({ ...view, panel: 'compare', compared: ['BRA', 'ARG', 'MEX'] })).toBe(
+      'unemployment-change-3y-vs-bra-arg-mex',
+    );
+  });
+
+  it('gives every view its own link', () => {
+    expect(new Set(LINKS.map(({ link }) => link)).size).toBe(LINKS.length);
+  });
+});
+
+describe('parseViewLink', () => {
+  it.each(LINKS)('restores $link', ({ link, lens, pastYear, iso3, panel, compared }) => {
+    const choice = parseViewLink(link);
+    const resolved = resolveView(choice, {
+      years: { first: 2000, last: 2025 },
+      windows: CHANGE_WINDOWS.filter((window) => lens.indicator.change.thresholds[window]),
+    });
+    expect(resolved.lens).toEqual(lens);
+    expect(choice).toMatchObject({ year: pastYear, iso3, panel, compared });
+    expect(link).toMatch(/^[a-z0-9-]+$/);
+    expect(link).not.toMatch(RESERVED);
+  });
+
+  it('opens the first view without a link or with an unknown indicator', () => {
+    expect(parseViewLink('')).toEqual(OPENING_VIEW);
+    expect(parseViewLink('nonsense')).toEqual(OPENING_VIEW);
+    expect(parseViewLink('%F0%9F%92%A5/x=1')).toEqual(OPENING_VIEW);
+    expect(parseViewLink('nonsense-5y-2010-bra')).toEqual({
+      ...OPENING_VIEW,
+      windowYears: 5,
+      year: 2010,
+      iso3: 'BRA',
+    });
+  });
+
+  it('ignores the parts it does not know', () => {
+    expect(parseViewLink('poverty-chnge-7y-1850-brazil')).toMatchObject({
+      indicator: { id: 'poverty' },
+      mode: 'level',
+      year: null,
+      iso3: null,
+    });
+    expect(parseViewLink('gdp-per-capitals-bra').indicator).toBe(OPENING_VIEW.indicator);
+  });
+
+  it('reads the panel after the view', () => {
+    expect(parseViewLink('unemployment-change-5y-2019-bra-vs-arg-chl-panel-ranking')).toMatchObject({
+      windowYears: 5,
+      year: 2019,
+      iso3: null,
+      panel: 'compare',
+      compared: ['BRA', 'ARG', 'CHL'],
+    });
+    expect(parseViewLink('poverty-bra-panel-ranking')).toMatchObject({ iso3: 'BRA', panel: null });
+  });
+
+  it('compares each country once and at most four', () => {
+    expect(parseViewLink('poverty-vs-arg-arg-brazil-chl-per-bol-ury').compared).toEqual([
+      'ARG',
+      'CHL',
+      'PER',
+      'BOL',
+    ]);
+  });
+});

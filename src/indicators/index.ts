@@ -1,23 +1,35 @@
 export * from './types';
 export {
   findIndicator,
+  getHistoryCodes,
   INDICATORS,
   POPULATION_SERIES_CODE,
   SERIES_CODES,
 } from './catalogue';
 export { NO_DATA_FILL } from './colors';
-export { isQuarterly } from './measures';
+export {
+  CHANGE_WINDOWS,
+  createChangeLens,
+  createLevelLens,
+  getMode,
+  isGrowth,
+  isQuarterly,
+} from './lens';
+export { getHistory } from './series';
+export { getCoverage } from './coverage';
+export type { Coverage, YearRange } from './coverage';
 export { searchIndicators } from './searchIndicators';
 export { comparePeriods, getYear } from './periods';
 export type { Period, PeriodSpan } from './periods';
 export type { Measurement } from './measurements';
+export type { FigureSource, SpansById } from './figures';
 export type { Band, ScaleTick } from './bands';
 export {
   formatAxisValue,
   formatChange,
-  formatIndicatorValue,
+  formatLevel,
   formatPopulation,
-  formatSeriesValue,
+  formatShownValue,
   formatSource,
   formatTick,
   formatValue,
@@ -46,12 +58,17 @@ export type {
   NeighbourValue,
   QuarterlyHistory,
 } from './countryView';
+export { buildComparison } from './comparison';
+export type { ComparisonCell, ComparisonRequest, ComparisonRow } from './comparison';
+export { buildLedger, describeLedgerPeriod, getFirstRank, hasOwnPeriods } from './ledger';
+export type { LedgerEntry } from './ledger';
 export { selectClosestNeighbours } from './selectNeighbours';
 export type { KnownNeighbour } from './selectNeighbours';
 export {
   describeBandRange,
   describeCountry,
   describeHeadline,
+  describeMissing,
   describeUnit,
   getSeriesTitle,
   markEstimate,

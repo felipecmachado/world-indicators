@@ -1,0 +1,77 @@
+.share-message {
+  position: absolute;
+  right: var(--map-inset-right, 0px);
+  bottom: calc(var(--map-inset-bottom, 0px) + 44px);
+  left: 0;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  padding: 0 20px;
+  pointer-events: none;
+}
+
+.share-toast {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 11px 18px;
+  background: var(--ink);
+  box-shadow: 0 3px 12px rgb(40 25 10 / 0.35);
+  color: #f6ecd4;
+}
+
+.share-field {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  width: min(480px, 100%);
+  padding: 14px 16px;
+  pointer-events: auto;
+}
+
+.share-field label {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.share-field input {
+  width: 100%;
+  height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--frame);
+  border-radius: 0;
+  background: none;
+}
+
+.share-field button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.share-field button:hover {
+  background: var(--parchment-dark);
+}
+
+@media (max-width: 900px) {
+  main[data-sheet-open='true'] .share-message {
+    right: 0;
+  }
+}
+
+@media (max-width: 444px) {
+  .share-message {
+    top: 150px;
+    bottom: auto;
+  }
+}

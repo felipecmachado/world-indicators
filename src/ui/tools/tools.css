@@ -1,0 +1,121 @@
+.tools {
+  position: relative;
+  pointer-events: auto;
+}
+
+.tools .tools-button {
+  gap: 10px;
+  min-height: 44px;
+  padding: 4px 16px;
+}
+
+.tools .tools-button .top-button-name {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.tools .tools-button[aria-expanded='true'] {
+  background: var(--ink);
+  color: #f6ecd4;
+}
+
+.tools-menu {
+  position: absolute;
+  z-index: 1;
+  top: calc(100% + 6px);
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  width: 300px;
+  padding: 8px;
+}
+
+.tool-switch {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 4px 10px;
+  border: 0;
+  background: none;
+  line-height: 1.2;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tool-switch + .tool-switch {
+  border-top: 1px solid var(--rule);
+}
+
+.tool-switch:hover {
+  background: var(--parchment-dark);
+}
+
+.tool-switch[aria-disabled='true'] {
+  background: none;
+  color: var(--ink-soft);
+  cursor: not-allowed;
+}
+
+.tool-switch-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.tool-switch-hint {
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+.tool-switch-track {
+  flex: none;
+  width: 38px;
+  height: 20px;
+  padding: 3px;
+  border: 1px solid var(--frame);
+}
+
+.tool-switch-track::before {
+  display: block;
+  width: 12px;
+  height: 12px;
+  background: var(--frame);
+  content: '';
+  transition: transform 0.15s;
+}
+
+.tool-switch[aria-checked='true'] .tool-switch-track {
+  background: var(--ink);
+}
+
+.tool-switch[aria-checked='true'] .tool-switch-track::before {
+  background: var(--parchment);
+  transform: translateX(18px);
+}
+
+.tool-switch[aria-disabled='true'] .tool-switch-track {
+  opacity: 0.4;
+}
+
+@media (max-width: 444px) {
+  .tools .tools-button {
+    min-height: 52px;
+    padding: 4px 13px;
+  }
+
+  .tools-button .top-button-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tool-switch-track::before {
+    transition: none;
+  }
+}

@@ -1,8 +1,10 @@
-import type { CountriesByCode, SelectedCountry } from '../../app/useAtlas';
+import type { CountriesByCode } from '../../app/atlasData';
+import type { SelectedCountry } from '../../app/useAtlas';
 import { getDisplayName } from '../../data/displayName';
 import { useMessages } from '../../i18n';
 import {
   describeCountry,
+  describeMissing,
   getSeriesTitle,
   isQuarterly,
   type CountryView,
@@ -10,7 +12,7 @@ import {
 } from '../../indicators';
 import { toCssBackground } from '../../theme/fill';
 import { HistoryChart } from '../chart/HistoryChart';
-import { CloseIcon } from '../icons';
+import { CloseIcon, CompareIcon, LinkIcon } from '../icons';
 import { FactTable } from './FactTable';
 import { NeighbourTable } from './NeighbourTable';
 import './country.css';
@@ -19,6 +21,8 @@ export interface CountrySheetProps {
   view: IndicatorView;
   selected: SelectedCountry;
   countries: CountriesByCode;
+  onCompare: () => void;
+  onCopyLink: (() => void) | null;
   onClose: () => void;
 }
 
@@ -30,7 +34,7 @@ interface CountryHeadlineProps {
 function CountryHeadline({ view, country }: CountryHeadlineProps) {
   const messages = useMessages();
   const { headline, iso3 } = country;
-  if (!headline) return <p className="sheet-no-data">{messages.noIndicatorData}</p>;
+  if (!headline) return <p className="sheet-no-data">{describeMissing(messages, view)}</p>;
   return (
     <div>
       <p className="sheet-headline">
@@ -43,9 +47,11 @@ function CountryHeadline({ view, country }: CountryHeadlineProps) {
   );
 }
 
-export function CountrySheet({ view, selected, countries, onClose }: CountrySheetProps) {
+export function CountrySheet(props: CountrySheetProps) {
+  const { view, selected, countries, onCompare, onCopyLink, onClose } = props;
   const messages = useMessages();
   const { country, view: countryView } = selected;
+  const { indicator } = view.lens;
   const name = getDisplayName(messages.language, country);
 
   return (
@@ -58,7 +64,26 @@ export function CountrySheet({ view, selected, countries, onClose }: CountryShee
           </div>
           <button
             type="button"
-            className="sheet-close"
+            className="sheet-action"
+            aria-label={messages.compareCountry(name)}
+            title={messages.compare}
+            onClick={onCompare}
+          >
+            <CompareIcon />
+          </button>
+          {onCopyLink && (
+            <button
+              type="button"
+              className="sheet-action"
+              aria-label={messages.copyLinkTo(name)}
+              onClick={onCopyLink}
+            >
+              <LinkIcon />
+            </button>
+          )}
+          <button
+            type="button"
+            className="sheet-action"
             aria-label={messages.closeSheet(name)}
             onClick={onClose}
           >
@@ -67,12 +92,13 @@ export function CountrySheet({ view, selected, countries, onClose }: CountryShee
         </header>
         <CountryHeadline view={view} country={countryView} />
         <HistoryChart
-          key={view.indicator.id}
-          title={getSeriesTitle(messages, view.indicator)}
+          key={indicator.id}
+          title={getSeriesTitle(messages, indicator)}
           countryName={name}
-          indicator={view.indicator}
+          indicator={indicator}
           histories={countryView.histories}
-          defaultFrequency={isQuarterly(view.indicator.measure) ? 'quarterly' : 'annual'}
+          chosenYear={view.isLatest ? null : view.span.to}
+          defaultFrequency={isQuarterly(indicator) ? 'quarterly' : 'annual'}
         />
         {countryView.headline && (
           <NeighbourTable

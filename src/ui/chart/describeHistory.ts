@@ -13,8 +13,8 @@ function isKnown(point: ChartPoint): point is KnownPoint {
   return point.value !== null;
 }
 
-export function findLastKnown(points: readonly ChartPoint[]): ChartPoint | null {
-  return points.findLast(isKnown) ?? null;
+export function findLastKnown(points: readonly ChartPoint[], lastIndex: number): ChartPoint | null {
+  return points.findLast((point, index) => index <= lastIndex && isKnown(point)) ?? null;
 }
 
 export function describeLine(

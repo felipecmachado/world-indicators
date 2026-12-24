@@ -5,10 +5,16 @@ export interface Size {
   height: number;
 }
 
+export interface MapInset {
+  left: number;
+  right: number;
+  bottom: number;
+}
+
 export interface MapFrame {
   world: Size;
   screen: Size;
-  insetRight: number;
+  inset: MapInset;
 }
 
 export interface MapView {
@@ -23,6 +29,7 @@ export interface Bounds {
   maxY: number;
 }
 
+export const NO_INSET: MapInset = { left: 0, right: 0, bottom: 0 };
 export const MIN_ZOOM = 1;
 export const MAX_ZOOM = 12;
 
@@ -50,15 +57,21 @@ export function clampView(view: MapView, frame: MapFrame): MapView {
   const zoom = clampZoom(view.zoom);
   const { center: home } = homeView(frame);
   const slackPerPixel = (1 - 1 / zoom) / (2 * fitScale(frame));
-  const oceanMargin = (frame.screen.width / fitScale(frame) - frame.world.width) / 2;
-  const roomRight = Math.max(0, frame.insetRight / (fitScale(frame) * zoom) - oceanMargin);
+  const getRoom = (inset: number, screenSize: number, worldSize: number) => {
+    const oceanMargin = (screenSize / fitScale(frame) - worldSize) / 2;
+    return Math.max(0, inset / (fitScale(frame) * zoom) - oceanMargin);
+  };
+  const { world, screen, inset } = frame;
+  const roomLeft = getRoom(inset.left, screen.width, world.width);
+  const roomRight = getRoom(inset.right, screen.width, world.width);
+  const roomBelow = getRoom(inset.bottom, screen.height, world.height);
   const slackX = frame.screen.width * slackPerPixel;
   const slackY = frame.screen.height * slackPerPixel;
   return {
     zoom,
     center: [
-      clamp(view.center[0], home[0] - slackX, home[0] + slackX + roomRight),
-      clamp(view.center[1], home[1] - slackY, home[1] + slackY),
+      clamp(view.center[0], home[0] - slackX - roomLeft, home[0] + slackX + roomRight),
+      clamp(view.center[1], home[1] - slackY, home[1] + slackY + roomBelow),
     ],
   };
 }

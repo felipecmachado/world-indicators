@@ -1,4 +1,4 @@
-import type { CountriesByCode } from '../../app/useAtlas';
+import type { CountriesByCode } from '../../app/atlasData';
 import { getDisplayName } from '../../data/displayName';
 import { useMessages } from '../../i18n';
 import {

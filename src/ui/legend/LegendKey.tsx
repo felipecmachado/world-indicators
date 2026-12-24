@@ -1,14 +1,25 @@
-import { useMessages } from '../../i18n';
-import { formatTick, type IndicatorView } from '../../indicators';
+import { useMessages, type Messages } from '../../i18n';
+import { formatTick, getMode, type IndicatorLens, type IndicatorView } from '../../indicators';
 
 export interface LegendKeyProps {
   view: IndicatorView;
 }
 
+interface KeyCaptions {
+  low: string;
+  high: string;
+}
+
+function getCaptions(messages: Messages, lens: IndicatorLens): KeyCaptions {
+  return getMode(lens) === 'change'
+    ? { low: messages.falling, high: messages.rising }
+    : messages.indicators[lens.indicator.id];
+}
+
 export function LegendKey({ view }: LegendKeyProps) {
   const messages = useMessages();
-  const { indicator, bands, ticks } = view;
-  const { low, high } = messages.indicators[indicator.id];
+  const { lens, bands, ticks } = view;
+  const { low, high } = getCaptions(messages, lens);
 
   return (
     <div className="legend-key">
@@ -20,7 +31,7 @@ export function LegendKey({ view }: LegendKeyProps) {
       <div className="legend-ticks">
         {ticks.map(({ value, position }) => (
           <span key={value} style={{ left: `${position * 100}%` }}>
-            {formatTick(messages, indicator, value)}
+            {formatTick(messages, lens, value)}
           </span>
         ))}
       </div>

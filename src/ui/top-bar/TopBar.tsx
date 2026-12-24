@@ -1,29 +1,33 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import type { SpansById } from '../../app/useAtlas';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useMessages } from '../../i18n';
-import type { Indicator } from '../../indicators';
-import { SearchIcon } from '../icons';
-import { LanguageSwitch } from '../language/LanguageSwitch';
+import type { Indicator, SpansById } from '../../indicators';
+import { LinkIcon, SearchIcon } from '../icons';
+import { LanguageSelect } from '../language/LanguageSelect';
 import { IndicatorSearch } from '../search/IndicatorSearch';
+import { useFitLevel } from './useFitLevel';
 import './top-bar.css';
 
 export interface TopBarProps {
   indicator: Indicator;
   spans: SpansById;
+  tools: ReactNode;
   onPick: (indicator: Indicator) => void;
+  onCopyLink: (() => void) | null;
 }
 
 function isTextField(target: EventTarget | null): boolean {
   return (
     target instanceof HTMLElement &&
-    (target.isContentEditable || target.matches('input, textarea, select'))
+    (target.isContentEditable || target.matches('input, textarea'))
   );
 }
 
-export function TopBar({ indicator, spans, onPick }: TopBarProps) {
+export function TopBar({ indicator, spans, tools, onPick, onCopyLink }: TopBarProps) {
   const messages = useMessages();
   const [isSearching, setIsSearching] = useState(false);
+  const bar = useRef<HTMLElement>(null);
   const searchButton = useRef<HTMLButtonElement>(null);
+  useFitLevel(bar);
 
   useEffect(() => {
     const openOnSlash = (event: KeyboardEvent) => {
@@ -42,23 +46,40 @@ export function TopBar({ indicator, spans, onPick }: TopBarProps) {
   }, []);
 
   return (
-    <header className="top-bar">
+    <header ref={bar} className="top-bar">
       <h1 className="cartouche panel">{messages.brand}</h1>
-      <LanguageSwitch />
+      {tools}
       <button
         ref={searchButton}
         type="button"
-        className="indicator-button"
+        className="top-button indicator-button"
         aria-haspopup="dialog"
         aria-keyshortcuts="/"
         onClick={() => setIsSearching(true)}
       >
         <SearchIcon size={18} />
-        <span className="indicator-button-text">
-          <span className="indicator-button-name">{messages.indicators[indicator.id].name}</span>
-          <span className="indicator-button-hint">{messages.changeIndicator}</span>
+        <span className="top-button-text">
+          <span className="top-button-name">{messages.indicators[indicator.id].name}</span>
+          <span className="top-button-hint">{messages.changeIndicator}</span>
         </span>
       </button>
+      <div className="top-bar-end">
+        <LanguageSelect />
+        {onCopyLink && (
+          <button
+            type="button"
+            className="top-button copy-link"
+            title={messages.copyLink}
+            onClick={onCopyLink}
+          >
+            <LinkIcon />
+            <span className="top-button-text">
+              <span className="top-button-name">{messages.copyLink}</span>
+              <span className="top-button-hint">{messages.toThisView}</span>
+            </span>
+          </button>
+        )}
+      </div>
       {isSearching && (
         <IndicatorSearch
           current={indicator}

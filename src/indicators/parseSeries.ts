@@ -10,6 +10,7 @@ const SOURCES: readonly unknown[] = [
   'world-bank',
   'ilo-modelled',
   'ilostat-quarterly',
+  'un-population',
 ] satisfies SeriesSource[];
 
 function isRecord(value: unknown): value is UnknownRecord {

@@ -1,11 +1,34 @@
 import type { Messages } from '../i18n/messages';
-import { isChange } from './measures';
+import { isGrowth } from './lens';
 import type { Period } from './periods';
-import type { Indicator, Series, ValueStyle } from './types';
+import type { Indicator, IndicatorLens, Series, ValueStyle } from './types';
 
 const MINUS = '\u2212';
 const WORD_JOINER = '\u2060';
 const THOUSAND = 1e3;
+const DECIMALS: Record<ValueStyle, number> = {
+  percent: 1,
+  'percent-change': 1,
+  money: 0,
+  years: 1,
+  index: 1,
+  'per-100k': 1,
+  births: 2,
+};
+
+const formatters = new Map<string, Intl.NumberFormat>();
+
+function getFormatter(locale: string, minDecimals: number, maxDecimals: number): Intl.NumberFormat {
+  const key = `${locale} ${minDecimals} ${maxDecimals}`;
+  const known = formatters.get(key);
+  if (known) return known;
+  const formatter = new Intl.NumberFormat(locale, {
+    minimumFractionDigits: minDecimals,
+    maximumFractionDigits: maxDecimals,
+  });
+  formatters.set(key, formatter);
+  return formatter;
+}
 
 function formatAbsolute(
   { locale }: Messages,
@@ -13,10 +36,7 @@ function formatAbsolute(
   minDecimals: number,
   maxDecimals: number,
 ): string {
-  return new Intl.NumberFormat(locale, {
-    minimumFractionDigits: minDecimals,
-    maximumFractionDigits: maxDecimals,
-  }).format(Math.abs(value));
+  return getFormatter(locale, minDecimals, maxDecimals).format(Math.abs(value));
 }
 
 function isShownAsZero(absoluteText: string): boolean {
@@ -30,13 +50,12 @@ function getSign(value: number, absoluteText: string, showPlus: boolean): string
 }
 
 function formatStyledAbsolute(messages: Messages, value: number, style: ValueStyle): string {
-  return style === 'money'
-    ? `${messages.units.currency}${formatAbsolute(messages, value, 0, 0)}`
-    : formatAbsolute(messages, value, 1, 1);
+  const text = formatAbsolute(messages, value, DECIMALS[style], DECIMALS[style]);
+  return style === 'money' ? `${messages.units.currency}${text}` : text;
 }
 
 function getSuffix({ units }: Messages, style: ValueStyle): string {
-  if (style === 'percent') return units.percent;
+  if (style === 'percent' || style === 'percent-change') return units.percent;
   return style === 'years' ? units.years : '';
 }
 
@@ -61,23 +80,35 @@ export function formatMagnitude(messages: Messages, value: number, style: ValueS
 
 export function formatChange(messages: Messages, value: number, style: ValueStyle): string {
   const text = formatStyledAbsolute(messages, value, style);
-  return `${getSign(value, text, true)}${text}`;
+  const suffix = style === 'percent-change' ? messages.units.percent : '';
+  return `${getSign(value, text, true)}${text}${suffix}`;
 }
 
-export function formatIndicatorValue(
-  messages: Messages,
-  { measure, kind, valueStyle }: Indicator,
-  value: number,
-): string {
-  if (isChange(measure)) return formatChange(messages, value, valueStyle);
-  if (kind === 'level') return formatValue(messages, value, valueStyle);
-  return `${formatChange(messages, value, valueStyle)}${getSuffix(messages, valueStyle)}`;
+export function formatLevel(messages: Messages, indicator: Indicator, value: number): string {
+  const { valueStyle } = indicator;
+  return isGrowth(indicator)
+    ? `${formatChange(messages, value, valueStyle)}${getSuffix(messages, valueStyle)}`
+    : formatValue(messages, value, valueStyle);
 }
 
-export function formatTick(messages: Messages, indicator: Indicator, threshold: number): string {
+export function formatShownValue(messages: Messages, lens: IndicatorLens, value: number): string {
+  return lens.windowYears === null
+    ? formatLevel(messages, lens.indicator, value)
+    : formatChange(messages, value, lens.valueStyle);
+}
+
+export function withUnit(messages: Messages, text: string, value: number, style: ValueStyle): string {
+  return `${text} ${messages.getValueUnit(style, value)}`.trim();
+}
+
+export function formatWithUnit(messages: Messages, indicator: Indicator, value: number): string {
+  return withUnit(messages, formatLevel(messages, indicator, value), value, indicator.valueStyle);
+}
+
+export function formatTick(messages: Messages, { scale }: IndicatorLens, threshold: number): string {
   const isCompact = Math.abs(threshold) >= THOUSAND;
   const text = formatAbsolute(messages, isCompact ? threshold / THOUSAND : threshold, 0, 2);
-  const sign = getSign(threshold, text, indicator.scale.type === 'diverging');
+  const sign = getSign(threshold, text, scale.type === 'diverging');
   return `${sign}${text}${isCompact ? messages.units.thousand : ''}`;
 }
 
@@ -89,16 +120,14 @@ export function formatAxisValue(messages: Messages, value: number, style: ValueS
   return `${getSign(value, text, false)}${amount}${style === 'percent' ? units.percent : ''}`;
 }
 
-export function formatSeriesValue(messages: Messages, indicator: Indicator, value: number): string {
-  return isChange(indicator.measure)
-    ? formatValue(messages, value, indicator.valueStyle)
-    : formatIndicatorValue(messages, indicator, value);
-}
-
-export function formatThreshold(messages: Messages, indicator: Indicator, threshold: number): string {
+export function formatThreshold(
+  messages: Messages,
+  { scale, valueStyle }: IndicatorLens,
+  threshold: number,
+): string {
   const text = formatAbsolute(messages, threshold, 0, 2);
-  const sign = getSign(threshold, text, indicator.scale.type === 'diverging');
-  return `${sign}${indicator.valueStyle === 'money' ? messages.units.currency : ''}${text}`;
+  const sign = getSign(threshold, text, scale.type === 'diverging');
+  return `${sign}${valueStyle === 'money' ? messages.units.currency : ''}${text}`;
 }
 
 export function formatPopulation(messages: Messages, value: number): string {

@@ -1,18 +1,29 @@
 import type { ChangeEndPhrase, Direction, RankPhrase } from '../i18n/phrases';
 import type { Messages } from '../i18n/messages';
 import { getHistoryCodes, INDICATORS } from './catalogue';
-import type { ChangeEnds, CountryRank, CountryView, DatedText, Headline } from './countryView';
+import {
+  needsBothPeriods,
+  type ChangeEnds,
+  type CountryRank,
+  type CountryView,
+  type DatedText,
+  type Headline,
+} from './countryView';
 import {
   formatMagnitude,
   formatRangeStart,
   formatThreshold,
+  formatWithUnit,
   getPeriodLabel,
+  withUnit,
 } from './format';
 import type { IndicatorView } from './indicatorView';
 import type { Measurement } from './measurements';
-import { isQuarterly } from './measures';
+import { isGrowth, isQuarterly, isSparse } from './lens';
 import type { Period, PeriodSpan } from './periods';
-import type { Indicator } from './types';
+import type { Indicator, IndicatorLens } from './types';
+
+type PhraseEnds = Record<'from' | 'to', ChangeEndPhrase>;
 
 function capitalize(text: string): string {
   return `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
@@ -40,26 +51,33 @@ function rankMove(view: IndicatorView, value: number, rank: CountryRank): RankPh
   return rankFrom(view, value < 0 ? rank.fromLowest : rank.fromHighest, rank);
 }
 
-function describeEnd(messages: Messages, { period, text }: DatedText): ChangeEndPhrase {
-  return { value: text, period: getPeriodLabel(messages, period) };
+function describeEnd(messages: Messages, { lens: { indicator } }: IndicatorView, end: DatedText): string {
+  return withUnit(messages, end.text, end.value, indicator.valueStyle);
 }
 
 function describeEnds(
   messages: Messages,
-  { measure, valueStyle }: Indicator,
+  view: IndicatorView,
   { from, to }: ChangeEnds,
-): Record<'from' | 'to', ChangeEndPhrase> {
-  if (isQuarterly(measure)) {
-    return { from: describeEnd(messages, from), to: describeEnd(messages, to) };
-  }
+): PhraseEnds {
+  const { indicator } = view.lens;
+  const isDated = needsBothPeriods(view) || isQuarterly(indicator);
+  const label = ({ period }: DatedText) => (isDated ? getPeriodLabel(messages, period) : null);
   return {
-    from: { value: formatRangeStart(messages, from.value, valueStyle), period: null },
-    to: { value: to.text, period: null },
+    from: {
+      value: formatRangeStart(messages, from.value, indicator.valueStyle),
+      period: label(from),
+    },
+    to: { value: describeEnd(messages, view, to), period: label(to) },
   };
 }
 
 function isSteady({ from, to }: ChangeEnds): boolean {
   return from.text === to.text;
+}
+
+function describeAmount(messages: Messages, { valueStyle }: IndicatorLens, value: number): string | null {
+  return valueStyle === 'percent-change' ? formatMagnitude(messages, value, valueStyle) : null;
 }
 
 function describeChange(
@@ -69,20 +87,21 @@ function describeChange(
   change: ChangeEnds,
   rank: CountryRank,
 ): string {
-  const { indicator } = view;
+  const { lens } = view;
   const { from, to } = change;
   if (isSteady(change)) {
     return messages.describeSteady({
-      indicatorId: indicator.id,
-      value: to.text,
+      indicatorId: lens.indicator.id,
+      value: describeEnd(messages, view, to),
       from: getPeriodLabel(messages, from.period),
       to: getPeriodLabel(messages, to.period),
     });
   }
   return messages.describeChange({
-    indicatorId: indicator.id,
+    indicatorId: lens.indicator.id,
     direction: getDirection(value),
-    ...describeEnds(messages, indicator, change),
+    amount: describeAmount(messages, lens, value),
+    ...describeEnds(messages, view, change),
     rank: rankMove(view, value, rank),
   });
 }
@@ -94,7 +113,7 @@ function describeGrowth(
   period: Period,
   rank: CountryRank,
 ): string {
-  const { id, valueStyle } = view.indicator;
+  const { id, valueStyle } = view.lens.indicator;
   const amount = formatMagnitude(messages, value, valueStyle);
   const label = getPeriodLabel(messages, period);
   if (amount === formatMagnitude(messages, 0, valueStyle)) {
@@ -112,14 +131,14 @@ function describeGrowth(
 function describeLevel(
   messages: Messages,
   view: IndicatorView,
-  text: string,
+  value: number,
   period: Period,
   rank: CountryRank,
 ): string {
   const isNearTop = rank.fromHighest <= rank.fromLowest;
   return messages.describeLevel({
-    indicatorId: view.indicator.id,
-    value: text,
+    indicatorId: view.lens.indicator.id,
+    value: formatWithUnit(messages, view.lens.indicator, value),
     period: getPeriodLabel(messages, period),
     end: isNearTop ? 'highest' : 'lowest',
     rank: rankFrom(view, isNearTop ? rank.fromHighest : rank.fromLowest, rank),
@@ -128,19 +147,20 @@ function describeLevel(
 
 function describeEstimate(
   messages: Messages,
-  { indicator }: IndicatorView,
+  view: IndicatorView,
   headline: Headline,
   change: ChangeEnds | null,
   measurement: Measurement,
 ): string {
+  const { indicator } = view.lens;
   const indicatorId = indicator.id;
   const estimatedPeriods = measurement.estimatedPeriods.map((period) =>
     getPeriodLabel(messages, period),
   );
-  if (indicator.scale.type === 'sequential' || !change) {
+  if (!change) {
     return messages.describeEstimatedLevel({
       indicatorId,
-      value: headline.text,
+      value: formatWithUnit(messages, indicator, headline.value),
       period: getPeriodLabel(messages, measurement.period),
       estimatedPeriods,
     });
@@ -148,7 +168,7 @@ function describeEstimate(
   if (isSteady(change)) {
     return messages.describeEstimatedSteady({
       indicatorId,
-      value: change.to.text,
+      value: describeEnd(messages, view, change.to),
       from: getPeriodLabel(messages, change.from.period),
       to: getPeriodLabel(messages, change.to.period),
       estimatedPeriods,
@@ -157,7 +177,7 @@ function describeEstimate(
   return messages.describeEstimatedChange({
     indicatorId,
     direction: getDirection(headline.value),
-    ...describeEnds(messages, indicator, change),
+    ...describeEnds(messages, view, change),
     estimatedPeriods,
   });
 }
@@ -171,12 +191,10 @@ function describeMeasurement(
 ): string {
   const { period } = measurement;
   if (!rank) return describeEstimate(messages, view, headline, change, measurement);
-  if (view.indicator.scale.type === 'sequential') {
-    return describeLevel(messages, view, headline.text, period, rank);
-  }
-  return change
-    ? describeChange(messages, view, headline.value, change, rank)
-    : describeGrowth(messages, view, headline.value, period, rank);
+  if (change) return describeChange(messages, view, headline.value, change, rank);
+  return isGrowth(view.lens.indicator)
+    ? describeGrowth(messages, view, headline.value, period, rank)
+    : describeLevel(messages, view, headline.value, period, rank);
 }
 
 export function describeCountry(
@@ -200,31 +218,42 @@ export function markEstimate(messages: Messages, text: string, isEstimate: boole
   return isEstimate ? messages.markEstimate(text) : text;
 }
 
-export function describeUnit(messages: Messages, indicator: Indicator, span: PeriodSpan): string {
-  const { unit } = messages.indicators[indicator.id];
+export function describeUnit(messages: Messages, lens: IndicatorLens, span: PeriodSpan): string {
+  const { indicator, windowYears, valueStyle } = lens;
+  const { unit: levelUnit } = messages.indicators[indicator.id];
+  const unit = windowYears === null ? levelUnit : messages.changeUnits[valueStyle];
   const to = getPeriodLabel(messages, span.to);
   if (span.from === null) return `${capitalize(unit)}, ${to}`;
   const from = getPeriodLabel(messages, span.from);
-  return isQuarterly(indicator.measure)
-    ? messages.describeQuarterUnit(from, to, unit)
-    : messages.describeChangeUnit(from, to, unit);
+  if (isQuarterly(indicator)) {
+    const shownUnit = windowYears === null ? unit : messages.onYearEarlier(unit);
+    return messages.describeQuarterUnit(from, to, shownUnit);
+  }
+  if (!isSparse(indicator)) return messages.describeChangeUnit(from, to, unit);
+  const figure = capitalize(messages.describeLatestFigure(from, to));
+  return windowYears === null
+    ? `${figure}, ${unit}`
+    : `${figure}, ${messages.againstYearsEarlier(windowYears)}, ${unit}`;
 }
 
 export function describeBandRange(
   messages: Messages,
-  indicator: Indicator,
+  lens: IndicatorLens,
   from: number | null,
   to: number | null,
 ): string {
   const format = (threshold: number | null) =>
-    threshold === null ? null : formatThreshold(messages, indicator, threshold);
+    threshold === null ? null : formatThreshold(messages, lens, threshold);
   return messages.describeRange(format(from), format(to));
 }
 
 export function getSeriesTitle({ indicators }: Messages, indicator: Indicator): string {
   const { annual } = getHistoryCodes(indicator);
-  const source = INDICATORS.find(
-    ({ seriesCode, measure }) => seriesCode === annual && measure.type === 'latest',
-  );
+  const source = INDICATORS.find(({ seriesCode }) => seriesCode === annual);
   return indicators[source?.id ?? indicator.id].name;
+}
+
+export function describeMissing(messages: Messages, { lens, isLatest }: IndicatorView): string {
+  if (lens.windowYears !== null) return messages.noChangeData;
+  return isLatest ? messages.noIndicatorData : messages.noPeriodData;
 }

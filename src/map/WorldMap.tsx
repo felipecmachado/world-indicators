@@ -4,7 +4,7 @@ import type { Country, World } from '../data/types';
 import { useLanguage } from '../i18n';
 import type { CountryShape } from './mapGeometry';
 import { buildMapLabels } from './mapLabels';
-import type { GetFill } from './mapLayers';
+import type { ComparedShape, GetFill } from './mapLayers';
 import { useMapGeometry } from './useMapGeometry';
 import { useMapRenderer } from './useMapRenderer';
 import { ZoomControls } from './ZoomControls';
@@ -12,13 +12,23 @@ import './map.css';
 
 export type GetDetail = (country: Country) => string | null;
 
+export interface ComparedOutline {
+  iso3: string;
+  slot: number;
+  color: string;
+}
+
 export interface WorldMapProps {
   world: World;
   label: string;
   getFill: GetFill;
   getDetail: GetDetail;
   selectedIso3: string | null;
-  onSelect: (country: Country | null) => void;
+  compared: readonly ComparedOutline[];
+  focusIso3: string | null;
+  panel: string | null;
+  onPick: (country: Country | null, isAdding: boolean) => void;
+  onClear: () => void;
 }
 
 const TOOLTIP_OFFSET = 16;
@@ -33,7 +43,8 @@ function moveTooltip(tooltip: HTMLElement, x: number, y: number): void {
 }
 
 export function WorldMap(props: WorldMapProps) {
-  const { world, label, getFill, getDetail, selectedIso3, onSelect } = props;
+  const { world, label, getFill, getDetail, selectedIso3, compared, focusIso3, panel } = props;
+  const { onPick, onClear } = props;
   const { language } = useLanguage();
   const viewport = useRef<HTMLDivElement>(null);
   const visibleArea = useRef<HTMLDivElement>(null);
@@ -46,15 +57,25 @@ export function WorldMap(props: WorldMapProps) {
     () => (geometry ? buildMapLabels(geometry, language) : []),
     [geometry, language],
   );
-  const selected = useMemo(
-    () => geometry?.shapes.find(({ country }) => country.iso3 === selectedIso3) ?? null,
-    [geometry, selectedIso3],
+  const shapesByCode = useMemo(
+    () => new Map(geometry?.shapes.map((shape) => [shape.country.iso3, shape])),
+    [geometry],
+  );
+  const findShape = (iso3: string | null) => (iso3 && shapesByCode.get(iso3)) || null;
+  const selected = findShape(selectedIso3);
+  const comparedShapes = useMemo(
+    () =>
+      compared.flatMap(({ iso3, slot, color }): ComparedShape[] => {
+        const shape = shapesByCode.get(iso3);
+        return shape ? [{ slot, color, shape }] : [];
+      }),
+    [compared, shapesByCode],
   );
   const detail = hovered && getDetail(hovered.country);
 
-  const changeSelection = (shape: CountryShape | null) => {
-    if (shape === selected) return;
-    onSelect(shape?.country ?? null);
+  const pickShape = (shape: CountryShape | null, isAdding: boolean) => {
+    if (shape === selected && !isAdding) return;
+    onPick(shape?.country ?? null, isAdding);
   };
 
   const zoomControls = useMapRenderer({
@@ -66,18 +87,21 @@ export function WorldMap(props: WorldMapProps) {
     getFill,
     hovered,
     selected,
+    compared: comparedShapes,
+    focus: findShape(focusIso3),
+    panel,
     onHover: setHovered,
-    onTap: changeSelection,
+    onTap: pickShape,
   });
 
   useEffect(() => {
     if (selectedIso3 === null) return;
     const clearOnEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onSelect(null);
+      if (event.key === 'Escape') onClear();
     };
     window.addEventListener('keydown', clearOnEscape);
     return () => window.removeEventListener('keydown', clearOnEscape);
-  }, [selectedIso3, onSelect]);
+  }, [selectedIso3, onClear]);
 
   const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
     if (tooltip.current) moveTooltip(tooltip.current, event.clientX, event.clientY);

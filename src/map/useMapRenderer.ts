@@ -4,11 +4,16 @@ import { createMapCamera, type MapCamera } from './mapCamera';
 import type { CountryGlyph } from './labelGlyphs';
 import type { CountryShape, MapGeometry } from './mapGeometry';
 import { attachMapGestures } from './mapGestures';
-import type { GetFill } from './mapLayers';
+import type { ComparedShape, GetFill } from './mapLayers';
 import { createMapRenderer, type MapRenderer } from './mapRenderer';
 import type { Point } from './polygonGeometry';
-import { getMainlandBounds, readVisibleArea, type MapElements } from './visibleArea';
-import { toWorld, type MapFrame, type MapView } from './viewState';
+import {
+  getMainlandBounds,
+  readVisibleArea,
+  type MapElements,
+  type VisibleArea,
+} from './visibleArea';
+import { MIN_ZOOM, NO_INSET, toWorld, type MapFrame, type MapView } from './viewState';
 
 export interface MapRendererRequest {
   viewport: RefObject<HTMLDivElement | null>;
@@ -19,8 +24,11 @@ export interface MapRendererRequest {
   getFill: GetFill;
   hovered: CountryShape | null;
   selected: CountryShape | null;
+  compared: ComparedShape[];
+  focus: CountryShape | null;
+  panel: string | null;
   onHover: (shape: CountryShape | null) => void;
-  onTap: (shape: CountryShape | null) => void;
+  onTap: (shape: CountryShape | null, hasShift: boolean) => void;
 }
 
 export interface MapZoomControls {
@@ -29,10 +37,28 @@ export interface MapZoomControls {
   reset: () => void;
 }
 
+type AreaRequest = Pick<MapRendererRequest, 'viewport' | 'visibleArea' | 'controls' | 'panel'>;
+
 const BUTTON_ZOOM_FACTOR = 1.7;
 
+function readArea({ viewport, visibleArea, controls, panel }: AreaRequest): VisibleArea | null {
+  if (!viewport.current || !visibleArea.current || !controls.current) return null;
+  const elements: MapElements = {
+    viewport: viewport.current,
+    visibleArea: visibleArea.current,
+    controls: controls.current,
+  };
+  return readVisibleArea(elements, panel !== null);
+}
+
+function revealWorld(camera: MapCamera, area: VisibleArea): void {
+  const { width, height } = camera.frame().world;
+  camera.reveal({ minX: 0, minY: 0, maxX: width, maxY: height }, { ...area, controls: null });
+}
+
 export function useMapRenderer(request: MapRendererRequest): MapZoomControls {
-  const { viewport, visibleArea, controls, geometry, glyphs, getFill, hovered, selected } = request;
+  const { viewport, visibleArea, controls, geometry, glyphs, getFill } = request;
+  const { hovered, selected, compared, focus, panel } = request;
   const latest = useRef(request);
   const cameraRef = useRef<MapCamera | null>(null);
   const rendererRef = useRef<MapRenderer | null>(null);
@@ -53,7 +79,12 @@ export function useMapRenderer(request: MapRendererRequest): MapZoomControls {
       geometry,
       glyphs: latest.current.glyphs,
       getFill: latest.current.getFill,
-      onResize: (screen) => camera.resize(screen),
+      onResize: (screen) => {
+        const { width, height } = camera.frame().screen;
+        camera.resize(screen);
+        if (screen.width === width && screen.height === height) return;
+        camera.cover(readArea(latest.current)?.inset ?? NO_INSET);
+      },
     });
     const camera = createMapCamera(
       geometry,
@@ -70,8 +101,8 @@ export function useMapRenderer(request: MapRendererRequest): MapZoomControls {
         pointer = point;
         updateHover(camera.view(), camera.frame());
       },
-      onTap: (point) =>
-        latest.current.onTap(findCountry(toWorld(point, camera.view(), camera.frame()))),
+      onTap: (point, hasShift) =>
+        latest.current.onTap(findCountry(toWorld(point, camera.view(), camera.frame())), hasShift),
     });
     renderer.showView(camera.view(), camera.frame());
     cameraRef.current = camera;
@@ -88,18 +119,18 @@ export function useMapRenderer(request: MapRendererRequest): MapZoomControls {
 
   useEffect(() => {
     const camera = cameraRef.current;
-    if (!camera || !viewport.current || !visibleArea.current || !controls.current) return;
-    const elements: MapElements = {
-      viewport: viewport.current,
-      visibleArea: visibleArea.current,
-      controls: controls.current,
-    };
-    const area = selected && readVisibleArea(elements);
-    if (area) camera.reveal(getMainlandBounds(selected), area);
-    else camera.uncover();
-  }, [selected, viewport, visibleArea, controls]);
+    if (!camera) return;
+    const area = readArea({ viewport, visibleArea, controls, panel });
+    if (focus && area) camera.reveal(getMainlandBounds(focus), area);
+    else if (panel && area && camera.view().zoom === MIN_ZOOM) revealWorld(camera, area);
+    else camera.cover(area?.inset ?? NO_INSET);
+  }, [geometry, focus, panel, viewport, visibleArea, controls]);
 
-  useEffect(() => rendererRef.current?.highlight({ hovered, selected }), [hovered, selected]);
+  useEffect(() => rendererRef.current?.highlight({ hovered, selected, compared }), [
+    hovered,
+    selected,
+    compared,
+  ]);
   useEffect(() => rendererRef.current?.label(glyphs), [glyphs]);
   useEffect(() => rendererRef.current?.paint(getFill), [getFill]);
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { NO_DATA_FILL } from './colors';
-import { makeIndicator, makeSeries, makeTrend } from './fixtures';
+import { makeLevel, makeSeries, makeTrend } from './fixtures';
 import { buildIndicatorView } from './indicatorView';
 
 const COUNTRIES = ['AAA', 'BBB', 'CCC', 'DDD', 'EEE'];
@@ -15,14 +15,14 @@ const SERIES = makeSeries([2022, 2023, 2024, 2025], {
 
 describe('buildIndicatorView', () => {
   it('counts the distribution of a level over map countries only', () => {
-    const view = buildIndicatorView(makeIndicator(), SERIES, COUNTRIES);
+    const view = buildIndicatorView(makeLevel(), SERIES, COUNTRIES);
     expect(view.span).toEqual({ from: null, to: '2025' });
     expect(view.bands.map((band) => band.countryCount)).toEqual([1, 1, 2, 0, 0, 0]);
     expect([view.withData, view.withoutData]).toEqual([4, 1]);
   });
 
   it('paints countries by band and the rest as no data', () => {
-    const view = buildIndicatorView(makeIndicator(), SERIES, COUNTRIES);
+    const view = buildIndicatorView(makeLevel(), SERIES, COUNTRIES);
     expect(view.getFill('AAA')).toEqual({ color: '#c79f5e', pattern: 'solid' });
     expect(view.getBandIndex('AAA')).toBe(2);
     expect(view.getFill('EEE')).toBe(NO_DATA_FILL);
@@ -43,11 +43,11 @@ describe('buildIndicatorView', () => {
     ]);
     expect(trend.estimateCount).toBe(2);
     expect(trend.extremes?.lowest.countries).toEqual(['CCC']);
-    expect(buildIndicatorView(makeIndicator(), series, COUNTRIES).estimateCount).toBe(1);
+    expect(buildIndicatorView(makeLevel(), series, COUNTRIES).estimateCount).toBe(1);
   });
 
   it('lists tied extremes together', () => {
-    const { extremes } = buildIndicatorView(makeIndicator(), SERIES, COUNTRIES);
+    const { extremes } = buildIndicatorView(makeLevel(), SERIES, COUNTRIES);
     expect(extremes).toEqual({
       lowest: { value: 1, countries: ['DDD'] },
       highest: { value: 6, countries: ['AAA', 'CCC'] },
@@ -67,6 +67,6 @@ describe('buildIndicatorView', () => {
 
   it('has no world marker without a world value', () => {
     const series = makeSeries([2025], { AAA: [1], BBB: [1], CCC: [1] });
-    expect(buildIndicatorView(makeIndicator(), series, COUNTRIES).world).toBeNull();
+    expect(buildIndicatorView(makeLevel(), series, COUNTRIES).world).toBeNull();
   });
 });
