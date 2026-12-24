@@ -1,0 +1,42 @@
+{
+  "name": "world-indicators",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "build:map": "node scripts/build-map-data.mjs",
+    "build:data": "node scripts/build-indicator-data.mjs"
+  },
+  "dependencies": {
+    "@deck.gl/core": "^9.4.3",
+    "@deck.gl/layers": "^9.4.3",
+    "@fontsource/cinzel": "^5.3.1",
+    "@fontsource/eb-garamond": "^5.3.1",
+    "d3-color": "^3.1.1",
+    "d3-geo": "^3.1.2",
+    "d3-geo-projection": "^4.0.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "topojson-client": "^3.1.0"
+  },
+  "devDependencies": {
+    "@types/d3-color": "^3.1.3",
+    "@types/d3-geo": "^3.1.1",
+    "@types/geojson": "^7946.0.16",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/topojson-client": "^3.1.5",
+    "@types/topojson-specification": "^1.0.5",
+    "@vitejs/plugin-react": "^6.4.0",
+    "d3-contour": "^4.0.3",
+    "topojson-server": "^3.0.1",
+    "topojson-simplify": "^3.0.3",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  }
+}

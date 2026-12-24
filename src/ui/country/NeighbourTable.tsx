@@ -1,0 +1,69 @@
+import type { CountriesByCode } from '../../app/useAtlas';
+import { getDisplayName } from '../../data/displayName';
+import {
+  getComparisonPeriod,
+  markEstimate,
+  selectClosestNeighbours,
+  type CountryView,
+  type Headline,
+  type IndicatorView,
+} from '../../indicators';
+import { toCssBackground } from '../../theme/fill';
+import { createBarScale } from './barScale';
+
+export interface NeighbourTableProps {
+  view: IndicatorView;
+  country: CountryView;
+  headline: Headline;
+  countries: CountriesByCode;
+}
+
+const MAX_NEIGHBOURS = 5;
+
+export function NeighbourTable({ view, country, headline, countries }: NeighbourTableProps) {
+  const neighbours = selectClosestNeighbours(country.neighbours, headline.value, MAX_NEIGHBOURS);
+  if (neighbours.length === 0) return null;
+
+  const { iso3, rank } = country;
+  const { value, text } = headline;
+  const rows = [{ iso3, value, text, isEstimate: rank === null }, ...neighbours];
+  const scale = createBarScale(rows.map((row) => row.value));
+  const nameOf = (code: string) => {
+    const match = countries.get(code);
+    return match ? getDisplayName(match) : code;
+  };
+
+  return (
+    <section className="sheet-section">
+      <h3 className="small-caps" id="neighbours-title">
+        Neighbours, {getComparisonPeriod(view)}
+      </h3>
+      <table className="sheet-table neighbours" aria-labelledby="neighbours-title">
+        <tbody>
+          {rows.map((row) => {
+            const { leftPercent, widthPercent } = scale.place(row.value);
+            return (
+              <tr key={row.iso3} data-selected={row.iso3 === iso3}>
+                <th scope="row">{nameOf(row.iso3)}</th>
+                <td>
+                  <div className="bar">
+                    <span
+                      className="bar-fill"
+                      style={{
+                        left: `${leftPercent}%`,
+                        width: `${widthPercent}%`,
+                        background: toCssBackground(view.getFill(row.iso3)),
+                      }}
+                    />
+                    <span className="bar-zero" style={{ left: `${scale.zeroPercent}%` }} />
+                  </div>
+                </td>
+                <td>{markEstimate(row.text, row.isEstimate)}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </section>
+  );
+}

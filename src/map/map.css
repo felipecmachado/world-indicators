@@ -1,0 +1,122 @@
+.world-map {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--ocean);
+}
+
+.viewport {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.viewport[data-hovering='true'] {
+  cursor: pointer;
+}
+
+.viewport[data-dragging='true'] {
+  cursor: grabbing;
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.visible-area {
+  position: absolute;
+  inset: 80px var(--map-inset-right, 0px) 0 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.paper-grain,
+.paper-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.paper-grain {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .22 0 0 0 0 .12 .45 .45 0 0 -.36'/%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23n)'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1100' height='1100'%3E%3Cfilter id='m' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.004 .006' numOctaves='4' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .33 0 0 0 0 .16 .55 .35 0 0 -.36'/%3E%3C/filter%3E%3Crect width='1100' height='1100' filter='url(%23m)'/%3E%3C/svg%3E");
+  mix-blend-mode: multiply;
+}
+
+.paper-vignette {
+  background: radial-gradient(
+    ellipse at center,
+    transparent 50%,
+    rgb(58 44 24 / 0.12) 80%,
+    rgb(46 33 16 / 0.36) 100%
+  );
+}
+
+.tooltip {
+  position: fixed;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 5px 12px 6px;
+  border: 1px solid var(--frame);
+  background: var(--parchment);
+  box-shadow: 0 3px 12px rgb(40 25 10 / 0.35);
+  font-size: 17px;
+  line-height: 1.25;
+  white-space: nowrap;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.tooltip[data-visible='true'] {
+  visibility: visible;
+}
+
+.tooltip-detail {
+  color: var(--ink-soft);
+  font-size: 15px;
+}
+
+.zoom-controls {
+  position: absolute;
+  right: calc(var(--map-inset-right, 0px) + 20px);
+  bottom: 20px;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--frame);
+  background: var(--parchment);
+  box-shadow: 0 3px 12px rgb(40 25 10 / 0.35);
+}
+
+.zoom-controls button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.zoom-controls button + button {
+  border-top: 1px solid var(--rule);
+}
+
+.zoom-controls button:hover {
+  background: var(--parchment-dark);
+}
+
+.zoom-controls svg {
+  width: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+}

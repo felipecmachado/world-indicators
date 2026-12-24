@@ -1,0 +1,90 @@
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { SERIES_CODES } from '../src/indicators/catalogue.ts';
+import { listYears } from '../src/indicators/periods.ts';
+import { buildIlostatSeries, ILOSTAT_CODES } from './ilostat.mjs';
+
+const API_URL = 'https://api.worldbank.org/v2/country/all/indicator';
+const SOURCE = 'World Bank';
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const WORLD_FILE = path.join(ROOT, 'public', 'data', 'world.topo.json');
+const OUTPUT_DIR = path.join(ROOT, 'public', 'data', 'indicators');
+
+const FIRST_YEAR = 2000;
+const LAST_YEAR = 2025;
+const YEARS = listYears(FIRST_YEAR, LAST_YEAR);
+const WORLD_CODE = 'WLD';
+const TIMEOUT_MS = 90_000;
+
+function requireShape(isValid, code, problem) {
+  if (!isValid) throw new Error(`${code}: malformed response, ${problem}`);
+}
+
+async function readMapCodes() {
+  const world = JSON.parse(await readFile(WORLD_FILE, 'utf8'));
+  return new Set(world.objects.countries.geometries.map(({ properties }) => properties.iso3));
+}
+
+async function download(code) {
+  const url = `${API_URL}/${code}?format=json&per_page=20000&date=${FIRST_YEAR}:${LAST_YEAR}`;
+  const response = await fetch(url, { signal: AbortSignal.timeout(TIMEOUT_MS) });
+  if (!response.ok) throw new Error(`${code}: HTTP ${response.status}`);
+  return JSON.parse(await response.text());
+}
+
+function validateResponse(code, body) {
+  requireShape(Array.isArray(body) && body.length === 2, code, 'expected [meta, rows]');
+  const [meta, rows] = body;
+  requireShape(meta?.pages === 1, code, 'expected a single page');
+  requireShape(/^\d{4}-\d{2}-\d{2}$/.test(meta.lastupdated), code, 'bad "lastupdated"');
+  requireShape(Array.isArray(rows) && rows.length > 0, code, 'no rows');
+  requireShape(rows.length === meta.total, code, `${rows.length} rows of ${meta.total}`);
+  for (const row of rows) {
+    requireShape(row?.indicator?.id === code, code, 'row of another series');
+    requireShape(typeof row.indicator.value === 'string', code, 'row without a series name');
+    requireShape(typeof row.countryiso3code === 'string', code, 'row without a country code');
+    requireShape(YEARS.includes(row.date), code, `unexpected year "${row.date}"`);
+    requireShape(row.value === null || Number.isFinite(row.value), code, 'non-numeric value');
+  }
+  return { updated: meta.lastupdated, rows };
+}
+
+function collectValues(code, rows, mapCodes) {
+  const values = new Map();
+  for (const { countryiso3code: iso3, date, value } of rows) {
+    if (value === null || !(mapCodes.has(iso3) || iso3 === WORLD_CODE)) continue;
+    if (!values.has(iso3)) values.set(iso3, YEARS.map(() => null));
+    values.get(iso3)[YEARS.indexOf(date)] = value;
+  }
+  requireShape(values.has(WORLD_CODE), code, 'no world aggregate');
+  requireShape(values.size > 1, code, 'no countries');
+  return Object.fromEntries([...values].sort(([a], [b]) => (a < b ? -1 : 1)));
+}
+
+async function buildSeries(code, mapCodes) {
+  const { updated, rows } = validateResponse(code, await download(code));
+  return {
+    code,
+    name: rows[0].indicator.value,
+    source: SOURCE,
+    updated,
+    periods: YEARS,
+    values: collectValues(code, rows, mapCodes),
+  };
+}
+
+const mapCodes = await readMapCodes();
+const allSeries = await buildIlostatSeries(YEARS, mapCodes);
+for (const code of SERIES_CODES) {
+  if (!ILOSTAT_CODES.includes(code)) allSeries.push(await buildSeries(code, mapCodes));
+}
+
+await mkdir(OUTPUT_DIR, { recursive: true });
+for (const series of allSeries) {
+  const json = JSON.stringify(series);
+  await writeFile(path.join(OUTPUT_DIR, `${series.code}.json`), json);
+  const kilobytes = (json.length / 1024).toFixed(1);
+  const countries = Object.keys(series.values).filter((iso3) => iso3 !== WORLD_CODE);
+  console.log(`${series.code}: ${countries.length} countries, ${kilobytes} kB`);
+}

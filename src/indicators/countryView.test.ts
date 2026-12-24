@@ -1,0 +1,139 @@
+import { describe, expect, it } from 'vitest';
+import { QUARTERLY_UNEMPLOYMENT_SERIES_CODE, UNEMPLOYMENT_SERIES_CODE } from './catalogue';
+import { buildCountryView, getRank } from './countryView';
+import { makeIndicator, makeSeries, makeTrend } from './fixtures';
+import { buildIndicatorView } from './indicatorView';
+import type { Measurement } from './measurements';
+import type { NeighbourIndex, SeriesByCode } from './types';
+
+const COUNTRIES = ['AAA', 'BBB', 'CCC', 'DDD'];
+const SERIES = makeSeries([2022, 2023, 2024, 2025], {
+  AAA: [9.2, 8, 7, 6],
+  BBB: [3, 3, 3, 4],
+  CCC: [5, 5, 5, 3],
+  DDD: [7, 7, 7, null],
+  WLD: [5, 5, 5, 5],
+});
+const NEIGHBOURS: NeighbourIndex = new Map([['AAA', ['DDD', 'BBB', 'CCC']]]);
+const NO_SERIES: SeriesByCode = new Map();
+
+function makeMeasurement(value: number, estimatedPeriods: string[] = []): Measurement {
+  return { value, period: '2025', basePeriod: null, estimatedPeriods };
+}
+
+describe('getRank', () => {
+  it('ranks from both ends, sharing the rank between ties', () => {
+    const values = [1, 2, 2, 5].map((value) => makeMeasurement(value));
+    expect(getRank(values, 2)).toEqual({ fromLowest: 2, fromHighest: 2, tiedWith: 1, total: 4 });
+    expect(getRank(values, 5)).toEqual({ fromLowest: 4, fromHighest: 1, tiedWith: 0, total: 4 });
+  });
+
+  it('leaves estimates out', () => {
+    const values = [makeMeasurement(1, ['2025']), makeMeasurement(2), makeMeasurement(5)];
+    expect(getRank(values, 2)).toEqual({ fromLowest: 1, fromHighest: 2, tiedWith: 0, total: 2 });
+  });
+});
+
+describe('buildCountryView', () => {
+  const trend = buildIndicatorView(makeTrend(), SERIES, COUNTRIES);
+  const level = buildIndicatorView(makeIndicator(), SERIES, COUNTRIES);
+
+  it('describes a trend with both ends', () => {
+    const view = buildCountryView(trend, 'AAA', NEIGHBOURS, NO_SERIES);
+    expect(view.headline).toEqual({ value: -3.2, text: '−3.2', caption: 'points since 2022' });
+    expect(view.change?.from).toEqual({
+      period: '2022',
+      value: 9.2,
+      text: '9.2%',
+      isEstimate: false,
+    });
+    expect(view.change?.to).toEqual({
+      period: '2025',
+      value: 6,
+      text: '6.0%',
+      isEstimate: false,
+    });
+    expect(view.rank).toEqual({ fromLowest: 1, fromHighest: 3, tiedWith: 0, total: 3 });
+  });
+
+  it('describes a level', () => {
+    const view = buildCountryView(level, 'AAA', NEIGHBOURS, NO_SERIES);
+    expect(view.headline).toEqual({ value: 6, text: '6.0%', caption: 'in 2025' });
+    expect(view.change).toBeNull();
+  });
+
+  it('sorts neighbours by value with missing ones last', () => {
+    const { neighbours } = buildCountryView(trend, 'AAA', NEIGHBOURS, NO_SERIES);
+    expect(neighbours).toEqual([
+      { iso3: 'CCC', value: -2, text: '−2.0', isEstimate: false },
+      { iso3: 'BBB', value: 1, text: '+1.0', isEstimate: false },
+      { iso3: 'DDD', value: null, text: null, isEstimate: false },
+    ]);
+  });
+
+  it('keeps the history of a country without a current value', () => {
+    const view = buildCountryView(trend, 'DDD', NEIGHBOURS, NO_SERIES);
+    expect([view.headline, view.change, view.rank]).toEqual([null, null, null]);
+    expect(view.neighbours).toEqual([]);
+    expect(view.histories.annual?.country[0]).toEqual({
+      period: '2022',
+      value: 7,
+      isEstimate: false,
+    });
+    expect(view.histories.annual?.country.at(-1)?.value).toBeNull();
+    expect(view.histories.annual?.world).toHaveLength(4);
+  });
+
+  it('lists the other levels and the population with their own latest year', () => {
+    const allSeries: SeriesByCode = new Map([
+      [UNEMPLOYMENT_SERIES_CODE, SERIES],
+      ['SP.POP.TOTL', makeSeries([2024, 2025], { DDD: [212_800_000, null] })],
+    ]);
+    const { facts } = buildCountryView(trend, 'DDD', NEIGHBOURS, allSeries);
+    expect(facts.map((fact) => fact.id)).toEqual([
+      'unemployment-rate',
+      'gdp-per-capita',
+      'inflation',
+      'life-expectancy',
+      'population',
+    ]);
+    expect(facts[0].latest).toEqual({
+      period: '2024',
+      value: 7,
+      text: '7.0%',
+      isEstimate: false,
+    });
+    expect(facts[1].latest).toBeNull();
+    expect(facts[4].latest?.text).toBe('212.8 million');
+  });
+
+  it('has no rank for an estimate and marks it for its neighbours', () => {
+    const series = makeSeries([2022, 2023, 2024, 2025], SERIES.values, { CCC: '0001' });
+    const estimated = buildIndicatorView(makeIndicator(), series, COUNTRIES);
+    const view = buildCountryView(estimated, 'CCC', NEIGHBOURS, NO_SERIES);
+    expect(view.rank).toBeNull();
+    expect(view.headline?.caption).toBe('in 2025, ILO estimate');
+    const { neighbours } = buildCountryView(estimated, 'AAA', NEIGHBOURS, NO_SERIES);
+    expect(neighbours.map(({ iso3, isEstimate }) => [iso3, isEstimate])).toEqual([
+      ['CCC', true],
+      ['BBB', false],
+      ['DDD', false],
+    ]);
+  });
+
+  it('pairs each quarter from 2016 on with the same quarter a year earlier', () => {
+    const quarters = makeSeries(['2015-Q1', '2015-Q2', '2015-Q3', '2015-Q4', '2016-Q1', '2016-Q2'], {
+      AAA: [9, 8, 7, 6, 5, null],
+    });
+    const allSeries: SeriesByCode = new Map([
+      [QUARTERLY_UNEMPLOYMENT_SERIES_CODE, quarters],
+      [UNEMPLOYMENT_SERIES_CODE, SERIES],
+    ]);
+    const indicator = makeTrend({ seriesCode: UNEMPLOYMENT_SERIES_CODE });
+    const view = buildIndicatorView(indicator, SERIES, COUNTRIES);
+    const { quarterly } = buildCountryView(view, 'AAA', NEIGHBOURS, allSeries).histories;
+    expect(quarterly?.country.map(({ period, value }) => [period, value])).toEqual([['2016-Q1', 5]]);
+    expect(quarterly?.yearEarlier.map(({ value }) => value)).toEqual([9]);
+    expect(buildCountryView(view, 'BBB', NEIGHBOURS, allSeries).histories.quarterly).toBeNull();
+  });
+});

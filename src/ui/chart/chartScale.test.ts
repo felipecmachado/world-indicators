@@ -1,0 +1,169 @@
+import { describe, expect, it } from 'vitest';
+import type { PeriodValue, SeriesValue } from '../../indicators';
+import {
+  buildChart,
+  buildLinePath,
+  findNearestIndex,
+  getQuarterLabels,
+  getValueRange,
+  getYearLabels,
+  pickGridValues,
+  placeGridLabel,
+  PLOT_BOTTOM,
+  PLOT_LEFT,
+  PLOT_RIGHT,
+  PLOT_TOP,
+  type AxisLabel,
+} from './chartScale';
+import { describeAnnualPoint, describeLine, describeQuarter } from './describeHistory';
+
+function makeHistory(values: SeriesValue[], firstYear = 2000): PeriodValue[] {
+  return values.map((value, index) => ({
+    period: `${firstYear + index}`,
+    value,
+    isEstimate: false,
+  }));
+}
+
+describe('pickGridValues', () => {
+  it.each([
+    [[4.8, 13.7], [5, 10]],
+    [[54.2, 76.1], [60, 70]],
+    [[-4.1, 7.4], [0, 5]],
+    [[900, 81_000], [25_000, 75_000]],
+    [[3.02, 3.11], [3.05, 3.1]],
+  ] as [[number, number], [number, number]][])('picks round values inside %j', (range, expected) => {
+    const [low, high] = pickGridValues(range);
+    expect(low).toBeCloseTo(expected[0]);
+    expect(high).toBeCloseTo(expected[1]);
+  });
+});
+
+describe('getValueRange', () => {
+  it('ignores gaps and widens a flat series', () => {
+    expect(getValueRange([null, 2, 7])).toEqual([2, 7]);
+    expect(getValueRange([4, 4])).toEqual([3.5, 4.5]);
+  });
+});
+
+describe('findNearestIndex', () => {
+  it('maps the pointer to the closest year and stays inside', () => {
+    expect(findNearestIndex(0.5, 27)).toBe(13);
+    expect(findNearestIndex(-0.2, 26)).toBe(0);
+    expect(findNearestIndex(1.4, 26)).toBe(25);
+  });
+});
+
+describe('buildChart', () => {
+  it('spreads the years and values over the plot', () => {
+    const chart = buildChart({ country: makeHistory([2, 10]), world: makeHistory([4, 6]) });
+    expect(chart?.country.map(({ x, y }) => [x, y])).toEqual([
+      [PLOT_LEFT, PLOT_BOTTOM],
+      [PLOT_RIGHT, PLOT_TOP],
+    ]);
+  });
+
+  it('ends at the last year anyone has data for', () => {
+    const chart = buildChart({
+      country: makeHistory([2, 10, null, null]),
+      world: makeHistory([4, 6, 7, null]),
+    });
+    expect(chart?.periods).toEqual(['2000', '2001', '2002']);
+  });
+
+  it('has nothing to draw for a country without data', () => {
+    expect(buildChart({ country: makeHistory([null]), world: makeHistory([4]) })).toBeNull();
+  });
+});
+
+describe('placeGridLabel', () => {
+  const pointAt = (x: number, y: number) => ({ period: '2000', value: 1, isEstimate: false, x, y });
+
+  it('sits above its line unless the data runs through it there', () => {
+    expect(placeGridLabel(80, [pointAt(300, 70)])).toBe(74);
+    expect(placeGridLabel(80, [pointAt(20, 70)])).toBe(99);
+    expect(placeGridLabel(10, [])).toBe(29);
+  });
+
+  it('stays clear of the year labels', () => {
+    expect(placeGridLabel(160, [pointAt(20, 150)])).toBe(154);
+  });
+});
+
+describe('buildLinePath', () => {
+  it('breaks the line at gaps and keeps lone years visible', () => {
+    const chart = buildChart({
+      country: makeHistory([0, 10, null, 5, null, 0, 0]),
+      world: makeHistory([0, 0, 0, 0, 0, 0, 0]),
+    });
+    expect(buildLinePath(chart?.country ?? [])).toBe(
+      'M6.0 164.0L97.3 6.0M280.0 85.0h0M462.7 164.0L554.0 164.0',
+    );
+  });
+});
+
+describe('axis labels', () => {
+  const textOf = ({ text }: AxisLabel) => text;
+
+  it('labels both ends and the decades, unless a decade crowds the end', () => {
+    const years = makeHistory(Array.from({ length: 26 }, () => 1)).map(({ period }) => period);
+    const labels = getYearLabels(years);
+    expect(labels.map(textOf)).toEqual(['2000', '2010', '2020', '2025']);
+    expect(labels.map(({ anchor }) => anchor)).toEqual(['start', 'middle', 'middle', 'end']);
+    expect(getYearLabels(years.slice(0, 22)).map(textOf)).toEqual(['2000', '2010', '2021']);
+    expect(getYearLabels(['2025']).map(textOf)).toEqual(['2025']);
+  });
+
+  it('labels the first quarter of a year, every second year in a long series', () => {
+    const quarters = ['2016', '2017', '2018', '2019', '2020', '2021'].flatMap((year) =>
+      [1, 2, 3, 4].map((quarter) => `${year}-Q${quarter}`),
+    );
+    expect(getQuarterLabels(quarters).map(textOf)).toEqual(['2016', '2018', '2020']);
+    expect(getQuarterLabels(quarters.slice(0, 7)).map(textOf)).toEqual(['2016', '2017']);
+  });
+});
+
+describe('readouts', () => {
+  const format = (value: number) => `${value}%`;
+  const at = (period: string, value: SeriesValue, isEstimate = false): PeriodValue => ({
+    period,
+    value,
+    isEstimate,
+  });
+
+  const readQuarter = (...args: Parameters<typeof describeQuarter>) =>
+    describeQuarter(...args).replaceAll('\u2060', '');
+
+  it('compares a quarter with the same quarter a year earlier', () => {
+    const quarter = at('2026-Q3', 5.6);
+    expect(readQuarter('Brazil', quarter, at('2025-Q3', 6.4), format)).toBe(
+      'Brazil 5.6% in 2026-Q3, 6.4% a year earlier',
+    );
+    expect(readQuarter('Brazil', quarter, at('2025-Q3', null), format)).toBe(
+      'Brazil 5.6% in 2026-Q3, no figure a year earlier',
+    );
+    expect(readQuarter('Brazil', at('2026-Q3', null), at('2025-Q3', 6), format)).toBe(
+      'Brazil: no data in 2026-Q3',
+    );
+  });
+
+  it('marks an estimated year', () => {
+    expect(describeAnnualPoint('China', at('2025', 4.7, true), '2025', format)).toBe(
+      'China 4.7%, ILO estimate',
+    );
+    expect(describeAnnualPoint('Brazil', at('2024', 6), '2025', format)).toBe('Brazil 6% (2024)');
+  });
+});
+
+describe('describeLine', () => {
+  const describe = (values: SeriesValue[]) => {
+    const chart = buildChart({ country: makeHistory(values), world: makeHistory([1]) });
+    return describeLine('Brazil', chart?.country ?? [], (value) => `${value}%`);
+  };
+
+  it('tells the start, the peak and the end', () => {
+    expect(describe([5, 9, 3])).toBe('Brazil: 5% in 2000, a peak of 9% in 2001, 3% in 2002.');
+    expect(describe([5, 4, 3])).toBe('Brazil: 5% in 2000, 3% in 2002.');
+    expect(describe([5])).toBe('Brazil: 5% in 2000.');
+  });
+});

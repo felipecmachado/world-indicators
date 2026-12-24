@@ -1,0 +1,100 @@
+import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
+import { getDisplayName } from '../data/displayName';
+import type { Country, World } from '../data/types';
+import type { CountryShape } from './mapGeometry';
+import type { GetFill } from './mapLayers';
+import { useMapGeometry } from './useMapGeometry';
+import { useMapRenderer } from './useMapRenderer';
+import { ZoomControls } from './ZoomControls';
+import './map.css';
+
+export type GetDetail = (country: Country) => string | null;
+
+export interface WorldMapProps {
+  world: World;
+  label: string;
+  getFill: GetFill;
+  getDetail: GetDetail;
+  selectedIso3: string | null;
+  onSelect: (country: Country | null) => void;
+}
+
+const TOOLTIP_OFFSET = 16;
+
+function moveTooltip(tooltip: HTMLElement, x: number, y: number): void {
+  const { offsetWidth, offsetHeight, style } = tooltip;
+  const overflowsRight = x + TOOLTIP_OFFSET + offsetWidth > window.innerWidth;
+  const overflowsBottom = y + TOOLTIP_OFFSET + offsetHeight > window.innerHeight;
+  const left = x + (overflowsRight ? -TOOLTIP_OFFSET - offsetWidth : TOOLTIP_OFFSET);
+  const top = y + (overflowsBottom ? -TOOLTIP_OFFSET - offsetHeight : TOOLTIP_OFFSET);
+  style.transform = `translate(${left}px, ${top}px)`;
+}
+
+export function WorldMap(props: WorldMapProps) {
+  const { world, label, getFill, getDetail, selectedIso3, onSelect } = props;
+  const viewport = useRef<HTMLDivElement>(null);
+  const visibleArea = useRef<HTMLDivElement>(null);
+  const controls = useRef<HTMLDivElement>(null);
+  const tooltip = useRef<HTMLDivElement>(null);
+  const [hovered, setHovered] = useState<CountryShape | null>(null);
+
+  const geometry = useMapGeometry(world);
+  const selected = useMemo(
+    () => geometry?.shapes.find(({ country }) => country.iso3 === selectedIso3) ?? null,
+    [geometry, selectedIso3],
+  );
+  const detail = hovered && getDetail(hovered.country);
+
+  const changeSelection = (shape: CountryShape | null) => {
+    if (shape === selected) return;
+    onSelect(shape?.country ?? null);
+  };
+
+  const zoomControls = useMapRenderer({
+    viewport,
+    visibleArea,
+    controls,
+    geometry,
+    getFill,
+    hovered,
+    selected,
+    onHover: setHovered,
+    onTap: changeSelection,
+  });
+
+  useEffect(() => {
+    if (selectedIso3 === null) return;
+    const clearOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onSelect(null);
+    };
+    window.addEventListener('keydown', clearOnEscape);
+    return () => window.removeEventListener('keydown', clearOnEscape);
+  }, [selectedIso3, onSelect]);
+
+  const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
+    if (tooltip.current) moveTooltip(tooltip.current, event.clientX, event.clientY);
+  };
+
+  return (
+    <div className="world-map">
+      <div
+        ref={viewport}
+        className="viewport"
+        role="img"
+        aria-label={label}
+        data-hovering={hovered !== null}
+        onPointerMove={handlePointerMove}
+      >
+        <div className="canvas" />
+      </div>
+      <div ref={visibleArea} className="visible-area" aria-hidden="true" />
+      <div className="paper-grain" aria-hidden="true" />
+      <div className="paper-vignette" aria-hidden="true" />
+      <div ref={tooltip} className="tooltip" data-visible={hovered !== null}>
+        {hovered && <span className="tooltip-name">{getDisplayName(hovered.country)}</span>}
+        {detail && <span className="tooltip-detail">{detail}</span>}
+      </div>
+      <ZoomControls ref={controls} {...zoomControls} />
+    </div>
+  );
+}

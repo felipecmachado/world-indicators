@@ -1,0 +1,134 @@
+.chart {
+  gap: 6px;
+}
+
+.chart-frame {
+  position: relative;
+}
+
+.chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  font-size: 19px;
+}
+
+.chart path {
+  fill: none;
+}
+
+.chart text {
+  fill: var(--ink-soft);
+}
+
+.chart-grid {
+  stroke: var(--rule);
+}
+
+.chart-cursor {
+  stroke: var(--frame-inner);
+}
+
+.chart-world {
+  stroke: var(--world-line);
+  stroke-width: 2.4;
+  stroke-dasharray: 7 5;
+}
+
+.chart-country {
+  stroke: var(--ink);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.chart-country-dot,
+.chart-world-dot {
+  fill: var(--ink);
+  stroke: var(--parchment);
+  stroke-width: 2.5;
+}
+
+.chart-world-dot {
+  fill: var(--world-line);
+}
+
+.chart-reader {
+  position: absolute;
+  inset: 0;
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+
+.chart-reader:focus-visible {
+  outline-offset: 2px;
+}
+
+.chart-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  font-size: 15px;
+}
+
+.chart-key span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.chart-key-country::before,
+.chart-key-world::before {
+  width: 22px;
+  border-top: 3px solid var(--ink);
+  content: '';
+}
+
+.chart-key-world::before {
+  border-top: 2px dashed var(--world-line);
+}
+
+.chart-key-period {
+  margin-left: auto;
+  color: var(--ink-soft);
+}
+
+.chart-switch {
+  align-self: flex-start;
+  display: flex;
+  margin-bottom: 4px;
+  border: 1px solid var(--frame);
+}
+
+.chart-switch button {
+  min-height: 34px;
+  padding: 0 14px;
+  border: 0;
+  background: none;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.chart-switch button + button {
+  border-left: 1px solid var(--frame);
+}
+
+.chart-switch button:hover {
+  background: var(--parchment-dark);
+}
+
+.chart-switch button[aria-pressed='true'] {
+  background: var(--ink);
+  color: #f6ecd4;
+}
+
+.chart-switch button:focus-visible {
+  outline-offset: 2px;
+}
+
+.chart .chart-note {
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.3;
+}

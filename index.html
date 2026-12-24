@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#b0bfbf" />
+    <title>World Indicators</title>
+    <meta name="claude:search" content="World Indicators is an interactive world map that paints each country by an economic or social indicator, such as unemployment trend, GDP per capita, inflation or life expectancy. Pick an indicator from a search palette, read the legend and its distribution, and select a country to see its history, neighbours and other figures. It looks like an antique paper map, like a grand-strategy game map; a choropleth world atlas.">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/data/world.topo.json" as="fetch" crossorigin />
+    <link rel="preload" href="/data/water-lines.json" as="fetch" crossorigin />
+    <style>
+      html { background: #b0bfbf; }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
