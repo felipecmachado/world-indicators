@@ -622,6 +622,9 @@ export const en = {
 
   tools: 'Tools',
 
+  openFullPage: 'Open full page',
+  backToMap: 'Back to map',
+
   ledger: 'Ledger',
   showLedger: 'Rank the countries',
   closeLedger: 'Close the ledger',
@@ -655,8 +658,10 @@ export const en = {
   compareCountry: (country: string) => `Compare ${country} with other countries`,
   addCountry: 'Add country',
   removeCountry: (country: string) => `Remove ${country}`,
-  countryLimit: 'Up to four countries',
+  countryLimit: 'Up to ten countries',
   comparisonHint: 'Click countries on the map, or add one here.',
+  addComparedHint: 'Add countries to see them side by side.',
+  seeAllCountries: (count: number) => `See all ${count} countries`,
   comparedFigures: 'Figures side by side',
   changeBetween: (periods: string, unit: string) =>
     unit === '' ? `Change, ${periods}` : `Change, ${periods}, ${unit}`,
@@ -691,6 +696,10 @@ export const en = {
   peakInPeriod: (value: string, period: string) => `a peak of ${value} in ${period}`,
   noDataFor: (name: string) => `${name}: no data`,
   noDataIn: (name: string, period: string) => `${name}: no data in ${period}`,
+  noFigure: 'no figure',
+  noFigureThisYear: (name: string) => `${name}: no figure for this year`,
+  bridgedYears: 'Dotted: no figure for those years',
+  bridgedQuarters: 'Dotted: no figure for those quarters',
   withYearEarlier: (current: string, value: string | null) =>
     value === null ? `${current}, no figure a year earlier` : `${current}, ${value} a year earlier`,
   describeCountryChart: ({ title, country, from, to }: ChartPhrase) =>

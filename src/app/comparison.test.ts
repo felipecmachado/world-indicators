@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { addToSlots, isFull, listCompared, removeFromSlots, toSlots } from './comparison';
+import { COMPARED_COLORS } from '../theme/comparedColors';
+import {
+  addToSlots,
+  isFull,
+  listCompared,
+  MAX_COMPARED,
+  removeFromSlots,
+  toSlots,
+} from './comparison';
 
-const FULL = ['BRA', 'ARG', 'MEX', 'CHL'];
+const FULL = ['BRA', 'ARG', 'MEX', 'CHL', 'PER', 'BOL', 'URY', 'PRY', 'COL', 'ECU'];
 
 describe('compared countries', () => {
   it('keep their slot when another one leaves', () => {
@@ -16,10 +24,14 @@ describe('compared countries', () => {
     expect(addToSlots(['BRA'], 'BRA')).toEqual(['BRA']);
   });
 
-  it('stop at four', () => {
+  it('have a colour of their own in every slot', () => {
+    expect(new Set(COMPARED_COLORS).size).toBe(MAX_COMPARED);
+  });
+
+  it('stop at ten', () => {
     expect(isFull(FULL)).toBe(true);
     expect(isFull([null, ...FULL.slice(1)])).toBe(false);
-    expect(addToSlots(FULL, 'PER')).toEqual(FULL);
-    expect(toSlots(['BRA', 'BRA', ...FULL, 'PER'])).toEqual(FULL);
+    expect(addToSlots(FULL, 'VEN')).toEqual(FULL);
+    expect(toSlots(['BRA', 'BRA', ...FULL, 'VEN'])).toEqual(FULL);
   });
 });

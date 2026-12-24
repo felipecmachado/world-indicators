@@ -3,6 +3,7 @@ import {
   getMode,
   INDICATORS,
   isQuarterly,
+  type ChangeWindow,
   type Indicator,
   type IndicatorLens,
 } from '../indicators';
@@ -14,31 +15,45 @@ export interface LinkedView {
   pastYear: number | null;
   iso3: string | null;
   panel: PanelName | null;
+  isFullPage: boolean;
+  changeWindow: ChangeWindow | null;
   compared: readonly string[];
 }
 
-type PanelView = Pick<ViewChoice, 'iso3' | 'panel' | 'compared'>;
+type PanelView = Pick<ViewChoice, 'iso3' | 'panel' | 'isFullPage' | 'compared'>;
 
 const SEPARATOR = '-';
 const CHANGE_WORD = 'change';
 const LEDGER_WORD = 'ledger';
 const COMPARE_WORD = 'vs';
+const FULL_PAGE_WORD = 'full';
 const SECTION_WORDS: readonly string[] = [COMPARE_WORD, LEDGER_WORD, 'panel'];
 const YEAR = /^20\d{2}$/;
 const COUNTRY = /^[a-z]{3}$/;
 
-function listPanelWords({ panel, compared }: LinkedView): string[] {
-  if (panel === 'ledger') return [LEDGER_WORD];
-  return panel === 'compare' ? [COMPARE_WORD, ...compared.map((iso3) => iso3.toLowerCase())] : [];
+function listPanelWords({ panel, isFullPage, compared }: LinkedView): string[] {
+  if (panel === null) return [];
+  const words =
+    panel === 'ledger'
+      ? [LEDGER_WORD]
+      : [COMPARE_WORD, ...compared.map((iso3) => iso3.toLowerCase())];
+  return isFullPage ? [...words, FULL_PAGE_WORD] : words;
+}
+
+function getLinkedWindow({ lens, panel, changeWindow }: LinkedView): ChangeWindow | null {
+  if (isQuarterly(lens.indicator)) return null;
+  if (lens.windowYears !== null) return lens.windowYears;
+  return panel === 'compare' && changeWindow !== DEFAULT_WINDOW ? changeWindow : null;
 }
 
 export function formatViewLink(view: LinkedView): string {
   const { lens, pastYear, iso3 } = view;
-  const { indicator, windowYears } = lens;
+  const { indicator } = lens;
+  const window = getLinkedWindow(view);
   const words = [
     indicator.id,
     getMode(lens) === 'change' && CHANGE_WORD,
-    windowYears !== null && !isQuarterly(indicator) && `${windowYears}y`,
+    window !== null && `${window}y`,
     pastYear !== null && `${pastYear}`,
     iso3?.toLowerCase(),
     ...listPanelWords(view),
@@ -63,10 +78,12 @@ function readCountry(word: string | undefined): string | null {
 
 function readPanel(iso3: string | null, words: string[]): PanelView {
   const section = words.find((word) => word === COMPARE_WORD || word === LEDGER_WORD);
-  if (section !== COMPARE_WORD) return { iso3, panel: section ? 'ledger' : null, compared: [] };
-  const codes = takeUntilSection(words.slice(words.indexOf(COMPARE_WORD) + 1)).map(readCountry);
-  const compared = [iso3, ...codes].filter((code) => code !== null);
-  return { iso3: null, panel: 'compare', compared: toSlots(compared) };
+  if (section === undefined) return { iso3, panel: null, isFullPage: false, compared: [] };
+  const sectionWords = takeUntilSection(words.slice(words.indexOf(section) + 1));
+  const isFullPage = sectionWords.includes(FULL_PAGE_WORD);
+  if (section === LEDGER_WORD) return { iso3, panel: 'ledger', isFullPage, compared: [] };
+  const compared = [iso3, ...sectionWords.map(readCountry)].filter((code) => code !== null);
+  return { iso3: null, panel: 'compare', isFullPage, compared: toSlots(compared) };
 }
 
 export function parseViewLink(link: string): ViewChoice {

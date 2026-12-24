@@ -23,6 +23,7 @@ export interface MapChoice {
 export interface ViewChoice extends MapChoice {
   iso3: string | null;
   panel: PanelName | null;
+  isFullPage: boolean;
   compared: ComparedSlots;
 }
 
@@ -51,6 +52,7 @@ export const OPENING_VIEW: ViewChoice = {
   year: null,
   iso3: null,
   panel: null,
+  isFullPage: false,
   compared: [],
 };
 

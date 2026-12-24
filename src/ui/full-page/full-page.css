@@ -1,0 +1,106 @@
+main[data-full-page='true'] {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+main[data-full-page='true'] :is(.world-map, .tooltip, .dock) {
+  visibility: hidden;
+}
+
+main[data-full-page='true'] .top-bar {
+  position: relative;
+  z-index: 1;
+  top: auto;
+  right: auto;
+  left: auto;
+  flex: none;
+  margin: 12px calc(var(--map-inset-right, 0px) + 20px) 12px 20px;
+}
+
+main[data-full-page='true'] .top-bar:is([data-fit='full'], [data-fit='icon-link']) {
+  grid-template:
+    'brand tools indicator end' auto / max-content max-content minmax(max-content, 1fr)
+    max-content;
+}
+
+main[data-full-page='true'] .top-bar:is([data-fit='full'], [data-fit='icon-link']) .tools-button {
+  min-height: 52px;
+}
+
+main[data-full-page='true'] .share-message {
+  bottom: 32px;
+}
+
+.full-page {
+  position: relative;
+  z-index: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  margin: 0 calc(var(--map-inset-right, 0px) + 20px) 20px 20px;
+  padding: 12px 20px 14px;
+  container: panel / inline-size;
+}
+
+.full-page:focus-visible {
+  outline-offset: 2px;
+}
+
+.full-page * {
+  scrollbar-color: var(--frame-inner) transparent;
+  scrollbar-width: thin;
+}
+
+.full-page-header {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--frame-inner);
+}
+
+.full-page-back {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--ink);
+  background: var(--ink);
+  color: #f6ecd4;
+  cursor: pointer;
+}
+
+.full-page-back:hover {
+  background: var(--frame);
+}
+
+.full-page-back:focus-visible {
+  outline-offset: 2px;
+}
+
+@media (max-width: 900px) {
+  main[data-full-page='true'] .sheet {
+    z-index: 2;
+  }
+
+  main[data-full-page='true'] .full-page {
+    margin-right: 20px;
+  }
+}
+
+@media (max-width: 444px) {
+  main[data-full-page='true'] .top-bar {
+    margin: 10px 10px 8px;
+  }
+
+  main[data-full-page='true'] .full-page {
+    margin: 0 10px 10px;
+    padding: 10px 12px;
+  }
+}

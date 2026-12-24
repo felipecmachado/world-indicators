@@ -1,6 +1,6 @@
 export type ComparedSlots = readonly (string | null)[];
 
-export const MAX_COMPARED = 4;
+export const MAX_COMPARED = 10;
 
 export function listCompared(slots: ComparedSlots): string[] {
   return slots.flatMap((iso3) => (iso3 === null ? [] : [iso3]));

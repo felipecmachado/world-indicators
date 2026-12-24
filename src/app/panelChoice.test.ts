@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { closePanel, openComparison, openLedger, toggleCompared } from './panelChoice';
+import {
+  closePanel,
+  collapsePanel,
+  expandPanel,
+  openComparison,
+  openLedger,
+  toggleCompared,
+} from './panelChoice';
 import { OPENING_VIEW, type ViewChoice } from './viewChoice';
 
 const BRAZIL: ViewChoice = { ...OPENING_VIEW, iso3: 'BRA' };
@@ -25,6 +32,23 @@ describe('openComparison', () => {
   });
 });
 
+describe('expandPanel', () => {
+  it('fills the page with the open panel and gives the map back', () => {
+    const page = expandPanel(openComparison(BRAZIL, 'ARG'));
+    expect(page).toMatchObject({ panel: 'compare', isFullPage: true, compared: ['BRA', 'ARG'] });
+    expect(collapsePanel(page)).toMatchObject({ panel: 'compare', isFullPage: false });
+    expect(closePanel(page)).toMatchObject({ panel: null, isFullPage: false });
+  });
+
+  it('needs an open panel and stays when the other panel takes its place', () => {
+    expect(expandPanel(BRAZIL).isFullPage).toBe(false);
+    expect(openLedger(expandPanel(openComparison(BRAZIL)))).toMatchObject({
+      panel: 'ledger',
+      isFullPage: true,
+    });
+  });
+});
+
 describe('toggleCompared', () => {
   it('adds a country, then removes it', () => {
     const added = toggleCompared(openComparison(BRAZIL), 'ARG');
@@ -32,9 +56,10 @@ describe('toggleCompared', () => {
     expect(added && toggleCompared(added, 'BRA')?.compared).toEqual([null, 'ARG']);
   });
 
-  it('refuses a fifth country', () => {
-    const full: ViewChoice = { ...openComparison(OPENING_VIEW), compared: ['BRA', 'ARG', 'MEX', 'CHL'] };
-    expect(toggleCompared(full, 'PER')).toBeNull();
-    expect(toggleCompared(full, 'CHL')?.compared).toEqual(['BRA', 'ARG', 'MEX', null]);
+  it('refuses an eleventh country', () => {
+    const nine = ['BRA', 'ARG', 'MEX', 'PER', 'BOL', 'URY', 'PRY', 'COL', 'ECU'];
+    const full: ViewChoice = { ...openComparison(OPENING_VIEW), compared: [...nine, 'CHL'] };
+    expect(toggleCompared(full, 'VEN')).toBeNull();
+    expect(toggleCompared(full, 'CHL')?.compared).toEqual([...nine, null]);
   });
 });

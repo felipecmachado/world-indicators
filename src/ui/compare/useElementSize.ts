@@ -1,21 +1,29 @@
-import { useEffect, useState, type RefObject } from 'react';
+import { useEffect, useState, type RefCallback } from 'react';
 
 export interface ElementSize {
   width: number;
   height: number;
 }
 
-export function useElementSize(ref: RefObject<HTMLElement | null>): ElementSize | null {
-  const [size, setSize] = useState<ElementSize | null>(null);
+export interface MeasuredElement {
+  ref: RefCallback<HTMLElement>;
+  size: ElementSize;
+}
+
+const UNKNOWN_SIZE: ElementSize = { width: 0, height: 0 };
+
+export function useElementSize(): MeasuredElement {
+  const [element, setElement] = useState<HTMLElement | null>(null);
+  const [size, setSize] = useState(UNKNOWN_SIZE);
 
   useEffect(() => {
-    if (!ref.current) return;
+    if (!element) return;
     const observer = new ResizeObserver(([{ contentRect }]) =>
       setSize({ width: contentRect.width, height: contentRect.height }),
     );
-    observer.observe(ref.current);
+    observer.observe(element);
     return () => observer.disconnect();
-  }, [ref]);
+  }, [element]);
 
-  return size;
+  return { ref: setElement, size };
 }

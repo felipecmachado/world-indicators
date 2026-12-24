@@ -18,13 +18,20 @@ const LENSES: IndicatorLens[] = INDICATORS.flatMap((indicator) => [
   ),
 ]);
 
-type PanelPart = Pick<LinkedView, 'iso3' | 'panel' | 'compared'>;
+type PanelPart = Pick<LinkedView, 'iso3' | 'panel' | 'isFullPage' | 'changeWindow' | 'compared'>;
 
 interface LinkCase extends LinkedView {
   link: string;
 }
 
-const NO_PANEL: PanelPart = { iso3: null, panel: null, compared: [] };
+const NO_PANEL: PanelPart = {
+  iso3: null,
+  panel: null,
+  isFullPage: false,
+  changeWindow: 3,
+  compared: [],
+};
+const TEN = ['BRA', 'ARG', 'MEX', 'CHL', 'PER', 'BOL', 'URY', 'PRY', 'COL', 'ECU'];
 const PANELS: PanelPart[] = [
   NO_PANEL,
   { ...NO_PANEL, iso3: 'BRA' },
@@ -32,7 +39,11 @@ const PANELS: PanelPart[] = [
   { ...NO_PANEL, iso3: 'BRA', panel: 'ledger' },
   { ...NO_PANEL, panel: 'compare' },
   { ...NO_PANEL, panel: 'compare', compared: ['BRA'] },
-  { ...NO_PANEL, panel: 'compare', compared: ['BRA', 'ARG', 'MEX', 'CHL'] },
+  { ...NO_PANEL, panel: 'compare', compared: TEN },
+  { ...NO_PANEL, panel: 'ledger', isFullPage: true },
+  { ...NO_PANEL, iso3: 'BRA', panel: 'ledger', isFullPage: true },
+  { ...NO_PANEL, panel: 'compare', isFullPage: true },
+  { ...NO_PANEL, panel: 'compare', isFullPage: true, compared: TEN },
 ];
 
 const LINKS: LinkCase[] = LENSES.flatMap((lens) =>
@@ -66,20 +77,48 @@ describe('formatViewLink', () => {
     );
   });
 
+  it('ends with a word of its own when the panel fills the page', () => {
+    const view: LinkedView = {
+      lens: createLevelLens(INDICATORS[0]),
+      pastYear: null,
+      ...NO_PANEL,
+      isFullPage: true,
+    };
+    expect(formatViewLink({ ...view, iso3: 'BRA', panel: 'ledger' })).toBe(
+      'unemployment-bra-ledger-full',
+    );
+    expect(formatViewLink({ ...view, panel: 'compare', compared: ['BRA', 'ARG'] })).toBe(
+      'unemployment-vs-bra-arg-full',
+    );
+  });
+
+  it('keeps the window of the change column when a level is compared', () => {
+    const view: LinkedView = {
+      lens: createLevelLens(INDICATORS[0]),
+      pastYear: null,
+      ...NO_PANEL,
+      changeWindow: 10,
+    };
+    const link = formatViewLink({ ...view, panel: 'compare', compared: ['BRA'] });
+    expect(link).toBe('unemployment-10y-vs-bra');
+    expect(parseViewLink(link)).toMatchObject({ mode: 'level', windowYears: 10, compared: ['BRA'] });
+    expect(formatViewLink(view)).toBe('unemployment');
+  });
+
   it('gives every view its own link', () => {
     expect(new Set(LINKS.map(({ link }) => link)).size).toBe(LINKS.length);
   });
 });
 
 describe('parseViewLink', () => {
-  it.each(LINKS)('restores $link', ({ link, lens, pastYear, iso3, panel, compared }) => {
+  it.each(LINKS)('restores $link', ({ link, lens, pastYear, iso3, panel, isFullPage, compared }) => {
     const choice = parseViewLink(link);
     const resolved = resolveView(choice, {
       years: { first: 2000, last: 2025 },
       windows: CHANGE_WINDOWS.filter((window) => lens.indicator.change.thresholds[window]),
     });
     expect(resolved.lens).toEqual(lens);
-    expect(choice).toMatchObject({ year: pastYear, iso3, panel, compared });
+    expect(choice).toMatchObject({ year: pastYear, iso3, panel, isFullPage, compared });
     expect(link).toMatch(/^[a-z0-9-]+$/);
     expect(link).not.toMatch(RESERVED);
   });
@@ -136,12 +175,16 @@ describe('parseViewLink', () => {
     expect(parseViewLink('poverty-bra-panel-ranking')).toMatchObject({ iso3: 'BRA', panel: null });
   });
 
-  it('compares each country once and at most four', () => {
-    expect(parseViewLink('poverty-vs-arg-arg-brazil-chl-per-bol-ury').compared).toEqual([
-      'ARG',
-      'CHL',
-      'PER',
-      'BOL',
-    ]);
+  it('compares each country once and at most ten', () => {
+    const link = `poverty-vs-bra-brazil-${TEN.join('-').toLowerCase()}-ven-full`;
+    expect(parseViewLink(link)).toMatchObject({ compared: TEN, isFullPage: true });
+  });
+
+  it('fills the page only with an open panel', () => {
+    expect(parseViewLink('poverty-full')).toMatchObject({ panel: null, isFullPage: false });
+    expect(parseViewLink('poverty-vs-bra-panel-full')).toMatchObject({
+      compared: ['BRA'],
+      isFullPage: false,
+    });
   });
 });

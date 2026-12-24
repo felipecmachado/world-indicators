@@ -666,6 +666,9 @@ export const ptBR: Messages = {
 
   tools: 'Ferramentas',
 
+  openFullPage: 'Abrir em página inteira',
+  backToMap: 'Voltar ao mapa',
+
   ledger: 'Ranking',
   showLedger: 'Países em ordem',
   closeLedger: 'Fechar o ranking',
@@ -696,8 +699,10 @@ export const ptBR: Messages = {
   compareCountry: (country) => `Comparar com outros países: ${country}`,
   addCountry: 'Adicionar país',
   removeCountry: (country) => `Remover: ${country}`,
-  countryLimit: 'Até quatro países',
+  countryLimit: 'Até dez países',
   comparisonHint: 'Clique em países no mapa ou adicione um aqui.',
+  addComparedHint: 'Adicione países para vê-los lado a lado.',
+  seeAllCountries: (count) => `Ver os ${count} países`,
   comparedFigures: 'Dados lado a lado',
   changeBetween: (periods, unit) =>
     unit === '' ? `Variação, ${periods}` : `Variação, ${periods}, ${unit}`,
@@ -731,6 +736,10 @@ export const ptBR: Messages = {
   peakInPeriod: (value, period) => `pico de ${value} em ${period}`,
   noDataFor: (name) => `${name}: sem dados`,
   noDataIn: (name, period) => `${name}: sem dados em ${period}`,
+  noFigure: 'sem dado',
+  noFigureThisYear: (name) => `${name}: sem dado neste ano`,
+  bridgedYears: 'Pontilhado: sem dado nesses anos',
+  bridgedQuarters: 'Pontilhado: sem dado nesses trimestres',
   withYearEarlier: (current, value) =>
     value === null ? `${current}, sem dado de um ano antes` : `${current}, ${value} um ano antes`,
   describeCountryChart: ({ title, country, from, to }) => `${title}, ${country}, de ${from} a ${to}.`,

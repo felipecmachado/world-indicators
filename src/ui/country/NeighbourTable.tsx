@@ -25,7 +25,13 @@ const MAX_NEIGHBOURS = 5;
 
 export function NeighbourTable({ view, country, headline, countries }: NeighbourTableProps) {
   const messages = useMessages();
-  const neighbours = selectClosestNeighbours(country.neighbours, headline.value, MAX_NEIGHBOURS);
+  const hasOutput = isOutput(view.lens.indicator);
+  const neighbours = selectClosestNeighbours(
+    country.neighbours,
+    headline.value,
+    MAX_NEIGHBOURS,
+    hasOutput && view.lens.windowYears === null,
+  );
   if (neighbours.length === 0) return null;
 
   const { iso3, measurement } = country;
@@ -45,7 +51,7 @@ export function NeighbourTable({ view, country, headline, countries }: Neighbour
       <table
         className="sheet-table neighbours"
         aria-labelledby="neighbours-title"
-        data-wide-values={isOutput(view.lens.indicator)}
+        data-wide-values={hasOutput}
       >
         <tbody>
           {rows.map((row) => {

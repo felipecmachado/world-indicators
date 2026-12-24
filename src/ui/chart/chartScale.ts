@@ -7,10 +7,16 @@ import {
   type SeriesValue,
 } from '../../indicators';
 
-export interface ChartPoint extends PeriodValue {
+export interface PlotPoint {
   x: number;
   y: number | null;
 }
+
+export interface DrawnPoint extends PlotPoint {
+  y: number;
+}
+
+export interface ChartPoint extends PeriodValue, PlotPoint {}
 
 export interface GridLine {
   value: number;
@@ -22,6 +28,7 @@ export interface Chart {
   country: ChartPoint[];
   world: ChartPoint[];
   gridLines: GridLine[];
+  highest: number;
   periods: Period[];
 }
 
@@ -112,28 +119,41 @@ export function placeGridLabel(y: number, points: readonly ChartPoint[]): number
   return countCovered(below) < countCovered(above) ? below : above;
 }
 
-function isDrawn(point: ChartPoint | undefined): boolean {
-  return point !== undefined && point.y !== null;
+function isDrawn(point: PlotPoint): point is DrawnPoint {
+  return point.y !== null;
 }
 
-export function findLonePoints(points: readonly ChartPoint[]): ChartPoint[] {
-  return points.filter(
-    (point, index) =>
-      isDrawn(point) && !isDrawn(points[index - 1]) && !isDrawn(points[index + 1]),
-  );
+function describePosition({ x, y }: DrawnPoint): string {
+  return `${x.toFixed(1)} ${y.toFixed(1)}`;
 }
 
-export function buildLinePath(points: readonly ChartPoint[]): string {
+export function buildLinePath(points: readonly PlotPoint[]): string {
   return points
-    .map(({ x, y }, index) => {
-      if (y === null) return '';
-      const isStart = !isDrawn(points[index - 1]);
-      const isAlone = isStart && !isDrawn(points[index + 1]);
-      const position = `${x.toFixed(1)} ${y.toFixed(1)}`;
-      if (isAlone) return `M${position}h0`;
-      return `${isStart ? 'M' : 'L'}${position}`;
+    .map((point, index) => {
+      if (!isDrawn(point)) return '';
+      const isStart = index === 0 || !isDrawn(points[index - 1]);
+      return `${isStart ? 'M' : 'L'}${describePosition(point)}`;
     })
     .join('');
+}
+
+export function buildBridgePath(points: readonly PlotPoint[]): string {
+  return points
+    .map((point, index) => {
+      if (!isDrawn(point) || index === 0 || isDrawn(points[index - 1])) return '';
+      const start = points.slice(0, index).findLast(isDrawn);
+      return start ? `M${describePosition(start)}L${describePosition(point)}` : '';
+    })
+    .join('');
+}
+
+export function hasBridges(points: readonly PlotPoint[]): boolean {
+  return buildBridgePath(points) !== '';
+}
+
+export function findMarkedPoints<T extends PlotPoint>(points: readonly T[]): (T & DrawnPoint)[] {
+  const drawn = points.filter((point): point is T & DrawnPoint => isDrawn(point));
+  return drawn.length === 1 || hasBridges(points) ? drawn : [];
 }
 
 function getAnchor(x: number): LabelAnchor {
@@ -198,6 +218,7 @@ export function buildChart(history: CountryHistory): Chart | null {
       const y = getY(value, range);
       return { value, y, labelY: placeGridLabel(y, allPoints) };
     }),
+    highest: range[1],
     periods: country.map(({ period }) => period),
   };
 }

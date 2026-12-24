@@ -12,6 +12,7 @@ import {
   formatTick,
   formatValue,
   formatWithUnit,
+  getAxisUnit,
 } from './format';
 import { buildIndicatorView, type IndicatorView } from './indicatorView';
 import { buildLedger } from './ledger';
@@ -276,12 +277,51 @@ describe('amounts', () => {
     expect(format(0.004)).toEqual(['<0.1%', '<0,1%', '<0,1 %']);
   });
 
-  it('shows shares on the scale and amounts on the axis', () => {
+  it('shows shares on the scale', () => {
     expect([0.01, 10].map((share) => formatTick(EN, LEVEL.lens, share))).toEqual(['0.01%', '10%']);
     expect(formatTick(EN, CHANGE.lens, 40)).toBe('+40');
-    expect(formatAxisValue(EN, 3000, 'barrels-a-day')).toBe('3M');
-    expect(formatAxisValue(EN, 500, 'cubic-metres')).toBe('500B');
-    expect(formatAxisValue(EN, 1000, 'coal-tonnes')).toBe('1M');
+  });
+
+  it.each<[OutputStyle, number, number, string[], string[]]>([
+    [
+      'cubic-metres',
+      1113,
+      1000,
+      ['billion m³', 'bilhões de m³', 'mil millones de m³'],
+      ['1,000', '1.000', '1000'],
+    ],
+    [
+      'cubic-metres',
+      1.2,
+      0.5,
+      ['billion m³', 'bilhões de m³', 'mil millones de m³'],
+      ['0.5', '0,5', '0,5'],
+    ],
+    [
+      'barrels-a-day',
+      13_200,
+      5000,
+      ['million barrels a day', 'milhões de barris por dia', 'millones de barriles al día'],
+      ['5', '5', '5'],
+    ],
+    [
+      'coal-tonnes',
+      420,
+      250,
+      ['thousand tonnes', 'mil toneladas', 'mil toneladas'],
+      ['250', '250', '250'],
+    ],
+    ['coal-tonnes', 0, 0, ['tonnes', 'toneladas', 'toneladas'], ['0', '0', '0']],
+  ])('names one unit for an axis of %s up to %d', (style, highest, value, names, texts) => {
+    const units = LANGUAGES.map((messages) => getAxisUnit(messages, style, highest));
+    expect(units.map(({ name }) => name)).toEqual(names);
+    expect(
+      LANGUAGES.map((messages, index) => formatAxisValue(messages, value, style, units[index])),
+    ).toEqual(texts);
+  });
+
+  it('leaves the other axes as they are', () => {
+    expect(getAxisUnit(EN, 'percent', 40)).toEqual({ divisor: 1, name: null });
   });
 
   it('names the states in each language', () => {

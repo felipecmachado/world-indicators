@@ -1,12 +1,15 @@
 import { useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { useMessages } from '../../i18n';
-import { formatAxisValue, type ValueStyle } from '../../indicators';
+import { formatAxisValue, type AxisUnit, type ValueStyle } from '../../indicators';
+import { BridgeKey } from './BridgeKey';
 import {
+  buildBridgePath,
   buildLinePath,
   CHART_HEIGHT,
   CHART_WIDTH,
-  findLonePoints,
+  findMarkedPoints,
   findNearestIndex,
+  hasBridges,
   PLOT_BOTTOM,
   PLOT_LEFT,
   PLOT_RIGHT,
@@ -29,10 +32,18 @@ export interface LineChartProps {
   chart: Chart;
   axisLabels: AxisLabel[];
   valueStyle: ValueStyle;
+  unit: AxisUnit;
+  bridgeText: string;
   summary: string;
   readerLabel: string;
   chosenIndex: number | null;
   read: ReadChart;
+}
+
+interface HistoryLineProps {
+  points: readonly ChartPoint[];
+  className: string;
+  figureRadius: number;
 }
 
 interface PointMarkProps {
@@ -43,11 +54,29 @@ interface PointMarkProps {
 
 const AXIS_BASELINE = 194;
 const DOT_RADIUS = 5.5;
-const LONE_POINT_RADIUS = 3.5;
+const FIGURE_RADIUS = 3.5;
+const WORLD_FIGURE_RADIUS = 2.8;
 
 function PointMark({ point, className, radius = DOT_RADIUS }: PointMarkProps) {
   if (!point || point.y === null) return null;
   return <circle className={className} cx={point.x} cy={point.y} r={radius} />;
+}
+
+function HistoryLine({ points, className, figureRadius }: HistoryLineProps) {
+  return (
+    <g className={className}>
+      <path className="chart-bridge" d={buildBridgePath(points)} />
+      <path className="chart-line" d={buildLinePath(points)} />
+      {findMarkedPoints(points).map((point) => (
+        <PointMark
+          key={point.period}
+          className="chart-figure"
+          point={point}
+          radius={figureRadius}
+        />
+      ))}
+    </g>
+  );
 }
 
 function describeReading({ period, country, world }: ChartReading): string {
@@ -56,7 +85,8 @@ function describeReading({ period, country, world }: ChartReading): string {
 }
 
 export function LineChart(props: LineChartProps) {
-  const { chart, axisLabels, valueStyle, summary, readerLabel, chosenIndex, read } = props;
+  const { chart, axisLabels, valueStyle, unit, bridgeText, summary } = props;
+  const { readerLabel, chosenIndex, read } = props;
   const messages = useMessages();
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const { country, world, gridLines, periods } = chart;
@@ -100,7 +130,7 @@ export function LineChart(props: LineChartProps) {
           ))}
           {gridLines.map((line) => (
             <text key={line.value} x={PLOT_LEFT} y={line.labelY}>
-              {formatAxisValue(messages, line.value, valueStyle)}
+              {formatAxisValue(messages, line.value, valueStyle, unit)}
             </text>
           ))}
           {chosenIndex !== null && (
@@ -115,16 +145,8 @@ export function LineChart(props: LineChartProps) {
               d={`M${country[activeIndex].x} ${PLOT_TOP}V${PLOT_BOTTOM}`}
             />
           )}
-          <path className="chart-world" d={buildLinePath(world)} />
-          <path className="chart-country" d={buildLinePath(country)} />
-          {findLonePoints(country).map((point) => (
-            <PointMark
-              key={point.period}
-              className="chart-lone-point"
-              point={point}
-              radius={LONE_POINT_RADIUS}
-            />
-          ))}
+          <HistoryLine points={world} className="chart-world" figureRadius={WORLD_FIGURE_RADIUS} />
+          <HistoryLine points={country} className="chart-country" figureRadius={FIGURE_RADIUS} />
           <PointMark className="chart-world-dot" point={worldPoint} />
           <PointMark className="chart-country-dot" point={countryPoint} />
           {axisLabels.map(({ text, x, anchor }) => (
@@ -155,6 +177,7 @@ export function LineChart(props: LineChartProps) {
         {reading.world !== null && <span className="chart-key-world">{reading.world}</span>}
         {reading.period !== null && <span className="chart-key-period">{reading.period}</span>}
       </div>
+      {(hasBridges(country) || hasBridges(world)) && <BridgeKey text={bridgeText} />}
     </>
   );
 }

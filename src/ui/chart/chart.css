@@ -6,7 +6,7 @@
   position: relative;
 }
 
-.chart svg {
+.chart-frame svg {
   display: block;
   width: 100%;
   height: auto;
@@ -35,21 +35,54 @@
   stroke-width: 1.5;
 }
 
-.chart-world {
+.chart-world .chart-line {
   stroke: var(--world-line);
   stroke-width: 2.4;
   stroke-dasharray: 7 5;
 }
 
-.chart-country {
+.chart-country .chart-line {
   stroke: var(--ink);
   stroke-width: 3;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
-.chart-lone-point {
+.chart-bridge {
+  fill: none;
+  stroke: var(--ink);
+  stroke-dasharray: 0.1 6;
+  stroke-linecap: round;
+  stroke-width: 2.2;
+  opacity: 0.6;
+}
+
+.chart-world .chart-bridge {
+  stroke: var(--world-line);
+}
+
+.chart-country .chart-figure {
   fill: var(--ink);
+}
+
+.chart-world .chart-figure {
+  fill: var(--world-line);
+}
+
+.bridge-key {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.3;
+}
+
+.bridge-key svg {
+  flex: none;
+  width: 22px;
+  height: 6px;
 }
 
 .chart-country-dot,

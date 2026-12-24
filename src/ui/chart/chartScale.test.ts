@@ -2,9 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { getMessages } from '../../i18n/messages';
 import type { PeriodValue, SeriesValue } from '../../indicators';
 import {
+  buildBridgePath,
   buildChart,
   buildLinePath,
-  findLonePoints,
+  findMarkedPoints,
   findNearestIndex,
   getQuarterLabels,
   getValueRange,
@@ -16,6 +17,7 @@ import {
   PLOT_RIGHT,
   PLOT_TOP,
   type AxisLabel,
+  type PlotPoint,
 } from './chartScale';
 import { describeAnnualPoint, describeLine, describeQuarter } from './describeHistory';
 
@@ -27,6 +29,10 @@ function makeHistory(values: SeriesValue[], firstYear = 2000): PeriodValue[] {
     value,
     isEstimate: false,
   }));
+}
+
+function plot(values: SeriesValue[]): PlotPoint[] {
+  return values.map((y, x) => ({ x, y }));
 }
 
 describe('pickGridValues', () => {
@@ -95,16 +101,36 @@ describe('placeGridLabel', () => {
 });
 
 describe('buildLinePath', () => {
-  it('breaks the line at gaps and keeps lone years visible', () => {
-    const chart = buildChart({
-      country: makeHistory([0, 10, null, 5, null, 0, 0]),
-      world: makeHistory([0, 0, 0, 0, 0, 0, 0]),
-    });
-    expect(buildLinePath(chart?.country ?? [])).toBe(
-      'M6.0 164.0L97.3 6.0M280.0 85.0h0M462.7 164.0L554.0 164.0',
-    );
-    expect(findLonePoints(chart?.country ?? []).map(({ value }) => value)).toEqual([5]);
-    expect(findLonePoints(chart?.world ?? [])).toEqual([]);
+  it('breaks the line at gaps', () => {
+    const points = plot([0, 10, null, null, 5, 6]);
+    expect(buildLinePath(points)).toBe('M0.0 0.0L1.0 10.0M4.0 5.0L5.0 6.0');
+  });
+});
+
+describe('buildBridgePath', () => {
+  it('joins the figures on both sides of a gap', () => {
+    expect(buildBridgePath(plot([0, 10, null, null, 5, 6]))).toBe('M1.0 10.0L4.0 5.0');
+    expect(buildBridgePath(plot([1, null, 2, null, 3]))).toBe('M0.0 1.0L2.0 2.0M2.0 2.0L4.0 3.0');
+  });
+
+  it('stays between the first and the last figure', () => {
+    expect(buildBridgePath(plot([null, null, 1, 2, null]))).toBe('');
+    expect(buildBridgePath(plot([null, 1, null]))).toBe('');
+    expect(buildBridgePath(plot([null, null]))).toBe('');
+  });
+});
+
+describe('findMarkedPoints', () => {
+  const mark = (values: SeriesValue[]) => findMarkedPoints(plot(values)).map(({ y }) => y);
+
+  it('marks every figure of a series with a gap, and a lone figure', () => {
+    expect(mark([1, 2, null, 3])).toEqual([1, 2, 3]);
+    expect(mark([null, 4, null])).toEqual([4]);
+  });
+
+  it('leaves an unbroken series without marks', () => {
+    expect(mark([null, 1, 2, 3, null])).toEqual([]);
+    expect(mark([null])).toEqual([]);
   });
 });
 
@@ -158,6 +184,9 @@ describe('readouts', () => {
       'China 4.7%, ILO estimate',
     );
     expect(describeAnnualPoint(EN, 'Brazil', at('2024', 6), '2025', format)).toBe('Brazil 6% (2024)');
+    expect(describeAnnualPoint(EN, 'India', at('2007', null), '2007', format)).toBe(
+      'India: no figure for this year',
+    );
   });
 });
 
@@ -171,5 +200,6 @@ describe('describeLine', () => {
     expect(describe([5, 9, 3])).toBe('Brazil: 5% in 2000, a peak of 9% in 2001, 3% in 2002.');
     expect(describe([5, 4, 3])).toBe('Brazil: 5% in 2000, 3% in 2002.');
     expect(describe([5])).toBe('Brazil: 5% in 2000.');
+    expect(describe([null, 5, null, 3])).toBe('Brazil: 5% in 2001, 3% in 2003.');
   });
 });

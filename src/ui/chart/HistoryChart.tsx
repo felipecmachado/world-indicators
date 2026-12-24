@@ -2,7 +2,9 @@ import { useMemo, useState } from 'react';
 import { useMessages, type Messages } from '../../i18n';
 import {
   formatFigure,
+  getAxisUnit,
   getYear,
+  type AxisUnit,
   type CountryHistories,
   type CountryHistory,
   type Indicator,
@@ -59,8 +61,9 @@ interface FrequencySwitchProps {
 
 const FREQUENCIES: readonly ChartFrequency[] = ['annual', 'quarterly'];
 
-function describeTitle(title: string, { periods }: Chart): string {
-  return `${title}, ${getYear(periods[0])}–${getYear(periods[periods.length - 1])}`;
+function describeTitle(title: string, { name }: AxisUnit, { periods }: Chart): string {
+  const years = `${getYear(periods[0])}–${getYear(periods[periods.length - 1])}`;
+  return [title, name, years].filter((part) => part !== null).join(', ');
 }
 
 function createFormat(messages: Messages, indicator: Indicator): FormatSeriesValue {
@@ -92,6 +95,7 @@ function AnnualChart({ title, countryName, indicator, history, chosenYear }: Ann
 
   const { country, world, periods } = chart;
   const format = createFormat(messages, indicator);
+  const unit = getAxisUnit(messages, indicator.valueStyle, chart.highest);
   const chosenIndex = chosenYear !== null && periods.includes(chosenYear) ? periods.indexOf(chosenYear) : null;
   const restIndex = chosenIndex ?? periods.length - 1;
   const read: ReadChart = (activeIndex) => {
@@ -112,11 +116,13 @@ function AnnualChart({ title, countryName, indicator, history, chosenYear }: Ann
 
   return (
     <>
-      <h3 className="small-caps">{describeTitle(title, chart)}</h3>
+      <h3 className="small-caps">{describeTitle(title, unit, chart)}</h3>
       <LineChart
         chart={chart}
         axisLabels={getYearLabels(periods)}
         valueStyle={indicator.valueStyle}
+        unit={unit}
+        bridgeText={messages.bridgedYears}
         summary={describeChart(messages, title, countryName, chart, format)}
         readerLabel={messages.yearShownFor(title)}
         chosenIndex={chosenIndex}
@@ -133,6 +139,7 @@ function QuarterlyChart({ title, countryName, indicator, history }: QuarterlyCha
 
   const { country, periods } = chart;
   const format = createFormat(messages, indicator);
+  const unit = getAxisUnit(messages, indicator.valueStyle, chart.highest);
   const read: ReadChart = (activeIndex) => {
     const index = activeIndex ?? periods.length - 1;
     return {
@@ -150,11 +157,13 @@ function QuarterlyChart({ title, countryName, indicator, history }: QuarterlyCha
 
   return (
     <>
-      <h3 className="small-caps">{describeTitle(title, chart)}</h3>
+      <h3 className="small-caps">{describeTitle(title, unit, chart)}</h3>
       <LineChart
         chart={chart}
         axisLabels={getQuarterLabels(periods)}
         valueStyle={indicator.valueStyle}
+        unit={unit}
+        bridgeText={messages.bridgedQuarters}
         summary={describeChart(messages, title, countryName, chart, format)}
         readerLabel={messages.quarterShownFor(title)}
         chosenIndex={null}

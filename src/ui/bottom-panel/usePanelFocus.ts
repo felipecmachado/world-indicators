@@ -1,27 +1,43 @@
 import { useEffect, useRef, type RefObject } from 'react';
 import type { PanelName } from '../../app/viewChoice';
 
+export interface PanelButtons {
+  expandButton: RefObject<HTMLButtonElement | null>;
+  backButton: RefObject<HTMLButtonElement | null>;
+}
+
 export interface PanelFocus {
   panelRef: RefObject<HTMLElement | null>;
   toolsButton: RefObject<HTMLButtonElement | null>;
+  buttons: PanelButtons;
+}
+
+interface ShownPanel {
+  panel: PanelName | null;
+  isFullPage: boolean;
 }
 
 function isInMenu(element: Element | null): boolean {
   return Boolean(element?.closest('[role="menu"]'));
 }
 
-export function usePanelFocus(panel: PanelName | null): PanelFocus {
+export function usePanelFocus(panel: PanelName | null, isFullPage: boolean): PanelFocus {
   const panelRef = useRef<HTMLElement>(null);
   const toolsButton = useRef<HTMLButtonElement>(null);
-  const shown = useRef(panel);
+  const expandButton = useRef<HTMLButtonElement>(null);
+  const backButton = useRef<HTMLButtonElement>(null);
+  const shown = useRef<ShownPanel>({ panel, isFullPage });
 
   useEffect(() => {
-    if (shown.current === panel) return;
-    shown.current = panel;
+    const before = shown.current;
+    if (before.panel === panel && before.isFullPage === isFullPage) return;
+    shown.current = { panel, isFullPage };
     if (isInMenu(document.activeElement)) return;
     if (panel === null) toolsButton.current?.focus();
+    else if (isFullPage) backButton.current?.focus();
+    else if (before.panel === panel) expandButton.current?.focus({ preventScroll: true });
     else panelRef.current?.focus({ preventScroll: true });
-  }, [panel]);
+  }, [panel, isFullPage]);
 
-  return { panelRef, toolsButton };
+  return { panelRef, toolsButton, buttons: { expandButton, backButton } };
 }

@@ -4,6 +4,8 @@ import { COMPARED_COLORS } from '../theme/comparedColors';
 import type { CountriesByCode } from './atlasData';
 import {
   closePanel,
+  collapsePanel,
+  expandPanel,
   openComparison,
   openLedger,
   removeCompared,
@@ -21,10 +23,13 @@ export interface ComparedCountry {
 
 export interface Panels {
   panel: PanelName | null;
+  isFullPage: boolean;
   compared: readonly ComparedCountry[];
   lastAdded: string | null;
   isOverLimit: boolean;
   togglePanel: (panel: PanelName) => void;
+  expand: () => void;
+  collapse: () => void;
   pickCountry: (country: Country | null, isAdding: boolean) => void;
   toggleCountry: (country: Country) => void;
   removeCountry: (country: Country) => void;
@@ -49,7 +54,7 @@ export function usePanels(
   countries: CountriesByCode,
   changeChoice: (choice: ViewChoice) => void,
 ): Panels {
-  const { panel, compared } = current;
+  const { panel, isFullPage, compared } = current;
   const choice = dropUnknown(current, countries);
   const [added, setAdded] = useState(() => findLast(current));
   const limit = useRaisedFlag(LIMIT_TOAST_MS);
@@ -100,10 +105,13 @@ export function usePanels(
 
   return {
     panel,
+    isFullPage,
     compared: comparedCountries,
     lastAdded: panel === 'compare' ? added : null,
     isOverLimit: limit.isRaised,
     togglePanel,
+    expand: () => changeChoice(expandPanel(choice)),
+    collapse: () => changeChoice(collapsePanel(choice)),
     pickCountry,
     toggleCountry,
     removeCountry,

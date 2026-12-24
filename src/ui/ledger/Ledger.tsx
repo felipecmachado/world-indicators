@@ -23,7 +23,10 @@ import {
   type Series,
 } from '../../indicators';
 import { BottomPanel } from '../bottom-panel/BottomPanel';
+import type { PanelButtons } from '../bottom-panel/usePanelFocus';
+import { BridgeKey } from '../chart/BridgeKey';
 import { createBarScale } from '../country/barScale';
+import { FullPage } from '../full-page/FullPage';
 import { LedgerHead } from './LedgerHead';
 import {
   buildRows,
@@ -40,11 +43,15 @@ import './ledger.css';
 
 export interface LedgerProps {
   ref: Ref<HTMLElement>;
+  buttons: PanelButtons;
+  isFullPage: boolean;
   view: IndicatorView;
   annualSeries: Series | null;
   countries: CountriesByCode;
   selectedIso3: string | null;
   onSelect: (country: Country) => void;
+  onExpand: () => void;
+  onBack: () => void;
   onClose: () => void;
 }
 
@@ -139,7 +146,8 @@ function moveFocus(event: KeyboardEvent<HTMLTableElement>): void {
 }
 
 export function Ledger(props: LedgerProps) {
-  const { ref, view, annualSeries, countries, selectedIso3, onSelect, onClose } = props;
+  const { ref, buttons, isFullPage, view, annualSeries, countries, selectedIso3 } = props;
+  const { onSelect, onExpand, onBack, onClose } = props;
   const messages = useMessages();
   const [sort, setSort] = useState<LedgerSort>(RANK_SORT);
   const [continent, setContinent] = useState<Continent | null>(null);
@@ -174,7 +182,7 @@ export function Ledger(props: LedgerProps) {
   useEffect(() => {
     if (selectedIso3 === null) return;
     scroller.current?.querySelector('[data-selected="true"]')?.scrollIntoView({ block: 'nearest' });
-  }, [selectedIso3, rows]);
+  }, [selectedIso3, rows, isFullPage]);
 
   const selectRow = (event: MouseEvent<HTMLElement>) => {
     const iso3 = event.target instanceof Element && event.target.closest('tr')?.dataset.iso3;
@@ -198,26 +206,22 @@ export function Ledger(props: LedgerProps) {
     />
   );
 
-  return (
-    <BottomPanel
-      ref={ref}
-      label={`${messages.ledger}: ${name}`}
-      closeLabel={messages.closeLedger}
-      onClose={onClose}
-      header={
-        <>
-          <h2 id="ledger-title" className="bottom-panel-title">
-            {name}, {describeLedgerPeriod(messages, view)}
-          </h2>
-          <LedgerFilters
-            continent={continent}
-            query={query}
-            onChangeContinent={setContinent}
-            onChangeQuery={setQuery}
-          />
-        </>
-      }
-    >
+  const label = `${messages.ledger}: ${name}`;
+  const header = (
+    <>
+      <h2 id="ledger-title" className="bottom-panel-title">
+        {name}, {describeLedgerPeriod(messages, view)}
+      </h2>
+      <LedgerFilters
+        continent={continent}
+        query={query}
+        onChangeContinent={setContinent}
+        onChangeQuery={setQuery}
+      />
+    </>
+  );
+  const table = (
+    <>
       <div ref={scroller} className="ledger-scroll">
         <table
           className="ledger-table"
@@ -250,6 +254,32 @@ export function Ledger(props: LedgerProps) {
           {rows.length === 0 && messages.noCountryFound}
         </p>
       </div>
+      {rows.some(({ iso3 }) => sparklines.get(iso3)?.bridgePath) && (
+        <div className="ledger-key">
+          <BridgeKey text={messages.bridgedYears} />
+        </div>
+      )}
+    </>
+  );
+
+  if (isFullPage) {
+    return (
+      <FullPage backButton={buttons.backButton} label={label} header={header} onBack={onBack}>
+        {table}
+      </FullPage>
+    );
+  }
+  return (
+    <BottomPanel
+      ref={ref}
+      expandButton={buttons.expandButton}
+      label={label}
+      closeLabel={messages.closeLedger}
+      header={header}
+      onExpand={onExpand}
+      onClose={onClose}
+    >
+      {table}
     </BottomPanel>
   );
 }

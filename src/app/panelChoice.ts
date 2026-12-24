@@ -16,7 +16,15 @@ export function openLedger(choice: ViewChoice): ViewChoice {
 }
 
 export function closePanel(choice: ViewChoice): ViewChoice {
-  return { ...choice, panel: null };
+  return { ...choice, panel: null, isFullPage: false };
+}
+
+export function expandPanel(choice: ViewChoice): ViewChoice {
+  return choice.panel === null ? choice : { ...choice, isFullPage: true };
+}
+
+export function collapsePanel(choice: ViewChoice): ViewChoice {
+  return { ...choice, isFullPage: false };
 }
 
 export function removeCompared(choice: ViewChoice, iso3: string): ViewChoice {

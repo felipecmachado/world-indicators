@@ -47,6 +47,7 @@ export interface Atlas {
   indicator: Indicator;
   view: IndicatorView | null;
   windows: readonly ChangeWindow[];
+  changeWindow: ChangeWindow | null;
   chosenYear: ChosenYear | null;
   isTimelineOn: boolean;
   playback: Playback;
@@ -121,12 +122,12 @@ export function useAtlas(world: World | null): Atlas {
     return { country, view: buildCountryView(messages, view, country.iso3, neighbours, source) };
   }, [messages, iso3, countries, view, neighbours, source]);
   const changePanels = useCallback(
-    ({ iso3, panel, compared }: ViewChoice) =>
-      setChoice((current) => ({ ...current, iso3, panel, compared })),
+    ({ iso3, panel, isFullPage, compared }: ViewChoice) =>
+      setChoice((current) => ({ ...current, iso3, panel, isFullPage, compared })),
     [],
   );
   const panels = usePanels(choice, countries, changePanels);
-  const { panel, compared, followView } = panels;
+  const { panel, isFullPage, compared, followView } = panels;
   const timeline = useTimelineSwitch(choice);
   const { followView: followTimeline } = timeline;
   const changeWindow = resolved?.changeWindow ?? null;
@@ -182,6 +183,8 @@ export function useAtlas(world: World | null): Atlas {
       pastYear: getPastYear(resolved),
       iso3: selectedIso3,
       panel,
+      isFullPage,
+      changeWindow,
       compared: compared.map(({ iso3: code }) => code),
     });
   useViewAddress(link, playback.isPlaying, openView);
@@ -194,6 +197,7 @@ export function useAtlas(world: World | null): Atlas {
     indicator,
     view,
     windows: coverage?.windows ?? NO_WINDOWS,
+    changeWindow,
     chosenYear,
     isTimelineOn: timeline.isOn,
     playback,

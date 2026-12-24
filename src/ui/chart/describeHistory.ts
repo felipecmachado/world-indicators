@@ -44,7 +44,7 @@ export function describeAnnualPoint(
   shownPeriod: Period,
   format: FormatSeriesValue,
 ): string {
-  if (!point || point.value === null) return messages.noDataFor(name);
+  if (!point || point.value === null) return messages.noFigureThisYear(name);
   const value = `${name} ${format(point.value)}`;
   const dated = point.period === shownPeriod ? value : `${value} (${point.period})`;
   return point.isEstimate ? messages.estimatedCaption(dated) : dated;

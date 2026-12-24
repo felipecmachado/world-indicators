@@ -82,12 +82,23 @@ A sequential scale needs 5 thresholds, a diverging one (every change, and the gr
 
 Keep the ids stable: they are part of the links people share.
 
+## Line charts
+
+`src/ui/chart/chartScale.ts` turns a history into paths for the sheet, the comparison and, through `sparkline.ts`, the ledger.
+
+- **Gaps.** The solid line stops where a figure is missing, and `buildBridgePath` joins the two sides with a dotted line, never before the first figure or after the last. A series with a gap gets a dot at every figure. The bridge is only drawn: pointing at a year inside it says there is no figure, and `describeHistory.ts` reads out the real figures alone. The world's line is dashed, which is another pattern. `BridgeKey` explains the dots below a chart that has any.
+- **Axis.** `getAxisUnit` in `src/indicators/format.ts` picks the scale the texts use (billions of m³, millions of barrels) from the highest value in the chart. The heading names it, and the axis has plain numbers.
+
 ## Tools: timeline, ledger and comparison
 
-The Tools menu (`src/ui/tools/`), below the title, has a switch for each; `toolList.ts` turns the state of the app into the state of the switches. The ledger and the comparison share one slot at the bottom, so opening one closes the other. When one closes, the focus goes back to the Tools button. `src/app/panelChoice.ts` has the rules for opening and closing them, `src/app/comparison.ts` the four slots of the comparison: a country keeps its slot, and so its colour, when another one leaves. The frame is `src/ui/bottom-panel/`; it handles Escape, the close button and the focus.
+The Tools menu (`src/ui/tools/`), below the title, has a switch for each; `toolList.ts` turns the state of the app into the state of the switches. The ledger and the comparison share one slot at the bottom, so opening one closes the other. When one closes, the focus goes back to the Tools button. `src/app/panelChoice.ts` has the rules for opening and closing them, `src/app/comparison.ts` the ten slots of the comparison: a country keeps its slot, and so its colour, when another one leaves. The frame is `src/ui/bottom-panel/`; it handles Escape, the close button and the focus.
 
-- **Ledger** (`src/ui/ledger/`): `buildLedger` in `src/indicators/ledger.ts` turns the current view into ranked entries, estimates last and without a rank. Rank 1 is the lowest figure when falling is good and the highest otherwise, the same as in the sheet. Filters and sorting never change a rank.
-- **Comparison** (`src/ui/compare/`): `buildComparison` in `src/indicators/comparison.ts` gives the table rows. The colours are in `src/theme/comparedColors.ts`.
+- **Ledger** (`src/ui/ledger/`): `buildLedger` in `src/indicators/ledger.ts` turns the current view into ranked entries, estimates last and without a rank. Rank 1 is the lowest figure when falling is good and the highest otherwise, the same as in the sheet. Filters and sorting never change a rank. The neighbours in the sheet (`selectNeighbours.ts`) run from the lowest figure to the highest, except that the level of a total lists the largest producer first.
+- **Comparison** (`src/ui/compare/`): `buildComparison` in `src/indicators/comparison.ts` gives the figures. The tray shows the first four countries in its table and all of them in its chart. `CompareHistory` draws the chart for the tray and the page: `compareScale.ts` places the lines and spreads the names at their ends, and `emphasis.ts` holds the country under the pointer or the focus, which the chart, the chips and the table share.
+
+**The ten colours** are in `src/theme/comparedColors.ts`, in slot order. They were checked against the panel's background for colour-blind separation and contrast, every pair and not only neighbours. The first one is the ink of the app, darker than the usual range for chart colours. A colour never stands alone: each line has its name at its end, and each chip and row has the name beside the colour. When you change one, check all the pairs again.
+
+**Full page.** The ledger and the comparison can cover the map. `isFullPage` in the view choice says so, and it only counts while one of the two is open. `src/ui/full-page/FullPage.tsx` is the shared shell: the header with *Back to map*, Escape (`useEscape.ts`, which leaves the key to an open menu, dialog or picker) and the focus, which goes to *Back to map* and then to the expand button of the panel. The map stays mounted but hidden, the legend, the timeline and the zoom buttons go away, and opening the page stops the playback. In the ledger the country sheet opens beside the table, and Escape closes the sheet first. On a phone the comparison is one scrolling column.
 
 **The map around a panel.** The CSS variables on `main` (`theme.css`) say how much of the map the sheet, the panel, the timeline and the legend cover. The map reads the free area from the `.visible-area` element, keeps the open or last added country inside it, and lets the person pan the edges out from under the panels.
 
@@ -102,8 +113,8 @@ The Tools menu (`src/ui/tools/`), below the title, has a switch for each; `toolL
 The part of the address after `#` holds the view (`src/app/viewLink.ts`):
 
 ```
-<indicator>[-change[-<1|3|5|10>y]][-<year>][-<country code>][-ledger]
-<indicator>[-change[-<1|3|5|10>y]][-<year>]-vs[-<country code>]…
+<indicator>[-change[-<1|3|5|10>y]][-<year>][-<country code>][-ledger[-full]]
+<indicator>[-change[-<1|3|5|10>y]][-<year>]-vs[-<country code>]…[-full]
 ```
 
 | Link | Opens |
@@ -113,9 +124,12 @@ The part of the address after `#` holds the view (`src/app/viewLink.ts`):
 | `#poverty-2012` | Poverty level in 2012, with the timeline on |
 | `#unemployment-change-3y-ledger` | The same map with the ledger open |
 | `#unemployment-change-3y-vs-bra-arg-mex` | The same map comparing Brazil, Argentina and Mexico |
+| `#unemployment-change-3y-vs-bra-arg-mex-full` | The same comparison as a full page |
+| `#unemployment-change-3y-ledger-full` | The ledger as a full page |
+| `#unemployment-10y-vs-bra-arg` | The level, with the change over ten years in the comparison's table |
 | `#unemployment-quarterly-change-aus` | Quarterly unemployment on a year earlier, with Australia open |
 
-What is left out has a default: level, the latest year, no country. An unknown word is ignored, a year out of range moves to the nearest one, and an unknown indicator opens the default view. Only ASCII letters, digits and hyphens are used. A comparison takes the first four countries it knows, in order, and the first gets the first colour. The word `panel` is reserved for a later section: the reader stops at it.
+What is left out has a default: level, the latest year, no country. A level only carries the years of the change when a comparison is open and they are not the usual three. An unknown word is ignored, a year out of range moves to the nearest one, and an unknown indicator opens the default view. Only ASCII letters, digits and hyphens are used. A comparison takes the first ten countries it knows, in order, and the first gets the first colour. The word `full` counts only after `ledger` or `vs`, and its four letters keep it apart from the country codes. The word `panel` is reserved for a later section: the reader stops at it.
 
 The address follows the view with `location.replace`, so moving around adds nothing to the browser's history, and it stays still during playback. Editing it by hand or changing it from outside moves the view.
 

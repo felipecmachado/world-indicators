@@ -43,17 +43,17 @@ Poverty, inequality and homicide figures do not come out every year in every cou
 
 ![Brazil selected: headline figure, history, neighbours and other indicators](docs/screenshots/country.jpg)
 
-**Rank the countries.** *Ledger*, in the Tools menu, opens a table of every country with a figure for what the map shows: its rank, region, value and history since 2000. Sort it by a column, keep one region, or type a name to find a country. Click a row and that country opens, just as it does on the map.
+**Rank the countries.** *Ledger*, in the Tools menu, opens a table of every country with a figure for what the map shows: its rank, region, value and history since 2000. Sort it by a column, keep one region, or type a name to find a country. Click a row and that country opens, just as it does on the map. The expand button gives the table the whole page, with the country sheet beside it, and *Back to map* returns.
 
 ![The ledger: countries ranked by the change in unemployment](docs/screenshots/ledger.jpg)
 
-**Compare up to four countries.** Hold Shift and click a country, turn on *Compare countries* in the Tools menu, or press the compare button in the country sheet, and click the others on the map or add them by name. The tray draws their histories in one chart and puts their figures side by side: the indicator and its change, GDP per capita, inflation, life expectancy, fertility, median age and population. On the map, each country is outlined in the colour of its line.
+**Compare up to ten countries.** Hold Shift and click a country, turn on *Compare countries* in the Tools menu, or press the compare button in the country sheet, and click the others on the map or add them by name. The tray draws their histories in one chart and puts their figures side by side: the indicator and its change, GDP per capita, inflation, life expectancy, fertility, median age and population. On the map, each country is outlined in the colour of its line. The expand button opens the comparison as a full page: the chart on top, with every value of the year you point at, and below it a table with one row per country and the choice of how many years the change covers. Point at a country in the chart or the table to bring its line forward. *Back to map* returns.
 
 ![Brazil, Argentina and Mexico compared in the tray](docs/screenshots/compare.jpg)
 
-**See what is measured and what is estimated.** A solid colour is a figure from a national survey. A hatched colour is an estimate from the International Labour Organization's model, and estimates are never ranked. Grey hatching means no data.
+**See what is measured and what is estimated.** A solid colour is a figure from a national survey. A hatched colour is an estimate from the International Labour Organization's model, and estimates are never ranked. Grey hatching means no data. In the charts, a dotted line joins two figures over the years without one, and the dots mark the years that have a figure.
 
-**Share what you see.** *Copy link*, at the top right, copies the address of the view on screen: the indicator, level or change, the year, the open country, and the ledger or the comparison if one is open. Whoever opens it sees the same map. The country sheet has its own copy button.
+**Share what you see.** *Copy link*, at the top right, copies the address of the view on screen: the indicator, level or change, the year, the open country, and the ledger or the comparison if one is open, as a full page if that is how you see it. Whoever opens it sees the same map. The country sheet has its own copy button.
 
 **Use it in your language.** English, Brazilian Portuguese and Spanish, including the country names on the map. The app opens in your browser's language; the list at the top right changes it, and the app remembers your choice.
 

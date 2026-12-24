@@ -37,8 +37,10 @@ export {
   formatTick,
   formatValue,
   formatWithUnit,
+  getAxisUnit,
   getPeriodLabel,
 } from './format';
+export type { AxisUnit } from './format';
 export { loadAllSeries, loadSeries, SeriesError } from './loadSeries';
 export type { SeriesErrorReason } from './loadSeries';
 export { buildIndicatorView } from './indicatorView';

@@ -18,6 +18,12 @@ describe('selectClosestNeighbours', () => {
     expect(values).toEqual([-2, 1, 3]);
   });
 
+  it('puts the largest first when asked', () => {
+    const neighbours = makeNeighbours([0, 40, null, 7]);
+    const values = selectClosestNeighbours(neighbours, 10, 3, true).map(({ value }) => value);
+    expect(values).toEqual([40, 7, 0]);
+  });
+
   it('is empty when no neighbour has data', () => {
     expect(selectClosestNeighbours(makeNeighbours([null, null]), 0, 5)).toEqual([]);
   });

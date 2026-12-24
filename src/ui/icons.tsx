@@ -97,6 +97,22 @@ export function ToolsIcon() {
   );
 }
 
+export function ExpandIcon() {
+  return (
+    <svg className="icon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+      <path d="M9.5 2.5h4v4M13.5 2.5l-5 5M6.5 13.5h-4v-4M2.5 13.5l5-5" strokeWidth="1.6" />
+    </svg>
+  );
+}
+
+export function BackIcon() {
+  return (
+    <svg className="icon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+      <path d="M14 8H2.5M7 3L2 8l5 5" strokeWidth="1.6" />
+    </svg>
+  );
+}
+
 export function CloseIcon() {
   return (
     <svg className="icon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">

@@ -1,131 +1,62 @@
-import { useMemo, useRef } from 'react';
+import { useMemo, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import type { ComparedCountry } from '../../app/usePanels';
 import { getMapLabel } from '../../data/displayName';
 import { useMessages } from '../../i18n';
 import {
-  formatAxisValue,
   formatFigure,
+  formatLevel,
+  getAxisUnit,
   getHistory,
   getSeriesTitle,
-  isOutput,
-  type Indicator,
-  type Period,
+  isQuarterly,
+  type IndicatorView,
   type Series,
 } from '../../indicators';
-import { buildLinePath, findLonePoints } from '../chart/chartScale';
+import { BridgeKey } from '../chart/BridgeKey';
+import { hasBridges } from '../chart/chartScale';
 import { describeLine } from '../chart/describeHistory';
-import { buildCompareChart, type ChartArea, type CompareChart, type ComparedLine } from './compareScale';
+import { AXIS_HEIGHT, CHARACTER_WIDTH, CompareLines, LABEL_SPACE } from './CompareLines';
+import { CompareReadout } from './CompareReadout';
+import {
+  buildCompareChart,
+  findLineAt,
+  findYearIndex,
+  type ChartArea,
+} from './compareScale';
+import type { Emphasise } from './emphasis';
 import { useElementSize, type ElementSize } from './useElementSize';
+import { describeYearFigures, listYearFigures } from './yearFigures';
 
 export interface CompareHistoryProps {
-  indicator: Indicator;
+  view: IndicatorView;
   series: Series;
   compared: readonly ComparedCountry[];
-  chosenYear: Period | null;
+  emphasised: string | null;
+  onEmphasise: Emphasise;
 }
 
-interface CompareLinesProps {
-  chart: CompareChart;
-  area: ChartArea;
-  width: number;
-  indicator: Indicator;
-  summary: string;
-}
-
-interface LineLabelProps {
-  line: ComparedLine;
-  x: number;
-  width: number;
-}
-
-const AXIS_WIDTH = 48;
-const OUTPUT_AXIS_WIDTH = 72;
-const AXIS_HEIGHT = 24;
+const AXIS_WIDTH = 56;
 const TOP_SPACE = 10;
-const LABEL_SPACE = 28;
-const SWATCH_SIZE = 9;
-const SWATCH_GAP = 6;
-const CHARACTER_WIDTH = 7.4;
 const MAX_LABEL_SHARE = 0.34;
 const MIN_SIZE = 60;
-const UNKNOWN_SIZE: ElementSize = { width: 0, height: 0 };
 
-function getArea(
-  { width, height }: ElementSize,
-  names: readonly string[],
-  axisWidth: number,
-): ChartArea {
+function getArea({ width, height }: ElementSize, names: readonly string[]): ChartArea {
   const longest = Math.max(0, ...names.map((name) => name.length)) * CHARACTER_WIDTH;
   const labelWidth = Math.min(longest, width * MAX_LABEL_SHARE) + LABEL_SPACE;
   return {
-    left: axisWidth,
+    left: AXIS_WIDTH,
     right: width - labelWidth,
     top: TOP_SPACE,
     bottom: height - AXIS_HEIGHT,
   };
 }
 
-function LineLabel({ line, x, width }: LineLabelProps) {
-  const room = Math.floor((width + 1) / CHARACTER_WIDTH);
-  const text = line.name.length > room ? `${line.name.slice(0, room - 1).trimEnd()}…` : line.name;
-  return (
-    <>
-      <rect
-        x={x - SWATCH_GAP - SWATCH_SIZE}
-        y={line.labelY - SWATCH_SIZE / 2}
-        width={SWATCH_SIZE}
-        height={SWATCH_SIZE}
-        fill={line.color}
-      />
-      <text x={x} y={line.labelY} dy="0.32em">
-        {text}
-      </text>
-    </>
-  );
-}
-
-function CompareLines({ chart, area, width, indicator, summary }: CompareLinesProps) {
+export function CompareHistory(props: CompareHistoryProps) {
+  const { view, series, compared, emphasised, onEmphasise } = props;
   const messages = useMessages();
-  const { left, right, top, bottom } = area;
-  const labelX = right + LABEL_SPACE;
-  return (
-    <svg role="img" aria-label={summary}>
-      {chart.gridLines.map(({ value, y }) => (
-        <g key={value}>
-          <path className="compare-grid" d={`M${left} ${y}H${right}`} />
-          <text x={left - 8} y={y} dy="0.32em" textAnchor="end">
-            {formatAxisValue(messages, value, indicator.valueStyle)}
-          </text>
-        </g>
-      ))}
-      {chart.years.map(({ period, x }) => (
-        <text key={period} x={x} y={bottom + AXIS_HEIGHT - 4} textAnchor="middle">
-          {period}
-        </text>
-      ))}
-      {chart.chosenX !== null && (
-        <path className="compare-chosen" d={`M${chart.chosenX} ${top}V${bottom}`} />
-      )}
-      {chart.lines.map((line) => (
-        <g key={line.iso3}>
-          <path className="compare-line" stroke={line.color} d={buildLinePath(line.points)} />
-          {findLonePoints(line.points).map(({ period, x, y }) => (
-            <circle key={period} cx={x} cy={y ?? 0} r="2.4" fill={line.color} />
-          ))}
-          {line.chosen && line.chosen.y !== null && (
-            <circle className="compare-dot" cx={line.chosen.x} cy={line.chosen.y} r="4.5" fill={line.color} />
-          )}
-          <LineLabel line={line} x={labelX} width={width - labelX} />
-        </g>
-      ))}
-    </svg>
-  );
-}
-
-export function CompareHistory({ indicator, series, compared, chosenYear }: CompareHistoryProps) {
-  const messages = useMessages();
-  const frame = useRef<HTMLDivElement>(null);
-  const size = useElementSize(frame) ?? UNKNOWN_SIZE;
+  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+  const { ref, size } = useElementSize();
+  const { indicator } = view.lens;
   const histories = useMemo(
     () =>
       compared.map(({ iso3, color, country }) => ({
@@ -136,29 +67,116 @@ export function CompareHistory({ indicator, series, compared, chosenYear }: Comp
       })),
     [messages, series, compared],
   );
-  const axisWidth = isOutput(indicator) ? OUTPUT_AXIS_WIDTH : AXIS_WIDTH;
-  const area = getArea(size, histories.map(({ name }) => name), axisWidth);
-  const chart = buildCompareChart(histories, chosenYear, area);
   const title = getSeriesTitle(messages, indicator);
-  const format = (value: number) => formatFigure(messages, indicator, value);
-  const summary = chart?.lines.map(({ name, points }) => describeLine(messages, name, points, format));
+  const area = getArea(size, histories.map(({ name }) => name));
+  const chart = buildCompareChart(histories, isQuarterly(indicator) ? null : view.span.to, area);
+  if (!chart) {
+    return (
+      <div className="compare-history">
+        <h3 className="small-caps">{title}</h3>
+        <p className="compare-hint">{messages.noIndicatorData}</p>
+      </div>
+    );
+  }
+
+  const { lines, periods, highest, chosenIndex } = chart;
+  const lastIndex = periods.length - 1;
+  const restIndex = chosenIndex ?? lastIndex;
+  const activeIndex = hoveredIndex === null ? null : Math.min(hoveredIndex, lastIndex);
+  const shownIndex = activeIndex ?? restIndex;
+  const unit = getAxisUnit(messages, indicator.valueStyle, highest);
+  const heading = [title, unit.name, `${periods[0]}–${periods[lastIndex]}`];
+  const summary = lines.map(({ name, points }) =>
+    describeLine(messages, name, points, (value) => formatFigure(messages, indicator, value)),
+  );
+  const figures = listYearFigures(messages, histories, shownIndex, (value) =>
+    formatLevel(messages, indicator, value),
+  );
+  const shownEmphasis = lines.some(({ iso3 }) => iso3 === emphasised) ? emphasised : null;
   const isDrawn = size.width > MIN_SIZE && size.height > MIN_SIZE;
+
+  const readPointer = ({ currentTarget, clientX, clientY }: PointerEvent<HTMLDivElement>) => {
+    const box = currentTarget.getBoundingClientRect();
+    const [x, y] = [clientX - box.left, clientY - box.top];
+    setHoveredIndex(findYearIndex(x, area, periods.length));
+    onEmphasise(findLineAt(chart, area, x, y)?.iso3 ?? null);
+  };
+
+  const leave = () => {
+    setHoveredIndex(null);
+    onEmphasise(null);
+  };
+
+  const stepLine = (step: number) => {
+    const order = lines.toSorted((a, b) => a.labelY - b.labelY).map(({ iso3 }) => iso3);
+    const current = order.findIndex((iso3) => iso3 === shownEmphasis);
+    const start = current === -1 && step < 0 ? 0 : current;
+    onEmphasise(order[(start + step + order.length) % order.length]);
+  };
+
+  const showYear = (index: number) => setHoveredIndex(Math.min(lastIndex, Math.max(0, index)));
+
+  const readKey = (event: KeyboardEvent) => {
+    const actions: Partial<Record<string, () => void>> = {
+      ArrowLeft: () => showYear(shownIndex - 1),
+      ArrowRight: () => showYear(shownIndex + 1),
+      ArrowUp: () => stepLine(-1),
+      ArrowDown: () => stepLine(1),
+      Home: () => showYear(0),
+      End: () => showYear(lastIndex),
+    };
+    const action = actions[event.key];
+    if (!action) return;
+    event.preventDefault();
+    action();
+  };
 
   return (
     <div className="compare-history">
-      <h3 className="small-caps">{chart ? `${title}, ${chart.first}–${chart.last}` : title}</h3>
-      <div ref={frame} className="compare-frame">
-        {chart && summary && isDrawn && (
-          <CompareLines
-            chart={chart}
-            area={area}
-            width={size.width}
-            indicator={indicator}
-            summary={[`${title}.`, ...summary].join(' ')}
-          />
+      <h3 className="small-caps">{heading.filter((part) => part !== null).join(', ')}</h3>
+      <div ref={ref} className="compare-frame">
+        {isDrawn && (
+          <>
+            <CompareLines
+              chart={chart}
+              area={area}
+              width={size.width}
+              valueStyle={indicator.valueStyle}
+              unit={unit}
+              summary={[`${title}.`, ...summary].join(' ')}
+              activeIndex={activeIndex}
+              emphasised={shownEmphasis}
+            />
+            <div
+              className="chart-reader"
+              role="slider"
+              tabIndex={0}
+              aria-label={messages.yearShownFor(title)}
+              aria-valuemin={0}
+              aria-valuemax={lastIndex}
+              aria-valuenow={shownIndex}
+              aria-valuetext={`${periods[shownIndex]}: ${describeYearFigures(messages, figures)}`}
+              onFocus={() => setHoveredIndex((index) => index ?? restIndex)}
+              onBlur={leave}
+              onPointerMove={readPointer}
+              onPointerDown={readPointer}
+              onPointerLeave={leave}
+              onKeyDown={readKey}
+            />
+            {activeIndex !== null && (
+              <CompareReadout
+                period={periods[activeIndex]}
+                figures={figures}
+                x={lines[0].points[activeIndex].x}
+                area={area}
+                width={size.width}
+                emphasised={shownEmphasis}
+              />
+            )}
+          </>
         )}
-        {!chart && <p className="compare-hint">{messages.noIndicatorData}</p>}
       </div>
+      {lines.some(({ points }) => hasBridges(points)) && <BridgeKey text={messages.bridgedYears} />}
     </div>
   );
 }

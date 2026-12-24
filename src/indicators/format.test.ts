@@ -11,6 +11,7 @@ import {
   formatTick,
   formatValue,
   formatWithUnit,
+  getAxisUnit,
   getPeriodLabel,
 } from './format';
 import type { IndicatorLens } from './types';
@@ -85,7 +86,7 @@ describe('format', () => {
     ]);
     expect([-2, 0.25].map((value) => formatTick(EN, makeTrend(), value))).toEqual(['−2', '+0.25']);
     expect(formatThreshold(EN, MONEY, 1500)).toBe('US$1,500');
-    expect(LANGUAGES.map((messages) => formatAxisValue(messages, 12_500, 'money'))).toEqual([
+    expect(LANGUAGES.map((messages) => formatAxisValue(messages, 12_500, 'money', getAxisUnit(messages, 'money', 12_500)))).toEqual([
       'US$12.5k',
       'US$\u00a012,5\u00a0mil',
       'US$\u00a012,5\u00a0mil',

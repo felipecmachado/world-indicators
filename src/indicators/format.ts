@@ -9,11 +9,6 @@ const MINUS = '\u2212';
 const WORD_JOINER = '\u2060';
 const THOUSAND = 1e3;
 export const SMALLEST_SHOWN_SHARE = 0.1;
-const BASE_UNITS: Record<OutputStyle, number> = {
-  'barrels-a-day': 1e3,
-  'cubic-metres': 1e9,
-  'coal-tonnes': 1e3,
-};
 const DECIMALS: Record<Exclude<ValueStyle, OutputStyle>, number> = {
   percent: 1,
   'percent-change': 1,
@@ -26,6 +21,13 @@ const DECIMALS: Record<Exclude<ValueStyle, OutputStyle>, number> = {
   tonnes: 2,
   kwh: 0,
 };
+
+export interface AxisUnit {
+  divisor: number;
+  name: string | null;
+}
+
+const PLAIN_UNIT: AxisUnit = { divisor: 1, name: null };
 
 const formatters = new Map<string, Intl.NumberFormat>();
 
@@ -59,10 +61,6 @@ function formatScaled(
   if (!scale) return formatAbsolute(messages, value, 0, 0);
   const { divisor, minDecimals, maxDecimals, unit } = scale;
   return `${formatAbsolute(messages, value / divisor, minDecimals, maxDecimals)}${unit}`;
-}
-
-function formatCompact({ locale }: Messages, value: number): string {
-  return new Intl.NumberFormat(locale, { notation: 'compact' }).format(value);
 }
 
 function isShownAsZero(absoluteText: string): boolean {
@@ -170,8 +168,23 @@ export function formatTick(messages: Messages, lens: IndicatorLens, threshold: n
   return `${sign}${text}${suffix}`;
 }
 
-export function formatAxisValue(messages: Messages, value: number, style: ValueStyle): string {
-  if (isOutputStyle(style)) return formatCompact(messages, value * BASE_UNITS[style]);
+export function getAxisUnit(messages: Messages, style: ValueStyle, highest: number): AxisUnit {
+  if (!isOutputStyle(style)) return PLAIN_UNIT;
+  const scales = messages.outputScales[style];
+  const divisor = findScale(scales, highest)?.divisor;
+  const plural = scales.find((scale) => scale.divisor === divisor);
+  if (!plural) return PLAIN_UNIT;
+  const unit = messages.getValueUnit(style, plural.from);
+  return { divisor: plural.divisor, name: `${plural.unit} ${unit}`.trim() };
+}
+
+export function formatAxisValue(
+  messages: Messages,
+  value: number,
+  style: ValueStyle,
+  { divisor }: AxisUnit,
+): string {
+  if (isOutputStyle(style)) return formatAbsolute(messages, value / divisor, 0, 2);
   const { units } = messages;
   const isCompact = style === 'money' && Math.abs(value) >= THOUSAND;
   const text = formatAbsolute(messages, isCompact ? value / THOUSAND : value, 0, 2);

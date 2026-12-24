@@ -643,6 +643,9 @@ export const es: Messages = {
 
   tools: 'Herramientas',
 
+  openFullPage: 'Abrir a página completa',
+  backToMap: 'Volver al mapa',
+
   ledger: 'Ranking',
   showLedger: 'Países en orden',
   closeLedger: 'Cerrar el ranking',
@@ -673,8 +676,10 @@ export const es: Messages = {
   compareCountry: (country) => `Comparar con otros países: ${country}`,
   addCountry: 'Añadir país',
   removeCountry: (country) => `Quitar: ${country}`,
-  countryLimit: 'Hasta cuatro países',
+  countryLimit: 'Hasta diez países',
   comparisonHint: 'Haz clic en países del mapa o añade uno aquí.',
+  addComparedHint: 'Añade países para verlos lado a lado.',
+  seeAllCountries: (count) => `Ver los ${count} países`,
   comparedFigures: 'Datos lado a lado',
   changeBetween: (periods, unit) =>
     unit === '' ? `Variación, ${periods}` : `Variación, ${periods}, ${unit}`,
@@ -708,6 +713,10 @@ export const es: Messages = {
   peakInPeriod: (value, period) => `un máximo de ${value} en ${period}`,
   noDataFor: (name) => `${name}: sin datos`,
   noDataIn: (name, period) => `${name}: sin datos en ${period}`,
+  noFigure: 'sin dato',
+  noFigureThisYear: (name) => `${name}: sin dato este año`,
+  bridgedYears: 'Punteado: sin dato en esos años',
+  bridgedQuarters: 'Punteado: sin dato en esos trimestres',
   withYearEarlier: (current, value) =>
     value === null
       ? `${current}, sin dato de un año antes`

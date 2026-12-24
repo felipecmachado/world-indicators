@@ -40,20 +40,24 @@
   text-transform: uppercase;
 }
 
-.bottom-panel-close {
+.bottom-panel-actions {
   flex: none;
+  display: flex;
+  margin-left: auto;
+}
+
+.bottom-panel-actions button {
   display: grid;
   place-items: center;
   width: 44px;
   height: 44px;
-  margin-left: auto;
   padding: 0;
   border: 0;
   background: none;
   cursor: pointer;
 }
 
-.bottom-panel-close:hover {
+.bottom-panel-actions button:hover {
   background: var(--parchment-dark);
 }
 
