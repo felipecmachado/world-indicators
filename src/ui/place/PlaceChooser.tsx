@@ -12,11 +12,12 @@ import {
   BLOC_IDS,
   describePlaceSpan,
   getPlaceName,
+  POWER_IDS,
   REGION_IDS,
   WORLD_PLACE,
   type PlaceId,
 } from '../../indicators';
-import { ChevronIcon, GlobeIcon } from '../icons';
+import { ChevronIcon, FilterIcon } from '../icons';
 import { VerdictMark } from './VerdictMark';
 import './place.css';
 
@@ -43,6 +44,7 @@ function listRowGroups({ places }: Messages): PlaceRowGroup[] {
   return [
     { title: places.everyone, ids: [WORLD_PLACE] },
     { title: places.blocs, ids: BLOC_IDS },
+    { title: places.powers, ids: POWER_IDS },
     { title: places.regions, ids: REGION_IDS },
   ];
 }
@@ -128,7 +130,7 @@ export function PlaceChooser({ places, onHurry, onChoose }: PlaceChooserProps) {
   return (
     <div
       ref={area}
-      className="place-control"
+      className="country-filter"
       onKeyDown={closeOnEscape}
       onBlur={closeWhenFocusLeaves}
     >
@@ -141,10 +143,10 @@ export function PlaceChooser({ places, onHurry, onChoose }: PlaceChooserProps) {
         aria-controls={isOpen ? panelId : undefined}
         onClick={toggle}
       >
-        <GlobeIcon />
+        <FilterIcon />
         <span className="top-button-text">
           <span className="top-button-name">{getPlaceName(messages, places.place)}</span>
-          <span className="top-button-hint">{messages.places.changePlace}</span>
+          <span className="top-button-hint">{messages.places.filterCountries}</span>
         </span>
         <ChevronIcon />
       </button>

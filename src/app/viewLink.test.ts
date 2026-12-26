@@ -5,6 +5,7 @@ import {
   createLevelLens,
   INDICATORS,
   PLACE_IDS,
+  POWER_IDS,
   REPORT_GROUPS,
   isReportFilter,
   type IndicatorLens,
@@ -61,6 +62,9 @@ const PANELS: PanelPart[] = [
   { ...NO_PANEL, place: 'africa', panel: 'ledger' },
   { ...NO_PANEL, place: 'oceania', panel: 'ledger', isFullPage: true },
   { ...NO_PANEL, place: 'brics', panel: 'compare', compared: ['BRA', 'IND'] },
+  { ...NO_PANEL, place: 'greatpowers' },
+  { ...NO_PANEL, place: 'middlepowers', iso3: 'CAN' },
+  { ...NO_PANEL, place: 'emergingpowers', panel: 'ledger' },
 ];
 
 const LINKS: LinkCase[] = LENSES.flatMap((lens) =>
@@ -275,6 +279,23 @@ describe('parseViewLink', () => {
   });
 });
 
+describe('the words for the lists of powers', () => {
+  it.each(POWER_IDS)('open %s on the map', (place) => {
+    expect(parseViewLink(`life-expectancy-level-${place}`)).toMatchObject({
+      indicator: { id: 'life-expectancy' },
+      mode: 'level',
+      iso3: null,
+      place,
+      isPlaceOpen: true,
+    });
+  });
+
+  it('are in no indicator and no filter of the report', () => {
+    const words = [...INDICATORS, ...REPORT_GROUPS].flatMap(({ id }) => id.split('-'));
+    expect(POWER_IDS.filter((place) => words.includes(place))).toEqual([]);
+  });
+});
+
 describe('the links of the report', () => {
   const FILTERS = REPORT_GROUPS.map(({ id }) => id).filter(isReportFilter);
   const REPORTS: ReportChoice[] = CHANGE_WINDOWS.flatMap((windowYears) =>
@@ -288,6 +309,9 @@ describe('the links of the report', () => {
     ['report-world-10y', {}],
     ['report-g20-3y', { place: 'g20', windowYears: 3 }],
     ['report-eu-5y-climate-and-energy', { place: 'eu', windowYears: 5, filter: 'climate-and-energy' }],
+    ['report-greatpowers-10y', { place: 'greatpowers' }],
+    ['report-middlepowers-3y', { place: 'middlepowers', windowYears: 3 }],
+    ['report-emergingpowers-10y-work', { place: 'emergingpowers', filter: 'work' }],
     ['groups-10y-full', { view: 'groups' }],
     ['groups-1y-cost-of-living-full', { view: 'groups', windowYears: 1, filter: 'cost-of-living' }],
   ])('writes and reads %s', (link, choice) => {
@@ -310,6 +334,10 @@ describe('the links of the report', () => {
     expect(parseReportLink('report')).toEqual(OPENING_REPORT);
     expect(parseReportLink('REPORT-Africa-7y-nothing')).toEqual({ ...OPENING_REPORT, place: 'africa' });
     expect(parseReportLink('groups')).toEqual({ ...OPENING_REPORT, view: 'groups' });
+    expect(parseReportLink('groups-greatpowers-10y-full')).toEqual({
+      ...OPENING_REPORT,
+      view: 'groups',
+    });
   });
 
   it('is told apart from the links of the map', () => {

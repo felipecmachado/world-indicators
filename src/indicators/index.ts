@@ -97,8 +97,18 @@ export {
   markEstimate,
 } from './wording';
 export { buildNeighbourIndex, getCountryCodes } from './neighbours';
-export { BLOC_IDS, GROUP_IDS, isPlaceId, isRegionId, PLACE_IDS, REGION_IDS, WORLD_PLACE } from './places';
-export type { BlocId, GroupId, Place, PlaceId, PlacesById, RegionId } from './places';
+export {
+  BLOC_IDS,
+  GROUP_IDS,
+  isPlaceId,
+  isPowerId,
+  isRegionId,
+  PLACE_IDS,
+  POWER_IDS,
+  REGION_IDS,
+  WORLD_PLACE,
+} from './places';
+export type { BlocId, GroupId, Place, PlaceId, PlacesById, PowerId, RegionId } from './places';
 export type { JudgedVerdict, UnjudgedVerdict, Verdict } from './verdict';
 export type { PlaceChange, PlaceCoverage, PlaceFigure, PlaceMethod } from './placeFigures';
 export type { MemberCounts, MemberReport } from './placeMembers';

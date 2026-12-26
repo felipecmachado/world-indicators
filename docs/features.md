@@ -85,7 +85,15 @@ Unemployment also has a quarterly chart for the countries that publish one. The 
 
 ## World and groups
 
-The button beside the indicator chooses a place: the World, a group of countries (G7, G20, EU, BRICS) or a region (Americas, Africa, Asia, Europe, Oceania). The list shows how each place is doing on the indicator of the map. The app starts with the World.
+The button beside the indicator, *Filter countries*, filters the map and the ledger by a group of countries: a bloc (G7, G20, EU, BRICS), a list of powers (great, middle, emerging) or a region (Americas, Africa, Asia, Europe, Oceania). The list shows how each of them is doing on the indicator of the map. The app starts with the World, which filters nothing.
+
+**The powers.** No official list of great, middle or emerging powers exists, so these are the app's own lists. The sheet of each one gives its rule:
+
+- *Great powers*: the United States, China, Russia, the United Kingdom, France, Germany and Japan. They are the five permanent members of the UN Security Council, Germany and Japan.
+- *Middle powers*: Argentina, Australia, Brazil, Canada, India, Indonesia, Italy, South Korea, Mexico, Saudi Arabia, South Africa, Türkiye and Spain. They are the G20 members that are not great powers here, and Spain, the G20's permanent guest.
+- *Emerging powers*: Argentina, Brazil, China, India, Indonesia, Mexico, Russia, Saudi Arabia, South Africa and Türkiye. They are the G20 members that the IMF classes as emerging economies.
+
+The lists overlap, as the G7 and the G20 do: Brazil is both a middle and an emerging power, and China both a great and an emerging one.
 
 Choosing a place opens its sheet:
 
@@ -155,7 +163,7 @@ The expand button opens the comparison as a full page. The chart is on top and s
 - The table has one row per indicator: its latest figure, how far it moved, the verdict, its history since 2000, and how many countries are improving, steady and worsening. A row without a figure says why.
 - Click a row to see that indicator on the map, with the sheet of the place.
 
-**All groups** puts the ten places side by side, one column each, with the change of every indicator. The colours are those of the change maps: green is better and red is worse. Brown means it moved but has no better side, grey means steady, and hatching means there is not enough data. A small triangle marks a change that is slowing. Under each name are the numbers of indicators getting better and getting worse. Click a cell to open the map, or a name to open that place in the first view.
+**All groups** puts the thirteen places side by side, one column each, with the change of every indicator. The colours are those of the change maps: green is better and red is worse. Brown means it moved but has no better side, grey means steady, and hatching means there is not enough data. A small triangle marks a change that is slowing. Under each name are the numbers of indicators getting better and getting worse. Click a cell to open the map, or a name to open that place in the first view.
 
 Quarterly unemployment is left out, because few countries report it and it has only a one-year change. *Back to map*, or the Esc key, returns to the map as you left it.
 

@@ -48,7 +48,7 @@
   color: var(--ink-soft);
 }
 
-.place-control {
+.country-filter {
   grid-area: place;
   justify-self: start;
   max-width: 100%;

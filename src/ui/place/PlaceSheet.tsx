@@ -13,6 +13,7 @@ import {
   getPlaceName,
   GROUP_IDS,
   isPlaceId,
+  isPowerId,
   isRegionId,
   isSparse,
   WORLD_PLACE,
@@ -140,7 +141,7 @@ function PlaceList({ report, places, countries, onOpenCountry, onChoose }: Place
   return (
     <PlaceTable
       key={key}
-      title={messages.places.members}
+      title={isPowerId(placeId) ? messages.places.countries : messages.places.members}
       nameLabel={messages.country}
       rows={buildMemberRows(messages, report, countries)}
       openingSort={getBestFirst(indicator)}

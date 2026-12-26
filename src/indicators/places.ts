@@ -4,11 +4,15 @@ import type { Series } from './types';
 
 export type BlocId = 'g7' | 'g20' | 'eu' | 'brics';
 
+export type PowerId = 'greatpowers' | 'middlepowers' | 'emergingpowers';
+
 export type RegionId = 'americas' | 'africa' | 'asia' | 'europe' | 'oceania';
 
-export type GroupId = BlocId | RegionId;
+export type GroupId = BlocId | PowerId | RegionId;
 
 export type PlaceId = 'world' | GroupId;
+
+type ListedId = BlocId | PowerId;
 
 export interface Place {
   id: PlaceId;
@@ -19,11 +23,12 @@ export type PlacesById = Readonly<Record<PlaceId, Place>>;
 
 export const WORLD_PLACE = 'world';
 export const BLOC_IDS: readonly BlocId[] = ['g7', 'g20', 'eu', 'brics'];
+export const POWER_IDS: readonly PowerId[] = ['greatpowers', 'middlepowers', 'emergingpowers'];
 export const REGION_IDS: readonly RegionId[] = ['americas', 'africa', 'asia', 'europe', 'oceania'];
-export const GROUP_IDS: readonly GroupId[] = [...BLOC_IDS, ...REGION_IDS];
+export const GROUP_IDS: readonly GroupId[] = [...BLOC_IDS, ...POWER_IDS, ...REGION_IDS];
 export const PLACE_IDS: readonly PlaceId[] = [WORLD_PLACE, ...GROUP_IDS];
 
-const BLOC_MEMBERS: Readonly<Record<BlocId, readonly string[]>> = {
+const LISTED_MEMBERS: Readonly<Record<ListedId, readonly string[]>> = {
   g7: ['CAN', 'FRA', 'DEU', 'ITA', 'JPN', 'GBR', 'USA'],
   g20: [
     'ARG', 'AUS', 'BRA', 'CAN', 'CHN', 'FRA', 'DEU', 'IND', 'IDN', 'ITA',
@@ -35,6 +40,12 @@ const BLOC_MEMBERS: Readonly<Record<BlocId, readonly string[]>> = {
     'MLT', 'NLD', 'POL', 'PRT', 'ROU', 'SVK', 'SVN', 'ESP', 'SWE',
   ],
   brics: ['BRA', 'RUS', 'IND', 'CHN', 'ZAF', 'EGY', 'ETH', 'IRN', 'ARE', 'IDN'],
+  greatpowers: ['USA', 'CHN', 'RUS', 'GBR', 'FRA', 'DEU', 'JPN'],
+  middlepowers: [
+    'ARG', 'AUS', 'BRA', 'CAN', 'IND', 'IDN', 'ITA',
+    'KOR', 'MEX', 'SAU', 'ZAF', 'TUR', 'ESP',
+  ],
+  emergingpowers: ['ARG', 'BRA', 'CHN', 'IND', 'IDN', 'MEX', 'RUS', 'SAU', 'ZAF', 'TUR'],
 };
 
 const REGION_CONTINENTS: Readonly<Record<RegionId, readonly Continent[]>> = {
@@ -49,6 +60,10 @@ export function isPlaceId(word: string): word is PlaceId {
   return PLACE_IDS.some((id) => id === word);
 }
 
+export function isPowerId(id: PlaceId): id is PowerId {
+  return POWER_IDS.some((power) => power === id);
+}
+
 export function isRegionId(id: PlaceId): id is RegionId {
   return REGION_IDS.some((region) => region === id);
 }
@@ -56,9 +71,9 @@ export function isRegionId(id: PlaceId): id is RegionId {
 export function buildPlaces(countries: readonly Country[], population: Series): PlacesById {
   const counted = countries.filter(({ iso3 }) => getLatest(population, iso3) !== null);
   const codes = new Set(counted.map(({ iso3 }) => iso3));
-  const makeBloc = (id: BlocId): Place => ({
+  const makeListed = (id: ListedId): Place => ({
     id,
-    members: BLOC_MEMBERS[id].filter((iso3) => codes.has(iso3)),
+    members: LISTED_MEMBERS[id].filter((iso3) => codes.has(iso3)),
   });
   const makeRegion = (id: RegionId): Place => ({
     id,
@@ -68,10 +83,13 @@ export function buildPlaces(countries: readonly Country[], population: Series): 
   });
   return {
     world: { id: WORLD_PLACE, members: [...codes] },
-    g7: makeBloc('g7'),
-    g20: makeBloc('g20'),
-    eu: makeBloc('eu'),
-    brics: makeBloc('brics'),
+    g7: makeListed('g7'),
+    g20: makeListed('g20'),
+    eu: makeListed('eu'),
+    brics: makeListed('brics'),
+    greatpowers: makeListed('greatpowers'),
+    middlepowers: makeListed('middlepowers'),
+    emergingpowers: makeListed('emergingpowers'),
     americas: makeRegion('americas'),
     africa: makeRegion('africa'),
     asia: makeRegion('asia'),

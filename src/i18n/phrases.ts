@@ -1,4 +1,4 @@
-import type { GroupId, PlaceId } from '../indicators/places';
+import type { GroupId, PlaceId, PowerId } from '../indicators/places';
 import type { BalanceId, GoodDirection, IndicatorId, OutputId } from '../indicators/types';
 import type { Verdict } from '../indicators/verdict';
 import type { JudgedTally, UnjudgedTally } from '../indicators/verdictTally';
@@ -232,6 +232,7 @@ export interface CoveragePhrase {
   count: number;
   of: number;
   share: string;
+  hasMembers: boolean;
 }
 
 export interface PlaceCountWords {
@@ -246,10 +247,11 @@ export interface PlaceCountWords {
 
 export interface PlaceWords {
   names: Record<PlaceId, string>;
-  changePlace: string;
+  filterCountries: string;
   choosePlace: string;
   everyone: string;
   blocs: string;
+  powers: string;
   regions: string;
   verdict: string;
   verdicts: Record<Verdict, string>;
@@ -257,11 +259,13 @@ export interface PlaceWords {
   group: string;
   groups: string;
   members: string;
+  countries: string;
   latest: string;
   groupOf: (count: number) => string;
   countTerritories: (count: number) => string;
   insideLabels: Record<GroupId, string>;
   outsideBloc: string;
+  outsidePowers: Record<PowerId, string>;
   outsideRegion: string;
   onlyLabels: Record<GroupId, string>;
   showAllCountries: string;
@@ -269,6 +273,7 @@ export interface PlaceWords {
   openAllInLedger: string;
   backTo: (name: string) => string;
   countBlocMembers: (count: number) => string;
+  countPowers: (count: number) => string;
   countRegionMembers: (count: number) => string;
   counts: PlaceCountWords;
   overYears: (years: number) => string;
@@ -284,6 +289,8 @@ export interface PlaceWords {
   worldFromSource: string;
   worldComputed: (coverage: CoveragePhrase) => string;
   todaysMembers: string;
+  sameCountries: string;
+  powerOrigins: Record<PowerId, string>;
   latestWithin: (years: number) => string;
   yearlyFigures: string;
   describeChart: (title: string, from: string, to: string) => string;
@@ -335,6 +342,7 @@ export interface ReportWords {
   views: ReportViewWords;
   viewHints: ReportViewWords;
   chooseView: string;
+  choosePlace: string;
   show: string;
   theme: string;
   indicator: string;

@@ -5,6 +5,7 @@ import {
   getPlaceName,
   isComputedWorld,
   isPlaceId,
+  isPowerId,
   PLACE_IDS,
   tallyVerdicts,
   type ChangeWindow,
@@ -107,7 +108,7 @@ function PlaceHead({ place, reports, onOpen }: PlaceHeadProps) {
   const { places, report: words } = messages;
   const judged = reports && tallyVerdicts(reports).judged;
   return (
-    <th scope="col">
+    <th scope="col" className={isPowerId(place) ? 'matrix-power' : undefined}>
       <button type="button" title={words.openPlace(place)} onClick={() => onOpen(place)}>
         {getPlaceName(messages, place)}
       </button>

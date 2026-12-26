@@ -10,6 +10,9 @@ const PLACES: Record<PlaceId, string> = {
   g20: 'the G20',
   eu: 'the EU',
   brics: 'the BRICS',
+  greatpowers: 'the great powers',
+  middlepowers: 'the middle powers',
+  emergingpowers: 'the emerging powers',
   americas: 'the Americas',
   africa: 'Africa',
   asia: 'Asia',
@@ -42,6 +45,7 @@ export const REPORT_EN: ReportWords = {
   views: { place: 'One place', groups: 'All groups' },
   viewHints: { place: 'Every indicator for one place', groups: 'Every indicator, every group' },
   chooseView: 'What the report compares',
+  choosePlace: 'Choose a place',
   show: 'Show',
   theme: 'Theme',
   indicator: 'Indicator',
@@ -112,7 +116,7 @@ export const REPORT_EN: ReportWords = {
     'Click a cell to open the map on that indicator and place, and a place name to open its report.',
   computedWorld:
     '† The source gives no world figure, so the app computes it from the figures of the countries.',
-  computedGroups: 'The app computes the figures of the groups from the figures of their members.',
+  computedGroups: 'The app computes the figures of the groups from the figures of their countries.',
   quarterlyLeftOut:
     'Quarterly unemployment is left out: fewer countries report it, and it has only a one-year change.',
   better: 'Better',

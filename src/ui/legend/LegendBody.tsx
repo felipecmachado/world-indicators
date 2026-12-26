@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { useMessages } from '../../i18n';
+import { useMessages, type Messages } from '../../i18n';
 import {
   describeUnit,
+  isPowerId,
   isRegionId,
   NO_DATA_FILL,
   NO_OUTPUT_FILL,
@@ -49,18 +50,20 @@ function LegendMark({ fill, text }: LegendMarkProps) {
   );
 }
 
+function describeOutside({ places }: Messages, group: GroupId): string {
+  if (isPowerId(group)) return places.outsidePowers[group];
+  return isRegionId(group) ? places.outsideRegion : places.outsideBloc;
+}
+
 function GroupMarks({ view, group }: GroupMarksProps) {
-  const { places } = useMessages();
+  const messages = useMessages();
   const { goodDirection } = view.lens.indicator.change;
   const { color } = view.bands[goodDirection === 'down' ? 1 : view.bands.length - 2];
   const member: CountryFill = { color, pattern: 'solid' };
   return (
     <div className="legend-marks legend-group">
-      <LegendMark fill={member} text={places.insideLabels[group]} />
-      <LegendMark
-        fill={dimFill(member)}
-        text={isRegionId(group) ? places.outsideRegion : places.outsideBloc}
-      />
+      <LegendMark fill={member} text={messages.places.insideLabels[group]} />
+      <LegendMark fill={dimFill(member)} text={describeOutside(messages, group)} />
     </div>
   );
 }

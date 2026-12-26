@@ -128,6 +128,14 @@ export function GlobeIcon() {
   );
 }
 
+export function FilterIcon() {
+  return (
+    <svg className="icon" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+      <path d="M2.5 3.5h13L10.8 9.2v5.6l-3.6-2V9.2z" strokeWidth="1.4" />
+    </svg>
+  );
+}
+
 export function CloseIcon() {
   return (
     <svg className="icon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">

@@ -14,7 +14,7 @@ import type { Measurement } from './measurements';
 import { MIN_POPULATION_SHARE, type PlaceCoverage } from './placeFigures';
 import type { MemberCounts } from './placeMembers';
 import type { PlaceReport, VerdictGap } from './placeReport';
-import { isRegionId, WORLD_PLACE, type PlaceId } from './places';
+import { isPowerId, isRegionId, WORLD_PLACE, type PlaceId } from './places';
 import type { ChangeWindow, Indicator } from './types';
 import { countChangeYears, getPace, isInMiddleBand, type DatedChange } from './verdict';
 
@@ -160,8 +160,17 @@ export function describeMemberCounts(
   ];
 }
 
-function toPhrase(messages: Messages, { count, of, share }: PlaceCoverage): CoveragePhrase {
-  return { count, of, share: formatWholeShare(messages, share) };
+function toPhrase(
+  messages: Messages,
+  placeId: PlaceId,
+  { count, of, share }: PlaceCoverage,
+): CoveragePhrase {
+  return {
+    count,
+    of,
+    share: formatWholeShare(messages, share),
+    hasMembers: !isPowerId(placeId),
+  };
 }
 
 function describeMethod(messages: Messages, report: PlaceReport): string | null {
@@ -169,7 +178,7 @@ function describeMethod(messages: Messages, report: PlaceReport): string | null 
   const { placeId, method, figure, coverage } = report;
   if (method === 'not-averaged' || figure === null) return null;
   if (method === 'source') return places.worldFromSource;
-  const phrase = toPhrase(messages, coverage);
+  const phrase = toPhrase(messages, placeId, coverage);
   return placeId === WORLD_PLACE && !isOutput(report.indicator)
     ? places.worldComputed(phrase)
     : places[method](phrase);
@@ -180,11 +189,14 @@ export function describePlaceBasis(messages: Messages, report: PlaceReport): str
   const { indicator, series, placeId, method } = report;
   const { timing } = indicator;
   const isComputed = method !== 'source' && method !== 'not-averaged';
-  const isBloc = placeId !== WORLD_PLACE && !isRegionId(placeId);
+  const isPower = isPowerId(placeId);
+  const isBloc = placeId !== WORLD_PLACE && !isPower && !isRegionId(placeId);
   return [
     describeMethod(messages, report),
     isComputed && timing.type === 'sparse' && places.latestWithin(timing.spanYears),
     isComputed && isBloc && places.todaysMembers,
+    isComputed && isPower && places.sameCountries,
+    isPower && places.powerOrigins[placeId],
     messages.describeSource(`${formatSource(messages, series)}.`),
   ]
     .filter(Boolean)

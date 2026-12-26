@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { makeCountries, makePopulation } from './placeFixtures';
-import { buildPlaces, isPlaceId, isRegionId, PLACE_IDS } from './places';
+import { buildPlaces, isPlaceId, isPowerId, isRegionId, PLACE_IDS } from './places';
 
 const COUNTRIES = makeCountries({
   BRA: 'South America',
@@ -33,6 +33,12 @@ describe('buildPlaces', () => {
     expect(places.brics.members).toEqual(['BRA', 'RUS']);
   });
 
+  it('counts a country in every list of powers that holds it', () => {
+    expect(places.greatpowers.members).toEqual(['RUS', 'FRA']);
+    expect(places.middlepowers.members).toEqual(['BRA', 'CAN']);
+    expect(places.emergingpowers.members).toEqual(['BRA', 'RUS']);
+  });
+
   it('holds every place under its own id', () => {
     expect(PLACE_IDS.map((id) => places[id].id)).toEqual(PLACE_IDS);
   });
@@ -44,5 +50,8 @@ describe('isPlaceId', () => {
     expect(isPlaceId('bra')).toBe(false);
     expect(isRegionId('africa')).toBe(true);
     expect(isRegionId('brics')).toBe(false);
+    expect(isRegionId('greatpowers')).toBe(false);
+    expect(isPowerId('greatpowers')).toBe(true);
+    expect(isPowerId('g7')).toBe(false);
   });
 });

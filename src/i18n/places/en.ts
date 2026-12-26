@@ -18,8 +18,8 @@ export function countYearsEn(years: number): string {
   return `${NUMBERS_EN[years] ?? years} ${years === 1 ? 'year' : 'years'}`;
 }
 
-function describeMembers({ count, of, share }: CoveragePhrase): string {
-  return `${count} of ${of} members, ${share} of the group's population`;
+function describeMembers({ count, of, share, hasMembers }: CoveragePhrase): string {
+  return `${count} of ${of} ${hasMembers ? 'members' : 'countries'}, ${share} of the group's population`;
 }
 
 export const PLACES_EN: PlaceWords = {
@@ -29,16 +29,20 @@ export const PLACES_EN: PlaceWords = {
     g20: 'G20',
     eu: 'EU',
     brics: 'BRICS',
+    greatpowers: 'Great powers',
+    middlepowers: 'Middle powers',
+    emergingpowers: 'Emerging powers',
     americas: 'Americas',
     africa: 'Africa',
     asia: 'Asia',
     europe: 'Europe',
     oceania: 'Oceania',
   },
-  changePlace: 'Change place',
-  choosePlace: 'Choose a place',
+  filterCountries: 'Filter countries',
+  choosePlace: 'Filter countries by group',
   everyone: 'Everyone',
   blocs: 'Blocs',
+  powers: 'Powers',
   regions: 'Regions',
   verdict: 'Verdict',
   verdicts: {
@@ -53,6 +57,7 @@ export const PLACES_EN: PlaceWords = {
   group: 'Group',
   groups: 'Groups',
   members: 'Members',
+  countries: 'Countries',
   latest: 'Latest',
   groupOf: (count) => `Group of ${count} countries`,
   countTerritories: (count) => `${count} countries and territories`,
@@ -61,6 +66,9 @@ export const PLACES_EN: PlaceWords = {
     g20: 'G20 member',
     eu: 'EU member',
     brics: 'BRICS member',
+    greatpowers: 'Great power',
+    middlepowers: 'Middle power',
+    emergingpowers: 'Emerging power',
     americas: 'In the Americas',
     africa: 'In Africa',
     asia: 'In Asia',
@@ -68,12 +76,20 @@ export const PLACES_EN: PlaceWords = {
     oceania: 'In Oceania',
   },
   outsideBloc: 'Not in the group',
+  outsidePowers: {
+    greatpowers: 'Not a great power',
+    middlepowers: 'Not a middle power',
+    emergingpowers: 'Not an emerging power',
+  },
   outsideRegion: 'Not in the region',
   onlyLabels: {
     g7: 'G7 members only',
     g20: 'G20 members only',
     eu: 'EU members only',
     brics: 'BRICS members only',
+    greatpowers: 'Great powers only',
+    middlepowers: 'Middle powers only',
+    emergingpowers: 'Emerging powers only',
     americas: 'Only the Americas',
     africa: 'Only Africa',
     asia: 'Only Asia',
@@ -85,6 +101,7 @@ export const PLACES_EN: PlaceWords = {
   openAllInLedger: 'Open all countries in the ledger',
   backTo: (name) => `Back to ${name}`,
   countBlocMembers: (count) => `The ${count} members`,
+  countPowers: (count) => `The ${count} countries`,
   countRegionMembers: (count) => `The ${count} countries and territories`,
   counts: {
     improving: (count, slowing) =>
@@ -100,9 +117,9 @@ export const PLACES_EN: PlaceWords = {
   notAveraged:
     'Not averaged. The Gini index describes how income is spread inside one country, and an average of several would not be the inequality of the whole.',
   notEnoughData: (share, needed) =>
-    `Not enough data. The members with a figure hold ${share} of the population, and it takes ${needed} to speak for them all.`,
+    `Not enough data. The countries with a figure hold ${share} of the population, and it takes ${needed} to speak for them all.`,
   notEnoughForChange: (needed) =>
-    `Not enough data to show the change. It takes members with ${needed} of the population, each with a figure in both years.`,
+    `Not enough data to show the change. It takes countries with ${needed} of the population, each with a figure in both years.`,
   noRecentFigure: (period) =>
     `No recent figure. The latest year with enough data is ${period}, too old to count.`,
   windowNotOffered: 'This indicator has no change to judge over these years.',
@@ -114,6 +131,15 @@ export const PLACES_EN: PlaceWords = {
   worldComputed: ({ count, of, share }) =>
     `The source gives no world figure, so it is computed here from ${count} of ${of} countries and territories, ${share} of the world population, each weighted by its population.`,
   todaysMembers: "Today's members count in every year.",
+  sameCountries: 'The same countries count in every year.',
+  powerOrigins: {
+    greatpowers:
+      "The app's own list, since no official one exists: the five permanent members of the UN Security Council, Germany and Japan.",
+    middlepowers:
+      "The app's own list, since no official one exists: the G20 members that are not great powers here, and Spain, the G20's permanent guest.",
+    emergingpowers:
+      "The app's own list, since no official one exists: the G20 members that the IMF classes as emerging economies.",
+  },
   latestWithin: (years) => `Each country counts with its latest figure in ${countYearsEn(years)}.`,
   yearlyFigures: 'Yearly figures, because the quarterly ones cannot be averaged.',
   describeChart: (title, from, to) => `${title}, ${from} to ${to}.`,

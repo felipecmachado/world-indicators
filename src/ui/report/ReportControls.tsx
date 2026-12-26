@@ -77,7 +77,7 @@ function PlaceTabs({ report, onChange }: ReportControlsProps) {
     <div
       className="report-tabs report-places"
       role="group"
-      aria-label={messages.places.choosePlace}
+      aria-label={messages.report.choosePlace}
     >
       {PLACE_IDS.map((place) => (
         <button

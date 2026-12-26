@@ -1,10 +1,12 @@
-import { useMessages } from '../../i18n';
+import { useMessages, type Messages } from '../../i18n';
 import {
   describeMemberCounts,
   describePlaceSpan,
+  isPowerId,
   isRegionId,
   WORLD_PLACE,
   type MemberCounts,
+  type PlaceId,
   type PlaceReport,
 } from '../../indicators';
 
@@ -25,15 +27,16 @@ function listParts(hasGoodDirection: boolean, members: MemberCounts): BarPart[] 
   ];
 }
 
+function countWho({ places }: Messages, placeId: PlaceId, count: number): string {
+  if (placeId === WORLD_PLACE || isRegionId(placeId)) return places.countRegionMembers(count);
+  return isPowerId(placeId) ? places.countPowers(count) : places.countBlocMembers(count);
+}
+
 export function MembersBar({ report }: MembersBarProps) {
   const messages = useMessages();
   const { placeId, indicator, members } = report;
   const { change } = indicator;
-  const { places } = messages;
-  const isTerritories = placeId === WORLD_PLACE || isRegionId(placeId);
-  const who = isTerritories
-    ? places.countRegionMembers(members.of)
-    : places.countBlocMembers(members.of);
+  const who = countWho(messages, placeId, members.of);
   const parts = listParts(change.goodDirection !== null, members);
   const labels = describeMemberCounts(messages, change, members);
 

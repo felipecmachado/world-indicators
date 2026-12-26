@@ -408,7 +408,7 @@
 
 .group-matrix {
   table-layout: fixed;
-  min-width: 1240px;
+  min-width: 1340px;
 }
 
 .group-matrix :is(.report-theme, .report-name, .matrix-corner) {
@@ -419,14 +419,14 @@
 
 .group-matrix .report-theme {
   left: 0;
-  width: 120px;
+  width: 104px;
   padding-top: 7px;
   border-top: 1px solid var(--frame-inner);
 }
 
 .group-matrix .report-name {
-  left: 120px;
-  width: 262px;
+  left: 104px;
+  width: 236px;
   padding: 2px 8px 2px 0;
   line-height: 1.1;
 }
@@ -453,23 +453,28 @@
 
 .group-matrix thead .matrix-corner {
   z-index: 3;
-  left: 120px;
-  width: 262px;
+  left: 104px;
+  width: 236px;
   padding-right: 12px;
   font-size: 14px;
   line-height: 1.2;
   text-align: left;
 }
 
+.group-matrix thead .matrix-power {
+  width: 88px;
+}
+
 .group-matrix thead button {
-  padding: 0 2px;
+  padding: 0;
   border: 0;
   background: none;
   color: var(--ink);
   font-family: var(--display-font);
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.02em;
+  line-height: 1.15;
   cursor: pointer;
 }
 
@@ -520,10 +525,10 @@
   width: 100%;
   height: 100%;
   min-height: 27px;
-  padding: 0 8px;
+  padding: 0 5px;
   border: 0;
   background: none;
-  font-size: 16px;
+  font-size: 15px;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   cursor: pointer;
@@ -549,7 +554,7 @@
 
 .matrix-cell[data-kind='no-output'] {
   background: #f8f4ea;
-  font-size: 14px;
+  font-size: 13px;
   font-style: italic;
 }
 
@@ -591,7 +596,7 @@
   }
 
   .group-matrix {
-    min-width: 1060px;
+    min-width: 1204px;
   }
 
   .group-matrix .report-theme-row span {
@@ -719,7 +724,7 @@
   }
 
   .group-matrix {
-    min-width: 980px;
+    min-width: 1142px;
   }
 
   .group-matrix .report-name,

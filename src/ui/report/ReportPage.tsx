@@ -5,6 +5,7 @@ import { useMessages } from '../../i18n';
 import {
   getPlaceName,
   isComputedWorld,
+  isPowerId,
   listReportIndicators,
   listReportThemes,
   PLACE_IDS,
@@ -135,6 +136,7 @@ export function ReportPage(props: ReportPageProps) {
     isGroups ? words.clickCell : words.clickRow,
     ...(shown.some(isComputedWorld) ? [words.computedWorld] : []),
     ...(isGroups || place !== WORLD_PLACE ? [words.computedGroups] : []),
+    ...(!isGroups && isPowerId(place) ? [messages.places.powerOrigins[place]] : []),
     words.quarterlyLeftOut,
   ];
 

@@ -173,13 +173,14 @@ Keep the ids stable: they are part of the links people share.
 
 ## Places
 
-The World, four blocs and five regions are places (`src/indicators/places.ts`). A bloc is a list of country codes and a region comes from the continents of the map. Only countries with a population figure are members.
+The World, four blocs, three lists of powers and five regions are places (`src/indicators/places.ts`). A bloc and a list of powers are lists of country codes, and a region comes from the continents of the map. A country can be in several of them. Only countries with a population figure are members.
 
 - **Figures** (`placeFigures.ts`): the source's own world figure when the series has one, else an average weighted by population, a sum for totals, or people divided by land for density. `MIN_POPULATION_SHARE` is the share of the population the members with data must hold. A change compares the same members at both ends.
 - **Verdict** (`verdict.ts`): `judgeChange` reads the bands of the change, so the middle band is *Steady*. *Slowing* compares the pace of a year with the span before.
 - **Report** (`placeReport.ts`): `createPlaceReader` gives everything about one indicator in one place, and keeps what it has built until a series changes. `tallyVerdicts` counts the verdicts of a list of reports.
 - **Old figures**: a place has no figure when its latest one is more than `RECENT_YEARS` (`periods.ts`) behind the year the map shows, or behind the chosen year. The report then has the gap `no-recent-figure` and keeps the old figure in `outdated`, for the sentence that names its year.
 - **Words**: `placeWording.ts` picks the phrase, and `src/i18n/places/` has one file per language.
+- **Powers**: no official list exists, so the three lists are the app's own, and they overlap. Great powers are the five permanent members of the UN Security Council, Germany and Japan. Middle powers are the G20 members that are not great powers, and Spain. Emerging powers are the G20 members that the IMF classes as emerging economies. `powerOrigins` in `src/i18n/places/` says so in the sheet and the report: change a rule and its text together. The words for these lists say "countries" where those of a bloc say "members".
 
 The rest of the map fades through `dimFill` in `src/theme/fill.ts`. Opening a place loads the population series with the one of the indicator (`getNeededCodes`).
 
@@ -198,7 +199,7 @@ The Tools menu (`src/ui/tools/`), first in the top bar, has a switch for each; `
 
 **Small windows.** Below 900 px the panel hides while the country sheet is open and returns when it closes. When there is little room above the panel the legend gets shorter, and on a phone it is hidden until the panel closes. The ledger drops columns as it narrows: region and figures, then the history, then the two values behind a change.
 
-**The top bar.** Tools and the indicator button are on the left; the language list and *Copy link* are on the right. The name of the app is an `<h1>` that only screen readers get. `useFitLevel` measures the bar and steps down until it fits: *Copy link* as an icon, then Tools as an icon too, then the language list and *Copy link* in a second row, as on a phone, then the indicator button without its icon, then the place button in a row of its own. `--top-bar-space` in `theme.css` is the room the legend leaves for the bar: one to three rows.
+**The top bar.** Tools and the indicator button are on the left; the language list and *Copy link* are on the right. The name of the app is an `<h1>` that only screen readers get. `useFitLevel` measures the bar and steps down until it fits: *Copy link* as an icon, then Tools as an icon too, then the language list and *Copy link* in a second row, as on a phone, then the indicator button without its icon, then the country filter in a row of its own. `--top-bar-space` in `theme.css` is the room the legend leaves for the bar: one to three rows.
 
 **What is remembered.** The timeline switch and the collapsed legend are kept in the browser's local storage (`src/app/savedSwitch.ts`), not in the address. The last five indicators opened from the finder are there too, under `world-indicators.recent`.
 
@@ -227,6 +228,7 @@ The part of the address after `#` holds the view (`src/app/viewLink.ts`):
 | `#unemployment-change-3y` | Unemployment, change over three years, latest year |
 | `#unemployment-change-3y-2019-bra` | The same in 2019, with Brazil open |
 | `#life-expectancy-change-10y-g20` | Life expectancy, change over ten years, with the sheet of the G20 open |
+| `#life-expectancy-greatpowers` | Life expectancy, with the sheet of the great powers open |
 | `#life-expectancy-change-10y-g20-bra` | The same with Brazil open and a way back to the G20 |
 | `#poverty-2012` | Poverty level in 2012, with the timeline on |
 | `#unemployment-change-3y-ledger` | The same map with the ledger open |
@@ -236,7 +238,7 @@ The part of the address after `#` holds the view (`src/app/viewLink.ts`):
 | `#unemployment-10y-vs-bra-arg` | The level, with the change over ten years in the comparison's table |
 | `#unemployment-quarterly-change-aus` | Quarterly unemployment on a year earlier, with Australia open |
 
-What is left out has a default: level, the latest year, the World with its sheet closed, no country. The places are `world`, `g7`, `g20`, `eu`, `brics`, `americas`, `africa`, `asia`, `europe` and `oceania`. A level only carries the years of the change when a comparison is open or a place is in the link, and they are not the usual three. An unknown word is ignored, a year out of range moves to the nearest one, and an unknown indicator opens the default view. Only ASCII letters, digits and hyphens are used. A comparison takes the first ten countries it knows, in order, and the first gets the first colour. The word `full` counts only after `ledger` or `vs`, and its four letters keep it apart from the country codes. The word `panel` is reserved for a later section: the reader stops at it.
+What is left out has a default: level, the latest year, the World with its sheet closed, no country. The places are `world`, `g7`, `g20`, `eu`, `brics`, `greatpowers`, `middlepowers`, `emergingpowers`, `americas`, `africa`, `asia`, `europe` and `oceania`. A level only carries the years of the change when a comparison is open or a place is in the link, and they are not the usual three. An unknown word is ignored, a year out of range moves to the nearest one, and an unknown indicator opens the default view. Only ASCII letters, digits and hyphens are used. A comparison takes the first ten countries it knows, in order, and the first gets the first colour. The word `full` counts only after `ledger` or `vs`, and its four letters keep it apart from the country codes. The word `panel` is reserved for a later section: the reader stops at it.
 
 The World report has links of its own, and the word that starts them is never the id of an indicator:
 

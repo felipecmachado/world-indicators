@@ -19,7 +19,7 @@ import {
   describePlaceBasis,
   describePlaceMove,
 } from './placeWording';
-import { PLACE_IDS, type PlaceId } from './places';
+import { PLACE_IDS, POWER_IDS, type PlaceId, type PowerId } from './places';
 import type { ChangeWindow, Indicator, IndicatorId } from './types';
 import { tallyVerdicts } from './verdictTally';
 
@@ -79,6 +79,47 @@ describe('the published figures', () => {
 
   it('compares inflation in the Americas between the same members', () => {
     expect(report('inflation', 'americas').change?.value).toBeCloseTo(-0.2, 1);
+  });
+});
+
+describe('the lists of powers', () => {
+  const listMembers = (placeId: PlaceId) =>
+    report('life-expectancy', placeId).rows.map(({ iso3 }) => iso3);
+  const great = listMembers('greatpowers');
+  const middle = listMembers('middlepowers');
+
+  it.each<[PowerId, string]>([
+    ['greatpowers', 'USA CHN RUS GBR FRA DEU JPN'],
+    ['middlepowers', 'ARG AUS BRA CAN IND IDN ITA KOR MEX SAU ZAF TUR ESP'],
+    ['emergingpowers', 'ARG BRA CHN IND IDN MEX RUS SAU ZAF TUR'],
+  ])('has every country of %s on the map, with a population', (placeId, members) => {
+    expect(listMembers(placeId)).toEqual(members.split(' '));
+  });
+
+  it('has no country both great and middle', () => {
+    expect(middle.filter((iso3) => great.includes(iso3))).toEqual([]);
+  });
+
+  it('follows the rules the app gives', () => {
+    const g20 = listMembers('g20');
+    const others = g20.filter((iso3) => !great.includes(iso3));
+    expect(middle.toSorted()).toEqual([...others, 'ESP'].toSorted());
+    expect(listMembers('emergingpowers').filter((iso3) => !g20.includes(iso3))).toEqual([]);
+  });
+
+  it.each(LANGUAGES)('says in %s that the list is its own, and counts countries', (language) => {
+    const messages = getMessages(language);
+    const { countries, powerOrigins, todaysMembers } = messages.places;
+    for (const placeId of POWER_IDS) {
+      const basis = describePlaceBasis(messages, report('life-expectancy', placeId));
+      expect(basis).toContain(powerOrigins[placeId]);
+      expect(basis).toMatch(new RegExp(`(\\d+) (of|de) \\1 ${countries.toLowerCase()}`));
+      expect(basis).not.toContain(todaysMembers);
+      expect(describePlaceBasis(messages, report('inequality', placeId))).toContain(
+        powerOrigins[placeId],
+      );
+    }
+    expect(describePlaceBasis(messages, report('life-expectancy', 'g7'))).toContain(todaysMembers);
   });
 });
 

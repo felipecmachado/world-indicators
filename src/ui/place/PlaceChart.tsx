@@ -52,6 +52,7 @@ const TOP_SPACE = 10;
 const LABEL_GAP = 10;
 const CHARACTER_WIDTH = 7.2;
 const MAX_LABEL_SHARE = 0.4;
+const MAX_LABEL_LENGTH = 23;
 const MIN_WIDTH = 60;
 
 function toHistory(messages: Messages, report: PlaceReport, color: string): ComparedHistory {
@@ -77,9 +78,9 @@ function getLabel(
   { name, history }: ComparedHistory,
 ): string {
   const value = history.findLast((entry) => entry.value !== null)?.value ?? null;
-  return value === null || isOutput(indicator)
-    ? name
-    : `${name} ${formatPlaceFigure(messages, indicator, value).value}`;
+  if (value === null || isOutput(indicator)) return name;
+  const label = `${name} ${formatPlaceFigure(messages, indicator, value).value}`;
+  return label.length > MAX_LABEL_LENGTH ? name : label;
 }
 
 function getArea({ width, height }: ElementSize, labels: readonly string[]): ChartArea {
