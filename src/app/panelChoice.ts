@@ -55,3 +55,7 @@ export function backToPlace(choice: ViewChoice): ViewChoice {
 export function leaveGroup(choice: ViewChoice): ViewChoice {
   return { ...choice, place: WORLD_PLACE };
 }
+
+export function clearPlace(choice: ViewChoice): ViewChoice {
+  return { ...leaveGroup(choice), isPlaceOpen: false };
+}

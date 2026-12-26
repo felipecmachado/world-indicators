@@ -1,6 +1,13 @@
 import type { Messages } from '../../i18n';
 import type { ChartPhrase } from '../../i18n/phrases';
-import { getPeriodLabel, type Period, type PeriodValue } from '../../indicators';
+import {
+  getPeriodLabel,
+  getYear,
+  markEstimate,
+  type AxisUnit,
+  type Period,
+  type PeriodValue,
+} from '../../indicators';
 import type { Chart, ChartPoint } from './chartScale';
 
 interface KnownPoint extends ChartPoint {
@@ -11,6 +18,15 @@ export type FormatSeriesValue = (value: number) => string;
 
 function isKnown(point: ChartPoint): point is KnownPoint {
   return point.value !== null;
+}
+
+export function describeChartTitle(
+  title: string,
+  { name }: AxisUnit,
+  periods: readonly Period[],
+): string {
+  const years = `${getYear(periods[0])}–${getYear(periods[periods.length - 1])}`;
+  return [title, name, years].filter((part) => part !== null).join(', ');
 }
 
 export function findLastKnown(points: readonly ChartPoint[], lastIndex: number): ChartPoint | null {
@@ -37,6 +53,10 @@ export function describeLine(
   return `${name}: ${moments.join(', ')}.`;
 }
 
+function addPeriod(text: string, period: Period, shownPeriod: Period): string {
+  return period === shownPeriod ? text : `${text} (${period})`;
+}
+
 export function describeAnnualPoint(
   messages: Messages,
   name: string,
@@ -45,9 +65,20 @@ export function describeAnnualPoint(
   format: FormatSeriesValue,
 ): string {
   if (!point || point.value === null) return messages.noFigureThisYear(name);
-  const value = `${name} ${format(point.value)}`;
-  const dated = point.period === shownPeriod ? value : `${value} (${point.period})`;
+  const dated = addPeriod(`${name} ${format(point.value)}`, point.period, shownPeriod);
   return point.isEstimate ? messages.estimatedCaption(dated) : dated;
+}
+
+export function describePlacePoint(
+  messages: Messages,
+  name: string,
+  point: PeriodValue | null,
+  shownPeriod: Period,
+  format: FormatSeriesValue,
+): string {
+  if (!point || point.value === null) return messages.noFigureThisYear(name);
+  const figure = markEstimate(messages, format(point.value), point.isEstimate);
+  return addPeriod(`${name} ${figure}`, point.period, shownPeriod);
 }
 
 export function describeQuarter(

@@ -153,7 +153,7 @@ export function GroupMatrix(props: GroupMatrixProps) {
   return (
     <table
       className="report-table group-matrix"
-      aria-label={messages.report.views.groups}
+      aria-label={messages.report.allGroups}
       onKeyDown={moveGridFocus}
     >
       <thead>

@@ -1,9 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { findIndicator, type Indicator } from '../indicators';
-import { openCell } from './reportChoice';
-import { parseViewLink } from './viewLink';
+import { clearReportPlace, openCell, type ReportChoice } from './reportChoice';
+import { parseReportLink, parseViewLink } from './viewLink';
 
 const poverty = findIndicator('poverty') as Indicator;
+
+describe('clearReportPlace', () => {
+  it('goes back to the World and keeps the years and the indicators', () => {
+    const report = parseReportLink('report-g20-3y-climate-and-energy') as ReportChoice;
+    expect(clearReportPlace(report)).toEqual(parseReportLink('report-world-3y-climate-and-energy'));
+  });
+});
 
 describe('openCell', () => {
   it('opens the change of the indicator with the sheet of the place', () => {

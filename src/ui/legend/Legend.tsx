@@ -48,7 +48,6 @@ export function Legend(props: LegendProps) {
             indicator={indicator}
             facts={facts}
             className="legend-collapse legend-info"
-            side="right"
           />
           <button
             ref={toggleRef}

@@ -19,10 +19,6 @@ export function GroupList({ groups, selectedId, onSelect }: GroupListProps) {
   const list = useRef<HTMLDivElement>(null);
   const blocks: readonly GroupBlock[] = [
     { title: null, groups: groups.filter(({ type }) => type === 'all' || type === 'recent') },
-    {
-      title: messages.collectionsTitle,
-      groups: groups.filter(({ type }) => type === 'collection'),
-    },
     { title: messages.themesTitle, groups: groups.filter(({ type }) => type === 'theme') },
   ];
 

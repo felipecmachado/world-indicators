@@ -19,7 +19,7 @@ import {
   type PlaceId,
   type Verdict,
 } from '../../indicators';
-import { ChevronIcon, FilterIcon } from '../icons';
+import { ChevronIcon, CloseIcon, FilterIcon } from '../icons';
 import { VerdictMark } from './VerdictMark';
 import './place.css';
 
@@ -28,13 +28,20 @@ export interface PlaceMark {
   word: string;
 }
 
+export interface AllGroupsChoice {
+  isChosen: boolean;
+  onChoose: () => void;
+}
+
 export interface PlaceMenuProps {
   buttonRef: RefObject<HTMLButtonElement | null>;
   place: PlaceId;
+  allGroups?: AllGroupsChoice;
   getMark?: (place: PlaceId) => PlaceMark;
   hint?: ReactNode;
   onOpen?: () => void;
   onChoose: (place: PlaceId) => void;
+  onClear?: () => void;
 }
 
 interface PlaceRowGroup {
@@ -43,10 +50,10 @@ interface PlaceRowGroup {
 }
 
 interface PlaceOptionProps {
-  placeId: PlaceId;
+  name: string;
   isChosen: boolean;
   mark: PlaceMark | null;
-  onChoose: (place: PlaceId) => void;
+  onChoose: () => void;
 }
 
 function listRowGroups({ places }: Messages): PlaceRowGroup[] {
@@ -58,18 +65,17 @@ function listRowGroups({ places }: Messages): PlaceRowGroup[] {
   ];
 }
 
-function PlaceOption({ placeId, isChosen, mark, onChoose }: PlaceOptionProps) {
-  const messages = useMessages();
+function PlaceOption({ name, isChosen, mark, onChoose }: PlaceOptionProps) {
   return (
     <button
       type="button"
       className="place-option"
       aria-pressed={isChosen}
       title={mark?.word}
-      onClick={() => onChoose(placeId)}
+      onClick={onChoose}
     >
       {mark && <VerdictMark verdict={mark.verdict} />}
-      {getPlaceName(messages, placeId)}
+      {name}
       {mark && <span className="visually-hidden">, {mark.word}</span>}
     </button>
   );
@@ -86,8 +92,10 @@ function isControl(target: Element | null): boolean {
 }
 
 export function PlaceMenu(props: PlaceMenuProps) {
-  const { buttonRef, place, getMark, hint, onOpen, onChoose } = props;
+  const { buttonRef, place, allGroups, getMark, hint, onOpen, onChoose, onClear } = props;
   const messages = useMessages();
+  const isAllGroups = allGroups?.isChosen ?? false;
+  const canClear = onClear !== undefined && place !== WORLD_PLACE && !isAllGroups;
   const panelId = useId();
   const [isOpen, setIsOpen] = useState(false);
   const area = useRef<HTMLDivElement>(null);
@@ -128,6 +136,16 @@ export function PlaceMenu(props: PlaceMenuProps) {
     onChoose(chosen);
   };
 
+  const chooseAllGroups = () => {
+    close();
+    allGroups?.onChoose();
+  };
+
+  const clear = () => {
+    close();
+    onClear?.();
+  };
+
   const closeOnEscape = (event: KeyboardEvent) => {
     if (!isOpen || event.key !== 'Escape') return;
     event.stopPropagation();
@@ -145,22 +163,37 @@ export function PlaceMenu(props: PlaceMenuProps) {
       onKeyDown={closeOnEscape}
       onBlur={closeWhenFocusLeaves}
     >
-      <button
-        ref={buttonRef}
-        type="button"
-        className="top-button place-button"
-        aria-haspopup="dialog"
-        aria-expanded={isOpen}
-        aria-controls={isOpen ? panelId : undefined}
-        onClick={toggle}
-      >
-        <FilterIcon />
-        <span className="top-button-text">
-          <span className="top-button-name">{getPlaceName(messages, place)}</span>
-          <span className="top-button-hint">{messages.places.filterCountries}</span>
-        </span>
-        <ChevronIcon />
-      </button>
+      <div className="place-control">
+        <button
+          ref={buttonRef}
+          type="button"
+          className="top-button place-button"
+          aria-haspopup="dialog"
+          aria-expanded={isOpen}
+          aria-controls={isOpen ? panelId : undefined}
+          onClick={toggle}
+        >
+          <FilterIcon />
+          <span className="top-button-text">
+            <span className="top-button-name">
+              {isAllGroups ? messages.report.allGroups : getPlaceName(messages, place)}
+            </span>
+            <span className="top-button-hint">{messages.places.filterCountries}</span>
+          </span>
+          <ChevronIcon />
+        </button>
+        {canClear && (
+          <button
+            type="button"
+            className="top-button place-clear"
+            aria-label={messages.places.clearFilter}
+            title={messages.places.clearFilter}
+            onClick={clear}
+          >
+            <CloseIcon />
+          </button>
+        )}
+      </div>
       {isOpen && (
         <div
           ref={panel}
@@ -176,12 +209,20 @@ export function PlaceMenu(props: PlaceMenuProps) {
                 {ids.map((placeId) => (
                   <PlaceOption
                     key={placeId}
-                    placeId={placeId}
-                    isChosen={placeId === place}
+                    name={getPlaceName(messages, placeId)}
+                    isChosen={!isAllGroups && placeId === place}
                     mark={getMark?.(placeId) ?? null}
-                    onChoose={choose}
+                    onChoose={() => choose(placeId)}
                   />
                 ))}
+                {allGroups && ids.includes(WORLD_PLACE) && (
+                  <PlaceOption
+                    name={messages.report.allGroups}
+                    isChosen={isAllGroups}
+                    mark={null}
+                    onChoose={chooseAllGroups}
+                  />
+                )}
               </div>
             </div>
           ))}

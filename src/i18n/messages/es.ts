@@ -1739,29 +1739,14 @@ export const es: Messages = {
   recentIndicators: 'Recientes',
   collectionsTitle: 'Colecciones',
   themesTitle: 'Temas',
-  indicatorGroups: 'Temas y colecciones',
+  indicatorGroups: 'Grupos de indicadores',
   collections: {
-    ageing: {
-      name: 'Envejecimiento',
-      description: '¿La población envejece, y quién estará en edad de trabajar?',
-    },
-    'cost-of-living': {
-      name: 'Coste de vida',
-      description: 'Cuánto cuestan las cosas, y con qué las paga la gente.',
-    },
-    'climate-and-energy': {
-      name: 'Clima y energía',
-      description: 'Qué se emite, y la energía que hay detrás.',
-    },
-    'digital-life': {
-      name: 'Vida digital',
-      description: 'Quién está conectado, y quién vende la tecnología.',
-    },
-    work: { name: 'Empleo', description: 'Quién tiene trabajo, y quién podría tenerlo.' },
-    'ai-and-society': {
-      name: '¿La IA mejora la sociedad?',
-      description: 'Indicadores muy citados en ese debate. Por sí solos no prueban nada.',
-    },
+    ageing: 'Envejecimiento',
+    'cost-of-living': 'Coste de vida',
+    'climate-and-energy': 'Clima y energía',
+    'digital-life': 'Vida digital',
+    work: 'Empleo',
+    'ai-and-society': '¿La IA mejora la sociedad?',
   },
   sections: {
     'size-and-growth': 'Tamaño y crecimiento',
@@ -1781,14 +1766,14 @@ export const es: Messages = {
     const indicators = count === 1 ? '1 indicador' : `${count} indicadores`;
     return `${indicators} en ${themeCount === 1 ? '1 tema' : `${themeCount} temas`}.`;
   },
-  keepGroupHint: 'Elige un tema o una colección para quedarte solo con sus resultados.',
+  keepGroupHint: 'Elige un tema para quedarte solo con sus resultados.',
   onTheMap: 'ahora en el mapa',
   clearSearch: 'Borrar la búsqueda',
   closeFinder: 'Cerrar',
   chooseHint: '↑↓ elige',
-  groupHint: '←→ tema o colección',
+  groupHint: '←→ tema',
   openHint: 'Enter abre',
-  swipeHint: 'Desliza la fila de arriba para ver más temas y colecciones',
+  swipeHint: 'Desliza la fila de arriba para ver más temas',
   changeIndicator: 'Cambiar indicador',
   chooseLanguage: 'Idioma',
   copyLink: 'Copiar enlace',

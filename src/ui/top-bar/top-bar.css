@@ -28,10 +28,9 @@
   justify-self: start;
 }
 
-.indicator-control {
+.indicator-button {
   grid-area: indicator;
   justify-self: start;
-  display: flex;
   max-width: 100%;
 }
 
@@ -39,6 +38,10 @@
   grid-area: indicator;
   justify-self: start;
   cursor: default;
+}
+
+.top-bar:is([data-fit='full'], [data-fit='icon-link']) .page-title {
+  grid-column: indicator-start / place-end;
 }
 
 .page-title:hover {
@@ -54,15 +57,13 @@
   display: none;
 }
 
-.indicator-info {
-  flex: none;
-  margin-left: -1px;
-  padding: 6px 14px;
+.top-bar[data-is-full-page='false'] .language-select {
+  visibility: hidden;
 }
 
-.indicator-info[aria-expanded='true'] {
-  background: var(--ink);
-  color: #f6ecd4;
+.top-bar[data-is-full-page='false'][data-fit='icon-link'][data-link='text'] .language-select,
+.top-bar[data-is-full-page='false']:not([data-fit='full'], [data-fit='icon-link']) .language-select {
+  display: none;
 }
 
 .top-bar-end {
@@ -76,6 +77,20 @@
   :is(.indicator-button, .page-title)
   .icon {
   display: none;
+}
+
+.top-bar[data-fit='three-rows'] .place-button {
+  min-width: 0;
+}
+
+.top-bar[data-fit='three-rows'] .place-button .icon:first-child {
+  display: none;
+}
+
+.top-bar[data-fit='three-rows'] .place-button :is(.top-button-text, .top-button-name, .top-button-hint) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .top-button {
@@ -122,7 +137,7 @@
   visibility: hidden;
 }
 
-.top-bar:not([data-fit='full']) .copy-link {
+.top-bar[data-link='icon'] .copy-link {
   padding: 6px 16px;
 }
 
@@ -130,7 +145,7 @@
   padding: 4px 13px;
 }
 
-.top-bar:not([data-fit='full']) .copy-link .top-button-text,
+.top-bar[data-link='icon'] .copy-link .top-button-text,
 .top-bar:not([data-fit='full'], [data-fit='icon-link']) .tools-button .top-button-text {
   position: absolute;
   width: 1px;
@@ -147,12 +162,8 @@
     gap: 6px;
   }
 
-  .indicator-control {
-    justify-self: stretch;
-  }
-
   .indicator-button {
-    flex: 1;
+    justify-self: stretch;
     padding: 4px 13px;
   }
 
@@ -160,15 +171,11 @@
     padding: 4px 13px;
   }
 
-  .indicator-info {
-    padding: 4px 11px;
-  }
-
   .top-bar-end {
     gap: 6px;
   }
 
-  .top-bar:not([data-fit='full']) .copy-link {
+  .top-bar[data-link='icon'] .copy-link {
     padding: 4px 13px;
   }
 }

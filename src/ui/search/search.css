@@ -165,27 +165,6 @@
 }
 
 .finder-heading {
-  padding: 4px 12px 10px;
-}
-
-.finder-heading:not([data-type='collection']) {
-  display: none;
-}
-
-.finder-heading p {
-  margin: 2px 0 0;
-  color: var(--ink-soft);
-}
-
-.finder-title {
-  margin: 0;
-  font-family: var(--display-font);
-  font-size: 20px;
-  font-weight: 500;
-  letter-spacing: 0.04em;
-}
-
-.finder-title .finder-count {
   display: none;
 }
 
@@ -443,15 +422,14 @@
     padding: 8px 4px;
   }
 
-  .finder-heading:not([data-type='collection']) {
-    display: block;
-  }
-
   .finder-heading {
-    padding-bottom: 6px;
+    display: block;
+    padding: 4px 12px 6px;
   }
 
   .finder-title {
+    margin: 0;
+    font-family: var(--display-font);
     font-size: 13px;
     font-weight: 700;
     letter-spacing: 0.1em;
@@ -459,7 +437,6 @@
   }
 
   .finder-title .finder-count {
-    display: inline;
     margin-left: 4px;
     font-family: 'EB Garamond', Georgia, serif;
     font-weight: 400;

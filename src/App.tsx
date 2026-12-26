@@ -11,6 +11,7 @@ import { ComparePage } from './ui/compare/ComparePage';
 import { CompareTray, type ComparisonProps } from './ui/compare/CompareTray';
 import { CountrySheet } from './ui/country/CountrySheet';
 import { useEscape } from './ui/full-page/useEscape';
+import { LanguageSelect } from './ui/language/LanguageSelect';
 import { Ledger } from './ui/ledger/Ledger';
 import { Legend } from './ui/legend/Legend';
 import { LegendStatus } from './ui/legend/LegendStatus';
@@ -36,6 +37,7 @@ export function App() {
   const shownYear = atlas.isTimelineOn ? chosenYear : null;
   const { panel, isFullPage, togglePanel, pickCountry } = panels;
   const isReportOpen = report !== null;
+  const isPageOpen = isReportOpen || (view !== null && isFullPage);
   const { panelRef, toolsButton, buttons } = usePanelFocus(
     isReportOpen ? 'report' : panel,
     isFullPage || isReportOpen,
@@ -57,7 +59,7 @@ export function App() {
   const reportedName =
     report?.view === 'place'
       ? getPlaceName(messages, report.place)
-      : messages.report.views.groups;
+      : messages.report.allGroups;
   const { notice, copyLink, dismiss } = useCopyLink(
     atlas.link,
     (pageTitle
@@ -102,7 +104,7 @@ export function App() {
       data-has-timeline={shownYear !== null}
       data-legend-open={legend.isOpen}
       data-panel={view && panel ? panel : undefined}
-      data-full-page={isReportOpen || (view !== null && isFullPage)}
+      data-full-page={isPageOpen}
       data-report={isReportOpen}
     >
       {world && (
@@ -122,6 +124,9 @@ export function App() {
           onFirstDraw={atlas.startBackground}
         />
       )}
+      <div className="map-language">
+        <LanguageSelect />
+      </div>
       {hasFailed && (
         <p className="notice" role="alert">
           {messages.mapFailed}
@@ -149,9 +154,11 @@ export function App() {
             places={places}
             onHurry={atlas.hurryPlaces}
             onChoose={atlas.choosePlace}
+            onClear={atlas.clearPlace}
           />
         }
         pageTitle={pageTitle}
+        isFullPage={isPageOpen}
         onHurry={atlas.hurry}
         onPick={openIndicator}
         onCopyLink={copyLink}

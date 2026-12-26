@@ -191,12 +191,12 @@ export function getQuarterLabels(quarters: readonly Period[]): AxisLabel[] {
   );
 }
 
-export function buildChart(history: CountryHistory): Chart | null {
-  if (!history.country.some(({ value }) => isKnown(value))) return null;
-
+export function plotHistory(history: CountryHistory): Chart | null {
   const knownPeriods = [...history.country, ...history.world]
     .filter(({ value }) => isKnown(value))
     .map(({ period }) => period);
+  if (knownPeriods.length === 0) return null;
+
   const lastPeriod = knownPeriods.sort(comparePeriods)[knownPeriods.length - 1];
   const country = trimToKnown(history.country, lastPeriod);
   const world = trimToKnown(history.world, lastPeriod);
@@ -221,4 +221,8 @@ export function buildChart(history: CountryHistory): Chart | null {
     highest: range[1],
     periods: country.map(({ period }) => period),
   };
+}
+
+export function buildChart(history: CountryHistory): Chart | null {
+  return history.country.some(({ value }) => isKnown(value)) ? plotHistory(history) : null;
 }

@@ -139,4 +139,4 @@ export {
   listReportThemes,
   REPORT_GROUPS,
 } from './reportFilter';
-export type { ReportFilter, ReportTheme } from './reportFilter';
+export type { ReportFilter, ReportGroup, ReportTheme } from './reportFilter';

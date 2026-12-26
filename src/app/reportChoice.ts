@@ -31,6 +31,10 @@ export const OPENING_REPORT: ReportChoice = {
   filter: 'all',
 };
 
+export function clearReportPlace(report: ReportChoice): ReportChoice {
+  return { ...report, place: WORLD_PLACE };
+}
+
 export function openCell(
   choice: ViewChoice,
   { indicator, place }: ReportCell,

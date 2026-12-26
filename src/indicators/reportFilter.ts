@@ -1,15 +1,34 @@
-import { listGroups, type FinderGroup, type FinderGroupId } from './finder';
+import { COLLECTIONS } from './collections';
+import { listThemeGroups, pickIndicators, type AllGroup, type ThemeGroup } from './finder';
 import { PLACE_INDICATORS } from './placeReport';
-import type { Indicator, IndicatorCategory } from './types';
+import type { CollectionId, Indicator, IndicatorCategory } from './types';
 
-export type ReportFilter = Exclude<FinderGroupId, 'recent'>;
+export interface CollectionGroup {
+  type: 'collection';
+  id: CollectionId;
+  indicators: readonly Indicator[];
+}
+
+export type ReportGroup = AllGroup | CollectionGroup | ThemeGroup;
+
+export type ReportFilter = ReportGroup['id'];
 
 export interface ReportTheme {
   category: IndicatorCategory;
   indicators: readonly Indicator[];
 }
 
-export const REPORT_GROUPS: readonly FinderGroup[] = listGroups(PLACE_INDICATORS, []);
+export const REPORT_GROUPS: readonly ReportGroup[] = [
+  { type: 'all', id: 'all', indicators: PLACE_INDICATORS },
+  ...COLLECTIONS.map(
+    ({ id, indicatorIds }): CollectionGroup => ({
+      type: 'collection',
+      id,
+      indicators: pickIndicators(PLACE_INDICATORS, indicatorIds),
+    }),
+  ),
+  ...listThemeGroups(PLACE_INDICATORS),
+];
 
 export function isReportFilter(word: string): word is ReportFilter {
   return REPORT_GROUPS.some(({ id }) => id === word);

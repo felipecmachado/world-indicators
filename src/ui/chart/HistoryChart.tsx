@@ -3,8 +3,6 @@ import { useMessages, type Messages } from '../../i18n';
 import {
   formatFigure,
   getAxisUnit,
-  getYear,
-  type AxisUnit,
   type CountryHistories,
   type CountryHistory,
   type Indicator,
@@ -15,12 +13,12 @@ import {
   buildChart,
   getQuarterLabels,
   getYearLabels,
-  type Chart,
   type ChartPoint,
 } from './chartScale';
 import {
   describeAnnualPoint,
   describeChart,
+  describeChartTitle,
   describeQuarter,
   findLastKnown,
   type FormatSeriesValue,
@@ -61,11 +59,6 @@ interface FrequencySwitchProps {
 }
 
 const FREQUENCIES: readonly ChartFrequency[] = ['annual', 'quarterly'];
-
-function describeTitle(title: string, { name }: AxisUnit, { periods }: Chart): string {
-  const years = `${getYear(periods[0])}–${getYear(periods[periods.length - 1])}`;
-  return [title, name, years].filter((part) => part !== null).join(', ');
-}
 
 function createFormat(messages: Messages, indicator: Indicator): FormatSeriesValue {
   return (value) => formatFigure(messages, indicator, value);
@@ -117,7 +110,7 @@ function AnnualChart({ title, countryName, indicator, history, chosenYear }: Ann
 
   return (
     <>
-      <h3 className="small-caps">{describeTitle(title, unit, chart)}</h3>
+      <h3 className="small-caps">{describeChartTitle(title, unit, chart.periods)}</h3>
       <LineChart
         chart={chart}
         axisLabels={getYearLabels(periods)}
@@ -158,7 +151,7 @@ function QuarterlyChart({ title, countryName, indicator, history }: QuarterlyCha
 
   return (
     <>
-      <h3 className="small-caps">{describeTitle(title, unit, chart)}</h3>
+      <h3 className="small-caps">{describeChartTitle(title, unit, chart.periods)}</h3>
       <LineChart
         chart={chart}
         axisLabels={getQuarterLabels(periods)}

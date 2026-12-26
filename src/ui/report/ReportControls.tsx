@@ -1,13 +1,12 @@
 import { useEffect, useRef } from 'react';
-import type { ReportView } from '../../app/reportChoice';
 import type { ChangeReport } from '../../app/useReport';
-import type { ReportChoice } from '../../app/reportChoice';
+import { clearReportPlace, type ReportChoice } from '../../app/reportChoice';
 import { useMessages } from '../../i18n';
 import {
   CHANGE_WINDOWS,
   isReportFilter,
   REPORT_GROUPS,
-  type FinderGroup,
+  type ReportGroup,
 } from '../../indicators';
 import { ChevronIcon } from '../icons';
 import { WindowPicker } from '../legend/WindowPicker';
@@ -20,12 +19,10 @@ export interface ReportControlsProps {
 }
 
 interface GroupOptionsProps {
-  groups: readonly FinderGroup[];
+  groups: readonly ReportGroup[];
 }
 
-const VIEWS: readonly ReportView[] = ['place', 'groups'];
-
-function listGroupsOf(type: FinderGroup['type']): FinderGroup[] {
+function listGroupsOf(type: ReportGroup['type']): ReportGroup[] {
   return REPORT_GROUPS.filter((group) => group.type === type);
 }
 
@@ -69,36 +66,28 @@ function PlaceFilter({ report, onChange }: ReportControlsProps) {
 
   useEffect(() => {
     if (document.activeElement === document.body) button.current?.focus();
-  }, []);
+  }, [report.view]);
 
   return (
     <PlaceMenu
       buttonRef={button}
       place={report.place}
-      onChoose={(place) => onChange({ place })}
+      allGroups={{
+        isChosen: report.view === 'groups',
+        onChoose: () => onChange({ view: 'groups' }),
+      }}
+      onChoose={(place) => onChange({ view: 'place', place })}
+      onClear={() => onChange(clearReportPlace(report))}
     />
   );
 }
 
 export function ReportControls({ report, onChange }: ReportControlsProps) {
   const messages = useMessages();
-  const words = messages.report;
   return (
     <>
-      <h2 className="bottom-panel-title">{words.title}</h2>
-      <div className="report-tabs" role="group" aria-label={words.chooseView}>
-        {VIEWS.map((view) => (
-          <button
-            key={view}
-            type="button"
-            aria-pressed={view === report.view}
-            onClick={() => onChange({ view })}
-          >
-            {words.views[view]}
-          </button>
-        ))}
-      </div>
-      {report.view === 'place' && <PlaceFilter report={report} onChange={onChange} />}
+      <h2 className="bottom-panel-title">{messages.report.title}</h2>
+      <PlaceFilter report={report} onChange={onChange} />
       <div className="report-options">
         <FilterSelect report={report} onChange={onChange} />
         <div className="report-window">

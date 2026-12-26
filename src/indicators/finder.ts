@@ -1,6 +1,6 @@
 import { INDICATORS } from './catalogue';
-import { COLLECTIONS, SECTIONS } from './collections';
-import type { CollectionId, Indicator, IndicatorCategory, IndicatorId, SectionId } from './types';
+import { SECTIONS } from './collections';
+import type { Indicator, IndicatorCategory, IndicatorId, SectionId } from './types';
 
 export interface AllGroup {
   type: 'all';
@@ -14,19 +14,13 @@ export interface RecentGroup {
   indicators: readonly Indicator[];
 }
 
-export interface CollectionGroup {
-  type: 'collection';
-  id: CollectionId;
-  indicators: readonly Indicator[];
-}
-
 export interface ThemeGroup {
   type: 'theme';
   id: IndicatorCategory;
   indicators: readonly Indicator[];
 }
 
-export type FinderGroup = AllGroup | RecentGroup | CollectionGroup | ThemeGroup;
+export type FinderGroup = AllGroup | RecentGroup | ThemeGroup;
 
 export type FinderGroupId = FinderGroup['id'];
 
@@ -39,8 +33,19 @@ const THEMES: readonly IndicatorCategory[] = [
   ...new Set(INDICATORS.map(({ category }) => category)),
 ];
 
-function pick(indicators: readonly Indicator[], ids: readonly IndicatorId[]): Indicator[] {
+export function pickIndicators(
+  indicators: readonly Indicator[],
+  ids: readonly IndicatorId[],
+): Indicator[] {
   return ids.flatMap((id) => indicators.find((indicator) => indicator.id === id) ?? []);
+}
+
+export function listThemeGroups(indicators: readonly Indicator[]): ThemeGroup[] {
+  return THEMES.map((id) => ({
+    type: 'theme',
+    id,
+    indicators: indicators.filter(({ category }) => category === id),
+  }));
 }
 
 export function listGroups(
@@ -48,25 +53,10 @@ export function listGroups(
   recentIds: readonly IndicatorId[],
 ): FinderGroup[] {
   const recent: RecentGroup[] =
-    recentIds.length > 0 ? [{ type: 'recent', id: 'recent', indicators: pick(hits, recentIds) }] : [];
-  return [
-    { type: 'all', id: 'all', indicators: hits },
-    ...recent,
-    ...COLLECTIONS.map(
-      ({ id, indicatorIds }): CollectionGroup => ({
-        type: 'collection',
-        id,
-        indicators: pick(hits, indicatorIds),
-      }),
-    ),
-    ...THEMES.map(
-      (id): ThemeGroup => ({
-        type: 'theme',
-        id,
-        indicators: hits.filter(({ category }) => category === id),
-      }),
-    ),
-  ];
+    recentIds.length > 0
+      ? [{ type: 'recent', id: 'recent', indicators: pickIndicators(hits, recentIds) }]
+      : [];
+  return [{ type: 'all', id: 'all', indicators: hits }, ...recent, ...listThemeGroups(hits)];
 }
 
 export function listSections(group: FinderGroup): FinderSection[] {
@@ -74,7 +64,7 @@ export function listSections(group: FinderGroup): FinderSection[] {
   if (!sections) return [{ id: null, indicators: group.indicators }];
   return sections.map(({ id, indicatorIds }) => ({
     id,
-    indicators: pick(group.indicators, indicatorIds),
+    indicators: pickIndicators(group.indicators, indicatorIds),
   }));
 }
 

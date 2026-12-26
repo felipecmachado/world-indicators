@@ -15,7 +15,7 @@ export interface Position {
   top: number;
 }
 
-export type PanelSide = 'right' | 'below' | 'below-end';
+export type PanelSide = 'right' | 'below-end';
 
 export const GAP = 12;
 export const MARGIN = 20;
@@ -27,7 +27,6 @@ function keepInside(start: number, size: number, available: number): number {
 export function placePanel(anchor: Box, panel: Size, screen: Size, side: PanelSide): Position {
   const starts: Record<PanelSide, Position> = {
     right: { left: anchor.right + GAP, top: anchor.bottom - panel.height },
-    below: { left: anchor.left, top: anchor.bottom + GAP },
     'below-end': { left: anchor.right - panel.width, top: anchor.bottom + GAP },
   };
   const { left, top } = starts[side];

@@ -41,11 +41,10 @@ export function ResultList(props: ResultListProps) {
   return (
     <div className="search-list">
       {!isSearching && (
-        <div className="finder-heading" data-type={selected.type}>
+        <div className="finder-heading">
           <h2 className="finder-title">
             {name} <span className="finder-count">{count}</span>
           </h2>
-          {selected.type === 'collection' && <p>{messages.collections[selected.id].description}</p>}
         </div>
       )}
       <div

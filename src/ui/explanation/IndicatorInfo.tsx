@@ -3,16 +3,14 @@ import { useMessages } from '../../i18n';
 import type { Indicator, SeriesFacts } from '../../indicators';
 import { InfoIcon } from '../icons';
 import { InfoPanel } from './InfoPanel';
-import type { PanelSide } from './placePanel';
 
 export interface IndicatorInfoProps {
   indicator: Indicator;
   facts: SeriesFacts | null;
   className: string;
-  side: PanelSide;
 }
 
-export function IndicatorInfo({ indicator, facts, className, side }: IndicatorInfoProps) {
+export function IndicatorInfo({ indicator, facts, className }: IndicatorInfoProps) {
   const messages = useMessages();
   const button = useRef<HTMLButtonElement>(null);
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
@@ -20,7 +18,7 @@ export function IndicatorInfo({ indicator, facts, className, side }: IndicatorIn
 
   const open = () => {
     const element = button.current;
-    setAnchor(side === 'right' ? (element?.closest<HTMLElement>('.panel') ?? element) : element);
+    setAnchor(element?.closest<HTMLElement>('.panel') ?? element);
   };
 
   const close = () => {
@@ -43,7 +41,7 @@ export function IndicatorInfo({ indicator, facts, className, side }: IndicatorIn
         <InfoIcon />
       </button>
       {anchor && (
-        <InfoPanel indicator={indicator} facts={facts} anchor={anchor} side={side} onClose={close} />
+        <InfoPanel indicator={indicator} facts={facts} anchor={anchor} side="right" onClose={close} />
       )}
     </>
   );

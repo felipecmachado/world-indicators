@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   backToPlace,
   choosePlace,
+  clearPlace,
   closePanel,
   closeSheets,
   collapsePanel,
@@ -78,6 +79,19 @@ describe('the place behind a sheet', () => {
 
   it('gives way to the World when the group is left', () => {
     expect(leaveGroup(closeSheets(group))).toEqual(OPENING_VIEW);
+  });
+
+  it('goes with its sheet when the filter is cleared', () => {
+    expect(clearPlace(group)).toEqual(OPENING_VIEW);
+    expect(clearPlace(openLedger(group))).toEqual(openLedger(OPENING_VIEW));
+  });
+
+  it('leaves the sheet of a country open when the filter is cleared', () => {
+    expect(clearPlace({ ...group, iso3: 'KEN' })).toEqual({ ...OPENING_VIEW, iso3: 'KEN' });
+    expect(clearPlace({ ...closeSheets(group), iso3: 'KEN' })).toEqual({
+      ...OPENING_VIEW,
+      iso3: 'KEN',
+    });
   });
 });
 

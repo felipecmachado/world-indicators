@@ -92,7 +92,7 @@ function findWindow(words: readonly string[]): ChangeWindow | undefined {
 function findReportFilter(words: readonly string[]): ReportFilter {
   const text = `${SEPARATOR}${words.join(SEPARATOR)}${SEPARATOR}`;
   const named = REPORT_GROUPS.flatMap(({ id }) =>
-    id !== 'recent' && text.includes(`${SEPARATOR}${id}${SEPARATOR}`) ? [id] : [],
+    text.includes(`${SEPARATOR}${id}${SEPARATOR}`) ? [id] : [],
   );
   return named.toSorted((a, b) => a.length - b.length).at(-1) ?? OPENING_REPORT.filter;
 }

@@ -1,31 +1,10 @@
-.report-tabs {
-  display: flex;
-  padding-left: 1px;
-}
-
-.report-tabs button {
-  flex: none;
-  min-height: 40px;
-  margin-left: -1px;
-  padding: 0 13px;
-  border: 1px solid var(--frame);
-  background: none;
-  font-size: 16px;
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.report-tabs button:hover {
-  background: var(--parchment-dark);
-}
-
-.report-tabs button[aria-pressed='true'] {
-  background: var(--ink);
-  color: #f6ecd4;
+.full-page-header .place-control .top-button {
+  box-shadow: none;
 }
 
 .full-page-header .place-button {
-  box-shadow: none;
+  gap: 8px;
+  padding: 6px 12px;
 }
 
 .full-page-header .place-chooser {
@@ -38,7 +17,7 @@
 .report-options {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 16px;
+  gap: 8px 12px;
   margin-left: auto;
 }
 
@@ -46,7 +25,7 @@
 .report-window {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 
 .report-select {
@@ -59,7 +38,7 @@
 
 .report-select select {
   width: 100%;
-  max-width: 230px;
+  max-width: 210px;
   padding: 0 34px 0 12px;
   border: 0;
   border-radius: 0;
@@ -571,10 +550,6 @@
 }
 
 @media (pointer: coarse) {
-  .report-tabs button {
-    min-height: 44px;
-  }
-
   .matrix-cell {
     min-height: 40px;
   }

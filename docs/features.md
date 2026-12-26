@@ -22,7 +22,6 @@ What you can do in the app, part by part. The [README](../README.md) has the sho
 Press the button at the top, or the `/` key. Groups are on the left and the indicators of the chosen group are on the right, each with one line about what it is and its latest year. The list opens on the theme of the indicator on the map.
 
 - **Themes** hold every indicator once, in eleven groups. Economy, health and population have sub-headings, because they are long.
-- **Collections** gather indicators that answer one question, from any theme: ageing, cost of living, climate and energy, digital life, work, and *Is AI improving society?* An indicator can be in several.
 - **Recent** has the last five indicators you opened from the list. The app remembers them in your browser and never puts them in a link.
 - **All** has the eighty-eight.
 
@@ -43,7 +42,7 @@ Every indicator has a short explanation in four parts:
 - **Where it comes from**: the source, the years covered, how many countries the latest map shows, and when the source last updated the figures.
 - **Keep in mind**: what the figure does not tell you.
 
-Press the *i* button beside the name, in the legend or at the top, to read it over the map. On a wide window the list of indicators shows the explanation of the highlighted one beside it, so you can read before you choose. On a narrower one, each row of the list has its own *i* button.
+Press the *i* button beside the name in the legend to read it over the map. On a wide window the list of indicators shows the explanation of the highlighted one beside it, so you can read before you choose. On a narrower one, each row of the list has its own *i* button.
 
 ## Level or change
 
@@ -85,7 +84,7 @@ Unemployment also has a quarterly chart for the countries that publish one. The 
 
 ## World and groups
 
-The button beside the indicator, *Filter countries*, filters the map and the ledger by a group of countries: a bloc (G7, G20, EU, BRICS), a list of powers (great, middle, emerging) or a region (Americas, Africa, Asia, Europe, Oceania). The list shows how each of them is doing on the indicator of the map. The app starts with the World, which filters nothing.
+The button beside the indicator, *Filter countries*, filters the map and the ledger by a group of countries: a bloc (G7, G20, EU, BRICS), a list of powers (great, middle, emerging) or a region (Americas, Africa, Asia, Europe, Oceania). The list shows how each of them is doing on the indicator of the map. The app starts with the World, which filters nothing. With a group chosen, the × beside the button clears the filter.
 
 **The powers.** No official list of great, middle or emerging powers exists, so these are the app's own lists. The sheet of each one gives its rule:
 
@@ -159,15 +158,15 @@ The expand button opens the comparison as a full page. The chart is on top and s
 
 ## World report
 
-*World report*, in the Tools menu, shows every indicator at once as a full page. The last button of a place's sheet opens it on that place. It has two views, and in both you choose the years of the change (1, 3, 5 or 10) and which indicators to show: all, one collection or one theme.
+*World report*, in the Tools menu, shows every indicator at once as a full page. The last button of a place's sheet opens it on that place. The button at the top, like *Filter countries* on the map, opens the list of what it can show: one place, or all groups. In both you choose the years of the change (1, 3, 5 or 10) and which indicators to show: all, one theme or one collection. A collection gathers indicators that answer one question, from any theme: ageing, cost of living, climate and energy, digital life, work, and *Is AI improving society?*
 
-**One place** answers "how is this place doing?". The *Filter countries* button at the top, like the one on the map, opens the list of places: the World, a bloc, a list of powers or a region.
+**One place** answers "how is this place doing?". It can be the World, a bloc, a list of powers or a region.
 
 - One sentence counts the indicators that are improving, slowing, worsening and steady, among those with a better side. A second one counts the others, which are only rising, falling or steady, and those without enough data.
 - The table has one row per indicator: its latest figure, how far it moved, the verdict, its history since 2000, and how many countries are improving, steady and worsening, with the number judged on estimates beside them. A row without a figure says why.
 - Click a row to see that indicator on the map, with the sheet of the place.
 
-**All groups** puts the thirteen places side by side, one column each, with the change of every indicator. The colours are those of the change maps: green is better and red is worse. Brown means it moved but has no better side, grey means steady, and hatching means there is not enough data. A small triangle marks a change that is slowing. A cell with `<2.5%` was below what the source reports in both years. Under each name are the numbers of indicators getting better and getting worse. Click a cell to open the map, or a name to open that place in the first view.
+**All groups** puts the thirteen places side by side, one column each, with the change of every indicator. The colours are those of the change maps: green is better and red is worse. Brown means it moved but has no better side, grey means steady, and hatching means there is not enough data. A small triangle marks a change that is slowing. A cell with `<2.5%` was below what the source reports in both years. Under each name are the numbers of indicators getting better and getting worse. Click a cell to open the map, or a name to open the report of that place.
 
 Quarterly unemployment is left out, because few countries report it and it has only a one-year change. *Back to map*, or the Esc key, returns to the map as you left it.
 
@@ -189,6 +188,6 @@ In the charts, a dotted line joins two figures across the years without one, and
 
 ## Languages
 
-English, Brazilian Portuguese and Spanish, including the country names on the map. The app opens in your browser's language. The list at the top right changes it, and the app remembers your choice.
+English, Brazilian Portuguese and Spanish, including the country names on the map. The app opens in your browser's language. The list at the bottom right of the map, beside the zoom buttons, changes it, and the app remembers your choice. On a full page the list is at the top right.
 
 ![GDP per capita, in Portuguese](screenshots/gdp-per-capita-pt.jpg)

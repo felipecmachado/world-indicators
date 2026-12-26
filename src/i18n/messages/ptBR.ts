@@ -1795,29 +1795,14 @@ export const ptBR: Messages = {
   recentIndicators: 'Recentes',
   collectionsTitle: 'Coleções',
   themesTitle: 'Temas',
-  indicatorGroups: 'Temas e coleções',
+  indicatorGroups: 'Grupos de indicadores',
   collections: {
-    ageing: {
-      name: 'Envelhecimento',
-      description: 'A população está envelhecendo, e quem estará em idade de trabalhar?',
-    },
-    'cost-of-living': {
-      name: 'Custo de vida',
-      description: 'Quanto as coisas custam, e com o que as pessoas pagam.',
-    },
-    'climate-and-energy': {
-      name: 'Clima e energia',
-      description: 'O que se emite, e a energia por trás disso.',
-    },
-    'digital-life': {
-      name: 'Vida digital',
-      description: 'Quem está conectado, e quem vende a tecnologia.',
-    },
-    work: { name: 'Emprego', description: 'Quem tem trabalho, e quem poderia ter.' },
-    'ai-and-society': {
-      name: 'A IA melhora a sociedade?',
-      description: 'Indicadores muito citados nesse debate. Sozinhos, não provam nada.',
-    },
+    ageing: 'Envelhecimento',
+    'cost-of-living': 'Custo de vida',
+    'climate-and-energy': 'Clima e energia',
+    'digital-life': 'Vida digital',
+    work: 'Emprego',
+    'ai-and-society': 'A IA melhora a sociedade?',
   },
   sections: {
     'size-and-growth': 'Tamanho e crescimento',
@@ -1837,14 +1822,14 @@ export const ptBR: Messages = {
     const indicators = count === 1 ? '1 indicador' : `${count} indicadores`;
     return `${indicators} em ${themeCount === 1 ? '1 tema' : `${themeCount} temas`}.`;
   },
-  keepGroupHint: 'Escolha um tema ou uma coleção para ficar só com seus resultados.',
+  keepGroupHint: 'Escolha um tema para ficar só com seus resultados.',
   onTheMap: 'agora no mapa',
   clearSearch: 'Limpar a busca',
   closeFinder: 'Fechar',
   chooseHint: '↑↓ escolhe',
-  groupHint: '←→ tema ou coleção',
+  groupHint: '←→ tema',
   openHint: 'Enter abre',
-  swipeHint: 'Deslize a linha acima para ver mais temas e coleções',
+  swipeHint: 'Deslize a linha acima para ver mais temas',
   changeIndicator: 'Trocar indicador',
   chooseLanguage: 'Idioma',
   copyLink: 'Copiar link',

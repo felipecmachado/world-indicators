@@ -48,6 +48,7 @@ export const PLACES_ES: PlaceWords = {
     oceania: 'Oceanía',
   },
   filterCountries: 'Filtrar países',
+  clearFilter: 'Quitar el filtro',
   choosePlace: 'Filtrar países por grupo',
   everyone: 'Todos',
   blocs: 'Bloques',

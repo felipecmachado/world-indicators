@@ -143,7 +143,7 @@ export function ReportPage(props: ReportPageProps) {
   return (
     <FullPage
       backButton={backButton}
-      label={`${words.title}: ${isGroups ? words.views.groups : getPlaceName(messages, place)}`}
+      label={`${words.title}: ${isGroups ? words.allGroups : getPlaceName(messages, place)}`}
       header={<ReportControls report={report} onChange={onChange} />}
       onBack={onBack}
     >

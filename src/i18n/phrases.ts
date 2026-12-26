@@ -27,11 +27,6 @@ export interface ExplanationTexts {
 
 export type Explanations = Record<IndicatorId, ExplanationTexts>;
 
-export interface CollectionWords {
-  name: string;
-  description: string;
-}
-
 export interface ExplanationPartWords {
   measures: string;
   reading: string;
@@ -251,6 +246,7 @@ export interface PlaceCountWords {
 export interface PlaceWords {
   names: Record<PlaceId, string>;
   filterCountries: string;
+  clearFilter: string;
   choosePlace: string;
   everyone: string;
   blocs: string;
@@ -345,9 +341,8 @@ export interface ReportViewWords {
 export interface ReportWords {
   title: string;
   menuHint: string;
-  views: ReportViewWords;
+  allGroups: string;
   viewHints: ReportViewWords;
-  chooseView: string;
   show: string;
   theme: string;
   indicator: string;

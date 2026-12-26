@@ -27,6 +27,7 @@ import { getPlaceCodes, isHistoryPending } from './loadOrder';
 import {
   backToPlace,
   choosePlace,
+  clearPlace,
   closeSheets,
   collapsePanel,
   leaveGroup,
@@ -89,6 +90,7 @@ export interface Atlas {
   toggleTimeline: () => void;
   closeSheet: () => void;
   choosePlace: (place: PlaceId) => void;
+  clearPlace: () => void;
   backToPlace: () => void;
   leaveGroup: () => void;
   hurryPlaces: () => void;
@@ -318,6 +320,7 @@ export function useAtlas(world: World | null): Atlas {
     toggleTimeline,
     closeSheet,
     choosePlace: openPlace,
+    clearPlace: () => setChoice(clearPlace),
     backToPlace: () => setChoice(backToPlace),
     leaveGroup: () => setChoice(leaveGroup),
     hurryPlaces,

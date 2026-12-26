@@ -12,6 +12,7 @@ import {
   getYearLabels,
   pickGridValues,
   placeGridLabel,
+  plotHistory,
   PLOT_BOTTOM,
   PLOT_LEFT,
   PLOT_RIGHT,
@@ -19,7 +20,12 @@ import {
   type AxisLabel,
   type PlotPoint,
 } from './chartScale';
-import { describeAnnualPoint, describeLine, describeQuarter } from './describeHistory';
+import {
+  describeAnnualPoint,
+  describeLine,
+  describePlacePoint,
+  describeQuarter,
+} from './describeHistory';
 
 const EN = getMessages('en');
 
@@ -83,6 +89,13 @@ describe('buildChart', () => {
 
   it('has nothing to draw for a country without data', () => {
     expect(buildChart({ country: makeHistory([null]), world: makeHistory([4]) })).toBeNull();
+    expect(plotHistory({ country: makeHistory([null]), world: makeHistory([null]) })).toBeNull();
+  });
+
+  it('can draw the world alone, for a place without a figure of its own', () => {
+    const chart = plotHistory({ country: makeHistory([null, null]), world: makeHistory([4, 6]) });
+    expect(chart?.country.map(({ y }) => y)).toEqual([null, null]);
+    expect(chart?.world.map(({ y }) => y)).toEqual([PLOT_BOTTOM, PLOT_TOP]);
   });
 });
 
@@ -186,6 +199,18 @@ describe('readouts', () => {
     expect(describeAnnualPoint(EN, 'Brazil', at('2024', 6), '2025', format)).toBe('Brazil 6% (2024)');
     expect(describeAnnualPoint(EN, 'India', at('2007', null), '2007', format)).toBe(
       'India: no figure for this year',
+    );
+  });
+
+  it('marks an estimate of a place beside its figure', () => {
+    expect(describePlacePoint(EN, 'Asia', at('2025', 4.7, true), '2025', format)).toBe(
+      'Asia 4.7% est.',
+    );
+    expect(describePlacePoint(EN, 'G7', at('2024', 6, true), '2025', format)).toBe(
+      'G7 6% est. (2024)',
+    );
+    expect(describePlacePoint(EN, 'Africa', null, '2025', format)).toBe(
+      'Africa: no figure for this year',
     );
   });
 });

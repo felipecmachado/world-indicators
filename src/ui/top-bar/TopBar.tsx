@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import type { FactsById } from '../../app/atlasData';
 import { useMessages } from '../../i18n';
 import type { Indicator, IndicatorId } from '../../indicators';
-import { IndicatorInfo } from '../explanation/IndicatorInfo';
 import { GlobeIcon, LinkIcon, SearchIcon } from '../icons';
 import { LanguageSelect } from '../language/LanguageSelect';
 import { IndicatorSearch } from '../search/IndicatorSearch';
@@ -22,6 +21,7 @@ export interface TopBarProps {
   tools: ReactNode;
   place: ReactNode;
   pageTitle: PageTitle | null;
+  isFullPage: boolean;
   onHurry: (indicator: Indicator) => void;
   onPick: (indicator: Indicator) => void;
   onCopyLink: (() => void) | null;
@@ -35,14 +35,14 @@ function isTextField(target: EventTarget | null): boolean {
 }
 
 export function TopBar(props: TopBarProps) {
-  const { indicator, isPending, facts, recentIds, tools, place, pageTitle } = props;
+  const { indicator, isPending, facts, recentIds, tools, place, pageTitle, isFullPage } = props;
   const { onHurry, onPick, onCopyLink } = props;
   const messages = useMessages();
   const [isSearching, setIsSearching] = useState(false);
   const bar = useRef<HTMLElement>(null);
   const searchButton = useRef<HTMLButtonElement>(null);
   const hasPageTitle = pageTitle !== null;
-  useFitLevel(bar, hasPageTitle);
+  useFitLevel(bar, hasPageTitle, isFullPage);
 
   useEffect(() => {
     if (hasPageTitle) return;
@@ -63,36 +63,28 @@ export function TopBar(props: TopBarProps) {
 
   const mapControls = (
     <>
-      <div className="indicator-control">
-        <button
-          ref={searchButton}
-          type="button"
-          className="top-button indicator-button"
-          aria-haspopup="dialog"
-          aria-keyshortcuts="/"
-          onClick={() => setIsSearching(true)}
-        >
-          <SearchIcon size={18} />
-          <span className="top-button-text">
-            <span className="top-button-name">{messages.indicators[indicator.id].name}</span>
-            <span className="top-button-hint" data-resting={messages.changeIndicator}>
-              {isPending ? messages.loading : messages.changeIndicator}
-            </span>
+      <button
+        ref={searchButton}
+        type="button"
+        className="top-button indicator-button"
+        aria-haspopup="dialog"
+        aria-keyshortcuts="/"
+        onClick={() => setIsSearching(true)}
+      >
+        <SearchIcon size={18} />
+        <span className="top-button-text">
+          <span className="top-button-name">{messages.indicators[indicator.id].name}</span>
+          <span className="top-button-hint" data-resting={messages.changeIndicator}>
+            {isPending ? messages.loading : messages.changeIndicator}
           </span>
-        </button>
-        <IndicatorInfo
-          indicator={indicator}
-          facts={facts.get(indicator.id) ?? null}
-          className="top-button indicator-info"
-          side="below"
-        />
-      </div>
+        </span>
+      </button>
       {place}
     </>
   );
 
   return (
-    <header ref={bar} className="top-bar">
+    <header ref={bar} className="top-bar" data-is-full-page={isFullPage}>
       <h1 className="visually-hidden">{messages.brand}</h1>
       {tools}
       {pageTitle ? (

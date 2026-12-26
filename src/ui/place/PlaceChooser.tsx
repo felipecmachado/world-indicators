@@ -8,6 +8,7 @@ export interface PlaceChooserProps {
   places: PlacesState;
   onHurry: () => void;
   onChoose: (place: PlaceId) => void;
+  onClear: () => void;
 }
 
 interface PlaceHintProps {
@@ -29,7 +30,7 @@ function PlaceHint({ places }: PlaceHintProps) {
   return <p className="place-hint">{describeHint(useMessages(), places)}</p>;
 }
 
-export function PlaceChooser({ places, onHurry, onChoose }: PlaceChooserProps) {
+export function PlaceChooser({ places, onHurry, onChoose, onClear }: PlaceChooserProps) {
   const messages = useMessages();
   const button = useRef<HTMLButtonElement>(null);
 
@@ -48,6 +49,7 @@ export function PlaceChooser({ places, onHurry, onChoose }: PlaceChooserProps) {
       hint={<PlaceHint places={places} />}
       onOpen={onHurry}
       onChoose={onChoose}
+      onClear={onClear}
     />
   );
 }

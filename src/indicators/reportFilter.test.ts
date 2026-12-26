@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { COLLECTIONS } from './collections';
 import { PLACE_INDICATORS } from './placeReport';
 import {
   isReportFilter,
@@ -16,11 +17,25 @@ describe('the filter of the report', () => {
     expect(types).toHaveLength(18);
   });
 
+  it('names each choice once', () => {
+    const ids = REPORT_GROUPS.map(({ id }) => id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it.each(COLLECTIONS)('$id lists known indicators once', ({ id, indicatorIds }) => {
+    const group = REPORT_GROUPS.find((listed) => listed.id === id);
+    const isQuarterly = (listed: string) => listed === 'unemployment-quarterly';
+    expect(new Set(indicatorIds).size).toBe(indicatorIds.length);
+    expect(group?.indicators.map((indicator) => indicator.id)).toEqual(
+      indicatorIds.filter((listed) => !isQuarterly(listed)),
+    );
+  });
+
   it('shows every indicator with a yearly figure at first', () => {
     expect(listReportIndicators('all')).toEqual(PLACE_INDICATORS);
   });
 
-  it.each(REPORT_GROUPS.map(({ id }) => id).filter(isReportFilter))(
+  it.each(REPORT_GROUPS.map(({ id }) => id))(
     'keeps the order of the catalogue in %s, without gaps',
     (id) => {
       const listed = listReportIndicators(id);

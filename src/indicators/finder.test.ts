@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { getMessages } from '../i18n/messages';
 import { INDICATORS } from './catalogue';
-import { COLLECTIONS, MAX_WITHOUT_SECTIONS, SECTIONS } from './collections';
+import { MAX_WITHOUT_SECTIONS, SECTIONS } from './collections';
 import { countThemes, listGroups, listSections, stepGroup, type FinderGroup } from './finder';
 import { searchIndicators } from './searchIndicators';
 import type { Indicator } from './types';
@@ -27,12 +27,6 @@ describe('listGroups', () => {
   it('counts every group', () => {
     expect(count(EVERYTHING)).toEqual([
       ['all', 88],
-      ['ageing', 6],
-      ['cost-of-living', 6],
-      ['climate-and-energy', 8],
-      ['digital-life', 6],
-      ['work', 5],
-      ['ai-and-society', 6],
       ['labour', 4],
       ['economy', 16],
       ['trade', 7],
@@ -49,7 +43,7 @@ describe('listGroups', () => {
 
   it('puts the recent ones after all, the last opened first, and leaves them out when empty', () => {
     const groups = listGroups(INDICATORS, ['inflation', 'gdp']);
-    expect(groups.map(({ id }) => id).slice(0, 3)).toEqual(['all', 'recent', 'ageing']);
+    expect(groups.map(({ id }) => id).slice(0, 3)).toEqual(['all', 'recent', 'labour']);
     expect(getIds(find(groups, 'recent').indicators)).toEqual(['inflation', 'gdp']);
     expect(EVERYTHING.some(({ id }) => id === 'recent')).toBe(false);
   });
@@ -71,26 +65,9 @@ describe('listGroups', () => {
     expect(countThemes(hits)).toBe(2);
   });
 
-  it('keeps an indicator in its theme and in its collections', () => {
-    const groups = count(listGroups(searchIndicators(EN, 'youth unemployment'), []));
-    expect(groups).toEqual([
-      ['all', 1],
-      ['work', 1],
-      ['ai-and-society', 1],
-      ['labour', 1],
-    ]);
-  });
-});
-
-describe('collections', () => {
-  it.each(COLLECTIONS)('$id lists known indicators once', ({ id, indicatorIds }) => {
-    expect(new Set(indicatorIds).size).toBe(indicatorIds.length);
-    expect(getIds(find(EVERYTHING, id).indicators)).toEqual(indicatorIds);
-  });
-
-  it('does not repeat a name', () => {
-    const ids = EVERYTHING.map(({ id }) => id);
-    expect(new Set(ids).size).toBe(ids.length);
+  it('lists the themes alone after the recent ones', () => {
+    const types = listGroups(INDICATORS, ['gdp']).map(({ type }) => type);
+    expect(types).toEqual(['all', 'recent', ...Array<string>(11).fill('theme')]);
   });
 });
 
@@ -118,8 +95,8 @@ describe('listSections', () => {
 
 describe('stepGroup', () => {
   it('moves through the groups and around their ends', () => {
-    expect(stepGroup(EVERYTHING, 'ai-and-society', 1)).toBe('labour');
-    expect(stepGroup(EVERYTHING, 'ageing', -1)).toBe('all');
+    expect(stepGroup(EVERYTHING, 'labour', 1)).toBe('economy');
+    expect(stepGroup(EVERYTHING, 'labour', -1)).toBe('all');
     expect(stepGroup(EVERYTHING, 'all', -1)).toBe('technology');
     expect(stepGroup(EVERYTHING, 'technology', 1)).toBe('all');
   });

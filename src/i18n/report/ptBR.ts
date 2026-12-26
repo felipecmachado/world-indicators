@@ -62,12 +62,11 @@ function countImproving(count: number, total: number): string {
 export const REPORT_PT_BR: ReportWords = {
   title: 'Relatório mundial',
   menuHint: 'Todos os indicadores, de um lugar ou de todos os grupos',
-  views: { place: 'Um lugar', groups: 'Todos os grupos' },
+  allGroups: 'Todos os grupos',
   viewHints: {
     place: 'Todos os indicadores de um lugar',
     groups: 'Todos os indicadores, todos os grupos',
   },
-  chooseView: 'O que o relatório compara',
   show: 'Mostrar',
   theme: 'Tema',
   indicator: 'Indicador',
