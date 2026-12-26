@@ -3,7 +3,7 @@ import type { CountriesByCode } from '../../app/atlasData';
 import type { Continent, Country } from '../../data/types';
 import { getMessages } from '../../i18n/messages';
 import type { LedgerEntry } from '../../indicators';
-import { buildRows, filterRows, RANK_SORT, sortRows, toggleSort, type LedgerSort } from './ledgerRows';
+import { buildRows, filterRows, keepMembers, RANK_SORT, sortRows, toggleSort, type LedgerSort } from './ledgerRows';
 
 const EN = getMessages('en');
 
@@ -88,5 +88,16 @@ describe('filterRows', () => {
     const named = filterRows('en', ROWS, { continent: null, query: 'mexico' });
     expect(named.map(({ iso3 }) => iso3)).toEqual(['MEX']);
     expect(filterRows('en', ROWS, { continent: 'Europe', query: 'peru' })).toEqual([]);
+  });
+});
+
+describe('keepMembers', () => {
+  it('lists the members of the group with their world ranks', () => {
+    const members = keepMembers(ROWS, 'americas', ['PER', 'MEX', 'BRA']);
+    expect(members.map(({ iso3, rank }) => [iso3, rank])).toEqual([
+      ['PER', 1],
+      ['MEX', 2],
+    ]);
+    expect(keepMembers(ROWS, null, [])).toBe(ROWS);
   });
 });

@@ -7,6 +7,7 @@ What you can do in the app, part by part. The [README](../README.md) has the sho
 - [Level or change](#level-or-change)
 - [The legend](#the-legend)
 - [Open a country](#open-a-country)
+- [World and groups](#world-and-groups)
 - [Tools](#tools)
 - [Timeline](#timeline)
 - [Ledger](#ledger)
@@ -81,6 +82,32 @@ Unemployment also has a quarterly chart for the countries that publish one. The 
 
 ![Brazil selected: headline figure, history, neighbours and other indicators](screenshots/country.jpg)
 
+## World and groups
+
+The button beside the indicator chooses a place: the World, a group of countries (G7, G20, EU, BRICS) or a region (Americas, Africa, Asia, Europe, Oceania). The list shows how each place is doing on the indicator of the map. The app starts with the World.
+
+Choosing a place opens its sheet:
+
+- its latest figure, how far it moved, and a verdict in one sentence that compares the change with the one before it
+- its history since 2000 against the world, when the two can be compared
+- how many members are improving, steady and worsening
+- a table of the members, which you can sort. Click one to open the country, and the button at the top of its sheet brings you back
+
+With a group chosen, its members keep their colours on the map and the other countries fade. Closing the sheet keeps the group. The ledger lists only the members, with their world ranks, and *Show all countries* goes back to the World.
+
+**The verdicts.** *Improving*, *Slowing*, *Steady* and *Worsening* when an indicator has a better side. *Slowing* means it still improves, but at less than half the pace of the period before. When there is no better side, as with fertility, the words are *Rising*, *Steady* and *Falling*. Steady is the middle colour of the change legend. The change covers the years chosen in the legend, or ten when the indicator has no change for them.
+
+**Where the figure of a group comes from.** The app computes it, and the end of the sheet says how:
+
+- Rates and averages are weighted by population, so a large country counts more than a small one.
+- Totals, such as GDP or oil production, are added up.
+- Population density is all the people divided by all the land.
+- The Gini index is never averaged. It describes how income is spread inside one country.
+
+A group has a figure only when the members with data hold at least 85% of its population, and a change uses only the members with a figure in both years. Today's members count in every year. For the World the app uses the figure the source publishes, and computes one only when there is none. Quarterly unemployment shows the yearly figures here.
+
+A weighted average of shares of GDP, such as trade or credit, is the figure of the average person's country. It is not the share of the group's whole economy.
+
 ## Tools
 
 The *Tools* button at the top left opens a short menu with three switches: the timeline, the ledger and the comparison. The ledger and the comparison share the bottom of the window, so turning one on turns the other off.
@@ -131,7 +158,7 @@ In the charts, a dotted line joins two figures across the years without one, and
 
 ## Share a view
 
-*Copy link*, at the top right, copies the address of the view on screen: the indicator, level or change, the year, the open country, and the ledger or the comparison if one is open, as a full page if that is how you see it. Whoever opens the link sees the same map. The country sheet has its own copy button.
+*Copy link*, at the top right, copies the address of the view on screen: the indicator, level or change, the year, the place, the open country, and the ledger or the comparison if one is open, as a full page if that is how you see it. Whoever opens the link sees the same map. The country sheet has its own copy button.
 
 ## Languages
 

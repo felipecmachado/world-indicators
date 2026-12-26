@@ -15,10 +15,12 @@ import {
   type ChangeEndPhrase,
   type Direction,
   type OutputTurn,
+  type PlaceBefore,
   type RankEnd,
   type RankPhrase,
   type SharePhrase,
 } from '../phrases';
+import { countYearsPtBR, PLACES_PT_BR } from '../places/ptBR';
 import type { Messages } from './en';
 
 type Article = 'o' | 'a';
@@ -497,6 +499,15 @@ const CHANGE_GRAMMAR: Record<IndicatorId, Grammar> = {
   },
 };
 
+const PLACE_GRAMMAR: Partial<Record<IndicatorId, Grammar>> = {
+  'air-passengers': { article: 'o', subject: 'tráfego aéreo de passageiros', moves: RISE_AND_FALL },
+  'freshwater-withdrawals': {
+    article: 'a',
+    subject: 'retirada de água doce como proporção da água renovável de cada país',
+    moves: RISE_AND_FALL,
+  },
+};
+
 const OUTPUT_UNITS: Record<OutputStyle, string> = {
   'barrels-a-day': 'barris por dia',
   'cubic-metres': 'm³',
@@ -733,6 +744,28 @@ function describeShare({ value, isBelow }: SharePhrase, id: OutputId): string {
 
 function openSentence({ article, subject }: Grammar): string {
   return `${article.toUpperCase()} ${subject}`;
+}
+
+function getPlaceSubject(indicatorId: IndicatorId): string {
+  const { article, subject } = PLACE_GRAMMAR[indicatorId] ?? CHANGE_GRAMMAR[indicatorId];
+  return `${article} ${subject}`;
+}
+
+function describeBefore(indicatorId: IndicatorId, before: PlaceBefore): string {
+  const { kind, direction, size, years } = before;
+  const span = years === 1 ? 'ano anterior' : `${countYearsPtBR(years)} anteriores`;
+  const inSpan = `${years === 1 ? 'no' : 'nos'} ${span}`;
+  const { noun, article } = CHANGE_GRAMMAR[indicatorId].moves[direction];
+  switch (kind) {
+    case 'steady':
+      return `depois de se manter estável ${inSpan}`;
+    case 'turned':
+      return `depois de ${article === 'a' ? 'uma' : 'um'} ${noun} de ${size} ${inSpan}`;
+    case 'similar':
+      return `quase no mesmo ritmo ${years === 1 ? 'do' : 'dos'} ${span} (${size})`;
+    default:
+      return `mais ${kind === 'slower' ? 'devagar' : 'rápido'} do que ${inSpan} (${size})`;
+  }
 }
 
 function describePlace(position: number, article: Article): string {
@@ -1579,6 +1612,17 @@ export const ptBR: Messages = {
     const steady = `${openSentence(CHANGE_GRAMMAR[indicatorId])} ficou estável em ${value} entre ${from} e ${to}`;
     return `${steady}, segundo estimativas da OIT. ${describeGap(estimatedPeriods)}`;
   },
+  describePlaceMove: ({ indicatorId, direction, isSteady, size, turn, years, before }) => {
+    const { verb } = CHANGE_GRAMMAR[indicatorId].moves[direction];
+    const span = `em ${countYearsPtBR(years)}`;
+    const subject = getPlaceSubject(indicatorId);
+    if (turn !== null) return `${subject} ${turn === 'started' ? 'saiu de' : 'caiu a'} zero ${span}.`;
+    const move = size === null ? 'quase não mudou' : `${verb} ${isSteady ? 'apenas ' : ''}${size}`;
+    const tail = before === null ? '' : `, ${describeBefore(indicatorId, before)}`;
+    return `${subject} ${move} ${span}${tail}.`;
+  },
+  describePlaceMarks: (indicatorId, since) =>
+    `Ou clique em um país no mapa. As marcas dão o veredito ${since} para ${getPlaceSubject(indicatorId).replace(/,$/, '')}.`,
   indicatorNotes: {
     'big-macs-per-gdp-per-person':
       'O PIB per capita é a economia dividida pelo número de habitantes, não um salário: isto mostra, de forma aproximada, até onde vai uma parcela média da economia, não o que um trabalhador ganha.',
@@ -1682,6 +1726,7 @@ export const ptBR: Messages = {
     'economist-per-gdp': 'Banco Mundial (PIB per capita); The Economist, índice Big Mac, CC BY 4.0',
   },
 
+  places: PLACES_PT_BR,
   explanations: EXPLANATIONS_PT_BR,
   explanationParts: {
     measures: 'O que mede',

@@ -5,12 +5,16 @@ import {
   LISTED_LEVELS,
   POPULATION_SERIES_CODE,
   SERIES_CODES,
+  WORLD_PLACE,
   type Indicator,
   type IndicatorId,
 } from '../indicators';
 import type { ViewChoice } from './viewChoice';
 
-export type LoadChoice = Pick<ViewChoice, 'indicator' | 'iso3' | 'panel'>;
+export type LoadChoice = Pick<
+  ViewChoice,
+  'indicator' | 'iso3' | 'panel' | 'place' | 'isPlaceOpen'
+>;
 
 function listHistoryCodes(indicator: Indicator): string[] {
   const { annual, quarterly } = getHistoryCodes(indicator);
@@ -35,12 +39,25 @@ export const FIGURE_CODES: readonly string[] = dropRepeats([
   ...PAIRED_CODES.flat(),
 ]);
 
-export function getNeededCodes({ indicator, iso3, panel }: LoadChoice): string[] {
-  const hasHistory = iso3 !== null || panel !== null;
-  return dropRepeats([indicator.seriesCode, ...(hasHistory ? listHistoryCodes(indicator) : [])]);
+export function getPlaceCodes(indicator: Indicator): string[] {
+  return dropRepeats([getHistoryCodes(indicator).annual, POPULATION_SERIES_CODE]);
 }
 
-export function getRestCodes({ indicator, panel }: LoadChoice): string[] {
+export function hasPlaceFigures({ place, isPlaceOpen }: LoadChoice): boolean {
+  return isPlaceOpen || place !== WORLD_PLACE;
+}
+
+export function getNeededCodes(choice: LoadChoice): string[] {
+  const { indicator, iso3, panel } = choice;
+  const hasHistory = iso3 !== null || panel !== null;
+  return dropRepeats([
+    indicator.seriesCode,
+    ...(hasPlaceFigures(choice) ? getPlaceCodes(indicator) : []),
+    ...(hasHistory ? listHistoryCodes(indicator) : []),
+  ]);
+}
+
+export function getRestCodes({ indicator, panel }: Pick<LoadChoice, 'indicator' | 'panel'>): string[] {
   const lists = panel === 'compare' ? [COMPARED_CODES, LISTED_CODES] : [LISTED_CODES, COMPARED_CODES];
   return dropRepeats([...listHistoryCodes(indicator), ...lists.flat(), ...SERIES_CODES]);
 }

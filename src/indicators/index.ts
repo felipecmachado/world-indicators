@@ -16,6 +16,7 @@ export {
   isGrowth,
   isOutput,
   isQuarterly,
+  isSparse,
 } from './lens';
 export { getHistory, hasProduced } from './series';
 export { getCoverage } from './coverage';
@@ -95,3 +96,24 @@ export {
   markEstimate,
 } from './wording';
 export { buildNeighbourIndex, getCountryCodes } from './neighbours';
+export { BLOC_IDS, GROUP_IDS, isPlaceId, isRegionId, PLACE_IDS, REGION_IDS, WORLD_PLACE } from './places';
+export type { BlocId, GroupId, Place, PlaceId, PlacesById, RegionId } from './places';
+export type { JudgedVerdict, UnjudgedVerdict, Verdict } from './verdict';
+export type { PlaceChange, PlaceCoverage, PlaceFigure, PlaceMethod } from './placeFigures';
+export type { MemberCounts, MemberReport } from './placeMembers';
+export { createPlaceReader, getPlaceIndicator, PLACE_INDICATORS } from './placeReport';
+export type { PlaceReport, PlaceReports, PlaceRequest, ReadPlaces, VerdictGap } from './placeReport';
+export {
+  describeGap,
+  describeMemberCounts,
+  describePlaceBasis,
+  describePlaceMove,
+  describePlaceSpan,
+  formatMemberChange,
+  formatPlaceChange,
+  formatPlaceFigure,
+  getPlaceName,
+} from './placeWording';
+export type { FigureText } from './placeWording';
+export { tallyVerdicts } from './verdictTally';
+export type { JudgedTally, UnjudgedTally, VerdictTally } from './verdictTally';

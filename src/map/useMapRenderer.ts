@@ -8,6 +8,7 @@ import type { ComparedShape, GetFill } from './mapLayers';
 import { createMapRenderer, type MapRenderer } from './mapRenderer';
 import type { Point } from './polygonGeometry';
 import {
+  getGroupBounds,
   getMainlandBounds,
   readVisibleArea,
   type MapElements,
@@ -25,6 +26,8 @@ export interface MapRendererRequest {
   hovered: CountryShape | null;
   selected: CountryShape | null;
   compared: ComparedShape[];
+  members: readonly CountryShape[];
+  isPlaceShown: boolean;
   focus: CountryShape | null;
   panel: string | null;
   onHover: (shape: CountryShape | null) => void;
@@ -59,7 +62,7 @@ function revealWorld(camera: MapCamera, area: VisibleArea): void {
 
 export function useMapRenderer(request: MapRendererRequest): MapZoomControls {
   const { viewport, visibleArea, controls, geometry, glyphs, getFill } = request;
-  const { hovered, selected, compared, focus, panel } = request;
+  const { hovered, selected, compared, members, isPlaceShown, focus, panel } = request;
   const latest = useRef(request);
   const cameraRef = useRef<MapCamera | null>(null);
   const rendererRef = useRef<MapRenderer | null>(null);
@@ -82,6 +85,7 @@ export function useMapRenderer(request: MapRendererRequest): MapZoomControls {
       glyphs: latest.current.glyphs,
       getFill: latest.current.getFill,
       onResize: (screen) => {
+        if (screen.width !== element.clientWidth || screen.height !== element.clientHeight) return;
         const { width, height } = camera.frame().screen;
         camera.resize(screen);
         if (screen.width === width && screen.height === height) return;
@@ -128,15 +132,18 @@ export function useMapRenderer(request: MapRendererRequest): MapZoomControls {
     const camera = cameraRef.current;
     if (!camera) return;
     const area = readArea({ viewport, visibleArea, controls, panel });
+    const hasGroup = isPlaceShown && members.length > 0;
     if (focus && area) camera.reveal(getMainlandBounds(focus), area);
-    else if (panel && area && camera.view().zoom === MIN_ZOOM) revealWorld(camera, area);
+    else if (hasGroup && area) camera.reveal(getGroupBounds(members), area);
+    else if ((panel || isPlaceShown) && area && camera.view().zoom === MIN_ZOOM) revealWorld(camera, area);
     else camera.cover(area?.inset ?? NO_INSET);
-  }, [geometry, focus, panel, viewport, visibleArea, controls]);
+  }, [geometry, focus, members, isPlaceShown, panel, viewport, visibleArea, controls]);
 
-  useEffect(() => rendererRef.current?.highlight({ hovered, selected, compared }), [
+  useEffect(() => rendererRef.current?.highlight({ hovered, selected, compared, members }), [
     hovered,
     selected,
     compared,
+    members,
   ]);
   useEffect(() => rendererRef.current?.label(glyphs), [glyphs]);
   useEffect(() => rendererRef.current?.paint(getFill), [getFill]);

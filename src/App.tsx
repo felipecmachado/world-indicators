@@ -3,7 +3,7 @@ import { useRecentIndicators } from './app/useRecentIndicators';
 import { getDisplayName } from './data/displayName';
 import { useWorld } from './data/useWorld';
 import { useMessages } from './i18n';
-import type { Indicator } from './indicators';
+import { getPlaceName, isQuarterly, WORLD_PLACE, type Indicator } from './indicators';
 import { WorldMap } from './map/WorldMap';
 import { usePanelFocus } from './ui/bottom-panel/usePanelFocus';
 import { ComparePage } from './ui/compare/ComparePage';
@@ -14,29 +14,37 @@ import { Ledger } from './ui/ledger/Ledger';
 import { Legend } from './ui/legend/Legend';
 import { LegendStatus } from './ui/legend/LegendStatus';
 import { useLegendSwitch } from './ui/legend/useLegendSwitch';
+import { PlaceChooser } from './ui/place/PlaceChooser';
+import { PlaceSheet } from './ui/place/PlaceSheet';
 import { ShareMessage } from './ui/share/ShareMessage';
 import { useCopyLink } from './ui/share/useCopyLink';
 import { Timeline } from './ui/timeline/Timeline';
 import { ToolsMenu } from './ui/tools/ToolsMenu';
 import { TopBar } from './ui/top-bar/TopBar';
 
+const NARROW_SCREEN = '(max-width: 900px)';
+
 export function App() {
   const messages = useMessages();
   const { world, hasFailed } = useWorld();
   const atlas = useAtlas(world);
   const { indicator, view, selected, chosenYear, playback, panels, changeView, closeSheet } = atlas;
+  const { places, isPlaceShown } = atlas;
   const shownYear = atlas.isTimelineOn ? chosenYear : null;
   const { panel, isFullPage, togglePanel, pickCountry } = panels;
   const { panelRef, toolsButton, buttons } = usePanelFocus(panel, isFullPage);
   const legend = useLegendSwitch();
   const { recentIds, addRecent } = useRecentIndicators();
-  useEscape(isFullPage && selected === null, panels.collapse);
+  const isSheetOpen = selected !== null || isPlaceShown;
+  useEscape(isFullPage && !isSheetOpen, panels.collapse);
   const selectedIso3 = selected?.country.iso3 ?? null;
   const { name } = messages.indicators[indicator.id];
   const countryName = selected && getDisplayName(messages.language, selected.country);
+  const placeName = getPlaceName(messages, places.place);
+  const hasPlace = places.isOpen || places.place !== WORLD_PLACE;
   const { notice, copyLink, dismiss } = useCopyLink(
     atlas.link,
-    [name, countryName].filter(Boolean).join(', '),
+    [name, hasPlace && placeName, countryName].filter(Boolean).join(', '),
   );
 
   const openIndicator = (opened: Indicator) => {
@@ -64,7 +72,7 @@ export function App() {
 
   return (
     <main
-      data-sheet-open={selected !== null}
+      data-sheet-open={isSheetOpen}
       data-has-timeline={shownYear !== null}
       data-legend-open={legend.isOpen}
       data-panel={view && panel ? panel : undefined}
@@ -78,6 +86,8 @@ export function App() {
           getDetail={atlas.getDetail}
           selectedIso3={selectedIso3}
           compared={panels.compared}
+          members={places.members}
+          isPlaceShown={isPlaceShown}
           focusIso3={atlas.focusIso3}
           panel={view && panel}
           onPick={pickCountry}
@@ -105,6 +115,13 @@ export function App() {
             onTogglePanel={togglePanel}
           />
         }
+        place={
+          <PlaceChooser
+            places={places}
+            onHurry={atlas.hurryPlaces}
+            onChoose={atlas.choosePlace}
+          />
+        }
         onHurry={atlas.hurry}
         onPick={openIndicator}
         onCopyLink={copyLink}
@@ -116,6 +133,7 @@ export function App() {
               view={view}
               facts={atlas.facts.get(indicator.id) ?? null}
               windows={atlas.windows}
+              group={places.group}
               isOpen={legend.isOpen}
               toggleRef={legend.toggleRef}
               onToggle={legend.toggle}
@@ -141,8 +159,22 @@ export function App() {
           view={view}
           selected={selected}
           countries={atlas.countries}
+          origin={places.isOpen ? { name: placeName, onBack: atlas.backToPlace } : null}
           onCompare={() => togglePanel('compare')}
           onCopyLink={copyLink}
+          onClose={closeSheet}
+        />
+      )}
+      {world && isPlaceShown && (
+        <PlaceSheet
+          places={places}
+          countries={atlas.countries}
+          isQuarterlyShown={isQuarterly(indicator)}
+          onOpenCountry={(country) => pickCountry(country, false)}
+          onChoose={atlas.choosePlace}
+          onOpenLedger={() => atlas.openPlaceLedger(window.matchMedia(NARROW_SCREEN).matches)}
+          onCopyLink={copyLink}
+          onRetry={atlas.retry}
           onClose={closeSheet}
         />
       )}
@@ -155,6 +187,9 @@ export function App() {
           annualSeries={atlas.annualSeries}
           countries={atlas.countries}
           selectedIso3={selectedIso3}
+          group={places.group}
+          members={places.members}
+          onLeaveGroup={atlas.leaveGroup}
           onSelect={(country) => pickCountry(country, false)}
           onExpand={expandPanel}
           onBack={panels.collapse}

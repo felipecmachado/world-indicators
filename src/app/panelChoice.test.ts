@@ -1,8 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
+  backToPlace,
+  choosePlace,
   closePanel,
+  closeSheets,
   collapsePanel,
   expandPanel,
+  leaveGroup,
   openComparison,
   openLedger,
   toggleCompared,
@@ -46,6 +50,34 @@ describe('expandPanel', () => {
       panel: 'ledger',
       isFullPage: true,
     });
+  });
+});
+
+describe('choosePlace', () => {
+  it('opens the sheet of the place instead of the one of the country', () => {
+    expect(choosePlace(BRAZIL, 'g20')).toMatchObject({ place: 'g20', isPlaceOpen: true, iso3: null });
+  });
+
+  it('keeps the ledger open and closes the comparison', () => {
+    expect(choosePlace(openLedger(OPENING_VIEW), 'eu').panel).toBe('ledger');
+    expect(choosePlace(expandPanel(openComparison(BRAZIL)), 'eu')).toMatchObject({
+      panel: null,
+      isFullPage: false,
+    });
+  });
+});
+
+describe('the place behind a sheet', () => {
+  const group = choosePlace(OPENING_VIEW, 'africa');
+
+  it('stays when the sheet closes, and its sheet comes back', () => {
+    const closed = closeSheets(group);
+    expect(closed).toMatchObject({ place: 'africa', isPlaceOpen: false, iso3: null });
+    expect(backToPlace({ ...closed, iso3: 'KEN' })).toEqual(group);
+  });
+
+  it('gives way to the World when the group is left', () => {
+    expect(leaveGroup(closeSheets(group))).toEqual(OPENING_VIEW);
   });
 });
 

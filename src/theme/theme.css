@@ -56,6 +56,10 @@ main:has(.top-bar[data-fit^='two-rows']) {
   --top-bar-space: 140px;
 }
 
+main:has(.top-bar[data-fit='three-rows']) {
+  --top-bar-space: 202px;
+}
+
 main[data-sheet-open='true'] {
   --map-inset-right: var(--sheet-width);
 }

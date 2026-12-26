@@ -5,6 +5,7 @@ import {
   getMode,
   isQuarterly,
   type ChangeWindow,
+  type GroupId,
   type IndicatorView,
   type SeriesFacts,
 } from '../../indicators';
@@ -20,6 +21,7 @@ export interface LegendProps {
   view: IndicatorView;
   facts: SeriesFacts | null;
   windows: readonly ChangeWindow[];
+  group: GroupId | null;
   isOpen: boolean;
   toggleRef: Ref<HTMLButtonElement>;
   onToggle: () => void;
@@ -27,7 +29,7 @@ export interface LegendProps {
 }
 
 export function Legend(props: LegendProps) {
-  const { view, facts, windows, isOpen, toggleRef, onToggle, onChangeView } = props;
+  const { view, facts, windows, group, isOpen, toggleRef, onToggle, onChangeView } = props;
   const messages = useMessages();
   const [isExpanded, setIsExpanded] = useState(false);
   const { indicator, windowYears } = view.lens;
@@ -70,6 +72,7 @@ export function Legend(props: LegendProps) {
         <LegendBody
           key={`${indicator.id}-${windowYears}-${isExpanded}`}
           view={view}
+          group={group}
           isExpanded={isExpanded}
         />
       </div>

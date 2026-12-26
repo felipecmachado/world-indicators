@@ -1,5 +1,5 @@
 import { getYearEarlier, shiftQuarters, shiftYears, type Period, type PeriodSpan } from './periods';
-import { isAtFloor, isOutput, roundUpToFull } from './lens';
+import { isAtFloor, isOutput, isSparse, roundUpToFull } from './lens';
 import {
   findLatestCovered,
   findReferenceYear,
@@ -38,7 +38,7 @@ export interface Measurement {
   output: OutputFigure | null;
 }
 
-type Figure = Pick<Measurement, 'value' | 'output'>;
+export type Figure = Pick<Measurement, 'value' | 'output'>;
 
 export interface MeasurePlan {
   span: PeriodSpan;
@@ -50,7 +50,7 @@ type MeasureIn = (code: string, period: Period, basePeriod: Period | null) => Me
 const QUARTERS_SHOWN = 4;
 const MIN_COUNTRIES_IN_NEWEST_QUARTER = 5;
 const MIN_COUNTRIES_IN_NEWEST_YEAR = 25;
-const BASE_TOLERANCE_YEARS: Readonly<Record<ChangeWindow, number>> = { 1: 0, 3: 1, 5: 1, 10: 2 };
+export const BASE_TOLERANCE_YEARS: Readonly<Record<ChangeWindow, number>> = { 1: 0, 3: 1, 5: 1, 10: 2 };
 
 export function isEstimate({ estimatedPeriods }: Measurement): boolean {
   return estimatedPeriods.length > 0;
@@ -100,7 +100,7 @@ export function getScaleValue(measurement: Measurement): number {
   return isBelowFloor(measurement) ? -Infinity : (output?.worldShare ?? value);
 }
 
-function compareOutput(latest: number, base: number): Figure {
+export function compareOutput(latest: number, base: number): Figure {
   if (base === 0) {
     return latest === 0
       ? { value: 0, output: { state: 'none', worldShare: null } }
@@ -119,10 +119,14 @@ function measureOutput(series: Series, latest: PeriodValue, base: PeriodValue | 
   return { value: latest.value, output: { state, worldShare: (latest.value / world) * 100 } };
 }
 
-function compare(latest: PeriodValue, base: PeriodValue, style: ValueStyle): SeriesValue {
-  const difference = subtract(latest.value, base.value);
+export function compareRates(
+  latest: SeriesValue,
+  base: SeriesValue,
+  style: ValueStyle,
+): SeriesValue {
+  const difference = subtract(latest, base);
   if (style !== 'percent-change' || difference === null) return difference;
-  return base.value ? (difference / base.value) * 100 : null;
+  return base ? (difference / base) * 100 : null;
 }
 
 function measureRate(
@@ -131,7 +135,7 @@ function measureRate(
   base: PeriodValue | null,
 ): Figure | null {
   const value = base
-    ? compare(latest, base, valueStyle)
+    ? compareRates(latest.value, base.value, valueStyle)
     : roundUpToFull(indicator, latest.value);
   return value === null ? null : { value, output: null };
 }
@@ -207,20 +211,48 @@ function planQuarters(
   };
 }
 
+export function listBaseYears(year: Period, windowYears: ChangeWindow, tolerance: number): Period[] {
+  const target = shiftYears(year, -windowYears);
+  const distances = Array.from({ length: tolerance }, (_, index) => index + 1);
+  return [
+    target,
+    ...distances.flatMap((distance) => [
+      shiftYears(target, -distance),
+      shiftYears(target, distance),
+    ]),
+  ];
+}
+
 export function findBaseYear(
   series: Series,
   code: string,
   year: Period,
   windowYears: ChangeWindow,
 ): Period | null {
-  const target = shiftYears(year, -windowYears);
   const tolerance = hasEuroAreaValue(series, code, year) ? 0 : BASE_TOLERANCE_YEARS[windowYears];
-  const distances = Array.from({ length: tolerance + 1 }, (_, index) => index);
-  const candidates = distances.flatMap((distance) => [
-    shiftYears(target, -distance),
-    shiftYears(target, distance),
-  ]);
-  return candidates.find((candidate) => hasValueIn(series, code, candidate)) ?? null;
+  return (
+    listBaseYears(year, windowYears, tolerance).find((candidate) =>
+      hasValueIn(series, code, candidate),
+    ) ?? null
+  );
+}
+
+export function measureYear(
+  lens: IndicatorLens,
+  series: Series,
+  code: string,
+  year: Period,
+): Measurement | null {
+  const measureIn = createMeasureIn(series, lens);
+  if (lens.windowYears === null) return measureIn(code, year, null);
+  const base = isSparse(lens.indicator)
+    ? findBaseYear(series, code, year, lens.windowYears)
+    : shiftYears(year, -lens.windowYears);
+  return base === null ? null : measureIn(code, year, base);
+}
+
+export function findSparseYear(series: Series, countryCodes: readonly string[]): Period | null {
+  return findLatestCovered(series, countryCodes, MIN_COUNTRIES_IN_NEWEST_YEAR);
 }
 
 export function findNewestYear(series: Series, countryCodes: readonly string[]): Period | null {
@@ -235,19 +267,15 @@ function planSparse(
   chosenYear: Period | null,
 ): MeasurePlan | null {
   const newest = chosenYear ?? findNewestYear(series, countryCodes);
-  const reference = findLatestCovered(series, countryCodes, MIN_COUNTRIES_IN_NEWEST_YEAR);
+  const reference = findSparseYear(series, countryCodes);
   if (newest === null || reference === null) return null;
   const oldest = shiftYears(newest < reference ? newest : reference, 1 - spanYears);
   const years = series.periods.filter((year) => year >= oldest && year <= newest).toReversed();
-  const measureIn = createMeasureIn(series, lens);
   return {
     span: { from: oldest, to: newest },
     measure: (code) => {
       const year = years.find((candidate) => hasValueIn(series, code, candidate));
-      if (year === undefined) return null;
-      if (lens.windowYears === null) return measureIn(code, year, null);
-      const base = findBaseYear(series, code, year, lens.windowYears);
-      return base === null ? null : measureIn(code, year, base);
+      return year === undefined ? null : measureYear(lens, series, code, year);
     },
   };
 }

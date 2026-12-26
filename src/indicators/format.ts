@@ -131,6 +131,18 @@ export function formatChange(messages: Messages, value: number, style: ValueStyl
   return `${getSign(value, text, true)}${text}${suffix}`;
 }
 
+export function formatChangeSize(messages: Messages, value: number, style: ValueStyle): string | null {
+  const text = formatStyledAbsolute(messages, value, style);
+  if (isShownAsZero(text)) return null;
+  if (style === 'percent-change') return `${text}${messages.units.percent}`;
+  return `${text} ${messages.getChangeUnit(style, Math.abs(value))}`.trim();
+}
+
+export function formatWholeShare(messages: Messages, share: number): string {
+  const percent = formatAbsolute(messages, Math.floor(share * 100 + 1e-9), 0, 0);
+  return `${percent}${messages.units.percent}`;
+}
+
 export function formatFloor(
   messages: Messages,
   { reportingFloor = 0, valueStyle }: Indicator,

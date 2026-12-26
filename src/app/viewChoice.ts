@@ -2,11 +2,13 @@ import {
   createChangeLens,
   createLevelLens,
   INDICATORS,
+  WORLD_PLACE,
   type ChangeWindow,
   type Coverage,
   type Indicator,
   type IndicatorLens,
   type IndicatorMode,
+  type PlaceId,
   type YearRange,
 } from '../indicators';
 import type { ComparedSlots } from './comparison';
@@ -25,6 +27,8 @@ export interface ViewChoice extends MapChoice {
   panel: PanelName | null;
   isFullPage: boolean;
   compared: ComparedSlots;
+  place: PlaceId;
+  isPlaceOpen: boolean;
 }
 
 export interface ChosenYear {
@@ -54,6 +58,8 @@ export const OPENING_VIEW: ViewChoice = {
   panel: null,
   isFullPage: false,
   compared: [],
+  place: WORLD_PLACE,
+  isPlaceOpen: false,
 };
 
 function pickWindow(windows: readonly ChangeWindow[], wanted: ChangeWindow): ChangeWindow | undefined {

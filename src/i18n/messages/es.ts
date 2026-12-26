@@ -15,10 +15,12 @@ import {
   type ChangeEndPhrase,
   type Direction,
   type OutputTurn,
+  type PlaceBefore,
   type RankEnd,
   type RankPhrase,
   type SharePhrase,
 } from '../phrases';
+import { countYearsEs, PLACES_ES } from '../places/es';
 import type { Messages } from './en';
 
 type Article = 'el' | 'la';
@@ -501,6 +503,15 @@ const CHANGE_GRAMMAR: Record<IndicatorId, Grammar> = {
   },
 };
 
+const PLACE_GRAMMAR: Partial<Record<IndicatorId, Grammar>> = {
+  'air-passengers': { article: 'el', subject: 'tráfico aéreo de pasajeros', moves: RISE_AND_FALL },
+  'freshwater-withdrawals': {
+    article: 'la',
+    subject: 'extracción de agua dulce como proporción del agua renovable de cada país',
+    moves: RISE_AND_FALL,
+  },
+};
+
 const OUTPUT_UNITS: Record<OutputStyle, string> = {
   'barrels-a-day': 'barriles al día',
   'cubic-metres': 'm³',
@@ -666,6 +677,31 @@ function openSentence({ article, subject }: Grammar): string {
 function withArticle(preposition: string, value: string): string {
   if (!POSITIVE_PERCENT.test(value)) return `${preposition} ${value}`;
   return preposition === 'en' ? `en el ${value}` : `${preposition}l ${value}`;
+}
+
+function getPlaceSubject(indicatorId: IndicatorId): string {
+  const { article, subject } = PLACE_GRAMMAR[indicatorId] ?? CHANGE_GRAMMAR[indicatorId];
+  return `${article} ${subject}`;
+}
+
+function describeSize(size: string): string {
+  return POSITIVE_PERCENT.test(size) ? `un ${size}` : size;
+}
+
+function describeBefore(indicatorId: IndicatorId, before: PlaceBefore): string {
+  const { kind, direction, size, years } = before;
+  const span = years === 1 ? 'el año anterior' : `los ${countYearsEs(years)} anteriores`;
+  const { noun, article } = CHANGE_GRAMMAR[indicatorId].moves[direction];
+  switch (kind) {
+    case 'steady':
+      return `después de mantenerse estable en ${span}`;
+    case 'turned':
+      return `después de ${article === 'la' ? 'una' : 'un'} ${noun} ${withArticle('de', size)} en ${span}`;
+    case 'similar':
+      return `casi al mismo ritmo que en ${span} (${size})`;
+    default:
+      return `más ${kind === 'slower' ? 'lento' : 'rápido'} que en ${span} (${size})`;
+  }
 }
 
 function describePlace(position: number, article: Article): string {
@@ -1519,6 +1555,17 @@ export const es: Messages = {
     const steady = `${subject} se mantuvo estable ${withArticle('en', value)} entre ${from} y ${to}`;
     return `${steady}, según estimaciones de la OIT. ${describeGap(estimatedPeriods)}`;
   },
+  describePlaceMove: ({ indicatorId, direction, isSteady, size, turn, years, before }) => {
+    const { verb } = CHANGE_GRAMMAR[indicatorId].moves[direction];
+    const span = `en ${countYearsEs(years)}`;
+    const subject = getPlaceSubject(indicatorId);
+    if (turn !== null) return `${subject} ${turn === 'started' ? 'partió de' : 'bajó a'} cero ${span}.`;
+    const move = size === null ? 'apenas cambió' : `${verb} ${isSteady ? 'solo ' : ''}${describeSize(size)}`;
+    const tail = before === null ? '' : `, ${describeBefore(indicatorId, before)}`;
+    return `${subject} ${move} ${span}${tail}.`;
+  },
+  describePlaceMarks: (indicatorId, since) =>
+    `O haz clic en un país del mapa. Las marcas dan el veredicto ${since} para ${getPlaceSubject(indicatorId).replace(/,$/, '')}.`,
   indicatorNotes: {
     'big-macs-per-gdp-per-person':
       'El PIB per cápita es la economía dividida entre el número de habitantes, no un salario: esto muestra, de forma aproximada, hasta dónde llega una parte media de la economía, no lo que gana un trabajador.',
@@ -1623,6 +1670,7 @@ export const es: Messages = {
     'economist-per-gdp': 'Banco Mundial (PIB per cápita); The Economist, índice Big Mac, CC BY 4.0',
   },
 
+  places: PLACES_ES,
   explanations: EXPLANATIONS_ES,
   explanationParts: {
     measures: 'Qué mide',

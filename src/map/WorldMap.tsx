@@ -25,6 +25,8 @@ export interface WorldMapProps {
   getDetail: GetDetail;
   selectedIso3: string | null;
   compared: readonly ComparedOutline[];
+  members: readonly string[];
+  isPlaceShown: boolean;
   focusIso3: string | null;
   panel: string | null;
   onPick: (country: Country | null, isAdding: boolean) => void;
@@ -45,6 +47,7 @@ function moveTooltip(tooltip: HTMLElement, x: number, y: number): void {
 
 export const WorldMap = memo(function WorldMap(props: WorldMapProps) {
   const { world, label, getFill, getDetail, selectedIso3, compared, focusIso3, panel } = props;
+  const { members, isPlaceShown } = props;
   const { onPick, onClear, onFirstDraw } = props;
   const { language } = useLanguage();
   const viewport = useRef<HTMLDivElement>(null);
@@ -72,10 +75,15 @@ export const WorldMap = memo(function WorldMap(props: WorldMapProps) {
       }),
     [compared, shapesByCode],
   );
+  const memberShapes = useMemo(
+    () => members.flatMap((iso3) => shapesByCode.get(iso3) ?? []),
+    [members, shapesByCode],
+  );
   const detail = hovered && getDetail(hovered.country);
 
   const pickShape = (shape: CountryShape | null, isAdding: boolean) => {
-    if (shape === selected && !isAdding) return;
+    const isShown = shape === selected && (shape !== null || !isPlaceShown);
+    if (isShown && !isAdding) return;
     onPick(shape?.country ?? null, isAdding);
   };
 
@@ -89,6 +97,8 @@ export const WorldMap = memo(function WorldMap(props: WorldMapProps) {
     hovered,
     selected,
     compared: comparedShapes,
+    members: memberShapes,
+    isPlaceShown,
     focus: findShape(focusIso3),
     panel,
     onHover: setHovered,
@@ -97,13 +107,13 @@ export const WorldMap = memo(function WorldMap(props: WorldMapProps) {
   });
 
   useEffect(() => {
-    if (selectedIso3 === null) return;
+    if (selectedIso3 === null && !isPlaceShown) return;
     const clearOnEscape = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onClear();
     };
     window.addEventListener('keydown', clearOnEscape);
     return () => window.removeEventListener('keydown', clearOnEscape);
-  }, [selectedIso3, onClear]);
+  }, [selectedIso3, isPlaceShown, onClear]);
 
   const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
     if (tooltip.current) moveTooltip(tooltip.current, event.clientX, event.clientY);

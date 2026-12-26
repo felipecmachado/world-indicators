@@ -18,6 +18,10 @@ describe('getNeededCodes', () => {
     ['unemployment-bra', [YEARLY, QUARTERLY]],
     ['unemployment-quarterly-ledger', [QUARTERLY, YEARLY]],
     ['unemployment-vs-bra-arg', [YEARLY, QUARTERLY]],
+    ['life-expectancy-g20', ['SP.DYN.LE00.IN', 'SP.POP.TOTL']],
+    ['life-expectancy-world', ['SP.DYN.LE00.IN', 'SP.POP.TOTL']],
+    ['population-g7', ['SP.POP.TOTL']],
+    ['unemployment-quarterly-eu', [QUARTERLY, YEARLY, 'SP.POP.TOTL']],
   ])('starts #%s with %j', (link, codes) => {
     expect(getNeededCodes(parseViewLink(link))).toEqual(codes);
   });

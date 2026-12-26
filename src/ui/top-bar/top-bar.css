@@ -4,14 +4,22 @@
   left: 20px;
   right: calc(var(--map-inset-right, 0px) + 20px);
   display: grid;
-  grid-template: 'tools indicator end' auto / max-content max-content minmax(max-content, 1fr);
+  grid-template:
+    'tools indicator place end' auto / max-content max-content max-content minmax(max-content, 1fr);
   gap: 10px;
   pointer-events: none;
 }
 
 .top-bar[data-fit^='two-rows'] {
   grid-template:
+    'tools indicator indicator' auto
+    'place place end' auto / auto minmax(0, 1fr) auto;
+}
+
+.top-bar[data-fit='three-rows'] {
+  grid-template:
     'tools indicator' auto
+    'place place' auto
     'end end' auto / auto minmax(0, 1fr);
 }
 
@@ -45,7 +53,7 @@
   gap: 10px;
 }
 
-.top-bar[data-fit='two-rows-narrow'] .indicator-button .icon {
+.top-bar:is([data-fit='two-rows-narrow'], [data-fit='three-rows']) .indicator-button .icon {
   display: none;
 }
 

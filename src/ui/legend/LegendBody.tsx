@@ -2,11 +2,13 @@ import { useState } from 'react';
 import { useMessages } from '../../i18n';
 import {
   describeUnit,
+  isRegionId,
   NO_DATA_FILL,
   NO_OUTPUT_FILL,
+  type GroupId,
   type IndicatorView,
 } from '../../indicators';
-import { toCssBackground, type CountryFill } from '../../theme/fill';
+import { dimFill, toCssBackground, type CountryFill } from '../../theme/fill';
 import { LegendDistribution } from './LegendDistribution';
 import { LegendKey } from './LegendKey';
 import {
@@ -22,7 +24,13 @@ import {
 
 export interface LegendBodyProps {
   view: IndicatorView;
+  group: GroupId | null;
   isExpanded: boolean;
+}
+
+interface GroupMarksProps {
+  view: IndicatorView;
+  group: GroupId;
 }
 
 interface LegendMarkProps {
@@ -41,7 +49,23 @@ function LegendMark({ fill, text }: LegendMarkProps) {
   );
 }
 
-export function LegendBody({ view, isExpanded }: LegendBodyProps) {
+function GroupMarks({ view, group }: GroupMarksProps) {
+  const { places } = useMessages();
+  const { goodDirection } = view.lens.indicator.change;
+  const { color } = view.bands[goodDirection === 'down' ? 1 : view.bands.length - 2];
+  const member: CountryFill = { color, pattern: 'solid' };
+  return (
+    <div className="legend-marks legend-group">
+      <LegendMark fill={member} text={places.insideLabels[group]} />
+      <LegendMark
+        fill={dimFill(member)}
+        text={isRegionId(group) ? places.outsideRegion : places.outsideBloc}
+      />
+    </div>
+  );
+}
+
+export function LegendBody({ view, group, isExpanded }: LegendBodyProps) {
   const [pickedIndex, setPickedIndex] = useState<number | null>(null);
   const messages = useMessages();
   const { lens, span, estimateCount, noOutputCount, belowFloorCount } = view;
@@ -56,6 +80,7 @@ export function LegendBody({ view, isExpanded }: LegendBodyProps) {
         <LegendDistribution view={view} pickedIndex={pickedIndex} onPick={setPickedIndex} />
       )}
       <LegendKey view={view} />
+      {group && <GroupMarks view={view} group={group} />}
       {isExpanded && (
         <p className="legend-readout" aria-live="polite">
           {describeReadout(messages, view, picked)}

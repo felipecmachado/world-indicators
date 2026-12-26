@@ -15,6 +15,7 @@ export interface TopBarProps {
   facts: FactsById;
   recentIds: readonly IndicatorId[];
   tools: ReactNode;
+  place: ReactNode;
   onHurry: (indicator: Indicator) => void;
   onPick: (indicator: Indicator) => void;
   onCopyLink: (() => void) | null;
@@ -28,7 +29,8 @@ function isTextField(target: EventTarget | null): boolean {
 }
 
 export function TopBar(props: TopBarProps) {
-  const { indicator, isPending, facts, recentIds, tools, onHurry, onPick, onCopyLink } = props;
+  const { indicator, isPending, facts, recentIds, tools, place } = props;
+  const { onHurry, onPick, onCopyLink } = props;
   const messages = useMessages();
   const [isSearching, setIsSearching] = useState(false);
   const bar = useRef<HTMLElement>(null);
@@ -79,6 +81,7 @@ export function TopBar(props: TopBarProps) {
           side="below"
         />
       </div>
+      {place}
       <p className="visually-hidden" role="status">
         {isPending && messages.loadingData}
       </p>

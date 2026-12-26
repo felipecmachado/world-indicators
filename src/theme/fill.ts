@@ -5,6 +5,8 @@ export type FillPattern = 'solid' | 'estimate' | 'no-data';
 export interface CountryFill {
   color: string;
   pattern: FillPattern;
+  stripe?: string;
+  isDimmed?: boolean;
 }
 
 export interface FillInk {
@@ -18,6 +20,8 @@ export const HATCH_STRIPE_WIDTH = 1.6;
 
 const NO_DATA_STRIPE = '#b3ad9f';
 const ESTIMATE_STRIPE_STRENGTH = 0.42;
+const DIM_COLOR = '#c3c4b9';
+const DIM_STRENGTH = 0.74;
 
 function toLinear(channel: number): number {
   const share = channel / 255;
@@ -45,10 +49,20 @@ function mix(from: string, to: string, share: number): string {
   return rgb(blend(start.r, end.r), blend(start.g, end.g), blend(start.b, end.b)).formatHex();
 }
 
-export function getStripeColor({ color, pattern }: CountryFill): string {
+export function getStripeColor({ color, pattern, stripe }: CountryFill): string {
+  if (stripe !== undefined) return stripe;
   if (pattern === 'solid') return color;
   if (pattern === 'no-data') return NO_DATA_STRIPE;
   return mix(color, pickReadable(color), ESTIMATE_STRIPE_STRENGTH);
+}
+
+export function dimFill(fill: CountryFill): CountryFill {
+  return {
+    color: mix(fill.color, DIM_COLOR, DIM_STRENGTH),
+    pattern: fill.pattern,
+    stripe: mix(getStripeColor(fill), DIM_COLOR, DIM_STRENGTH),
+    isDimmed: true,
+  };
 }
 
 export function toCssBackground(fill: CountryFill): string {

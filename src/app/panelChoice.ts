@@ -1,3 +1,4 @@
+import { WORLD_PLACE, type PlaceId } from '../indicators';
 import { addToSlots, isFull, removeFromSlots, toSlots } from './comparison';
 import type { ViewChoice } from './viewChoice';
 
@@ -7,6 +8,7 @@ export function openComparison(choice: ViewChoice, added: string | null = null):
     ...choice,
     panel: 'compare',
     iso3: null,
+    isPlaceOpen: false,
     compared: started.length > 0 ? toSlots(started) : choice.compared,
   };
 }
@@ -35,4 +37,21 @@ export function toggleCompared(choice: ViewChoice, iso3: string): ViewChoice | n
   const { compared } = choice;
   if (compared.includes(iso3)) return removeCompared(choice, iso3);
   return isFull(compared) ? null : { ...choice, compared: addToSlots(compared, iso3) };
+}
+
+export function choosePlace(choice: ViewChoice, place: PlaceId): ViewChoice {
+  const uncompared = choice.panel === 'compare' ? closePanel(choice) : choice;
+  return { ...uncompared, place, isPlaceOpen: true, iso3: null };
+}
+
+export function closeSheets(choice: ViewChoice): ViewChoice {
+  return { ...choice, iso3: null, isPlaceOpen: false };
+}
+
+export function backToPlace(choice: ViewChoice): ViewChoice {
+  return { ...choice, iso3: null, isPlaceOpen: true };
+}
+
+export function leaveGroup(choice: ViewChoice): ViewChoice {
+  return { ...choice, place: WORLD_PLACE };
 }

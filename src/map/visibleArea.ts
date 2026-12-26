@@ -12,6 +12,7 @@ const MIN_WIDTH = 160;
 const MARGIN = 16;
 const CONTROLS_MARGIN = 6;
 const MIN_SHARE_OF_LARGEST = 0.15;
+const MIN_SHARE_OF_LARGEST_MEMBER = 0.01;
 
 export interface MapElements {
   viewport: HTMLElement;
@@ -50,6 +51,15 @@ export function readVisibleArea(elements: MapElements, hasPanel: boolean): Visib
   };
 }
 
+function joinBounds(boxes: readonly Bounds[]): Bounds {
+  return {
+    minX: Math.min(...boxes.map(({ minX }) => minX)),
+    minY: Math.min(...boxes.map(({ minY }) => minY)),
+    maxX: Math.max(...boxes.map(({ maxX }) => maxX)),
+    maxY: Math.max(...boxes.map(({ maxY }) => maxY)),
+  };
+}
+
 export function getMainlandBounds({ polygons }: CountryShape): Bounds {
   const areas = polygons.map(([outline]) => ringArea(outline));
   const minArea = Math.max(...areas) * MIN_SHARE_OF_LARGEST;
@@ -63,4 +73,14 @@ export function getMainlandBounds({ polygons }: CountryShape): Bounds {
     }),
     { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity },
   );
+}
+
+function getLargestArea({ polygons }: CountryShape): number {
+  return Math.max(...polygons.map(([outline]) => ringArea(outline)));
+}
+
+export function getGroupBounds(shapes: readonly CountryShape[]): Bounds {
+  const areas = shapes.map(getLargestArea);
+  const minArea = Math.max(...areas) * MIN_SHARE_OF_LARGEST_MEMBER;
+  return joinBounds(shapes.filter((_, index) => areas[index] >= minArea).map(getMainlandBounds));
 }

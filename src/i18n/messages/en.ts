@@ -18,6 +18,8 @@ import type {
 } from '../../indicators/types';
 import { EXPLANATIONS_EN } from '../explanations/en';
 import type { Language } from '../languages';
+import { lowerFirst } from '../lowerFirst';
+import { countYearsEn, PLACES_EN } from '../places/en';
 import type {
   AmountScale,
   BalancePhrase,
@@ -43,6 +45,8 @@ import type {
   OutputStateWord,
   OutputTurn,
   OutputTurnPhrase,
+  PlaceBefore,
+  PlaceMovePhrase,
   RankEnd,
   RankPhrase,
   SharePhrase,
@@ -414,6 +418,11 @@ const CHANGE_GRAMMAR: Record<IndicatorId, Grammar> = {
   'population-growth': { subject: 'Population growth', moves: RISE_AND_FALL },
 };
 
+const PLACE_SUBJECTS: Partial<Record<IndicatorId, string>> = {
+  'air-passengers': 'air passenger traffic',
+  'freshwater-withdrawals': "freshwater withdrawal as a share of each country's renewable water",
+};
+
 const OUTPUT_WORDS: Record<ProductId, OutputWords> = {
   'oil-production': { product: 'oil', measure: 'barrels of oil a day' },
   'gas-production': { product: 'natural gas', measure: 'm³ of natural gas' },
@@ -563,6 +572,24 @@ function describeGap(estimatedPeriods: readonly string[]): string {
   return estimatedPeriods.length > 1
     ? 'ILO estimate: there is no national survey figure for these years.'
     : `ILO estimate: there is no national survey figure for ${estimatedPeriods[0]}.`;
+}
+
+function getPlaceSubject(indicatorId: IndicatorId): string {
+  return PLACE_SUBJECTS[indicatorId] ?? lowerFirst(CHANGE_GRAMMAR[indicatorId].subject);
+}
+
+function describeBefore({ kind, direction, size, years }: PlaceBefore): string {
+  const span = `in the ${years === 1 ? 'year' : countYearsEn(years)} before`;
+  switch (kind) {
+    case 'steady':
+      return `after holding steady ${span}`;
+    case 'turned':
+      return `after a ${direction} of ${size} ${span}`;
+    case 'similar':
+      return `about as fast as ${span} (${size})`;
+    default:
+      return `${kind} than ${span} (${size})`;
+  }
 }
 
 const CHANGE_COLORS: Record<BetterSide, string> = {
@@ -1440,6 +1467,18 @@ export const en = {
     const steady = `${subject} is estimated to have held steady at ${value} between ${from} and ${to}.`;
     return `${steady} ${describeGap(estimatedPeriods)}`;
   },
+  describePlaceMove: (phrase: PlaceMovePhrase) => {
+    const { indicatorId, direction, isSteady, size, turn, years, before } = phrase;
+    const { verb } = CHANGE_GRAMMAR[indicatorId].moves[direction];
+    const span = `in ${countYearsEn(years)}`;
+    const subject = getPlaceSubject(indicatorId);
+    if (turn !== null) return `${subject} ${turn === 'started' ? 'rose from' : 'fell to'} zero ${span}.`;
+    const move = size === null ? 'barely changed' : `${verb} ${isSteady ? 'by only ' : ''}${size}`;
+    const tail = before === null ? '' : `, ${describeBefore(before)}`;
+    return `${subject} ${move} ${span}${tail}.`;
+  },
+  describePlaceMarks: (indicatorId: IndicatorId, since: string) =>
+    `Or click a country on the map. The marks give the verdict ${since} for ${getPlaceSubject(indicatorId).replace(/,$/, '')}.`,
   indicatorNotes: {
     'big-macs-per-gdp-per-person':
       'GDP per person is the economy divided by the number of people, not a salary: this shows roughly how far an average share of the economy goes, not what a worker earns.',
@@ -1544,6 +1583,7 @@ export const en = {
     'economist-per-gdp': 'World Bank (GDP per person); The Economist, Big Mac index, CC BY 4.0',
   } as Record<SeriesSource, string>,
 
+  places: PLACES_EN,
   explanations: EXPLANATIONS_EN,
   explanationParts: {
     measures: 'What it measures',

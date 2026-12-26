@@ -2,10 +2,13 @@ import {
   CHANGE_WINDOWS,
   getMode,
   INDICATORS,
+  isPlaceId,
   isQuarterly,
+  WORLD_PLACE,
   type ChangeWindow,
   type Indicator,
   type IndicatorLens,
+  type PlaceId,
 } from '../indicators';
 import { toSlots } from './comparison';
 import { DEFAULT_WINDOW, OPENING_VIEW, type PanelName, type ViewChoice } from './viewChoice';
@@ -18,9 +21,12 @@ export interface LinkedView {
   isFullPage: boolean;
   changeWindow: ChangeWindow | null;
   compared: readonly string[];
+  place: PlaceId | null;
 }
 
 type PanelView = Pick<ViewChoice, 'iso3' | 'panel' | 'isFullPage' | 'compared'>;
+
+type PlaceView = Pick<ViewChoice, 'place' | 'isPlaceOpen'>;
 
 const SEPARATOR = '-';
 const CHANGE_WORD = 'change';
@@ -40,14 +46,15 @@ function listPanelWords({ panel, isFullPage, compared }: LinkedView): string[] {
   return isFullPage ? [...words, FULL_PAGE_WORD] : words;
 }
 
-function getLinkedWindow({ lens, panel, changeWindow }: LinkedView): ChangeWindow | null {
+function getLinkedWindow({ lens, panel, changeWindow, place }: LinkedView): ChangeWindow | null {
   if (isQuarterly(lens.indicator)) return null;
   if (lens.windowYears !== null) return lens.windowYears;
-  return panel === 'compare' && changeWindow !== DEFAULT_WINDOW ? changeWindow : null;
+  const hasChanges = panel === 'compare' || place !== null;
+  return hasChanges && changeWindow !== DEFAULT_WINDOW ? changeWindow : null;
 }
 
 export function formatViewLink(view: LinkedView): string {
-  const { lens, pastYear, iso3 } = view;
+  const { lens, pastYear, iso3, place } = view;
   const { indicator } = lens;
   const window = getLinkedWindow(view);
   const words = [
@@ -55,6 +62,7 @@ export function formatViewLink(view: LinkedView): string {
     getMode(lens) === 'change' && CHANGE_WORD,
     window !== null && `${window}y`,
     pastYear !== null && `${pastYear}`,
+    place,
     iso3?.toLowerCase(),
     ...listPanelWords(view),
   ];
@@ -86,6 +94,11 @@ function readPanel(iso3: string | null, words: string[]): PanelView {
   return { iso3: null, panel: 'compare', isFullPage, compared: toSlots(compared) };
 }
 
+function readPlace(words: string[], panel: PanelName | null): PlaceView {
+  const place = words.find(isPlaceId);
+  return { place: place ?? WORLD_PLACE, isPlaceOpen: place !== undefined && panel !== 'compare' };
+}
+
 export function parseViewLink(link: string): ViewChoice {
   const text = link.toLowerCase();
   const indicator = findLinkedIndicator(text);
@@ -93,11 +106,14 @@ export function parseViewLink(link: string): ViewChoice {
   const words = takeUntilSection(allWords);
   const year = words.find((word) => YEAR.test(word));
   const isChange = indicator ? words.includes(CHANGE_WORD) : OPENING_VIEW.mode === 'change';
+  const countryWord = words.filter((word) => !isPlaceId(word)).at(-1);
+  const panelView = readPanel(readCountry(countryWord), allWords);
   return {
     indicator: indicator ?? OPENING_VIEW.indicator,
     mode: isChange ? 'change' : 'level',
     windowYears: CHANGE_WINDOWS.find((window) => words.includes(`${window}y`)) ?? DEFAULT_WINDOW,
     year: year === undefined ? null : Number(year),
-    ...readPanel(readCountry(words.at(-1)), allWords),
+    ...panelView,
+    ...readPlace(words, panelView.panel),
   };
 }

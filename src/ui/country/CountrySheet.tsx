@@ -12,15 +12,21 @@ import {
 } from '../../indicators';
 import { toCssBackground } from '../../theme/fill';
 import { HistoryChart } from '../chart/HistoryChart';
-import { CloseIcon, CompareIcon, LinkIcon } from '../icons';
+import { BackIcon, CloseIcon, CompareIcon, LinkIcon } from '../icons';
 import { FactTable } from './FactTable';
 import { NeighbourTable } from './NeighbourTable';
 import './country.css';
+
+export interface SheetOrigin {
+  name: string;
+  onBack: () => void;
+}
 
 export interface CountrySheetProps {
   view: IndicatorView;
   selected: SelectedCountry;
   countries: CountriesByCode;
+  origin: SheetOrigin | null;
   onCompare: () => void;
   onCopyLink: (() => void) | null;
   onClose: () => void;
@@ -49,7 +55,7 @@ function CountryHeadline({ view, name, country }: CountryHeadlineProps) {
 }
 
 export function CountrySheet(props: CountrySheetProps) {
-  const { view, selected, countries, onCompare, onCopyLink, onClose } = props;
+  const { view, selected, countries, origin, onCompare, onCopyLink, onClose } = props;
   const messages = useMessages();
   const { country, view: countryView, isHistoryPending } = selected;
   const { indicator } = view.lens;
@@ -58,6 +64,17 @@ export function CountrySheet(props: CountrySheetProps) {
   return (
     <aside className="sheet" aria-label={name}>
       <div key={country.iso3} className="sheet-scroll">
+        {origin && (
+          <button
+            type="button"
+            className="sheet-back"
+            aria-label={messages.places.backTo(origin.name)}
+            onClick={origin.onBack}
+          >
+            <BackIcon />
+            {origin.name}
+          </button>
+        )}
         <header className="sheet-header">
           <div className="sheet-heading">
             <p className="small-caps">{messages.continents[country.continent]}</p>

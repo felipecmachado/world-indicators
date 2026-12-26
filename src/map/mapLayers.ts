@@ -36,6 +36,7 @@ export interface MapScene {
   hovered: CountryShape | null;
   selected: CountryShape | null;
   compared: ComparedShape[];
+  members: readonly CountryShape[];
   labels: VisibleGlyphs;
   isAnimated: boolean;
   hatchOffset: Point;
@@ -93,7 +94,9 @@ const FINE_DETAIL_SCALE = 2.5;
 const STROKE_MARGIN = 3;
 const FILL_TRANSITION_MS = 600;
 const COMPARED_OUTLINE_WIDTH = 4;
+const MEMBER_CASING_WIDTH = 3.4;
 const LABEL_OPACITY = 0.9;
+const DIMMED_LABEL_SHARE = 0.45;
 const OVERSIZED_LABEL_OPACITY = 0.3;
 const LABEL_ATLAS: TextLayerProps['fontSettings'] = {
   sdf: true,
@@ -198,6 +201,26 @@ function outlinesOf(shape: CountryShape): MapLine[] {
   return outlines;
 }
 
+const memberCache = new WeakMap<readonly CountryShape[], MapLine[]>();
+
+function memberLinesOf(members: readonly CountryShape[]): MapLine[] {
+  const cached = memberCache.get(members);
+  if (cached) return cached;
+  const lines = members.flatMap(outlinesOf);
+  memberCache.set(members, lines);
+  return lines;
+}
+
+function memberLayers(members: readonly CountryShape[]): Layer[] {
+  if (members.length === 0) return [];
+  return [
+    lineLayer('members', memberLinesOf(members), {
+      colors: [CASING_COLOR],
+      widths: [MEMBER_CASING_WIDTH],
+    }),
+  ];
+}
+
 function highlightLayers({ id, shape, outlineWidth, color = INK_COLOR }: Highlight): Layer[] {
   if (!shape) return [];
   return [
@@ -210,6 +233,10 @@ function highlightLayers({ id, shape, outlineWidth, color = INK_COLOR }: Highlig
       widths: [outlineWidth],
     }),
   ];
+}
+
+function getLabelColor({ color, isDimmed = false }: CountryFill, opacity: number): Rgba {
+  return parseColor(pickReadable(color), isDimmed ? opacity * DIMMED_LABEL_SHARE : opacity);
 }
 
 function labelLayer(
@@ -227,7 +254,7 @@ function labelLayer(
     getAngle: ({ angleDegrees }) => -angleDegrees,
     getSize: ({ size }) => size,
     sizeUnits: 'common',
-    getColor: ({ country }) => parseColor(pickReadable(getFill(country).color), opacity),
+    getColor: ({ country }) => getLabelColor(getFill(country), opacity),
     updateTriggers: { getColor: getFill },
     fontFamily: LABEL_FONT_FAMILY,
     fontWeight: LABEL_FONT_WEIGHT,
@@ -247,7 +274,7 @@ export function createLayerBuilder(geometry: MapGeometry): BuildLayers {
 
   return (scene) => {
     const { zoom, scale, bounds, getFill, labels, isAnimated, hatchOffset } = scene;
-    const { hovered, selected, compared } = scene;
+    const { hovered, selected, compared, members } = scene;
     const strokeScale = 1 / Math.sqrt(zoom);
     const isFine = scale >= FINE_DETAIL_SCALE;
 
@@ -291,6 +318,7 @@ export function createLayerBuilder(geometry: MapGeometry): BuildLayers {
           : undefined,
         parameters: FLAT,
       }),
+      ...memberLayers(members),
       ...highlightLayers({
         id: 'hovered',
         shape: hovered,

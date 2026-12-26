@@ -19,6 +19,7 @@ export interface MapHighlight {
   hovered: CountryShape | null;
   selected: CountryShape | null;
   compared: ComparedShape[];
+  members: readonly CountryShape[];
 }
 
 export interface MapRendererOptions {
@@ -49,7 +50,7 @@ export function createMapRenderer(options: MapRendererOptions): MapRenderer {
   const buildLayers = createLayerBuilder(geometry);
   const isAnimated = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let { getFill, glyphs } = options;
-  let highlight: MapHighlight = { hovered: null, selected: null, compared: [] };
+  let highlight: MapHighlight = { hovered: null, selected: null, compared: [], members: [] };
   let labels = NO_LABELS;
   let zoom = 1;
   let hatchOffset: Point = [0, 0];

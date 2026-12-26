@@ -1,4 +1,6 @@
+import type { GroupId, PlaceId } from '../indicators/places';
 import type { BalanceId, GoodDirection, IndicatorId, OutputId } from '../indicators/types';
+import type { Verdict } from '../indicators/verdict';
 
 export type Direction = 'rise' | 'fall';
 
@@ -204,4 +206,83 @@ export interface ChartPhrase {
   country: string;
   from: string;
   to: string;
+}
+
+export type PlacePace = 'slower' | 'similar' | 'faster';
+
+export interface PlaceBefore {
+  kind: PlacePace | 'steady' | 'turned';
+  direction: Direction;
+  size: string;
+  years: number;
+}
+
+export interface PlaceMovePhrase {
+  indicatorId: IndicatorId;
+  direction: Direction;
+  isSteady: boolean;
+  size: string | null;
+  turn: OutputTurn | null;
+  years: number;
+  before: PlaceBefore | null;
+}
+
+export interface CoveragePhrase {
+  count: number;
+  of: number;
+  share: string;
+}
+
+export interface PlaceCountWords {
+  improving: (count: number, slowing: number) => string;
+  steady: (count: number) => string;
+  worsening: (count: number) => string;
+  rising: (count: number) => string;
+  falling: (count: number) => string;
+  noOutput: (count: number) => string;
+  missing: (count: number) => string;
+}
+
+export interface PlaceWords {
+  names: Record<PlaceId, string>;
+  changePlace: string;
+  choosePlace: string;
+  everyone: string;
+  blocs: string;
+  regions: string;
+  verdict: string;
+  verdicts: Record<Verdict, string>;
+  noVerdict: string;
+  group: string;
+  groups: string;
+  members: string;
+  latest: string;
+  groupOf: (count: number) => string;
+  countTerritories: (count: number) => string;
+  insideLabels: Record<GroupId, string>;
+  outsideBloc: string;
+  outsideRegion: string;
+  onlyLabels: Record<GroupId, string>;
+  showAllCountries: string;
+  openMembersInLedger: (count: number) => string;
+  openAllInLedger: string;
+  backTo: (name: string) => string;
+  countBlocMembers: (count: number) => string;
+  countRegionMembers: (count: number) => string;
+  counts: PlaceCountWords;
+  overYears: (years: number) => string;
+  notAveraged: string;
+  notEnoughData: (share: string, needed: string) => string;
+  notEnoughForChange: (needed: string) => string;
+  windowNotOffered: string;
+  noOutput: string;
+  average: (coverage: CoveragePhrase) => string;
+  sum: (coverage: CoveragePhrase) => string;
+  density: (coverage: CoveragePhrase) => string;
+  worldFromSource: string;
+  worldComputed: (coverage: CoveragePhrase) => string;
+  todaysMembers: string;
+  latestWithin: (years: number) => string;
+  yearlyFigures: string;
+  describeChart: (title: string, from: string, to: string) => string;
 }

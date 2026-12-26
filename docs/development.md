@@ -171,6 +171,17 @@ Keep the ids stable: they are part of the links people share.
 - **Gaps.** The solid line stops where a figure is missing, and `buildBridgePath` joins the two sides with a dotted line, never before the first figure or after the last. A series with a gap gets a dot at every figure. The bridge is only drawn: pointing at a year inside it says there is no figure, and `describeHistory.ts` reads out the real figures alone. The world's line is dashed, which is another pattern. `BridgeKey` explains the dots below a chart that has any.
 - **Axis.** `getAxisUnit` in `src/indicators/format.ts` picks the scale the texts use (billions of m³, millions of barrels) from the highest value in the chart. The heading names it, and the axis has plain numbers.
 
+## Places
+
+The World, four blocs and five regions are places (`src/indicators/places.ts`). A bloc is a list of country codes and a region comes from the continents of the map. Only countries with a population figure are members.
+
+- **Figures** (`placeFigures.ts`): the source's own world figure when the series has one, else an average weighted by population, a sum for totals, or people divided by land for density. `MIN_POPULATION_SHARE` is the share of the population the members with data must hold. A change compares the same members at both ends.
+- **Verdict** (`verdict.ts`): `judgeChange` reads the bands of the change, so the middle band is *Steady*. *Slowing* compares the pace of a year with the span before.
+- **Report** (`placeReport.ts`): `createPlaceReader` gives everything about one indicator in one place, and keeps what it has built until a series changes. `tallyVerdicts` counts the verdicts of a list of reports.
+- **Words**: `placeWording.ts` picks the phrase, and `src/i18n/places/` has one file per language.
+
+The rest of the map fades through `dimFill` in `src/theme/fill.ts`. Opening a place loads the population series with the one of the indicator (`getNeededCodes`).
+
 ## Tools: timeline, ledger and comparison
 
 The Tools menu (`src/ui/tools/`), first in the top bar, has a switch for each; `toolList.ts` turns the state of the app into the state of the switches. The ledger and the comparison share one slot at the bottom, so opening one closes the other. When one closes, the focus goes back to the Tools button. `src/app/panelChoice.ts` has the rules for opening and closing them, `src/app/comparison.ts` the ten slots of the comparison: a country keeps its slot, and so its colour, when another one leaves. The frame is `src/ui/bottom-panel/`; it handles Escape, the close button and the focus.
@@ -186,7 +197,7 @@ The Tools menu (`src/ui/tools/`), first in the top bar, has a switch for each; `
 
 **Small windows.** Below 900 px the panel hides while the country sheet is open and returns when it closes. When there is little room above the panel the legend gets shorter, and on a phone it is hidden until the panel closes. The ledger drops columns as it narrows: region and figures, then the history, then the two values behind a change.
 
-**The top bar.** Tools and the indicator button are on the left; the language list and *Copy link* are on the right. The name of the app is an `<h1>` that only screen readers get. `useFitLevel` measures the bar and steps down until it fits: *Copy link* as an icon, then Tools as an icon too, then the language list and *Copy link* in a second row, as on a phone, then the indicator button without its icon. `--top-bar-space` in `theme.css` is the room the legend leaves for the bar: one row or two.
+**The top bar.** Tools and the indicator button are on the left; the language list and *Copy link* are on the right. The name of the app is an `<h1>` that only screen readers get. `useFitLevel` measures the bar and steps down until it fits: *Copy link* as an icon, then Tools as an icon too, then the language list and *Copy link* in a second row, as on a phone, then the indicator button without its icon, then the place button in a row of its own. `--top-bar-space` in `theme.css` is the room the legend leaves for the bar: one to three rows.
 
 **What is remembered.** The timeline switch and the collapsed legend are kept in the browser's local storage (`src/app/savedSwitch.ts`), not in the address. The last five indicators opened from the finder are there too, under `world-indicators.recent`.
 
@@ -195,14 +206,16 @@ The Tools menu (`src/ui/tools/`), first in the top bar, has a switch for each; `
 The part of the address after `#` holds the view (`src/app/viewLink.ts`):
 
 ```
-<indicator>[-change[-<1|3|5|10>y]][-<year>][-<country code>][-ledger[-full]]
-<indicator>[-change[-<1|3|5|10>y]][-<year>]-vs[-<country code>]…[-full]
+<indicator>[-change[-<1|3|5|10>y]][-<year>][-<place>][-<country code>][-ledger[-full]]
+<indicator>[-change[-<1|3|5|10>y]][-<year>][-<place>]-vs[-<country code>]…[-full]
 ```
 
 | Link | Opens |
 | --- | --- |
 | `#unemployment-change-3y` | Unemployment, change over three years, latest year |
 | `#unemployment-change-3y-2019-bra` | The same in 2019, with Brazil open |
+| `#life-expectancy-change-10y-g20` | Life expectancy, change over ten years, with the sheet of the G20 open |
+| `#life-expectancy-change-10y-g20-bra` | The same with Brazil open and a way back to the G20 |
 | `#poverty-2012` | Poverty level in 2012, with the timeline on |
 | `#unemployment-change-3y-ledger` | The same map with the ledger open |
 | `#unemployment-change-3y-vs-bra-arg-mex` | The same map comparing Brazil, Argentina and Mexico |
@@ -211,7 +224,7 @@ The part of the address after `#` holds the view (`src/app/viewLink.ts`):
 | `#unemployment-10y-vs-bra-arg` | The level, with the change over ten years in the comparison's table |
 | `#unemployment-quarterly-change-aus` | Quarterly unemployment on a year earlier, with Australia open |
 
-What is left out has a default: level, the latest year, no country. A level only carries the years of the change when a comparison is open and they are not the usual three. An unknown word is ignored, a year out of range moves to the nearest one, and an unknown indicator opens the default view. Only ASCII letters, digits and hyphens are used. A comparison takes the first ten countries it knows, in order, and the first gets the first colour. The word `full` counts only after `ledger` or `vs`, and its four letters keep it apart from the country codes. The word `panel` is reserved for a later section: the reader stops at it.
+What is left out has a default: level, the latest year, the World with its sheet closed, no country. The places are `world`, `g7`, `g20`, `eu`, `brics`, `americas`, `africa`, `asia`, `europe` and `oceania`. A level only carries the years of the change when a comparison is open or a place is in the link, and they are not the usual three. An unknown word is ignored, a year out of range moves to the nearest one, and an unknown indicator opens the default view. Only ASCII letters, digits and hyphens are used. A comparison takes the first ten countries it knows, in order, and the first gets the first colour. The word `full` counts only after `ledger` or `vs`, and its four letters keep it apart from the country codes. The word `panel` is reserved for a later section: the reader stops at it.
 
 The address follows the view with `location.replace`, so moving around adds nothing to the browser's history, and it stays still during playback. Editing it by hand or changing it from outside moves the view.
 

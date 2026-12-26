@@ -1,0 +1,26 @@
+import type { PlaceReport } from './placeReport';
+import type { JudgedVerdict, UnjudgedVerdict } from './verdict';
+
+export type JudgedTally = Record<JudgedVerdict, number>;
+
+export type UnjudgedTally = Record<UnjudgedVerdict, number>;
+
+export interface VerdictTally {
+  judged: JudgedTally;
+  unjudged: UnjudgedTally;
+  withoutVerdict: number;
+}
+
+export function tallyVerdicts(reports: readonly PlaceReport[]): VerdictTally {
+  const judged: JudgedTally = { improving: 0, slowing: 0, steady: 0, worsening: 0 };
+  const unjudged: UnjudgedTally = { rising: 0, steady: 0, falling: 0 };
+  let withoutVerdict = 0;
+  for (const { indicator, method, verdict } of reports) {
+    if (method === 'not-averaged') continue;
+    if (verdict === null) withoutVerdict += 1;
+    else if (verdict === 'rising' || verdict === 'falling') unjudged[verdict] += 1;
+    else if (indicator.change.goodDirection !== null) judged[verdict] += 1;
+    else unjudged.steady += 1;
+  }
+  return { judged, unjudged, withoutVerdict };
+}

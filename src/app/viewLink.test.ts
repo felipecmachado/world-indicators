@@ -18,7 +18,7 @@ const LENSES: IndicatorLens[] = INDICATORS.flatMap((indicator) => [
   ),
 ]);
 
-type PanelPart = Pick<LinkedView, 'iso3' | 'panel' | 'isFullPage' | 'changeWindow' | 'compared'>;
+type PanelPart = Omit<LinkedView, 'lens' | 'pastYear'>;
 
 interface LinkCase extends LinkedView {
   link: string;
@@ -30,6 +30,7 @@ const NO_PANEL: PanelPart = {
   isFullPage: false,
   changeWindow: 3,
   compared: [],
+  place: null,
 };
 const TEN = ['BRA', 'ARG', 'MEX', 'CHL', 'PER', 'BOL', 'URY', 'PRY', 'COL', 'ECU'];
 const PANELS: PanelPart[] = [
@@ -44,6 +45,12 @@ const PANELS: PanelPart[] = [
   { ...NO_PANEL, iso3: 'BRA', panel: 'ledger', isFullPage: true },
   { ...NO_PANEL, panel: 'compare', isFullPage: true },
   { ...NO_PANEL, panel: 'compare', isFullPage: true, compared: TEN },
+  { ...NO_PANEL, place: 'world' },
+  { ...NO_PANEL, place: 'g20' },
+  { ...NO_PANEL, place: 'eu', iso3: 'BRA' },
+  { ...NO_PANEL, place: 'africa', panel: 'ledger' },
+  { ...NO_PANEL, place: 'oceania', panel: 'ledger', isFullPage: true },
+  { ...NO_PANEL, place: 'brics', panel: 'compare', compared: ['BRA', 'IND'] },
 ];
 
 const LINKS: LinkCase[] = LENSES.flatMap((lens) =>
@@ -105,20 +112,60 @@ describe('formatViewLink', () => {
     expect(formatViewLink(view)).toBe('unemployment');
   });
 
+  it('names the place before the country and the panel', () => {
+    const view: LinkedView = {
+      lens: createChangeLens(INDICATORS[0], 5),
+      pastYear: 2019,
+      ...NO_PANEL,
+      place: 'g20',
+    };
+    expect(formatViewLink(view)).toBe('unemployment-change-5y-2019-g20');
+    expect(formatViewLink({ ...view, iso3: 'BRA' })).toBe('unemployment-change-5y-2019-g20-bra');
+    expect(formatViewLink({ ...view, panel: 'ledger' })).toBe(
+      'unemployment-change-5y-2019-g20-ledger',
+    );
+  });
+
+  it('keeps the window of a place on a level', () => {
+    const view: LinkedView = {
+      lens: createLevelLens(INDICATORS[0]),
+      pastYear: null,
+      ...NO_PANEL,
+      place: 'world',
+    };
+    expect(formatViewLink(view)).toBe('unemployment-world');
+    expect(formatViewLink({ ...view, changeWindow: 10 })).toBe('unemployment-10y-world');
+    expect(parseViewLink('unemployment-10y-world')).toMatchObject({
+      mode: 'level',
+      windowYears: 10,
+      place: 'world',
+      isPlaceOpen: true,
+    });
+  });
+
   it('gives every view its own link', () => {
     expect(new Set(LINKS.map(({ link }) => link)).size).toBe(LINKS.length);
   });
 });
 
 describe('parseViewLink', () => {
-  it.each(LINKS)('restores $link', ({ link, lens, pastYear, iso3, panel, isFullPage, compared }) => {
+  it.each(LINKS)('restores $link', (linked) => {
+    const { link, lens, pastYear, iso3, panel, isFullPage, compared, place } = linked;
     const choice = parseViewLink(link);
     const resolved = resolveView(choice, {
       years: { first: 2000, last: 2025 },
       windows: CHANGE_WINDOWS.filter((window) => lens.indicator.change.thresholds[window]),
     });
     expect(resolved.lens).toEqual(lens);
-    expect(choice).toMatchObject({ year: pastYear, iso3, panel, isFullPage, compared });
+    expect(choice).toMatchObject({
+      year: pastYear,
+      iso3,
+      panel,
+      isFullPage,
+      compared,
+      place: place ?? 'world',
+      isPlaceOpen: place !== null && panel !== 'compare',
+    });
     expect(link).toMatch(/^[a-z0-9-]+$/);
     expect(link).not.toMatch(RESERVED);
   });

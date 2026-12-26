@@ -111,6 +111,23 @@ export function BackIcon() {
   );
 }
 
+export function ArrowIcon() {
+  return (
+    <svg className="icon" width="16" height="16" viewBox="0 0 18 18" aria-hidden="true">
+      <path d="M2 9h13M10 4l5 5-5 5" strokeWidth="1.6" />
+    </svg>
+  );
+}
+
+export function GlobeIcon() {
+  return (
+    <svg className="icon" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+      <circle cx="9" cy="9" r="7" strokeWidth="1.4" />
+      <path d="M2 9h14M9 2c-3 3.5-3 10.5 0 14M9 2c3 3.5 3 10.5 0 14" strokeWidth="1.2" />
+    </svg>
+  );
+}
+
 export function CloseIcon() {
   return (
     <svg className="icon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">

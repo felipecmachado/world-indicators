@@ -20,6 +20,7 @@ import {
   getOutputKind,
   isOutput,
   LEDGER_GROUPS,
+  type GroupId,
   type Indicator,
   type IndicatorView,
   type LedgerGroup,
@@ -34,6 +35,7 @@ import { LedgerHead } from './LedgerHead';
 import {
   buildRows,
   filterRows,
+  keepMembers,
   RANK_SORT,
   REGIONS,
   sortRows,
@@ -52,6 +54,9 @@ export interface LedgerProps {
   annualSeries: Series | null;
   countries: CountriesByCode;
   selectedIso3: string | null;
+  group: GroupId | null;
+  members: readonly string[];
+  onLeaveGroup: () => void;
   onSelect: (country: Country) => void;
   onExpand: () => void;
   onBack: () => void;
@@ -64,7 +69,14 @@ interface LedgerRowGroup {
   rows: LedgerRow[];
 }
 
+interface GroupNoteProps {
+  group: GroupId;
+  onLeaveGroup: () => void;
+}
+
 interface LedgerFiltersProps {
+  group: GroupId | null;
+  onLeaveGroup: () => void;
   continent: Continent | null;
   query: string;
   onChangeContinent: (continent: Continent | null) => void;
@@ -73,24 +85,40 @@ interface LedgerFiltersProps {
 
 const ALL_REGIONS: readonly (Continent | null)[] = [null, ...REGIONS];
 
+function GroupNote({ group, onLeaveGroup }: GroupNoteProps) {
+  const { places } = useMessages();
+  return (
+    <div className="ledger-regions ledger-group-note">
+      <span>{places.onlyLabels[group]}</span>
+      <button type="button" className="ledger-chip" onClick={onLeaveGroup}>
+        {places.showAllCountries}
+      </button>
+    </div>
+  );
+}
+
 function LedgerFilters(props: LedgerFiltersProps) {
-  const { continent, query, onChangeContinent, onChangeQuery } = props;
+  const { group, continent, query, onChangeContinent, onChangeQuery, onLeaveGroup } = props;
   const messages = useMessages();
   return (
     <>
-      <div className="ledger-regions" role="group" aria-label={messages.chooseRegion}>
-        {ALL_REGIONS.map((option) => (
-          <button
-            key={option}
-            type="button"
-            className="ledger-chip"
-            aria-pressed={option === continent}
-            onClick={() => onChangeContinent(option)}
-          >
-            {option === null ? messages.allRegions : messages.continents[option]}
-          </button>
-        ))}
-      </div>
+      {group ? (
+        <GroupNote group={group} onLeaveGroup={onLeaveGroup} />
+      ) : (
+        <div className="ledger-regions" role="group" aria-label={messages.chooseRegion}>
+          {ALL_REGIONS.map((option) => (
+            <button
+              key={option}
+              type="button"
+              className="ledger-chip"
+              aria-pressed={option === continent}
+              onClick={() => onChangeContinent(option)}
+            >
+              {option === null ? messages.allRegions : messages.continents[option]}
+            </button>
+          ))}
+        </div>
+      )}
       <input
         type="search"
         className="panel-field"
@@ -156,7 +184,7 @@ function moveFocus(event: KeyboardEvent<HTMLTableElement>): void {
 
 export function Ledger(props: LedgerProps) {
   const { ref, buttons, isFullPage, view, annualSeries, countries, selectedIso3 } = props;
-  const { onSelect, onExpand, onBack, onClose } = props;
+  const { group, members, onLeaveGroup, onSelect, onExpand, onBack, onClose } = props;
   const messages = useMessages();
   const [sort, setSort] = useState<LedgerSort>(RANK_SORT);
   const [continent, setContinent] = useState<Continent | null>(null);
@@ -170,8 +198,8 @@ export function Ledger(props: LedgerProps) {
   const { language, locale } = messages;
 
   const allRows = useMemo(
-    () => buildRows(messages, buildLedger(messages, view), countries),
-    [messages, view, countries],
+    () => keepMembers(buildRows(messages, buildLedger(messages, view), countries), group, members),
+    [messages, view, countries, group, members],
   );
   const scale = useMemo(() => createBarScale(allRows.map(({ value }) => value)), [allRows]);
   const sparklines = useMemo(
@@ -179,10 +207,11 @@ export function Ledger(props: LedgerProps) {
     [annualSeries, hasOutput],
   );
   const isSortShown = windowYears === null ? sort.key !== 'from' && sort.key !== 'to' : sort.key !== 'period';
+  const shownContinent = group ? null : continent;
   const shownSort = isSortShown ? sort : RANK_SORT;
   const rows = useMemo(
-    () => sortRows(filterRows(language, allRows, { continent, query }), shownSort, locale),
-    [language, locale, allRows, continent, query, shownSort],
+    () => sortRows(filterRows(language, allRows, { continent: shownContinent, query }), shownSort, locale),
+    [language, locale, allRows, shownContinent, query, shownSort],
   );
   const hasSelectedRow = rows.some(({ iso3 }) => iso3 === selectedIso3);
   const tabStop = hasSelectedRow ? selectedIso3 : rows.at(0)?.iso3;
@@ -221,9 +250,11 @@ export function Ledger(props: LedgerProps) {
         {name}, {describeLedgerPeriod(messages, view)}
       </h2>
       <LedgerFilters
-        continent={continent}
+        continent={shownContinent}
+        group={group}
         query={query}
         onChangeContinent={setContinent}
+        onLeaveGroup={onLeaveGroup}
         onChangeQuery={setQuery}
       />
     </>

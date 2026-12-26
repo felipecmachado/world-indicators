@@ -4,6 +4,7 @@ import { COMPARED_COLORS } from '../theme/comparedColors';
 import type { CountriesByCode } from './atlasData';
 import {
   closePanel,
+  closeSheets,
   collapsePanel,
   expandPanel,
   openComparison,
@@ -100,7 +101,7 @@ export function usePanels(
       if (panel === 'compare') {
         if (country) toggleCountry(country);
       } else if (country && isAdding) compare(country.iso3);
-      else changeChoice({ ...choice, iso3: country?.iso3 ?? null });
+      else changeChoice(country ? { ...choice, iso3: country.iso3 } : closeSheets(choice));
     },
     [panel, choice, compare, toggleCountry, changeChoice],
   );

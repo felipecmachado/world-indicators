@@ -12,6 +12,12 @@
   min-width: 150px;
 }
 
+.ledger-group-note {
+  align-items: center;
+  gap: 12px;
+  white-space: nowrap;
+}
+
 .ledger-chip {
   flex: none;
   min-height: 44px;

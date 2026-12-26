@@ -65,16 +65,23 @@ export function findLatestCovered(
   series: Series,
   countryCodes: readonly string[],
   minCountries: number,
+  until: Period | null = null,
 ): Period | null {
   return (
     series.periods.findLast(
-      (_, index) => countCovered(series, countryCodes, index) >= minCountries,
+      (period, index) =>
+        (until === null || period <= until) &&
+        countCovered(series, countryCodes, index) >= minCountries,
     ) ?? null
   );
 }
 
-export function findReferenceYear(series: Series, countryCodes: readonly string[]): Period | null {
-  return findLatestCovered(series, countryCodes, countryCodes.length * MIN_COVERAGE);
+export function findReferenceYear(
+  series: Series,
+  countryCodes: readonly string[],
+  until: Period | null = null,
+): Period | null {
+  return findLatestCovered(series, countryCodes, countryCodes.length * MIN_COVERAGE, until);
 }
 
 export function findFirstCoveredYear(
