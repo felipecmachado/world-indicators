@@ -9,6 +9,10 @@ main[data-report='true'] :is(.sheet, .bottom-panel) {
   visibility: hidden;
 }
 
+main[data-full-page='true'] :is(.paper-grain, .paper-vignette) {
+  visibility: visible;
+}
+
 main[data-full-page='true'] .top-bar {
   position: relative;
   z-index: 1;
