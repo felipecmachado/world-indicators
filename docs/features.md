@@ -103,6 +103,8 @@ Choosing a place opens its sheet:
 
 With a group chosen, its members keep their colours on the map and the other countries fade. Closing the sheet keeps the group. The ledger lists only the members, with their world ranks, and *Show all countries* goes back to the World.
 
+![The G20 chosen: its members keep their colours on the map, and its sheet has the group's figure, its history against the world and a table of the members](screenshots/place.jpg)
+
 **The verdicts.** *Improving*, *Slowing*, *Steady* and *Worsening* when an indicator has a better side. *Slowing* means it still improves, but at less than half the pace of the period before. When there is no better side, as with fertility, the words are *Rising*, *Steady* and *Falling*. Steady is the middle colour of the change legend. The change covers the years chosen in the legend, or ten when the indicator has no change for them.
 
 For undernourishment the source gives no exact figure below 2.5%. A country or a group below it in both years shows `<2.5%` and gets no verdict, and the sheet counts those countries on their own. With one year below it the direction still counts, but it is never called *Slowing*, because the full size of the change is not known.
@@ -124,7 +126,7 @@ A weighted average of shares of GDP, such as trade or credit, is the figure of t
 
 The *Tools* button at the top left opens a short menu with four switches: the timeline, the ledger, the comparison and the [World report](#world-report). The ledger and the comparison share the bottom of the window, so turning one on turns the other off.
 
-![The Tools menu, with switches for the timeline, the ledger and the comparison](screenshots/tools.jpg)
+![The Tools menu, with switches for the timeline, the ledger, the comparison and the World report](screenshots/tools.jpg)
 
 ## Timeline
 
@@ -166,7 +168,11 @@ The expand button opens the comparison as a full page. The chart is on top and s
 - The table has one row per indicator: its latest figure, how far it moved, the verdict, its history since 2000, and how many countries are improving, steady and worsening, with the number judged on estimates beside them. A row without a figure says why.
 - Click a row to see that indicator on the map, with the sheet of the place.
 
+![The World report for the World over ten years: one row per indicator](screenshots/report.jpg)
+
 **All groups** puts the thirteen places side by side, one column each, with the change of every indicator. The colours are those of the change maps: green is better and red is worse. Brown means it moved but has no better side, grey means steady, and hatching means there is not enough data. A small triangle marks a change that is slowing. A cell with `<2.5%` was below what the source reports in both years. Under each name are the numbers of indicators getting better and getting worse. Click a cell to open the map, or a name to open the report of that place.
+
+![All groups: one column per place, each cell painted by the change of the indicator](screenshots/groups.jpg)
 
 Quarterly unemployment is left out, because few countries report it and it has only a one-year change. *Back to map*, or the Esc key, returns to the map as you left it.
 

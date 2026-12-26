@@ -6,7 +6,7 @@ A world map, drawn like a 19th-century engraved atlas, that paints every country
 
 ## Main features
 
-- **Eighty-eight indicators on one map.** Labour, economy, trade, finance, health, society, population, environment, energy, agriculture and technology. Press `/` to pick one by theme, by collection or by typing a few letters, with a short explanation of each.
+- **Eighty-eight indicators on one map.** Labour, economy, trade, finance, health, society, population, environment, energy, agriculture and technology. Press `/` to pick one by theme or by typing a few letters, with a short explanation of each.
 - **Level or change.** See the figure itself, or how far it moved over 1, 3, 5 or 10 years. Green means improving and red means getting worse.
 - **A sheet for every country.** Click a country for its figure in one sentence, its rank, its history since 2000, its neighbours and its other main indicators.
 - **The World and twelve groups.** G7, G20, EU, BRICS, the great, middle and emerging powers and the regions, each with its figure, a verdict in words and how its members are doing, plus a report of every indicator.
@@ -17,6 +17,10 @@ A world map, drawn like a 19th-century engraved atlas, that paints every country
 - **Three languages.** English, Brazilian Portuguese and Spanish.
 
 ![Brazil selected: headline figure, history, neighbours and other indicators](docs/screenshots/country.jpg)
+
+![The G20 chosen in the country filter: its members keep their colours, and its sheet has the group's figure, its history against the world and a table of the members](docs/screenshots/place.jpg)
+
+![The World report: every indicator in one table, with its figure, its change over ten years and a verdict](docs/screenshots/report.jpg)
 
 ![Eight countries compared as a full page](docs/screenshots/compare-full.jpg)
 
