@@ -4,29 +4,33 @@ import { LANGUAGE_OPTIONS } from '../languages';
 import { getMessages } from '../messages';
 import type { ExplanationTexts } from '../phrases';
 
+type ExplanationPart = keyof ExplanationTexts;
+
 const LANGUAGES = LANGUAGE_OPTIONS.map(({ language }) => language);
-const LIMITS: Record<keyof ExplanationTexts, number> = {
+const LIMITS: Record<ExplanationPart, number> = {
   line: 70,
   measures: 160,
   keepInMind: 240,
 };
+const PARTS: readonly ExplanationPart[] = ['line', 'measures', 'keepInMind'];
 
 describe.each(LANGUAGES)('explanation texts in %s', (language) => {
   const { explanations } = getMessages(language);
 
-  it('cover the catalogue, in its order', () => {
+  it('cover the catalogue, in its order, with every part', () => {
     expect(Object.keys(explanations)).toEqual(INDICATORS.map(({ id }) => id));
+    for (const { id } of INDICATORS) {
+      expect(Object.keys(explanations[id]), id).toEqual(Object.keys(LIMITS));
+    }
   });
 
-  it.each(INDICATORS)('fit their places for $id', ({ id }) => {
-    const texts = explanations[id];
-    expect(Object.keys(texts)).toEqual(Object.keys(LIMITS));
-    for (const part of ['line', 'measures', 'keepInMind'] as const) {
-      const text = texts[part];
-      expect(text).toBe(text.trim());
-      expect(text).not.toBe('');
-      expect([...text].length).toBeLessThanOrEqual(LIMITS[part]);
-      expect(text.endsWith('.')).toBe(part !== 'line');
+  it.each(PARTS)('fit their places in %s', (part) => {
+    for (const { id } of INDICATORS) {
+      const text = explanations[id][part];
+      expect(text, id).toBe(text.trim());
+      expect(text, id).not.toBe('');
+      expect([...text].length, id).toBeLessThanOrEqual(LIMITS[part]);
+      expect(text.endsWith('.'), id).toBe(part !== 'line');
     }
   });
 });

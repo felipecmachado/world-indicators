@@ -50,9 +50,14 @@ function readData(file: string) {
   return JSON.parse(readFileSync(`public/data/${file}`, 'utf8'));
 }
 
+const seriesByCode = new Map<string, Series>();
+
 function readSeries(code: string): Series {
+  const known = seriesByCode.get(code);
+  if (known) return known;
   const series = parseSeries(readData(`indicators/${code}.json`));
   if (series === null) throw new Error(`${code} is malformed`);
+  seriesByCode.set(code, series);
   return series;
 }
 
@@ -168,14 +173,6 @@ const EARLIER_LATEST_YEARS: Partial<Record<IndicatorId, number>> = {
   'freshwater-withdrawals': 2022,
 };
 
-function listChanges(): [IndicatorId, ChangeWindow][] {
-  return INDICATORS.flatMap(({ id, change }) =>
-    CHANGE_WINDOWS.filter((window) => change.thresholds[window]).map(
-      (window): [IndicatorId, ChangeWindow] => [id, window],
-    ),
-  );
-}
-
 function viewLevel(id: IndicatorId): IndicatorView {
   const indicator = findIndicator(id)!;
   return buildIndicatorView(createLevelLens(indicator), readSeries(indicator.seriesCode), countryCodes);
@@ -222,74 +219,16 @@ describe('generated snapshot', () => {
     expect(view.worldOutput !== null).toBe(isOutput(indicator));
   });
 
-  it.each(listChanges())('spreads the change of %s over %i years across the bands', (id, windowYears) => {
-    const view = viewChange(id, windowYears);
-    expect(view.withData).toBeGreaterThan(50);
-    const maxShare = MAX_CHANGE_BAND_SHARES[id] ?? MAX_BAND_SHARE;
-    expect(getLargestBandShare(view)).toBeLessThanOrEqual(maxShare);
-  });
-
-  it.each<IndicatorId>([
-    ...OUTPUTS,
-    'gdp-per-capita-ppp',
-    'big-mac-price',
-    'big-macs-per-gdp-per-person',
-    'household-consumption',
-    'investment',
-    'savings',
-    'government-consumption',
-    'agriculture-share',
-    'manufacturing-share',
-    'services-share',
-    'trade',
-    'exports',
-    'foreign-investment',
-    'current-account',
-    'remittances',
-    'high-tech-exports',
-    'ict-service-exports',
-    'private-credit',
-    'market-capitalisation',
-    'bank-branches',
-    'atms',
-    'electricity-per-person',
-    'co2-per-person',
-    'population-growth',
-    'child-mortality',
-    'maternal-mortality',
-    'measles-immunisation',
-    'tuberculosis',
-    'undernourishment',
-    'overweight',
-    'out-of-pocket-health-spending',
-    'drinking-water',
-    'sanitation',
-    'suicide-rate',
-    'alcohol-consumption',
-    'population-density',
-    'urban-population',
-    'adolescent-fertility',
-    'birth-rate',
-    'death-rate',
-    'net-migration',
-    'aged-0-to-14',
-    'electricity-access',
-    'greenhouse-gases-per-person',
-    'air-pollution',
-    'freshwater-withdrawals',
-    'forest-area',
-    'protected-areas',
-    'agricultural-land',
-    'arable-land',
-    'cereal-yield',
-    'mobile-subscriptions',
-    'broadband-subscriptions',
-    'secure-servers',
-    'working-age-population',
-    'old-age-dependency',
-  ])('spreads the level of %s across the bands', (id) => {
-    const maxShare = MAX_LEVEL_BAND_SHARES[id] ?? MAX_BAND_SHARE;
-    expect(getLargestBandShare(viewLevel(id))).toBeLessThanOrEqual(maxShare);
+  it.each(INDICATORS)('spreads the level and every change of $id', ({ id, change }) => {
+    const maxLevelShare = MAX_LEVEL_BAND_SHARES[id] ?? MAX_BAND_SHARE;
+    expect(getLargestBandShare(viewLevel(id)), 'level').toBeLessThanOrEqual(maxLevelShare);
+    const maxChangeShare = MAX_CHANGE_BAND_SHARES[id] ?? MAX_BAND_SHARE;
+    for (const windowYears of CHANGE_WINDOWS.filter((window) => change.thresholds[window])) {
+      const view = viewChange(id, windowYears);
+      const name = `change over ${windowYears} years`;
+      expect(view.withData, name).toBeGreaterThan(50);
+      expect(getLargestBandShare(view), name).toBeLessThanOrEqual(maxChangeShare);
+    }
   });
 
   it.each(OUTPUTS)('tells the producers of %s from the countries that produce none', (id) => {

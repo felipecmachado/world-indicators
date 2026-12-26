@@ -163,25 +163,27 @@ describe('formatViewLink', () => {
 });
 
 describe('parseViewLink', () => {
-  it.each(LINKS)('restores $link', (linked) => {
-    const { link, lens, pastYear, iso3, panel, isFullPage, compared, place } = linked;
-    const choice = parseViewLink(link);
-    const resolved = resolveView(choice, {
-      years: { first: 2000, last: 2025 },
-      windows: CHANGE_WINDOWS.filter((window) => lens.indicator.change.thresholds[window]),
-    });
-    expect(resolved.lens).toEqual(lens);
-    expect(choice).toMatchObject({
-      year: pastYear,
-      iso3,
-      panel,
-      isFullPage,
-      compared,
-      place: place ?? 'world',
-      isPlaceOpen: place !== null && panel !== 'compare',
-    });
-    expect(link).toMatch(/^[a-z0-9-]+$/);
-    expect(link).not.toMatch(RESERVED);
+  it.each(INDICATORS)('restores every link of $id', (indicator) => {
+    const windows = CHANGE_WINDOWS.filter((window) => indicator.change.thresholds[window]);
+    const links = LINKS.filter(({ lens }) => lens.indicator === indicator);
+    expect(links).toHaveLength((1 + windows.length) * 2 * PANELS.length);
+    for (const linked of links) {
+      const { link, lens, pastYear, iso3, panel, isFullPage, compared, place } = linked;
+      const choice = parseViewLink(link);
+      const resolved = resolveView(choice, { years: { first: 2000, last: 2025 }, windows });
+      expect(resolved.lens, link).toEqual(lens);
+      expect(choice, link).toMatchObject({
+        year: pastYear,
+        iso3,
+        panel,
+        isFullPage,
+        compared,
+        place: place ?? 'world',
+        isPlaceOpen: place !== null && panel !== 'compare',
+      });
+      expect(link).toMatch(/^[a-z0-9-]+$/);
+      expect(link).not.toMatch(RESERVED);
+    }
   });
 
   it('opens the first view without a link or with an unknown indicator', () => {
