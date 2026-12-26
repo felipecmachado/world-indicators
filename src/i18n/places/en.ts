@@ -18,8 +18,13 @@ export function countYearsEn(years: number): string {
   return `${NUMBERS_EN[years] ?? years} ${years === 1 ? 'year' : 'years'}`;
 }
 
-function describeMembers({ count, of, share, hasMembers }: CoveragePhrase): string {
-  return `${count} of ${of} ${hasMembers ? 'members' : 'countries'}, ${share} of the group's population`;
+function describeEstimates(estimates: number): string {
+  return estimates === 0 ? '' : ` (${estimates} ${estimates === 1 ? 'is an estimate' : 'are estimates'})`;
+}
+
+function describeMembers({ count, of, share, estimates, hasMembers }: CoveragePhrase): string {
+  const members = `${count} of ${of} ${hasMembers ? 'members' : 'countries'}${describeEstimates(estimates)}`;
+  return `${members}, ${share} of the group's population`;
 }
 
 export const PLACES_EN: PlaceWords = {
@@ -110,9 +115,13 @@ export const PLACES_EN: PlaceWords = {
     worsening: (count) => `${count} worsening`,
     rising: (count) => `${count} rising`,
     falling: (count) => `${count} falling`,
+    estimates: (count) =>
+      count === 1 ? '1 of them an estimate' : `${count} of them estimates`,
+    belowFloor: (count, floor) => `${count} below ${floor} in both years`,
     noOutput: (count) => `${count} at zero`,
     missing: (count) => `${count} without data`,
   },
+  estimatedCaption: (caption) => `${caption}, mostly from estimates`,
   overYears: (years) => `in ${countYearsEn(years)}`,
   notAveraged:
     'Not averaged. The Gini index describes how income is spread inside one country, and an average of several would not be the inequality of the whole.',
@@ -128,8 +137,10 @@ export const PLACES_EN: PlaceWords = {
   sum: (coverage) => `Sum of ${describeMembers(coverage)}.`,
   density: (coverage) => `People divided by land area: ${describeMembers(coverage)}.`,
   worldFromSource: 'The world figure is the one the source gives.',
-  worldComputed: ({ count, of, share }) =>
-    `The source gives no world figure, so it is computed here from ${count} of ${of} countries and territories, ${share} of the world population, each weighted by its population.`,
+  worldEstimates: (count, of) =>
+    `Of the ${of} countries and territories with a figure, ${count} ${count === 1 ? 'has' : 'have'} an estimate.`,
+  worldComputed: ({ count, of, share, estimates }) =>
+    `The source gives no world figure, so it is computed here from ${count} of ${of} countries and territories${describeEstimates(estimates)}, ${share} of the world population, each weighted by its population.`,
   todaysMembers: "Today's members count in every year.",
   sameCountries: 'The same countries count in every year.',
   powerOrigins: {

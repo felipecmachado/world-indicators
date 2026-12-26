@@ -30,6 +30,7 @@ export function describeTally(
     report.describeGaps({
       missing: gaps['not-enough-data'] + gaps['no-recent-figure'],
       atZero: gaps['no-output'],
+      belowFloor: gaps['below-floor'],
       notOffered: gaps['window-not-offered'],
       notAveraged: gaps['not-averaged'],
       years,

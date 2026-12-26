@@ -78,7 +78,11 @@ export function buildMemberRows(
           change && windowYears !== null
             ? {
                 value: change.value,
-                text: formatMemberChange(messages, indicator, windowYears, change),
+                text: markEstimate(
+                  messages,
+                  formatMemberChange(messages, indicator, windowYears, change),
+                  isEstimate(change),
+                ),
                 period: change.basePeriod ?? change.period,
               }
             : null,
@@ -95,12 +99,16 @@ export function buildGroupRow(messages: Messages, report: PlaceReport): PlaceRow
     name: getPlaceName(messages, placeId),
     figure: figure && {
       value: figure.value,
-      text: formatPlaceFigure(messages, indicator, figure.value).value,
+      text: markEstimate(
+        messages,
+        formatPlaceFigure(messages, indicator, figure.value).value,
+        figure.isEstimate,
+      ),
       period: figure.period,
     },
     change: change && {
       value: change.value,
-      text: formatPlaceChange(messages, indicator, change),
+      text: markEstimate(messages, formatPlaceChange(messages, indicator, change), isEstimate(change)),
       period: change.basePeriod,
     },
     verdict,

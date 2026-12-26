@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import type { Verdict } from '../../indicators';
-import { sortPlaceRows, toggleColumn, type PlaceRow, type PlaceSort } from './placeRows';
+import { getMessages } from '../../i18n/messages';
+import { createChangeLens, createLevelLens, type PlaceReport, type Verdict } from '../../indicators';
+import { makeIndicator, makeSeries } from '../../indicators/fixtures';
+import { measureYear } from '../../indicators/measurements';
+import { makeCountries } from '../../indicators/placeFixtures';
+import { buildMemberRows, sortPlaceRows, toggleColumn, type PlaceRow, type PlaceSort } from './placeRows';
 
 function makeRow(name: string, change: number | null, verdict: Verdict | null): PlaceRow {
   return {
@@ -22,6 +26,37 @@ const ROWS = [
 function sort(by: PlaceSort | null): string[] {
   return sortPlaceRows(ROWS, by, 'en-US').map(({ name }) => name);
 }
+
+describe('buildMemberRows', () => {
+  it('marks a change when either of its ends is an estimate', () => {
+    const codes = ['AAA', 'BBB', 'CCC'];
+    const indicator = makeIndicator();
+    const series = makeSeries(
+      [2020, 2023],
+      { AAA: [3.5, 1.4], BBB: [4, 5], CCC: [4, 5] },
+      { estimates: { AAA: '10', BBB: '01', CCC: '00' } },
+    );
+    const rows = codes.map((iso3) => ({
+      iso3,
+      level: measureYear(createLevelLens(indicator), series, iso3, '2023'),
+      change: measureYear(createChangeLens(indicator, 3), series, iso3, '2023'),
+      verdict: null,
+    }));
+    const report = { indicator, windowYears: 3, rows } as unknown as PlaceReport;
+    const countries = new Map(
+      makeCountries({ AAA: 'Africa', BBB: 'Africa', CCC: 'Africa' }).map((item) => [item.iso3, item]),
+    );
+    const texts = buildMemberRows(getMessages('en'), report, countries).map((row) => [
+      row.figure?.text,
+      row.change?.text,
+    ]);
+    expect(texts).toEqual([
+      ['1.4%', '−2.1 est.'],
+      ['5.0% est.', '+1.0 est.'],
+      ['5.0%', '+1.0'],
+    ]);
+  });
+});
 
 describe('sortPlaceRows', () => {
   it('leaves the order alone without a sort', () => {

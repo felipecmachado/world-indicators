@@ -1,8 +1,8 @@
 import type { Country } from '../data/types';
 import { getHistoryCodes, INDICATORS, POPULATION_SERIES_CODE } from './catalogue';
 import { createLevelLens, isQuarterly } from './lens';
-import { planMeasure } from './measurements';
-import { isRecent, type Period } from './periods';
+import { hidesChange, planMeasure } from './measurements';
+import { isRecent, type Period, type PeriodSpan } from './periods';
 import {
   createFigureReader,
   type FigureReader,
@@ -22,7 +22,8 @@ export type VerdictGap =
   | 'no-recent-figure'
   | 'not-enough-data'
   | 'window-not-offered'
-  | 'no-output';
+  | 'no-output'
+  | 'below-floor';
 
 export interface PlaceRequest {
   indicator: Indicator;
@@ -88,22 +89,22 @@ function findGap(report: GapSource): VerdictGap | null {
   if (figure === null) return 'not-enough-data';
   if (!isWindowOffered) return 'window-not-offered';
   if (change === null) return 'not-enough-data';
-  return change.output?.state === 'none' ? 'no-output' : null;
+  if (change.output?.state === 'none') return 'no-output';
+  return hidesChange(change) ? 'below-floor' : null;
 }
 
-function getMapYear(
+function getMapSpan(
   { indicator, series, countryCodes }: PlaceSeries,
   chosenYear: Period | null,
-): Period | null {
-  const plan = planMeasure(createLevelLens(indicator), series, countryCodes, chosenYear);
-  return plan?.span.to ?? null;
+): PeriodSpan | null {
+  return planMeasure(createLevelLens(indicator), series, countryCodes, chosenYear)?.span ?? null;
 }
 
 function getPlaceHistory({ periods }: Series, reader: FigureReader): PeriodValue[] {
   const last = reader.findLatest(null)?.period ?? null;
   return periods.map((period) => {
-    const isKnown = last !== null && period <= last;
-    return { period, value: isKnown ? (reader.readYear(period)?.value ?? null) : null, isEstimate: false };
+    const figure = last !== null && period <= last ? reader.readYear(period) : null;
+    return { period, value: figure?.value ?? null, isEstimate: figure?.isEstimate ?? false };
   });
 }
 
@@ -117,15 +118,15 @@ function buildReport(
   const readChange = (year: Period | undefined) =>
     offered === null || year === undefined ? null : reader.readChange(year, offered);
   const latest = reader.findLatest(chosenYear);
-  const mapYear = getMapYear(source, chosenYear);
-  const isOutdated = latest !== null && mapYear !== null && !isRecent(latest.period, mapYear);
+  const mapSpan = getMapSpan(source, chosenYear);
+  const isOutdated = latest !== null && mapSpan !== null && !isRecent(latest.period, mapSpan.to);
   const figure = isOutdated ? null : latest;
   const outdated = isOutdated ? latest : null;
   const change = readChange(figure?.period);
   const before = readChange(change?.basePeriod);
   const table = listMembers(source, windowYears, {
-    mapYear,
-    until: figure?.period ?? null,
+    mapSpan,
+    figureYear: figure?.period ?? null,
     chosenYear,
   });
   return {

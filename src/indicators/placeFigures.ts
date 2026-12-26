@@ -1,15 +1,15 @@
-import { createChangeLens, isOutput, isSparse } from './lens';
+import { createChangeLens, isAtFloor, isOutput } from './lens';
 import {
-  BASE_TOLERANCE_YEARS,
   compareOutput,
   compareRates,
+  findChangeBase,
   findSparseYear,
-  listBaseYears,
+  getFigureSpan,
   measureYear,
   type Figure,
 } from './measurements';
 import { WORLD_PLACE, type Place } from './places';
-import { shiftYears, type Period } from './periods';
+import { getYear, shiftYears, type Period } from './periods';
 import { getLatest, getValueIn, WORLD_CODE } from './series';
 import type { ChangeWindow, Indicator, IndicatorId, PeriodValue, Series } from './types';
 import type { DatedChange } from './verdict';
@@ -22,11 +22,13 @@ export interface PlaceCoverage {
   count: number;
   of: number;
   share: number;
+  estimates: number;
 }
 
 export interface PlaceFigure {
   value: number;
   period: Period;
+  isEstimate: boolean;
   coverage: PlaceCoverage | null;
 }
 
@@ -55,6 +57,7 @@ interface MemberFigure {
   iso3: string;
   period: Period;
   value: number;
+  isEstimate: boolean;
   people: number;
 }
 
@@ -63,12 +66,24 @@ interface MemberEnds {
   base: MemberFigure;
 }
 
+interface MemberSpan {
+  latest: MemberFigure;
+  basePeriod: Period;
+}
+
+interface GroupEnd {
+  period: Period;
+  figures: readonly MemberFigure[];
+}
+
 interface GroupYear {
   figures: ReadonlyMap<string, MemberFigure>;
   people: number;
 }
 
 type ReadYear = FigureReader['readYear'];
+
+type TestFigures = (figures: readonly MemberFigure[]) => boolean;
 
 export const MIN_POPULATION_SHARE = 0.85;
 
@@ -86,19 +101,23 @@ export function getPlaceMethod(indicator: Indicator, series: Series, { id }: Pla
   return DENSITIES.includes(indicator.id) ? 'density' : 'average';
 }
 
-function readMember(
-  { timing }: Indicator,
-  series: Series,
-  iso3: string,
-  year: Period,
-): PeriodValue | null {
-  return timing.type === 'sparse'
-    ? getLatest(series, iso3, shiftYears(year, 1 - timing.spanYears), year)
-    : getValueIn(series, iso3, year);
-}
-
 function sumOf(figures: readonly MemberFigure[], read: (figure: MemberFigure) => number): number {
   return figures.reduce((total, figure) => total + read(figure), 0);
+}
+
+function isMostlyEstimated(figures: readonly MemberFigure[]): boolean {
+  const estimates = figures.filter(({ isEstimate }) => isEstimate);
+  return sumOf(estimates, ({ people }) => people) > sumOf(figures, ({ people }) => people) / 2;
+}
+
+function getSpanYears(spans: readonly MemberSpan[]): number {
+  const people = spans.reduce((total, { latest }) => total + latest.people, 0);
+  const years = spans.reduce(
+    (total, { latest, basePeriod }) =>
+      total + latest.people * (getYear(latest.period) - getYear(basePeriod)),
+    0,
+  );
+  return Math.round(years / people);
 }
 
 function combine(method: GroupMethod, figures: readonly MemberFigure[]): number {
@@ -123,7 +142,7 @@ function createFindLatest(
       if (sparseYear === null) return null;
       const newest = until !== null && until < sparseYear ? until : sparseYear;
       if (isComputed) ceiling = newest;
-      floor = shiftYears(newest, 1 - timing.spanYears);
+      floor = getFigureSpan(indicator, newest).from ?? floor;
     }
     for (const year of series.periods.toReversed()) {
       if (year < floor) return null;
@@ -137,8 +156,8 @@ function createFindLatest(
 function createSourceReader(request: PlaceSeries): FigureReader {
   const { indicator, series, place } = request;
   const readYear: ReadYear = (year) => {
-    const { value } = getValueIn(series, WORLD_CODE, year);
-    return value === null ? null : { value, period: year, coverage: null };
+    const { value, isEstimate } = getValueIn(series, WORLD_CODE, year);
+    return value === null ? null : { value, period: year, isEstimate, coverage: null };
   };
   return {
     method: 'source',
@@ -151,11 +170,15 @@ function createSourceReader(request: PlaceSeries): FigureReader {
         year,
       );
       if (measurement === null || measurement.basePeriod === null) return null;
-      const { value, output, period, basePeriod } = measurement;
-      return { value, output, period, basePeriod, coverage: null };
+      return { ...measurement, basePeriod: measurement.basePeriod, coverage: null };
     },
     findLatest: createFindLatest(request, readYear, false),
-    getCoverage: () => ({ count: place.members.length, of: place.members.length, share: 1 }),
+    getCoverage: () => ({
+      count: place.members.length,
+      of: place.members.length,
+      share: 1,
+      estimates: 0,
+    }),
   };
 }
 
@@ -164,19 +187,23 @@ function createGroupReader(request: PlaceSeries, method: GroupMethod): FigureRea
   const { members } = place;
   const years = new Map<Period, GroupYear>();
 
+  const weigh = (iso3: string, entry: PeriodValue | null, year: Period): MemberFigure | null => {
+    const people = getValueIn(population, iso3, year).value;
+    if (!entry || entry.value === null || people === null) return null;
+    if (method === 'density' && entry.value <= 0) return null;
+    return { ...entry, iso3, value: entry.value, people };
+  };
+
   const readGroupYear = (year: Period): GroupYear => {
     const known = years.get(year);
     if (known) return known;
     const figures = new Map<string, MemberFigure>();
+    const { from, to } = getFigureSpan(indicator, year);
     let total = 0;
     for (const iso3 of members) {
-      const people = getValueIn(population, iso3, year).value;
-      if (people === null) continue;
-      total += people;
-      const figure = readMember(indicator, series, iso3, year);
-      if (!figure || figure.value === null) continue;
-      if (method === 'density' && figure.value <= 0) continue;
-      figures.set(iso3, { iso3, period: figure.period, value: figure.value, people });
+      total += getValueIn(population, iso3, year).value ?? 0;
+      const figure = weigh(iso3, getLatest(series, iso3, from, to), year);
+      if (figure) figures.set(iso3, figure);
     }
     const groupYear = { figures, people: total };
     years.set(year, groupYear);
@@ -190,6 +217,7 @@ function createGroupReader(request: PlaceSeries, method: GroupMethod): FigureRea
       count: figures.length,
       of: members.length,
       share: people === 0 ? 0 : covered / people,
+      estimates: figures.filter(({ isEstimate }) => isEstimate).length,
     };
   };
 
@@ -199,17 +227,28 @@ function createGroupReader(request: PlaceSeries, method: GroupMethod): FigureRea
   const readYear: ReadYear = (year) => {
     const coverage = getCoverage(year);
     if (coverage.share < MIN_POPULATION_SHARE) return null;
-    const value = combine(method, [...readGroupYear(year).figures.values()]);
-    return { value, period: year, coverage };
+    const figures = [...readGroupYear(year).figures.values()];
+    return {
+      value: combine(method, figures),
+      period: year,
+      isEstimate: isMostlyEstimated(figures),
+      coverage,
+    };
   };
 
-  const listEnds = (year: Period, baseYear: Period): MemberEnds[] => {
-    const bases = readGroupYear(baseYear).figures;
-    return [...readGroupYear(year).figures.values()].flatMap((latest) => {
-      const base = bases.get(latest.iso3);
-      return base && base.period !== latest.period ? [{ latest, base }] : [];
+  const listSpans = (year: Period, windowYears: ChangeWindow): MemberSpan[] =>
+    [...readGroupYear(year).figures.values()].flatMap((latest) => {
+      const { iso3, period } = latest;
+      const basePeriod = findChangeBase(indicator, series, iso3, period, windowYears);
+      const isKnown = basePeriod !== null && getValueIn(series, iso3, basePeriod).value !== null;
+      return isKnown ? [{ latest, basePeriod }] : [];
     });
-  };
+
+  const listEnds = (spans: readonly MemberSpan[], baseYear: Period): MemberEnds[] =>
+    spans.flatMap(({ latest, basePeriod }) => {
+      const base = weigh(latest.iso3, getValueIn(series, latest.iso3, basePeriod), baseYear);
+      return base ? [{ latest, base }] : [];
+    });
 
   const compareEnds = (ends: readonly MemberEnds[]): Figure | null => {
     const latest = combine(method, ends.map((end) => end.latest));
@@ -223,19 +262,33 @@ function createGroupReader(request: PlaceSeries, method: GroupMethod): FigureRea
     method,
     readYear,
     readChange: (year, windowYears) => {
-      const tolerance = isSparse(indicator) ? BASE_TOLERANCE_YEARS[windowYears] : 0;
-      for (const baseYear of listBaseYears(year, windowYears, tolerance)) {
-        const ends = listEnds(year, baseYear);
-        const coverages = [
-          measureCoverage(ends.map(({ latest }) => latest), year),
-          measureCoverage(ends.map(({ base }) => base), baseYear),
-        ];
-        const [coverage] = coverages.toSorted((a, b) => a.share - b.share);
-        if (coverage.share < MIN_POPULATION_SHARE) continue;
-        const figure = compareEnds(ends);
-        if (figure) return { ...figure, period: year, basePeriod: baseYear, coverage };
-      }
-      return null;
+      const spans = listSpans(year, windowYears);
+      if (spans.length === 0) return null;
+      const basePeriod = shiftYears(year, -getSpanYears(spans));
+      const ends = listEnds(spans, basePeriod);
+      const groupEnds: GroupEnd[] = [
+        { period: basePeriod, figures: ends.map(({ base }) => base) },
+        { period: year, figures: ends.map(({ latest }) => latest) },
+      ];
+      const [coverage] = groupEnds
+        .map(({ period, figures }) => measureCoverage(figures, period))
+        .toSorted((a, b) => a.share - b.share);
+      if (coverage.share < MIN_POPULATION_SHARE) return null;
+      const figure = compareEnds(ends);
+      const listPeriods = (test: TestFigures) =>
+        groupEnds.filter(({ figures }) => test(figures)).map(({ period }) => period);
+      return (
+        figure && {
+          ...figure,
+          period: year,
+          basePeriod,
+          estimatedPeriods: listPeriods(isMostlyEstimated),
+          flooredPeriods: listPeriods((figures) =>
+            figures.every(({ value }) => isAtFloor(indicator, value)),
+          ),
+          coverage,
+        }
+      );
     },
     findLatest: createFindLatest(request, readYear, true),
     getCoverage,

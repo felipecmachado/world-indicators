@@ -22,8 +22,13 @@ export function countYearsEs(years: number): string {
   return `${nameNumberEs(years)} ${years === 1 ? 'año' : 'años'}`;
 }
 
-function describeMembers({ count, of, share, hasMembers }: CoveragePhrase): string {
-  return `${count} de ${of} ${hasMembers ? 'miembros' : 'países'}, el ${share} de la población del grupo`;
+function describeEstimates(estimates: number): string {
+  return estimates === 0 ? '' : ` (${estimates} con datos estimados)`;
+}
+
+function describeMembers({ count, of, share, estimates, hasMembers }: CoveragePhrase): string {
+  const members = `${count} de ${of} ${hasMembers ? 'miembros' : 'países'}${describeEstimates(estimates)}`;
+  return `${members}, el ${share} de la población del grupo`;
 }
 
 export const PLACES_ES: PlaceWords = {
@@ -116,9 +121,12 @@ export const PLACES_ES: PlaceWords = {
     worsening: (count) => `${count} empeorando`,
     rising: (count) => `${count} subiendo`,
     falling: (count) => `${count} bajando`,
+    estimates: (count) => `${count} de ellos con datos estimados`,
+    belowFloor: (count, floor) => `${count} por debajo del ${floor} en los dos años`,
     noOutput: (count) => `${count} en cero`,
     missing: (count) => `${count} sin datos`,
   },
+  estimatedCaption: (caption) => `${caption}, con datos en su mayoría estimados`,
   overYears: (years) => `en ${countYearsEs(years)}`,
   notAveraged:
     'Sin promedio. El índice de Gini describe cómo se reparte el ingreso dentro de un país, y el promedio de varios no sería la desigualdad del conjunto.',
@@ -134,8 +142,10 @@ export const PLACES_ES: PlaceWords = {
   sum: (coverage) => `Suma de ${describeMembers(coverage)}.`,
   density: (coverage) => `Población dividida por la superficie terrestre: ${describeMembers(coverage)}.`,
   worldFromSource: 'El valor mundial es el que publica la fuente.',
-  worldComputed: ({ count, of, share }) =>
-    `La fuente no publica un valor mundial. Se calcula aquí con ${count} de ${of} países y territorios, el ${share} de la población mundial, cada uno con el peso de su población.`,
+  worldEstimates: (count, of) =>
+    `De los ${of} países y territorios con datos, ${count} ${count === 1 ? 'tiene' : 'tienen'} una estimación.`,
+  worldComputed: ({ count, of, share, estimates }) =>
+    `La fuente no publica un valor mundial. Se calcula aquí con ${count} de ${of} países y territorios${describeEstimates(estimates)}, el ${share} de la población mundial, cada uno con el peso de su población.`,
   todaysMembers: 'Los miembros de hoy cuentan en todos los años.',
   sameCountries: 'Los mismos países cuentan en todos los años.',
   powerOrigins: {

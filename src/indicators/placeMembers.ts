@@ -1,9 +1,16 @@
-import { createChangeLens, createLevelLens } from './lens';
-import { measureYear, planMeasure, type Measurement } from './measurements';
-import { isRecent, type Period } from './periods';
+import { createChangeLens, createLevelLens, isSparse } from './lens';
+import {
+  getFigureSpan,
+  hidesChange,
+  isEstimate,
+  measureLatest,
+  measureYear,
+  type Measurement,
+} from './measurements';
+import { isRecent, type Period, type PeriodSpan } from './periods';
 import type { PlaceSeries } from './placeFigures';
 import { findReferenceYear } from './series';
-import type { ChangeWindow, IndicatorLens } from './types';
+import type { ChangeWindow } from './types';
 import { judgeChange, type Verdict } from './verdict';
 
 export interface MemberReport {
@@ -27,40 +34,29 @@ export interface MemberCounts {
   worsening: number;
   rising: number;
   falling: number;
+  estimates: number;
+  belowFloor: number;
   noOutput: number;
   missing: number;
 }
 
 export interface MemberYears {
-  mapYear: Period | null;
-  until: Period | null;
+  mapSpan: PeriodSpan | null;
+  figureYear: Period | null;
   chosenYear: Period | null;
 }
 
-type MeasureMember = (iso3: string) => Measurement | null;
-
-const NO_MEASURE: MeasureMember = () => null;
-
-function pickYear({ indicator, series, place, countryCodes }: PlaceSeries, years: MemberYears): Period | null {
-  if (indicator.timing.type === 'sparse') {
-    const plan = planMeasure(createLevelLens(indicator), series, countryCodes, years.chosenYear);
-    return plan?.span.to ?? null;
-  }
-  const { mapYear } = years;
-  const until = years.until ?? years.chosenYear;
+function pickSpan(
+  { indicator, series, place }: PlaceSeries,
+  { mapSpan, figureYear, chosenYear }: MemberYears,
+): PeriodSpan | null {
+  if (isSparse(indicator)) return figureYear === null ? mapSpan : getFigureSpan(indicator, figureYear);
+  const until = figureYear ?? chosenYear;
   const year = findReferenceYear(series, place.members, until) ?? until;
-  return mapYear !== null && (year === null || !isRecent(year, mapYear)) ? mapYear : year;
-}
-
-function createMeasure(
-  { series, countryCodes }: PlaceSeries,
-  lens: IndicatorLens,
-  year: Period,
-  { chosenYear }: MemberYears,
-): MeasureMember {
-  return lens.indicator.timing.type === 'sparse'
-    ? (planMeasure(lens, series, countryCodes, chosenYear)?.measure ?? NO_MEASURE)
-    : (iso3) => measureYear(lens, series, iso3, year);
+  const mapYear = mapSpan?.to ?? null;
+  const isOld = mapYear !== null && (year === null || !isRecent(year, mapYear));
+  const shown = isOld ? (figureYear ?? mapYear) : year;
+  return shown === null ? null : getFigureSpan(indicator, shown);
 }
 
 export function listMembers(
@@ -69,22 +65,22 @@ export function listMembers(
   years: MemberYears,
 ): MemberTable {
   const { indicator, series, place } = request;
-  const year = pickYear(request, years);
-  if (year === null) return { year, rows: [] };
+  const span = pickSpan(request, years);
+  if (span === null) return { year: null, rows: [] };
   const hasChange = windowYears !== null && indicator.change.thresholds[windowYears] !== undefined;
   const lens = hasChange ? createChangeLens(indicator, windowYears) : null;
-  const measureLevel = createMeasure(request, createLevelLens(indicator), year, years);
-  const measureChange = lens ? createMeasure(request, lens, year, years) : NO_MEASURE;
+  const levelLens = createLevelLens(indicator);
   const judge = (iso3: string, change: Measurement | null): Verdict | null => {
     if (!lens || windowYears === null || !change || change.basePeriod === null) return null;
     const before = measureYear(lens, series, iso3, change.basePeriod);
     return judgeChange(indicator, windowYears, change, before);
   };
   return {
-    year,
+    year: span.to,
     rows: place.members.map((iso3) => {
-      const change = measureChange(iso3);
-      return { iso3, level: measureLevel(iso3), change, verdict: judge(iso3, change) };
+      const level = measureLatest(levelLens, series, iso3, span);
+      const change = lens && measureLatest(lens, series, iso3, span);
+      return { iso3, level, change, verdict: judge(iso3, change) };
     }),
   };
 }
@@ -102,6 +98,8 @@ export function countMembers({ year, rows }: MemberTable): MemberCounts {
     worsening: count('worsening'),
     rising: count('rising'),
     falling: count('falling'),
+    estimates: rows.filter(({ change, verdict }) => verdict && change && isEstimate(change)).length,
+    belowFloor: rows.filter(({ change }) => change && hidesChange(change)).length,
     noOutput,
     missing: rows.filter(({ change }) => change === null).length,
   };

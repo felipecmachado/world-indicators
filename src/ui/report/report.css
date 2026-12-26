@@ -555,12 +555,12 @@
   background: repeating-linear-gradient(45deg, #ece8dc 0 4.4px, #b3ad9f 4.4px 6px);
 }
 
-.matrix-cell:is([data-kind='no-change'], [data-kind='no-output']) {
+.matrix-cell:is([data-kind='no-change'], [data-kind='no-output'], [data-kind='below-floor']) {
   justify-content: center;
   color: var(--ink-soft);
 }
 
-.matrix-cell[data-kind='no-output'] {
+.matrix-cell:is([data-kind='no-output'], [data-kind='below-floor']) {
   background: #f8f4ea;
   font-size: 13px;
   font-style: italic;

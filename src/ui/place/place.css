@@ -237,7 +237,8 @@
   background: #467ab3;
 }
 
-[data-part='noOutput'] {
+[data-part='noOutput'],
+[data-part='belowFloor'] {
   background: #f8f4ea;
 }
 

@@ -106,6 +106,8 @@ With a group chosen, its members keep their colours on the map and the other cou
 
 **The verdicts.** *Improving*, *Slowing*, *Steady* and *Worsening* when an indicator has a better side. *Slowing* means it still improves, but at less than half the pace of the period before. When there is no better side, as with fertility, the words are *Rising*, *Steady* and *Falling*. Steady is the middle colour of the change legend. The change covers the years chosen in the legend, or ten when the indicator has no change for them.
 
+For undernourishment the source gives no exact figure below 2.5%. A country or a group below it in both years shows `<2.5%` and gets no verdict, and the sheet counts those countries on their own. With one year below it the direction still counts, but it is never called *Slowing*, because the full size of the change is not known.
+
 **Where the figure of a group comes from.** The app computes it, and the end of the sheet says how:
 
 - Rates and averages are weighted by population, so a large country counts more than a small one.
@@ -113,9 +115,11 @@ With a group chosen, its members keep their colours on the map and the other cou
 - Population density is all the people divided by all the land.
 - The Gini index is never averaged. It describes how income is spread inside one country.
 
-A group has a figure only when the members with data hold at least 85% of its population, and a change uses only the members with a figure in both years. A figure more than two years behind the map is too old to stand for the place today, so the sheet names its year and shows none. Today's members count in every year. For the World the app uses the figure the source publishes, and computes one only when there is none. Quarterly unemployment shows the yearly figures here.
+A group has a figure only when the members with data hold at least 85% of its population, and a change uses only the members with a figure in both years. Where countries report only in some years, as with poverty, a member counts in the change only when its own two figures are about as far apart as the years you chose, and the sentence gives the years the change really covers. The table of members is never newer than the group's figure. It uses the same year, or an earlier one when fewer than 60% of the members have reported that year. A figure more than two years behind the map is too old to stand for the place today, so the sheet names its year and shows none. Today's members count in every year. For the World the app uses the figure the source publishes, and computes one only when there is none. Quarterly unemployment shows the yearly figures here.
 
 A weighted average of shares of GDP, such as trade or credit, is the figure of the average person's country. It is not the share of the group's whole economy.
+
+**Estimates in a group.** A country's change is marked *est.* when either of its two years is an estimate, and the counts say how many of the judged countries that is. The figure of a group is marked as *mostly from estimates* when the countries with an estimate hold more than half of the people it covers, and so is each year of its history. The end of the sheet says how many countries have one.
 
 ## Tools
 
@@ -160,10 +164,10 @@ The expand button opens the comparison as a full page. The chart is on top and s
 **One place** answers "how is this place doing?". The *Filter countries* button at the top, like the one on the map, opens the list of places: the World, a bloc, a list of powers or a region.
 
 - One sentence counts the indicators that are improving, slowing, worsening and steady, among those with a better side. A second one counts the others, which are only rising, falling or steady, and those without enough data.
-- The table has one row per indicator: its latest figure, how far it moved, the verdict, its history since 2000, and how many countries are improving, steady and worsening. A row without a figure says why.
+- The table has one row per indicator: its latest figure, how far it moved, the verdict, its history since 2000, and how many countries are improving, steady and worsening, with the number judged on estimates beside them. A row without a figure says why.
 - Click a row to see that indicator on the map, with the sheet of the place.
 
-**All groups** puts the thirteen places side by side, one column each, with the change of every indicator. The colours are those of the change maps: green is better and red is worse. Brown means it moved but has no better side, grey means steady, and hatching means there is not enough data. A small triangle marks a change that is slowing. Under each name are the numbers of indicators getting better and getting worse. Click a cell to open the map, or a name to open that place in the first view.
+**All groups** puts the thirteen places side by side, one column each, with the change of every indicator. The colours are those of the change maps: green is better and red is worse. Brown means it moved but has no better side, grey means steady, and hatching means there is not enough data. A small triangle marks a change that is slowing. A cell with `<2.5%` was below what the source reports in both years. Under each name are the numbers of indicators getting better and getting worse. Click a cell to open the map, or a name to open that place in the first view.
 
 Quarterly unemployment is left out, because few countries report it and it has only a one-year change. *Back to map*, or the Esc key, returns to the map as you left it.
 

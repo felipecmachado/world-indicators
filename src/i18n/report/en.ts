@@ -100,10 +100,12 @@ export const REPORT_EN: ReportWords = {
       ? `The other ${total} have no good direction and are not counted: ${counts}.`
       : `The ${total} indicators here have no good direction, so they are not judged: ${counts}.`;
   },
-  describeGaps: ({ missing, atZero, notOffered, notAveraged, years }) => {
+  describeGaps: ({ missing, atZero, belowFloor, notOffered, notAveraged, years }) => {
     const counts = [
       missing > 0 && `${missing} ${missing === 1 ? 'has' : 'have'} not enough data`,
       atZero > 0 && `${atZero} ${atZero === 1 ? 'was' : 'were'} at zero in both years`,
+      belowFloor > 0 &&
+        `${belowFloor} ${belowFloor === 1 ? 'was' : 'were'} below the lowest level the source reports in both years`,
       notOffered > 0 &&
         `${notOffered} ${notOffered === 1 ? 'has' : 'have'} no change to judge over ${countYearsEn(years)}`,
       notAveraged > 0 && `${notAveraged} ${notAveraged === 1 ? 'is' : 'are'} not averaged`,

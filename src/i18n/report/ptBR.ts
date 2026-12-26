@@ -123,10 +123,12 @@ export const REPORT_PT_BR: ReportWords = {
       ? `Os outros ${total} não têm um lado melhor e não entram na conta: ${counts}.`
       : `Os ${total} indicadores aqui não têm um lado melhor, por isso não são avaliados: ${counts}.`;
   },
-  describeGaps: ({ missing, atZero, notOffered, notAveraged, years }) => {
+  describeGaps: ({ missing, atZero, belowFloor, notOffered, notAveraged, years }) => {
     const counts = [
       missing > 0 && `${missing} não ${missing === 1 ? 'tem' : 'têm'} dados suficientes`,
       atZero > 0 && `${atZero} ${atZero === 1 ? 'ficou' : 'ficaram'} em zero nos dois anos`,
+      belowFloor > 0 &&
+        `${belowFloor} ${belowFloor === 1 ? 'ficou' : 'ficaram'} nos dois anos abaixo do menor nível que a fonte publica`,
       notOffered > 0 &&
         `${notOffered} não ${notOffered === 1 ? 'tem' : 'têm'} variação a avaliar em ${countYearsPtBR(years)}`,
       notAveraged > 0 && `${notAveraged} não ${notAveraged === 1 ? 'tem' : 'têm'} média`,

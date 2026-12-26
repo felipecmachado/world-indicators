@@ -1,10 +1,23 @@
 import { describe, expect, it } from 'vitest';
 import { makeIndicator, TREND_SCALE } from './fixtures';
+import type { Period } from './periods';
 import type { GoodDirection, Indicator } from './types';
 import { judgeChange, type DatedChange, type Verdict } from './verdict';
 
-function makeChange(value: number, base = 2020, period = 2023): DatedChange {
-  return { value, output: null, period: `${period}`, basePeriod: `${base}` };
+function makeChange(
+  value: number,
+  base = 2020,
+  period = 2023,
+  flooredPeriods: Period[] = [],
+): DatedChange {
+  return {
+    value,
+    output: null,
+    period: `${period}`,
+    basePeriod: `${base}`,
+    estimatedPeriods: [],
+    flooredPeriods,
+  };
 }
 
 function judging(goodDirection: GoodDirection | null): Indicator {
@@ -39,6 +52,25 @@ describe('judgeChange', () => {
   it('compares the pace of a year when the spans differ', () => {
     const before = makeChange(2.1, 2014, 2020);
     expect(judgeChange(judging('up'), 3, makeChange(1), before)).toBe('improving');
+  });
+
+  it('gives no verdict to a change with both ends at the floor', () => {
+    const hidden = makeChange(0, 2020, 2023, ['2020', '2023']);
+    expect(judgeChange(judging('down'), 3, hidden, makeChange(-3, 2017, 2020))).toBeNull();
+    expect(judgeChange(judging(null), 3, hidden, null)).toBeNull();
+  });
+
+  it('keeps the direction of a change with one end at the floor', () => {
+    expect(judgeChange(judging('down'), 3, makeChange(-1, 2020, 2023, ['2023']), null)).toBe('improving');
+    expect(judgeChange(judging('down'), 3, makeChange(1, 2020, 2023, ['2020']), null)).toBe('worsening');
+  });
+
+  it('never calls a change slowing when either span touches the floor', () => {
+    const before = makeChange(-3, 2017, 2020);
+    expect(judgeChange(judging('down'), 3, makeChange(-1), before)).toBe('slowing');
+    expect(judgeChange(judging('down'), 3, makeChange(-1, 2020, 2023, ['2023']), before)).toBe('improving');
+    const flooredBefore = makeChange(-3, 2017, 2020, ['2017']);
+    expect(judgeChange(judging('down'), 3, makeChange(-1), flooredBefore)).toBe('improving');
   });
 
   it('has nothing to say without a change or in a window that is not offered', () => {

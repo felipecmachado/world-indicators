@@ -33,11 +33,12 @@ export function getLatest(
   from: Period | null = null,
   to: Period | null = null,
 ): PeriodValue | null {
+  const values = series.values[code] ?? [];
   const isInside = (period: Period) => period >= (from ?? period) && period <= (to ?? period);
-  return (
-    getHistory(series, code).findLast(({ period, value }) => value !== null && isInside(period)) ??
-    null
+  const index = series.periods.findLastIndex(
+    (period, position) => (values[position] ?? null) !== null && isInside(period),
   );
+  return index === -1 ? null : readAt(series, code, index);
 }
 
 export function isSameSurvey(series: Series, code: string, a: Period, b: Period): boolean {

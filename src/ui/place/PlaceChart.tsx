@@ -8,6 +8,7 @@ import {
   getAxisUnit,
   getPlaceName,
   isOutput,
+  markEstimate,
   type Indicator,
   type PlaceReport,
 } from '../../indicators';
@@ -77,9 +78,10 @@ function getLabel(
   indicator: Indicator,
   { name, history }: ComparedHistory,
 ): string {
-  const value = history.findLast((entry) => entry.value !== null)?.value ?? null;
-  if (value === null || isOutput(indicator)) return name;
-  const label = `${name} ${formatPlaceFigure(messages, indicator, value).value}`;
+  const last = history.findLast(({ value }) => value !== null);
+  if (!last || last.value === null || isOutput(indicator)) return name;
+  const figure = formatPlaceFigure(messages, indicator, last.value).value;
+  const label = `${name} ${markEstimate(messages, figure, last.isEstimate)}`;
   return label.length > MAX_LABEL_LENGTH ? name : label;
 }
 

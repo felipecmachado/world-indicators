@@ -1,5 +1,5 @@
 import type { Continent, Country } from '../data/types';
-import { makeIndicator, makeSeries } from './fixtures';
+import { makeIndicator, makeSeries, type SeriesMarks } from './fixtures';
 import { createFigureReader, type FigureReader } from './placeFigures';
 import { buildPlaces, type PlaceId } from './places';
 import type { Indicator, Series, SeriesValue } from './types';
@@ -11,6 +11,7 @@ export interface PlaceSetup {
   placeId?: PlaceId;
   indicator?: Indicator;
   people?: Record<string, SeriesValue[]>;
+  marks?: Partial<SeriesMarks>;
 }
 
 export const YEARS = [2020, 2021, 2022, 2023];
@@ -41,12 +42,12 @@ export function makePopulation(values: Record<string, SeriesValue[]>): Series {
 }
 
 export function makeReader(setup: PlaceSetup): FigureReader {
-  const { values, placeId = 'africa', indicator = makeIndicator(), people = STEADY_PEOPLE } = setup;
+  const { values, placeId = 'africa', indicator = makeIndicator(), people = STEADY_PEOPLE, marks } = setup;
   const countries = makeCountries(AFRICANS);
   const population = makePopulation(people);
   return createFigureReader({
     indicator,
-    series: makeSeries(YEARS, values),
+    series: makeSeries(YEARS, values, marks),
     population,
     place: buildPlaces(countries, population)[placeId],
     countryCodes: Object.keys(values),

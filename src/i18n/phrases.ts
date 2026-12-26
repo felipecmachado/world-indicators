@@ -232,6 +232,7 @@ export interface CoveragePhrase {
   count: number;
   of: number;
   share: string;
+  estimates: number;
   hasMembers: boolean;
 }
 
@@ -241,6 +242,8 @@ export interface PlaceCountWords {
   worsening: (count: number) => string;
   rising: (count: number) => string;
   falling: (count: number) => string;
+  estimates: (count: number) => string;
+  belowFloor: (count: number, floor: string) => string;
   noOutput: (count: number) => string;
   missing: (count: number) => string;
 }
@@ -276,6 +279,7 @@ export interface PlaceWords {
   countPowers: (count: number) => string;
   countRegionMembers: (count: number) => string;
   counts: PlaceCountWords;
+  estimatedCaption: (caption: string) => string;
   overYears: (years: number) => string;
   notAveraged: string;
   notEnoughData: (share: string, needed: string) => string;
@@ -287,6 +291,7 @@ export interface PlaceWords {
   sum: (coverage: CoveragePhrase) => string;
   density: (coverage: CoveragePhrase) => string;
   worldFromSource: string;
+  worldEstimates: (count: number, of: number) => string;
   worldComputed: (coverage: CoveragePhrase) => string;
   todaysMembers: string;
   sameCountries: string;
@@ -316,6 +321,7 @@ export interface UnjudgedPhrase {
 export interface GapPhrase {
   missing: number;
   atZero: number;
+  belowFloor: number;
   notOffered: number;
   notAveraged: number;
   years: number;

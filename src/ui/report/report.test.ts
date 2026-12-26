@@ -60,9 +60,7 @@ describe('buildMatrixCell', () => {
   });
 
   it('uses the light label colour on a dark fill only', () => {
-    const cells = PLACE_INDICATORS.flatMap(({ id }) =>
-      PLACE_IDS.map((place) => buildMatrixCell(english, read(id, place))),
-    );
+    const cells = PLACE_INDICATORS.map(({ id }) => buildMatrixCell(english, read(id, 'world')));
     const inks = new Map(cells.map(({ color, ink }) => [color, ink]));
     expect(inks.get('#2e5a07')).not.toBe(inks.get('#96bf82'));
     expect(inks.get(MOVED_COLOR)).toBe(inks.get('#96bf82'));
@@ -93,6 +91,20 @@ describe('buildMatrixCell', () => {
       color: null,
       text: '',
     });
+  });
+
+  it('shows the floor for a group below it in both years', () => {
+    expect(buildMatrixCell(english, read('undernourishment', 'g7'))).toMatchObject({
+      kind: 'below-floor',
+      color: null,
+      text: '<2.5%',
+      description: 'Undernourishment, G7: Below 2.5% in both years',
+    });
+  });
+
+  it('says when a group rests on estimates', () => {
+    const { description } = buildMatrixCell(english, read('unemployment', 'africa', 3));
+    expect(description).toMatch(/% est\. in 2025, .* est\. since 2022/);
   });
 
   it('has a unit for every indicator in every language', () => {

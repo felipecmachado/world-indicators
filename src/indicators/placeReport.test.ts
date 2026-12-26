@@ -4,6 +4,8 @@ import type { Country, WorldTopology } from '../data/types';
 import { LANGUAGE_OPTIONS, type Language } from '../i18n/languages';
 import { getMessages } from '../i18n/messages';
 import { findIndicator, POPULATION_SERIES_CODE, SERIES_CODES } from './catalogue';
+import { CHANGE_WINDOWS } from './lens';
+import { hidesChange, isEstimate } from './measurements';
 import { parseSeries } from './parseSeries';
 import { makeCountries, makePopulation } from './placeFixtures';
 import {
@@ -18,6 +20,8 @@ import {
   describeMemberCounts,
   describePlaceBasis,
   describePlaceMove,
+  describePlaceSpan,
+  formatPlaceChange,
 } from './placeWording';
 import { PLACE_IDS, POWER_IDS, type PlaceId, type PowerId } from './places';
 import type { ChangeWindow, Indicator, IndicatorId } from './types';
@@ -180,8 +184,9 @@ describe('every indicator in every place', () => {
 
   it('counts every member once', () => {
     for (const { members, rows } of reports) {
-      const { improving, steady, worsening, rising, falling, noOutput, missing } = members;
-      const judged = improving + steady + worsening + rising + falling + noOutput + missing;
+      const { improving, steady, worsening, rising, falling, belowFloor, noOutput, missing } = members;
+      const judged =
+        improving + steady + worsening + rising + falling + belowFloor + noOutput + missing;
       expect(judged, `${members.year}`).toBeLessThanOrEqual(rows.length);
     }
   });
@@ -200,11 +205,147 @@ describe('every indicator in every place', () => {
       const text = [
         move ?? describeGap(messages, item) ?? '',
         describePlaceBasis(messages, item),
-        ...describeMemberCounts(messages, item.indicator.change, item.members),
+        ...describeMemberCounts(messages, item.indicator, item.members).map(({ text: count }) => count),
       ];
       return text.some((part) => part.trim() === '' || /undefined|NaN|null|Infinity/.test(part));
     });
     expect(broken.map(({ indicator, placeId }) => `${indicator.id} ${placeId}`)).toEqual([]);
+  });
+});
+
+describe('estimates in a place', () => {
+  const describeCounts = (language: Language, { indicator, members }: PlaceReport) =>
+    describeMemberCounts(getMessages(language), indicator, members).map(({ text }) => text);
+
+  it('counts the members judged on an estimate', () => {
+    expect(report('unemployment', 'world', 3).members.estimates).toBe(96);
+    expect(report('unemployment', 'africa', 3).members.estimates).toBe(43);
+    expect(report('life-expectancy', 'world', 3).members.estimates).toBe(0);
+  });
+
+  it.each<[Language, string, string]>([
+    ['en', '43 of them estimates', '48 of 54 members (40 are estimates), 95%'],
+    ['pt-BR', '43 deles com dados estimados', '48 de 54 membros (40 com dados estimados), 95%'],
+    ['es', '43 de ellos con datos estimados', '48 de 54 miembros (40 con datos estimados), el 95'],
+  ])('says so in %s', (language, count, basis) => {
+    const africa = report('unemployment', 'africa', 3);
+    expect(describeCounts(language, africa)).toContain(count);
+    expect(describePlaceBasis(getMessages(language), africa)).toContain(basis);
+    const { worldEstimates } = getMessages(language).places;
+    const world = describePlaceBasis(getMessages(language), report('unemployment', 'world', 3));
+    expect(world).toContain(worldEstimates(91, 174));
+  });
+
+  it.each<[Language, string]>([
+    ['en', 'in 2025, mostly from estimates'],
+    ['pt-BR', 'em 2025, com dados em sua maioria estimados'],
+    ['es', 'en 2025, con datos en su mayoría estimados'],
+  ])('does not credit the source with the figure of a group in %s', (language, caption) => {
+    const { places, inPeriod } = getMessages(language);
+    expect(places.estimatedCaption(inPeriod('2025'))).toBe(caption);
+  });
+
+  it('marks the figure and the history of a group that rests on them', () => {
+    const africa = report('unemployment', 'africa', 3);
+    expect(africa.figure?.isEstimate).toBe(true);
+    expect(africa.change && isEstimate(africa.change)).toBe(true);
+    expect(africa.history.find(({ period }) => period === '2025')?.isEstimate).toBe(true);
+    expect(africa.history.find(({ period }) => period === '2011')?.isEstimate).toBe(false);
+    expect(report('unemployment', 'world', 3).figure?.isEstimate).toBe(false);
+    expect(report('unemployment', 'g7', 3).figure?.isEstimate).toBe(false);
+  });
+});
+
+describe('the reporting floor in a place', () => {
+  it('counts the members below it on their own', () => {
+    const { members, rows } = report('undernourishment', 'world');
+    expect(members).toMatchObject({ belowFloor: 51, steady: 13, improving: 57, worsening: 43 });
+    expect(rows.find(({ iso3 }) => iso3 === 'MNG')?.verdict).toBe('improving');
+  });
+
+  it('never calls a member slowing on a bound, nor judges one below it in both years', () => {
+    const wrong = CHANGE_WINDOWS.flatMap((years) =>
+      report('undernourishment', 'world', years).rows.filter(
+        ({ change, verdict }) =>
+          change &&
+          ((change.flooredPeriods.length > 0 && verdict === 'slowing') ||
+            (hidesChange(change) && verdict !== null)),
+      ),
+    );
+    expect(wrong.map(({ iso3 }) => iso3)).toEqual([]);
+  });
+
+  it.each<[Language, string, string, string]>([
+    ['en', '<2.5%', '7 below 2.5% in both years', 'was below 2.5% in 2014 and 2024'],
+    ['pt-BR', '<2,5%', '7 abaixo de 2,5% nos dois anos', 'ficou abaixo de 2,5% em 2014 e em 2024'],
+    ['es', '<2,5 %', '7 por debajo del 2,5 % en los dos años', 'por debajo del 2,5 % en 2014 y en 2024'],
+  ])('shows it in %s for a group below it in both years', (language, shown, count, sentence) => {
+    const clean = (text: string | null | undefined) => text?.replaceAll('\u00a0', ' ');
+    const messages = getMessages(language);
+    const g7 = report('undernourishment', 'g7');
+    const { indicator, change, members } = g7;
+    expect(g7).toMatchObject({ verdict: null, gap: 'below-floor' });
+    expect(clean(change && formatPlaceChange(messages, indicator, change))).toBe(shown);
+    const counts = describeMemberCounts(messages, indicator, members).map(({ text }) => clean(text));
+    expect(counts).toContain(count);
+    expect(clean(describeGap(messages, g7))).toContain(sentence);
+  });
+});
+
+describe('the year of the members', () => {
+  it('is never later than the figure of the group', () => {
+    const others = PLACE_IDS.flatMap((placeId) =>
+      PLACE_INDICATORS.map((indicator) => report(indicator.id, placeId)),
+    ).filter(({ figure, members }) => figure !== null && members.year !== null && members.year > figure.period);
+    expect(others.map(({ indicator, placeId }) => `${indicator.id} ${placeId}`)).toEqual([]);
+  });
+
+  it('goes back to a year that enough members have', () => {
+    const { figure, members } = report('internet-users', 'world');
+    expect(figure?.period).toBe('2025');
+    expect(members).toMatchObject({ year: '2024', missing: 37 });
+    expect(report('internet-users', 'middlepowers').members).toMatchObject({ year: '2024', missing: 0 });
+  });
+
+  it('gives the USA its household consumption in the Americas', () => {
+    const { members, rows } = report('household-consumption', 'americas');
+    expect(members).toMatchObject({ year: '2024', missing: 22 });
+    const usa = rows.find(({ iso3 }) => iso3 === 'USA');
+    expect(usa).toMatchObject({ level: { period: '2024' }, verdict: 'improving' });
+    expect(report('atms', 'oceania').members.year).toBe('2022');
+  });
+});
+
+describe('the span of a change in a sparse series', () => {
+  it('leaves poverty in the middle powers without a change over three years', () => {
+    const middle = report('poverty', 'middlepowers', 3);
+    expect(middle.figure).not.toBeNull();
+    expect(middle).toMatchObject({ change: null, verdict: null, gap: 'not-enough-data' });
+  });
+
+  it.each<[Language, string]>([
+    ['en', 'in 11 years'],
+    ['pt-BR', 'em 11 anos'],
+    ['es', 'en 11 años'],
+  ])('names the same years in %s in the sentence and in the head of the column', (language, span) => {
+    const messages = getMessages(language);
+    const g20 = report('poverty', 'g20');
+    expect(describePlaceMove(messages, g20)).toContain(span);
+    expect(describePlaceSpan(messages, g20)).toBe(span);
+  });
+
+  it('names the same years everywhere', () => {
+    const messages = getMessages('en');
+    const sparse = PLACE_INDICATORS.filter(({ timing }) => timing.type === 'sparse');
+    const apart = sparse
+      .flatMap(({ id }) =>
+        PLACE_IDS.flatMap((placeId) => CHANGE_WINDOWS.map((years) => report(id, placeId, years))),
+      )
+      .filter((item) => {
+        const move = describePlaceMove(messages, item);
+        return move !== null && !move.includes(describePlaceSpan(messages, item));
+      });
+    expect(apart.map(({ indicator, placeId }) => `${indicator.id} ${placeId}`)).toEqual([]);
   });
 });
 

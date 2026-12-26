@@ -23,6 +23,7 @@ export function tallyVerdicts(reports: readonly PlaceReport[]): VerdictTally {
     'not-enough-data': 0,
     'window-not-offered': 0,
     'no-output': 0,
+    'below-floor': 0,
   };
   let withoutVerdict = 0;
   for (const { indicator, method, verdict, gap } of reports) {

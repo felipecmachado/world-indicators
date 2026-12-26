@@ -3,6 +3,7 @@ import type { CoveragePhrase, Direction, PlaceBefore, PlacePace } from '../i18n/
 import {
   formatChange,
   formatChangeSize,
+  formatFloor,
   formatLevel,
   formatMeasurement,
   formatSource,
@@ -10,17 +11,30 @@ import {
   formatWithUnit,
 } from './format';
 import { createChangeLens, getOutputKind, isGrowth, isOutput, isSparse } from './lens';
-import type { Measurement } from './measurements';
+import { hidesChange, isEstimate, type Measurement } from './measurements';
 import { MIN_POPULATION_SHARE, type PlaceCoverage } from './placeFigures';
 import type { MemberCounts } from './placeMembers';
 import type { PlaceReport, VerdictGap } from './placeReport';
 import { isPowerId, isRegionId, WORLD_PLACE, type PlaceId } from './places';
 import type { ChangeWindow, Indicator } from './types';
-import { countChangeYears, getPace, isInMiddleBand, type DatedChange } from './verdict';
+import {
+  countChangeYears,
+  getPace,
+  hasKnownPace,
+  isInMiddleBand,
+  type DatedChange,
+} from './verdict';
 
 export interface FigureText {
   value: string;
   unit: string;
+}
+
+export type MemberPart = Exclude<keyof MemberCounts, 'year' | 'of' | 'slowing'>;
+
+export interface MemberCountText {
+  part: MemberPart;
+  text: string;
 }
 
 const SLOWER_RATIO = 0.9;
@@ -51,8 +65,10 @@ export function formatPlaceFigure(
 export function formatPlaceChange(
   messages: Messages,
   indicator: Indicator,
-  { value, output }: Pick<Measurement, 'value' | 'output'>,
+  change: Pick<Measurement, 'value' | 'output' | 'flooredPeriods'>,
 ): string {
+  const { value, output } = change;
+  if (hidesChange(change)) return `<${formatFloor(messages, indicator)}`;
   if (output && output.state !== 'producing') {
     return messages.outputStates[getOutputKind(indicator)][output.state];
   }
@@ -72,7 +88,9 @@ export function describePlaceSpan(
   messages: Messages,
   { indicator, windowYears, change, members }: PlaceReport,
 ): string {
-  if (isSparse(indicator) && windowYears !== null) return messages.places.overYears(windowYears);
+  if (isSparse(indicator) && windowYears !== null) {
+    return messages.places.overYears(change ? countChangeYears(change) : windowYears);
+  }
   const base = change?.basePeriod ?? getBaseYear(members.year, windowYears);
   return base === null ? '' : messages.sincePeriod(base);
 }
@@ -98,6 +116,7 @@ function describeBefore(messages: Messages, report: PlaceReport, now: DatedChang
   if (before === null || !bands || (before.output && before.output.state !== 'producing')) {
     return null;
   }
+  if (!hasKnownPace(now) || !hasKnownPace(before)) return null;
   const direction = getDirection(before.value);
   const size = formatChangeSize(messages, before.value, valueStyle);
   const phrase = { direction, size: size ?? '', years: countChangeYears(before) };
@@ -126,13 +145,20 @@ export function describePlaceMove(messages: Messages, report: PlaceReport): stri
 
 export function describeGap(messages: Messages, report: PlaceReport): string | null {
   const { places } = messages;
-  const { gap, method, figure, outdated, coverage } = report;
+  const { indicator, gap, method, figure, change, outdated, coverage } = report;
   const needed = formatWholeShare(messages, MIN_POPULATION_SHARE);
   const texts: Record<VerdictGap, () => string> = {
     'not-averaged': () => places.notAveraged,
     'no-recent-figure': () => places.noRecentFigure(outdated?.period ?? ''),
     'window-not-offered': () => places.windowNotOffered,
     'no-output': () => places.noOutput,
+    'below-floor': () =>
+      messages.describeHiddenChange({
+        indicatorId: indicator.id,
+        floor: formatFloor(messages, indicator),
+        from: change?.basePeriod ?? '',
+        to: change?.period ?? '',
+      }),
     'not-enough-data': () => {
       if (method === 'source') return messages.noChangeData;
       return figure === null
@@ -144,40 +170,62 @@ export function describeGap(messages: Messages, report: PlaceReport): string | n
 }
 
 export function describeMemberCounts(
-  { places: { counts } }: Messages,
-  { goodDirection }: Indicator['change'],
+  messages: Messages,
+  indicator: Indicator,
   members: MemberCounts,
-): string[] {
-  const { improving, slowing, steady, worsening, rising, falling, noOutput, missing } = members;
-  const verdicts =
-    goodDirection === null
-      ? [counts.rising(rising), counts.steady(steady), counts.falling(falling)]
-      : [counts.improving(improving, slowing), counts.steady(steady), counts.worsening(worsening)];
-  return [
-    ...verdicts,
-    ...(noOutput > 0 ? [counts.noOutput(noOutput)] : []),
-    ...(missing > 0 ? [counts.missing(missing)] : []),
+): MemberCountText[] {
+  const { counts } = messages.places;
+  const { improving, slowing, steady, worsening, rising, falling } = members;
+  const { estimates, belowFloor, noOutput, missing } = members;
+  const steadyText: MemberCountText = { part: 'steady', text: counts.steady(steady) };
+  const verdicts: MemberCountText[] =
+    indicator.change.goodDirection === null
+      ? [
+          { part: 'rising', text: counts.rising(rising) },
+          steadyText,
+          { part: 'falling', text: counts.falling(falling) },
+        ]
+      : [
+          { part: 'improving', text: counts.improving(improving, slowing) },
+          steadyText,
+          { part: 'worsening', text: counts.worsening(worsening) },
+        ];
+  const extras: MemberCountText[] = [
+    { part: 'estimates', text: counts.estimates(estimates) },
+    { part: 'belowFloor', text: counts.belowFloor(belowFloor, formatFloor(messages, indicator)) },
+    { part: 'noOutput', text: counts.noOutput(noOutput) },
+    { part: 'missing', text: counts.missing(missing) },
   ];
+  return [...verdicts, ...extras.filter(({ part }) => members[part] > 0)];
 }
 
 function toPhrase(
   messages: Messages,
   placeId: PlaceId,
-  { count, of, share }: PlaceCoverage,
+  { count, of, share, estimates }: PlaceCoverage,
 ): CoveragePhrase {
   return {
     count,
     of,
     share: formatWholeShare(messages, share),
+    estimates,
     hasMembers: !isPowerId(placeId),
   };
+}
+
+function describeSourceWorld({ places }: Messages, { rows }: PlaceReport): string {
+  const levels = rows.flatMap(({ level }) => level ?? []);
+  const estimates = levels.filter(isEstimate).length;
+  return estimates === 0
+    ? places.worldFromSource
+    : `${places.worldFromSource} ${places.worldEstimates(estimates, levels.length)}`;
 }
 
 function describeMethod(messages: Messages, report: PlaceReport): string | null {
   const { places } = messages;
   const { placeId, method, figure, coverage } = report;
   if (method === 'not-averaged' || figure === null) return null;
-  if (method === 'source') return places.worldFromSource;
+  if (method === 'source') return describeSourceWorld(messages, report);
   const phrase = toPhrase(messages, placeId, coverage);
   return placeId === WORLD_PLACE && !isOutput(report.indicator)
     ? places.worldComputed(phrase)

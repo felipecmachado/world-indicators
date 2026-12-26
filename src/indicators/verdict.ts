@@ -1,5 +1,5 @@
 import { getBandIndex } from './bands';
-import type { Figure } from './measurements';
+import { hidesChange, type EstimateMarks, type Figure, type FloorMarks } from './measurements';
 import { getYear, type Period } from './periods';
 import type { ChangeWindow, Indicator } from './types';
 
@@ -9,9 +9,13 @@ export type UnjudgedVerdict = 'rising' | 'steady' | 'falling';
 
 export type Verdict = JudgedVerdict | UnjudgedVerdict;
 
-export interface DatedChange extends Figure {
+export interface DatedChange extends Figure, EstimateMarks, FloorMarks {
   period: Period;
   basePeriod: Period | null;
+}
+
+export function hasKnownPace({ flooredPeriods }: DatedChange): boolean {
+  return flooredPeriods.length === 0;
 }
 
 export function countChangeYears({ period, basePeriod }: DatedChange): number {
@@ -33,12 +37,15 @@ export function judgeChange(
   before: DatedChange | null,
 ): Verdict | null {
   const thresholds = change.thresholds[windowYears];
-  if (!thresholds || now === null || now.output?.state === 'none') return null;
+  if (!thresholds || now === null || now.output?.state === 'none' || hidesChange(now)) {
+    return null;
+  }
   if (isInMiddleBand(now.value, thresholds)) return 'steady';
   const isUp = getBandIndex(now.value, thresholds) > thresholds.length / 2;
   if (change.goodDirection === null) return isUp ? 'rising' : 'falling';
   if (isUp !== (change.goodDirection === 'up')) return 'worsening';
+  if (before === null || !hasKnownPace(now) || !hasKnownPace(before)) return 'improving';
   const sign = isUp ? 1 : -1;
-  const paceBefore = before === null ? 0 : getPace(before) * sign;
+  const paceBefore = getPace(before) * sign;
   return paceBefore > 0 && getPace(now) * sign < paceBefore / 2 ? 'slowing' : 'improving';
 }

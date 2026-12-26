@@ -12,10 +12,12 @@ import {
   formatPlaceFigure,
   getPlaceName,
   GROUP_IDS,
+  isEstimate,
   isPlaceId,
   isPowerId,
   isRegionId,
   isSparse,
+  markEstimate,
   WORLD_PLACE,
   type PlaceId,
   type PlaceReport,
@@ -61,19 +63,27 @@ interface PlaceStatusProps {
 
 function PlaceHeadline({ report }: ReportPartProps) {
   const messages = useMessages();
-  const { indicator, figure, change, verdict } = report;
+  const { indicator, method, figure, change, verdict } = report;
   const text = figure && formatPlaceFigure(messages, indicator, figure.value);
+  const caption = figure && text && `${text.unit} ${messages.inPeriod(figure.period)}`.trim();
+  const { estimatedCaption } = method === 'source' ? messages : messages.places;
   return (
     <div>
-      {figure && text && (
+      {figure && text && caption && (
         <p className="sheet-headline">
           <span className="sheet-value">{text.value}</span>
           <span className="sheet-caption">
-            {`${text.unit} ${messages.inPeriod(figure.period)}`.trim()}
+            {figure.isEstimate ? estimatedCaption(caption) : caption}
           </span>
           {change && (
             <span className="place-headline-change">
-              <strong>{formatPlaceChange(messages, indicator, change)}</strong>{' '}
+              <strong>
+                {markEstimate(
+                  messages,
+                  formatPlaceChange(messages, indicator, change),
+                  isEstimate(change),
+                )}
+              </strong>{' '}
               {messages.sincePeriod(change.basePeriod)}
             </span>
           )}

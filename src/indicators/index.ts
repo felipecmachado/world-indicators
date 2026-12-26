@@ -130,7 +130,7 @@ export {
   formatPlaceFigure,
   getPlaceName,
 } from './placeWording';
-export type { FigureText } from './placeWording';
+export type { FigureText, MemberCountText, MemberPart } from './placeWording';
 export { tallyVerdicts } from './verdictTally';
 export type { GapTally, JudgedTally, UnjudgedTally, VerdictTally } from './verdictTally';
 export {

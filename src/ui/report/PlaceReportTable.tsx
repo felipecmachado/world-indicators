@@ -8,6 +8,8 @@ import {
   getPlaceName,
   getYear,
   isComputedWorld,
+  isEstimate,
+  markEstimate,
   type ChangeWindow,
   type Indicator,
   type PlaceId,
@@ -59,7 +61,8 @@ function FigureCells({ report }: ReportPartProps) {
   return (
     <>
       <td className="report-figure">
-        {value} {unit} <small>{figure.period}</small>
+        {markEstimate(messages, `${value} ${unit}`.trim(), figure.isEstimate)}{' '}
+        <small>{figure.period}</small>
       </td>
       {change === null || verdict === null ? (
         <td className="report-gap" colSpan={2}>
@@ -69,7 +72,13 @@ function FigureCells({ report }: ReportPartProps) {
         <>
           <td className="report-change">
             {formatPlaceChange(messages, indicator, change)}{' '}
-            <small>{messages.getChangeUnit(indicator.change.valueStyle, change.value)}</small>
+            <small>
+              {markEstimate(
+                messages,
+                messages.getChangeUnit(indicator.change.valueStyle, change.value),
+                isEstimate(change),
+              ).trim()}
+            </small>
           </td>
           <td className="report-verdict">
             <VerdictWord verdict={verdict} />
@@ -90,12 +99,21 @@ function PlaceHistory({ report: { history } }: ReportPartProps) {
 function MemberCell({ report }: ReportPartProps) {
   const messages = useMessages();
   const { indicator, members } = report;
-  const { improving, steady, worsening, rising, falling } = members;
+  const { improving, steady, worsening, rising, falling, estimates, belowFloor } = members;
   const isJudged = indicator.change.goodDirection !== null;
   const counts = isJudged ? [improving, steady, worsening] : [rising, steady, falling];
   const parts = isJudged ? ['improving', 'steady', 'worsening'] : ['rising', 'steady', 'falling'];
-  if (counts.every((count) => count === 0)) return <span aria-label={messages.noFigure}>–</span>;
-  const description = describeMemberCounts(messages, indicator.change, members).join(', ');
+  const texts = describeMemberCounts(messages, indicator, members);
+  const description = texts.map(({ text }) => text).join(', ');
+  if (counts.every((count) => count === 0)) {
+    return belowFloor === 0 ? (
+      <span aria-label={messages.noFigure}>–</span>
+    ) : (
+      <span className="report-members-content" title={description}>
+        {texts.find(({ part }) => part === 'belowFloor')?.text}
+      </span>
+    );
+  }
   return (
     <div className="report-members-content" title={description}>
       <div className="members-bar" aria-hidden="true">
@@ -106,7 +124,10 @@ function MemberCell({ report }: ReportPartProps) {
             ),
         )}
       </div>
-      <span aria-hidden="true">{counts.join(' · ')}</span>
+      <span aria-hidden="true">
+        {counts.join(' · ')}
+        {estimates > 0 && ` (${messages.markEstimate(`${estimates}`)})`}
+      </span>
       <span className="visually-hidden">{description}</span>
     </div>
   );
