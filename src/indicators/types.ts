@@ -1,6 +1,6 @@
 import type { Period } from './periods';
 
-export type OutputId =
+export type ProductId =
   | 'oil-production'
   | 'gas-production'
   | 'coal-production'
@@ -10,8 +10,17 @@ export type OutputId =
   | 'coffee-production'
   | 'beef-production';
 
+export type TotalId = 'gdp' | 'air-passengers';
+
+export type OutputId = ProductId | TotalId;
+
+export type OutputKind = 'production' | 'total';
+
+export type BalanceId = 'current-account';
+
 export type IndicatorId =
   | OutputId
+  | BalanceId
   | 'unemployment'
   | 'unemployment-quarterly'
   | 'youth-unemployment'
@@ -33,11 +42,31 @@ export type IndicatorId =
   | 'aged-65-and-over'
   | 'co2-per-person'
   | 'electricity-per-person'
+  | 'gdp-per-capita-ppp'
+  | 'household-consumption'
+  | 'investment'
+  | 'savings'
+  | 'government-consumption'
+  | 'agriculture-share'
+  | 'manufacturing-share'
+  | 'services-share'
+  | 'trade'
+  | 'exports'
+  | 'foreign-investment'
+  | 'remittances'
+  | 'high-tech-exports'
+  | 'ict-service-exports'
+  | 'private-credit'
+  | 'market-capitalisation'
+  | 'bank-branches'
+  | 'atms'
   | 'internet-users';
 
 export type IndicatorCategory =
   | 'labour'
   | 'economy'
+  | 'trade'
+  | 'finance'
   | 'health'
   | 'society'
   | 'population'
@@ -50,15 +79,23 @@ export type IndicatorMode = 'level' | 'change';
 
 export type ChangeWindow = 1 | 3 | 5 | 10;
 
-export type OutputStyle = 'barrels-a-day' | 'cubic-metres' | 'coal-tonnes' | 'farm-tonnes';
+export type OutputStyle =
+  | 'barrels-a-day'
+  | 'cubic-metres'
+  | 'coal-tonnes'
+  | 'farm-tonnes'
+  | 'us-dollars'
+  | 'passengers';
 
 export type ValueStyle =
   | 'percent'
   | 'percent-change'
   | 'money'
+  | 'international-dollars'
   | 'years'
   | 'index'
   | 'per-100k'
+  | 'per-100k-adults'
   | 'per-1000-births'
   | 'births'
   | 'tonnes'
@@ -133,6 +170,15 @@ export type SeriesSource =
   | 'world-bank-edgar'
   | 'world-bank-ipu'
   | 'world-bank-un-population'
+  | 'world-bank-oecd'
+  | 'world-bank-ppp'
+  | 'world-bank-icao'
+  | 'world-bank-imf-oecd'
+  | 'world-bank-comtrade'
+  | 'world-bank-imf-payments'
+  | 'world-bank-imf-credit'
+  | 'world-bank-wfe'
+  | 'world-bank-imf-access'
   | 'eia'
   | 'eia-per-person'
   | 'fao';

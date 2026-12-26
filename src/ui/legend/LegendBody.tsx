@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { useMessages } from '../../i18n';
 import {
   describeUnit,
-  isOutput,
   NO_DATA_FILL,
   NO_OUTPUT_FILL,
   type IndicatorView,
@@ -43,7 +42,7 @@ function LegendMark({ fill, text }: LegendMarkProps) {
 export function LegendBody({ view, isExpanded }: LegendBodyProps) {
   const [pickedIndex, setPickedIndex] = useState<number | null>(null);
   const messages = useMessages();
-  const { lens, span, estimateCount } = view;
+  const { lens, span, estimateCount, noOutputCount } = view;
   const worldOutput = describeWorldOutput(messages, view);
   const picked = pickedIndex === null ? null : view.bands[pickedIndex];
 
@@ -66,7 +65,7 @@ export function LegendBody({ view, isExpanded }: LegendBodyProps) {
             text={describeEstimates(messages, view, isExpanded)}
           />
         )}
-        {isOutput(lens.indicator) && (
+        {noOutputCount > 0 && (
           <LegendMark
             fill={NO_OUTPUT_FILL}
             text={describeNoOutput(messages, view, isExpanded)}

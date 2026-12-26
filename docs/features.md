@@ -16,7 +16,7 @@ What you can do in the app, part by part. The [README](../README.md) has the sho
 
 ## Choose an indicator
 
-Press the button at the top, or the `/` key, and type a few letters. The list shows the thirty indicators with the theme, the unit and the latest year of each one. Enter picks the highlighted indicator and Esc closes the list.
+Press the button at the top, or the `/` key, and type a few letters. The list shows the fifty-one indicators with the theme, the unit and the latest year of each one. Enter picks the highlighted indicator and Esc closes the list.
 
 ![Search list of indicators](screenshots/search.jpg)
 
@@ -33,7 +33,7 @@ A few indicators do not offer every span. The quarterly figures always compare w
 
 ## The legend
 
-On a change, green means the indicator is improving and red means it is getting worse. Ochre and blue mean it is rising or falling with no better or worse side, as with fertility or oil production. On a level, the colour runs from light to dark. Growth rates keep two sides, shrinking and growing.
+On a change, green means the indicator is improving and red means it is getting worse. Ochre and blue mean it is rising or falling with no better or worse side, as with fertility or oil production. On a level, the colour runs from light to dark. Growth rates keep two sides, shrinking and growing, and so does the current account, deficit and surplus.
 
 Expand the legend to see how many countries fall in each band, where the world average sits, and where the figures come from. The arrow in its corner collapses it to a small *Legend* button, and the app remembers that.
 

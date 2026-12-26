@@ -1,4 +1,4 @@
-import type { IndicatorId, OutputId } from '../indicators/types';
+import type { BalanceId, IndicatorId, OutputId } from '../indicators/types';
 
 export type Direction = 'rise' | 'fall';
 
@@ -18,6 +18,7 @@ export interface IndicatorWords {
 
 export interface UnitWords {
   currency: string;
+  internationalCurrency: string;
   percent: string;
   thousand: string;
   years: string;
@@ -106,6 +107,14 @@ export interface OutputTurnPhrase {
 
 export interface GrowthPhrase {
   indicatorId: IndicatorId;
+  direction: Direction;
+  value: string;
+  period: string;
+  rank: RankPhrase;
+}
+
+export interface BalancePhrase {
+  indicatorId: BalanceId;
   direction: Direction;
   value: string;
   period: string;

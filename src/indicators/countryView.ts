@@ -9,7 +9,7 @@ import {
 } from './format';
 import { readFigure, type FigureSource } from './figures';
 import type { IndicatorView } from './indicatorView';
-import { isOutput, isQuarterly, isSparse } from './lens';
+import { getOutputKind, isOutput, isQuarterly, isSparse } from './lens';
 import { isEstimate, isRanked, type Measurement, type OutputFigure } from './measurements';
 import { getYearEarlier, type Period } from './periods';
 import { getHistory, getLatest, getValueIn, hasProduced, WORLD_CODE } from './series';
@@ -18,6 +18,7 @@ import type {
   IndicatorId,
   IndicatorLens,
   NeighbourIndex,
+  OutputKind,
   PeriodValue,
   Series,
   SeriesByCode,
@@ -152,14 +153,15 @@ function getOutputHeadline(
   messages: Messages,
   { period, basePeriod, value }: Measurement,
   { state }: OutputFigure,
+  kind: OutputKind,
 ): Headline | null {
   if (state === 'producing') return null;
-  const text = messages.outputStates[state];
+  const text = messages.outputStates[kind][state];
   if (basePeriod === null) return { value, text, caption: messages.inPeriod(period) };
   const caption =
     state === 'none'
-      ? messages.inNeitherPeriod(basePeriod, period)
-      : messages.producingBetween(state, basePeriod, period);
+      ? messages.inNeitherPeriod(kind, basePeriod, period)
+      : messages.turnedBetween(kind, state, basePeriod, period);
   return { value, text, caption };
 }
 
@@ -171,7 +173,8 @@ export function getHeadline(
   const measurement = view.measurements.get(iso3);
   if (!measurement) return null;
   const { value, period, basePeriod, output } = measurement;
-  const outputHeadline = output && getOutputHeadline(messages, measurement, output);
+  const kind = getOutputKind(view.lens.indicator);
+  const outputHeadline = output && getOutputHeadline(messages, measurement, output, kind);
   if (outputHeadline) return outputHeadline;
   const caption =
     basePeriod === null

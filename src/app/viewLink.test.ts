@@ -142,11 +142,15 @@ describe('parseViewLink', () => {
       year: null,
       iso3: null,
     });
-    expect(parseViewLink('gdp-per-capitals-bra').indicator).toBe(OPENING_VIEW.indicator);
+    expect(parseViewLink('povertys-bra').indicator).toBe(OPENING_VIEW.indicator);
   });
 
   it.each<[string, string, string | null]>([
     ['youth-unemployment', 'youth-unemployment', null],
+    ['gdp-bra', 'gdp', 'BRA'],
+    ['gdp-per', 'gdp', 'PER'],
+    ['gdp-growth-bra', 'gdp-growth', 'BRA'],
+    ['gdp-per-capita-ppp-change-5y-per', 'gdp-per-capita-ppp', 'PER'],
     ['women-in-labour-force-change-3y-swe', 'women-in-labour-force', 'SWE'],
     ['women-in-parliament-2019-rwa', 'women-in-parliament', 'RWA'],
     ['aged-65-and-over-and', 'aged-65-and-over', 'AND'],

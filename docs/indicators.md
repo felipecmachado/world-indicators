@@ -1,6 +1,6 @@
 # Indicators and sources
 
-The thirty indicators of the app, what each one measures, and where the figures come from. Every indicator can be seen as a level or as a change over time: see [Features](features.md#level-or-change).
+The fifty-one indicators of the app, what each one measures, and where the figures come from. Every indicator can be seen as a level or as a change over time: see [Features](features.md#level-or-change).
 
 - [The indicators](#the-indicators)
 - [How to read some of them](#how-to-read-some-of-them)
@@ -23,10 +23,41 @@ Figures are yearly and start in 2000, unless the table says otherwise.
 
 | Indicator | What it measures | Source |
 | --- | --- | --- |
+| GDP | Current US$, painted as a share of world GDP | World Bank and OECD |
 | GDP per capita | Current US$ | World Bank |
+| GDP per capita, PPP | Current international dollars, which adjust for price levels | International Comparison Program, Eurostat, OECD and IMF, via the World Bank |
 | GDP per capita growth | Annual % change | World Bank |
 | GDP growth | Annual % change | World Bank |
 | Inflation | Consumer prices, annual % | World Bank |
+| Household consumption per person | Constant 2015 US$, from 2005 | World Bank |
+| Investment | Gross capital formation, % of GDP | World Bank and OECD |
+| Savings | Gross savings, % of GDP, 2005 to 2024 | World Bank |
+| Government consumption | Final consumption spending, % of GDP | World Bank |
+| Agriculture, share of GDP | Value added, forestry and fishing included, % of GDP | World Bank and OECD |
+| Manufacturing, share of GDP | Value added, % of GDP | World Bank |
+| Services, share of GDP | Value added, % of GDP | World Bank |
+| Air passengers | Passengers a year on the airlines registered in the country, up to 2023 | ICAO, via the World Bank |
+
+### Trade
+
+| Indicator | What it measures | Source |
+| --- | --- | --- |
+| Trade | Exports plus imports of goods and services, % of GDP | World Bank and OECD |
+| Exports | Goods and services, % of GDP | World Bank |
+| Foreign direct investment | Net inflows, % of GDP | IMF, OECD and World Bank |
+| Current account balance | % of GDP, below zero for a deficit | IMF, OECD and World Bank |
+| Remittances received | % of GDP | IMF, OECD and World Bank |
+| High-technology exports | % of manufactured exports, 2011 to 2024 | UN Comtrade and WITS, via the World Bank |
+| ICT service exports | % of service exports, from 2005 | IMF, via the World Bank |
+
+### Finance
+
+| Indicator | What it measures | Source |
+| --- | --- | --- |
+| Credit to the private sector | Domestic credit, % of GDP, 2004 to 2024 | IMF, OECD and World Bank |
+| Stock market capitalisation | Listed domestic companies, % of GDP | World Federation of Exchanges, via the World Bank |
+| Bank branches | Commercial bank branches per 100,000 adults, 2004 to 2024 | IMF, via the World Bank |
+| ATMs | Machines per 100,000 adults, 2006 to 2024 | IMF, via the World Bank |
 
 ### Health
 
@@ -89,11 +120,21 @@ Figures are yearly and start in 2000, unless the table says otherwise.
 
 **Production.** Oil, gas, coal, wheat, rice, soybeans, coffee and beef are painted by each country's share of world output. The country sheet, the ledger and the comparison show the real amounts. A country that produces none has its own pale colour, *None*. For the farm products, a country that FAO covers but that has no figure for a product since 2000 is shown as producing none.
 
+**GDP.** The map is painted by each country's share of world GDP. The country sheet, the ledger and the comparison show the amounts, in current US dollars, so a change includes inflation and the exchange rate.
+
+**Air passengers.** Passengers count for the country where the airline is registered, not for the country they fly from or to. Ireland is high for that reason. The map is painted by the share of the world total. Norway and Denmark have no figure since 2004.
+
+**Current account.** A surplus and a deficit are the two sides of the scale. Neither one is shown as better than the other.
+
 **Estimates.** For unemployment, youth unemployment and women in the labour force, the International Labour Organization fills the years without a national survey with a model. Those figures are hatched on the map, labelled in the country sheet, and never ranked.
 
 **Quarterly unemployment.** Each country shows its own latest quarter. The figures are not seasonally adjusted, so a change always compares with the same quarter a year earlier.
 
 **Poverty, inequality and homicide.** These do not come out every year in every country. Each country shows its latest figure from the few years up to the one on the map. The legend states the span, and the country sheet states the year.
+
+**Stock market capitalisation.** Only about 75 countries have a figure from the latest four years. Some large markets are missing, France, Italy and the Netherlands among them, because their latest figures are older than that. Each country shows its latest figure, as with poverty.
+
+**Zeros that stand for a gap.** In investment, government consumption, trade, exports and the shares of agriculture, manufacturing and services, a few published figures are exactly zero for years with no data. They are shown as no data. Syria is left out of the credit to the private sector, because its published figures are far too high to be real.
 
 **CO2 emissions.** Land use is not included. Nine small islands and territories are shown without data, because their published figures are far too low to be real.
 
@@ -106,6 +147,16 @@ Figures are yearly and start in 2000, unless the table says otherwise.
 | Unemployment, youth unemployment, women in the labour force, yearly from 2000 | [ILOSTAT](https://ilostat.ilo.org/), International Labour Organization, modelled estimates |
 | Unemployment, quarterly from 2015 | ILOSTAT, national figures, not seasonally adjusted |
 | GDP per capita, GDP growth, inflation, life expectancy, poverty, inequality, homicide rate, fertility, population | [World Bank, World Development Indicators](https://data.worldbank.org/), CC BY 4.0 |
+| Household consumption, savings, government consumption, manufacturing, services, exports | World Bank, World Development Indicators, CC BY 4.0 |
+| GDP, investment, agriculture as a share of GDP, trade | World Bank and OECD, national accounts, via the World Bank ([GDP](https://data.worldbank.org/indicator/NY.GDP.MKTP.CD), [investment](https://data.worldbank.org/indicator/NE.GDI.TOTL.ZS), [agriculture](https://data.worldbank.org/indicator/NV.AGR.TOTL.ZS), [trade](https://data.worldbank.org/indicator/NE.TRD.GNFS.ZS)), CC BY 4.0 |
+| GDP per capita, PPP | International Comparison Program, Eurostat, OECD and IMF, via the [World Bank](https://data.worldbank.org/indicator/NY.GDP.PCAP.PP.CD), CC BY 4.0 |
+| Air passengers | International Civil Aviation Organization (ICAO), Civil Aviation Statistics of the World, via the [World Bank](https://data.worldbank.org/indicator/IS.AIR.PSGR), CC BY 4.0 |
+| Foreign direct investment, current account, remittances | International Monetary Fund (IMF), balance of payments, OECD and World Bank, via the World Bank ([investment](https://data.worldbank.org/indicator/BX.KLT.DINV.WD.GD.ZS), [current account](https://data.worldbank.org/indicator/BN.CAB.XOKA.GD.ZS), [remittances](https://data.worldbank.org/indicator/BX.TRF.PWKR.DT.GD.ZS)), CC BY 4.0 |
+| ICT service exports | IMF, Balance of Payments Statistics, via the [World Bank](https://data.worldbank.org/indicator/BX.GSR.CCIS.ZS), CC BY 4.0 |
+| High-technology exports | UN Comtrade and WITS, via the [World Bank](https://data.worldbank.org/indicator/TX.VAL.TECH.MF.ZS), CC BY 4.0 |
+| Credit to the private sector | IMF, International Financial Statistics, OECD and World Bank, via the [World Bank](https://data.worldbank.org/indicator/FS.AST.PRVT.GD.ZS), CC BY 4.0 |
+| Stock market capitalisation | World Federation of Exchanges, via the [World Bank](https://data.worldbank.org/indicator/CM.MKT.LCAP.GD.ZS), CC BY 4.0 |
+| Bank branches, ATMs | IMF, Financial Access Survey, via the World Bank ([branches](https://data.worldbank.org/indicator/FB.CBK.BRCH.P5), [ATMs](https://data.worldbank.org/indicator/FB.ATM.TOTL.P5)), CC BY 4.0 |
 | Infant mortality | UN Inter-agency Group for Child Mortality Estimation, via the [World Bank](https://data.worldbank.org/indicator/SP.DYN.IMRT.IN), CC BY 4.0 |
 | Health spending | World Health Organization, Global Health Expenditure Database, via the [World Bank](https://data.worldbank.org/indicator/SH.XPD.CHEX.GD.ZS), CC BY 4.0 |
 | Women in parliament | Inter-Parliamentary Union, via the [World Bank](https://data.worldbank.org/indicator/SG.GEN.PARL.ZS), CC BY 4.0 |

@@ -1,5 +1,12 @@
-import { isOutputStyle } from '../../indicators/lens';
-import type { IndicatorId, OutputStyle, ValueStyle } from '../../indicators/types';
+import { isOutputStyle, isProductId } from '../../indicators/lens';
+import type {
+  BalanceId,
+  IndicatorId,
+  OutputId,
+  OutputStyle,
+  TotalId,
+  ValueStyle,
+} from '../../indicators/types';
 import {
   findScale,
   type AmountScale,
@@ -14,10 +21,18 @@ import type { Messages } from './en';
 
 type Article = 'el' | 'la';
 
-interface MoveWords {
-  verb: string;
+interface NounWords {
   noun: string;
   article: Article;
+}
+
+interface MoveWords extends NounWords {
+  verb: string;
+}
+
+interface BalanceWords {
+  account: string;
+  sides: Record<Direction, NounWords>;
 }
 
 interface Grammar {
@@ -110,16 +125,138 @@ const INTERNET_USERS: Grammar = {
   subject: 'proporción de usuarios de internet',
   moves: RISE_AND_FALL,
 };
+const GDP_TOTAL: Grammar = { article: 'el', subject: 'PIB', moves: RISE_AND_FALL };
+const GDP_PER_CAPITA_PPP: Grammar = {
+  article: 'el',
+  subject: 'PIB per cápita en paridad del poder adquisitivo',
+  moves: RISE_AND_FALL,
+};
+const HOUSEHOLD_CONSUMPTION: Grammar = {
+  article: 'el',
+  subject: 'consumo de los hogares por persona',
+  moves: RISE_AND_FALL,
+};
+const INVESTMENT: Grammar = {
+  article: 'la',
+  subject: 'inversión como proporción del PIB',
+  moves: RISE_AND_FALL,
+};
+const SAVINGS: Grammar = {
+  article: 'el',
+  subject: 'ahorro como proporción del PIB',
+  moves: RISE_AND_FALL,
+};
+const GOVERNMENT_CONSUMPTION: Grammar = {
+  article: 'el',
+  subject: 'consumo público como proporción del PIB',
+  moves: RISE_AND_FALL,
+};
+const AGRICULTURE_SHARE: Grammar = {
+  article: 'la',
+  subject: 'participación de la agricultura en el PIB',
+  moves: RISE_AND_FALL,
+};
+const MANUFACTURING_SHARE: Grammar = {
+  article: 'la',
+  subject: 'participación de la industria manufacturera en el PIB',
+  moves: RISE_AND_FALL,
+};
+const SERVICES_SHARE: Grammar = {
+  article: 'la',
+  subject: 'participación de los servicios en el PIB',
+  moves: RISE_AND_FALL,
+};
+const AIR_PASSENGERS: Grammar = {
+  article: 'el',
+  subject: 'tráfico de las aerolíneas del país',
+  moves: RISE_AND_FALL,
+};
+const TRADE: Grammar = {
+  article: 'el',
+  subject: 'comercio exterior como proporción del PIB',
+  moves: RISE_AND_FALL,
+};
+const EXPORTS: Grammar = {
+  article: 'la',
+  subject: 'exportación de bienes y servicios como proporción del PIB',
+  moves: RISE_AND_FALL,
+};
+const FOREIGN_INVESTMENT: Grammar = {
+  article: 'la',
+  subject: 'inversión extranjera directa neta como proporción del PIB',
+  moves: RISE_AND_FALL,
+};
+const CURRENT_ACCOUNT: Grammar = {
+  article: 'el',
+  subject: 'saldo por cuenta corriente como proporción del PIB',
+  moves: RISE_AND_FALL,
+};
+const REMITTANCES: Grammar = {
+  article: 'la',
+  subject: 'entrada de remesas como proporción del PIB',
+  moves: RISE_AND_FALL,
+};
+const HIGH_TECH_EXPORTS: Grammar = {
+  article: 'la',
+  subject: 'participación de la alta tecnología en las exportaciones de manufacturas',
+  moves: RISE_AND_FALL,
+};
+const ICT_SERVICE_EXPORTS: Grammar = {
+  article: 'la',
+  subject: 'participación de las TIC en las exportaciones de servicios',
+  moves: RISE_AND_FALL,
+};
+const PRIVATE_CREDIT: Grammar = {
+  article: 'el',
+  subject: 'crédito al sector privado como proporción del PIB',
+  moves: RISE_AND_FALL,
+};
+const MARKET_CAPITALISATION: Grammar = {
+  article: 'el',
+  subject: 'valor bursátil de las empresas cotizadas como proporción del PIB',
+  moves: RISE_AND_FALL,
+};
+const BANK_BRANCHES: Grammar = {
+  article: 'el',
+  subject: 'número de sucursales bancarias',
+  moves: RISE_AND_FALL,
+};
+const ATMS: Grammar = {
+  article: 'el',
+  subject: 'número de cajeros automáticos',
+  moves: RISE_AND_FALL,
+};
 
 const GRAMMAR: Record<IndicatorId, Grammar> = {
   unemployment: UNEMPLOYMENT,
   'unemployment-quarterly': UNEMPLOYMENT,
   'youth-unemployment': YOUTH_UNEMPLOYMENT,
   'women-in-labour-force': WOMEN_IN_LABOUR_FORCE,
+  gdp: GDP_TOTAL,
   'gdp-per-capita': GDP_PER_CAPITA,
+  'gdp-per-capita-ppp': GDP_PER_CAPITA_PPP,
   'gdp-per-capita-growth': GDP_PER_CAPITA,
   'gdp-growth': GDP,
   inflation: INFLATION,
+  'household-consumption': HOUSEHOLD_CONSUMPTION,
+  investment: INVESTMENT,
+  savings: SAVINGS,
+  'government-consumption': GOVERNMENT_CONSUMPTION,
+  'agriculture-share': AGRICULTURE_SHARE,
+  'manufacturing-share': MANUFACTURING_SHARE,
+  'services-share': SERVICES_SHARE,
+  'air-passengers': AIR_PASSENGERS,
+  trade: TRADE,
+  exports: EXPORTS,
+  'foreign-investment': FOREIGN_INVESTMENT,
+  'current-account': CURRENT_ACCOUNT,
+  remittances: REMITTANCES,
+  'high-tech-exports': HIGH_TECH_EXPORTS,
+  'ict-service-exports': ICT_SERVICE_EXPORTS,
+  'private-credit': PRIVATE_CREDIT,
+  'market-capitalisation': MARKET_CAPITALISATION,
+  'bank-branches': BANK_BRANCHES,
+  atms: ATMS,
   'life-expectancy': LIFE_EXPECTANCY,
   'infant-mortality': INFANT_MORTALITY,
   'health-spending': HEALTH_SPENDING,
@@ -164,6 +301,8 @@ const OUTPUT_UNITS: Record<OutputStyle, string> = {
   'cubic-metres': 'm³',
   'coal-tonnes': 'toneladas',
   'farm-tonnes': 'toneladas',
+  'us-dollars': '',
+  passengers: 'pasajeros',
 };
 const OUTPUT_SCALES: Record<OutputStyle, readonly AmountScale[]> = {
   'barrels-a-day': [
@@ -191,8 +330,36 @@ const OUTPUT_SCALES: Record<OutputStyle, readonly AmountScale[]> = {
     { from: 9.95, divisor: 1, minDecimals: 0, maxDecimals: 0, unit: '' },
     { from: 0, divisor: 1, minDecimals: 0, maxDecimals: 1, unit: '' },
   ],
+  'us-dollars': [
+    { from: 9.995e12, divisor: 1e12, minDecimals: 1, maxDecimals: 1, unit: ' billones' },
+    { from: 0.9995e12, divisor: 1e12, minDecimals: 2, maxDecimals: 2, unit: ' billones' },
+    { from: 99.95e9, divisor: 1e9, minDecimals: 0, maxDecimals: 0, unit: ' mil millones' },
+    { from: 0.9995e9, divisor: 1e9, minDecimals: 1, maxDecimals: 1, unit: ' mil millones' },
+    { from: 1.5e6, divisor: 1e6, minDecimals: 0, maxDecimals: 0, unit: ' millones' },
+    { from: 0, divisor: 1e6, minDecimals: 0, maxDecimals: 0, unit: ' millón' },
+  ],
+  passengers: [
+    { from: 0.9995e9, divisor: 1e9, minDecimals: 1, maxDecimals: 1, unit: ' mil millones' },
+    { from: 99.95e6, divisor: 1e6, minDecimals: 0, maxDecimals: 0, unit: ' millones' },
+    { from: 0.9995e6, divisor: 1e6, minDecimals: 1, maxDecimals: 1, unit: ' millones' },
+    { from: 1e4, divisor: 1e3, minDecimals: 0, maxDecimals: 0, unit: ' mil' },
+    { from: 0, divisor: 1, minDecimals: 0, maxDecimals: 0, unit: '' },
+  ],
 };
 const TAKES_DE = /mill(ón|ones)$/;
+const BALANCE_WORDS: Record<BalanceId, BalanceWords> = {
+  'current-account': {
+    account: 'La cuenta corriente',
+    sides: {
+      rise: { noun: 'superávit', article: 'el' },
+      fall: { noun: 'déficit', article: 'el' },
+    },
+  },
+};
+const WORLD_TOTALS: Record<TotalId, string> = {
+  gdp: 'del PIB mundial',
+  'air-passengers': 'del total mundial',
+};
 const TURN_WORDS: Record<OutputTurn, string> = {
   started: 'a producir',
   stopped: 'de producir',
@@ -210,8 +377,10 @@ const VALUE_UNITS: Record<ValueStyle, string> = {
   'percent-change': '',
   years: '',
   money: '',
+  'international-dollars': '',
   index: '',
   'per-100k': 'por cada 100.000 habitantes',
+  'per-100k-adults': 'por cada 100.000 adultos',
   'per-1000-births': 'por cada 1000 nacidos vivos',
   births: 'hijos por mujer',
   tonnes: 'toneladas',
@@ -227,12 +396,14 @@ const CHANGE_UNITS: Record<ValueStyle, string> = {
 const LIST = new Intl.ListFormat('es');
 
 function nameOutputUnit(style: OutputStyle, value: number): string {
+  const unit = OUTPUT_UNITS[style];
   const word = findScale(OUTPUT_SCALES[style], value)?.unit ?? '';
-  return TAKES_DE.test(word) ? `de ${OUTPUT_UNITS[style]}` : OUTPUT_UNITS[style];
+  return unit !== '' && TAKES_DE.test(word) ? `de ${unit}` : unit;
 }
 
-function describeShare({ value, isBelow }: SharePhrase): string {
-  return `${isBelow ? 'menos del' : 'el'} ${value} de la producción mundial`;
+function describeShare({ value, isBelow }: SharePhrase, id: OutputId): string {
+  const world = isProductId(id) ? 'de la producción mundial' : WORLD_TOTALS[id];
+  return `${isBelow ? 'menos del' : 'el'} ${value} ${world}`;
 }
 
 function openSentence({ article, subject }: Grammar): string {
@@ -263,7 +434,7 @@ function describeRank(rank: RankPhrase, article: Article, superlative: string): 
   return `${place} entre ${rank.total} ${describeRivals(rank)}${describeTie(rank)}`;
 }
 
-function describeMoveRank(rank: RankPhrase, { noun, article }: MoveWords): string {
+function describeMoveRank(rank: RankPhrase, { noun, article }: NounWords): string {
   if (!rank.isBehindMost) return describeRank(rank, article, `mayor ${noun}`);
   const smaller = `${INDEFINITE_ARTICLES[article]} ${noun} menor que ${article}`;
   return `${smaller} de ${rank.position - 1} de los ${rank.total} ${describeRivals(rank)}`;
@@ -289,7 +460,12 @@ export const es: Messages = {
   locale: 'es',
   brand: 'Indicadores Mundiales',
   quarterLetter: 'T',
-  units: { currency: 'US$\u00a0', percent: '\u00a0%', thousand: '\u00a0mil', years: ' años' },
+  units: {
+    currency: 'US$\u00a0',
+    internationalCurrency: 'Int$\u00a0',
+    percent: '\u00a0%', thousand: '\u00a0mil',
+    years: ' años',
+  },
   getValueUnit: (style, value) =>
     isOutputStyle(style) ? nameOutputUnit(style, value) : VALUE_UNITS[style],
   getChangeUnit: (style) => CHANGE_UNITS[style],
@@ -328,12 +504,26 @@ export const es: Messages = {
       high: 'Mayor',
       keywords: 'participación femenina laboral empleo género',
     },
+    gdp: {
+      name: 'PIB',
+      unit: 'cuota del PIB mundial',
+      low: 'Menor',
+      high: 'Mayor',
+      keywords: 'producto interno interior bruto tamaño de la economía total',
+    },
     'gdp-per-capita': {
       name: 'PIB per cápita',
       unit: 'US$ corrientes',
       low: 'Menor',
       high: 'Mayor',
       keywords: 'producto interno interior bruto renta ingreso',
+    },
+    'gdp-per-capita-ppp': {
+      name: 'PIB per cápita, PPA',
+      unit: 'dólares internacionales corrientes',
+      low: 'Menor',
+      high: 'Mayor',
+      keywords: 'paridad del poder adquisitivo producto interno interior bruto renta ingreso',
     },
     'gdp-per-capita-growth': {
       name: 'Crecimiento del PIB per cápita',
@@ -355,6 +545,139 @@ export const es: Messages = {
       low: 'Menor',
       high: 'Mayor',
       keywords: '',
+    },
+    'household-consumption': {
+      name: 'Consumo de los hogares por persona',
+      unit: 'US$ constantes de 2015',
+      low: 'Menor',
+      high: 'Mayor',
+      keywords: 'gasto familias privado per cápita',
+    },
+    investment: {
+      name: 'Inversión',
+      unit: 'formación bruta de capital, % del PIB',
+      low: 'Menor',
+      high: 'Mayor',
+      keywords: 'tasa maquinaria obras infraestructura',
+    },
+    savings: {
+      name: 'Ahorro',
+      unit: 'ahorro bruto, % del PIB',
+      low: 'Menor',
+      high: 'Mayor',
+      keywords: 'tasa nacional',
+    },
+    'government-consumption': {
+      name: 'Consumo público',
+      unit: 'gasto de consumo final del gobierno, % del PIB',
+      low: 'Menor',
+      high: 'Mayor',
+      keywords: 'estado administración',
+    },
+    'agriculture-share': {
+      name: 'Agricultura en el PIB',
+      unit: 'valor añadido, incluye ganadería, silvicultura y pesca, % del PIB',
+      low: 'Menor',
+      high: 'Mayor',
+      keywords: 'agropecuario ganadería sector primario participación',
+    },
+    'manufacturing-share': {
+      name: 'Industria manufacturera en el PIB',
+      unit: 'valor añadido, % del PIB',
+      low: 'Menor',
+      high: 'Mayor',
+      keywords: 'manufacturas fábricas sector secundario participación',
+    },
+    'services-share': {
+      name: 'Servicios en el PIB',
+      unit: 'valor añadido, % del PIB',
+      low: 'Menor',
+      high: 'Mayor',
+      keywords: 'sector terciario participación',
+    },
+    'air-passengers': {
+      name: 'Pasajeros aéreos',
+      unit: 'cuota de los pasajeros del mundo, según el país de registro de la aerolínea',
+      low: 'Menor',
+      high: 'Mayor',
+      keywords: 'aviación avión vuelos transporte',
+    },
+    trade: {
+      name: 'Comercio exterior',
+      unit: 'exportaciones más importaciones, % del PIB',
+      low: 'Menor',
+      high: 'Mayor',
+      keywords: 'apertura bienes servicios',
+    },
+    exports: {
+      name: 'Exportaciones',
+      unit: 'bienes y servicios, % del PIB',
+      low: 'Menor',
+      high: 'Mayor',
+      keywords: 'ventas externas',
+    },
+    'foreign-investment': {
+      name: 'Inversión extranjera directa',
+      unit: 'entradas netas, % del PIB',
+      low: 'Menor',
+      high: 'Mayor',
+      keywords: 'IED capital externo',
+    },
+    'current-account': {
+      name: 'Saldo por cuenta corriente',
+      unit: '% del PIB',
+      low: 'Déficit',
+      high: 'Superávit',
+      keywords: 'superávit déficit balanza de pagos',
+    },
+    remittances: {
+      name: 'Remesas recibidas',
+      unit: '% del PIB',
+      low: 'Menor',
+      high: 'Mayor',
+      keywords: 'transferencias personales emigrantes migrantes dinero',
+    },
+    'high-tech-exports': {
+      name: 'Exportaciones de alta tecnología',
+      unit: '% de las exportaciones de manufacturas',
+      low: 'Menor',
+      high: 'Mayor',
+      keywords: 'electrónica',
+    },
+    'ict-service-exports': {
+      name: 'Exportaciones de servicios de TIC',
+      unit: '% de las exportaciones de servicios',
+      low: 'Menor',
+      high: 'Mayor',
+      keywords: 'tecnología de la información comunicación software informática telecomunicaciones',
+    },
+    'private-credit': {
+      name: 'Crédito al sector privado',
+      unit: 'crédito interno, % del PIB',
+      low: 'Menor',
+      high: 'Mayor',
+      keywords: 'préstamos financiación bancos deuda',
+    },
+    'market-capitalisation': {
+      name: 'Capitalización bursátil',
+      unit: 'empresas nacionales cotizadas en bolsa, % del PIB',
+      low: 'Menor',
+      high: 'Mayor',
+      keywords: 'bolsa de valores acciones mercado',
+    },
+    'bank-branches': {
+      name: 'Sucursales bancarias',
+      unit: 'sucursales de bancos comerciales por cada 100.000 adultos',
+      low: 'Menor',
+      high: 'Mayor',
+      keywords: 'oficinas agencias acceso a la banca',
+    },
+    atms: {
+      name: 'Cajeros automáticos',
+      unit: 'cajeros por cada 100.000 adultos',
+      low: 'Menor',
+      high: 'Mayor',
+      keywords: 'ATM efectivo banco retiro',
     },
     'life-expectancy': {
       name: 'Esperanza de vida',
@@ -514,6 +837,8 @@ export const es: Messages = {
   categories: {
     labour: 'Trabajo',
     economy: 'Economía',
+    trade: 'Comercio exterior',
+    finance: 'Finanzas',
     health: 'Salud',
     society: 'Sociedad',
     population: 'Población',
@@ -526,14 +851,17 @@ export const es: Messages = {
     percent: 'puntos porcentuales',
     'percent-change': 'variación en %',
     money: 'US$ corrientes',
+    'international-dollars': 'dólares internacionales corrientes',
     years: 'años',
     index: 'puntos',
     'per-100k': 'homicidios por cada 100.000 habitantes',
+    'per-100k-adults': 'por cada 100.000 adultos',
     'per-1000-births': 'muertes por cada 1000 nacidos vivos',
     births: 'hijos por mujer',
     tonnes: 'toneladas por persona',
     kwh: 'kWh por persona',
     ...OUTPUT_UNITS,
+    'us-dollars': 'US$ corrientes',
   },
   population: 'Población',
   continents: {
@@ -547,8 +875,10 @@ export const es: Messages = {
   },
 
   noData: 'Sin datos',
-  noOutput: 'Sin producción',
-  outputStates: { none: 'Sin producción', started: 'Empezó', stopped: 'Dejó' },
+  outputStates: {
+    production: { none: 'Sin producción', started: 'Empezó', stopped: 'Dejó' },
+    total: { none: 'Cero', started: 'Salió de cero', stopped: 'Bajó a cero' },
+  },
   world: 'Mundo',
   estimate: 'Estimación',
   markEstimate: (value) => `${value} est.`,
@@ -566,8 +896,9 @@ export const es: Messages = {
   sincePeriod: (period) => `desde ${period}`,
   betweenPeriods: (from, to) => `de ${from} a ${to}`,
   againstYearsEarlier: (years) => `frente a ${years} ${years === 1 ? 'año' : 'años'} antes`,
-  inNeitherPeriod: (from, to) => `en ${from} y en ${to}`,
-  producingBetween: (turn, from, to) => `${TURN_WORDS[turn]} entre ${from} y ${to}`,
+  inNeitherPeriod: (_kind, from, to) => `en ${from} y en ${to}`,
+  turnedBetween: (kind, turn, from, to) =>
+    `${kind === 'production' ? `${TURN_WORDS[turn]} ` : ''}entre ${from} y ${to}`,
   estimatedCaption: (caption) => `${caption}, estimación de la OIT`,
 
   describeLevel: ({ indicatorId, value, period, end, rank }) => {
@@ -589,16 +920,24 @@ export const es: Messages = {
   describeOutputLevel: ({ indicatorId, value, period, share, rank }) => {
     const grammar = GRAMMAR[indicatorId];
     const ranking = describeRank(rank, grammar.article, 'mayor');
-    return `${openSentence(grammar)} fue de ${value} en ${period}, ${describeShare(share)}, ${ranking}.`;
+    return `${openSentence(grammar)} fue de ${value} en ${period}, ${describeShare(share, indicatorId)}, ${ranking}.`;
   },
   describeNoOutput: ({ indicatorId, from, to }) => {
+    if (!isProductId(indicatorId)) {
+      const zeroPeriods = from === null ? to : `${from} y en ${to}`;
+      return `${openSentence(GRAMMAR[indicatorId])} fue cero en ${zeroPeriods}.`;
+    }
     const when = from === null ? to : `${from} ni en ${to}`;
     return `No hubo ${GRAMMAR[indicatorId].subject} en ${when}.`;
   },
   describeStartedOutput: ({ indicatorId, value, from, to }) =>
-    `No hubo ${GRAMMAR[indicatorId].subject} en ${from}; en ${to}, fue de ${value}.`,
-  describeStoppedOutput: ({ indicatorId, value, from, to }) =>
-    `${openSentence(GRAMMAR[indicatorId])} fue de ${value} en ${from}; en ${to}, no hubo producción.`,
+    isProductId(indicatorId)
+      ? `No hubo ${GRAMMAR[indicatorId].subject} en ${from}; en ${to}, fue de ${value}.`
+      : `${openSentence(GRAMMAR[indicatorId])} fue cero en ${from}; en ${to}, fue de ${value}.`,
+  describeStoppedOutput: ({ indicatorId, value, from, to }) => {
+    const end = isProductId(indicatorId) ? 'no hubo producción' : 'fue cero';
+    return `${openSentence(GRAMMAR[indicatorId])} fue de ${value} en ${from}; en ${to}, ${end}.`;
+  },
   describeGrowth: ({ indicatorId, direction, value, period, rank }) => {
     const grammar = GRAMMAR[indicatorId];
     const move = grammar.moves[direction];
@@ -607,6 +946,14 @@ export const es: Messages = {
   },
   describeStandstill: (indicatorId, period) =>
     `${openSentence(GRAMMAR[indicatorId])} se mantuvo prácticamente estable en ${period}.`,
+  describeBalance: ({ indicatorId, direction, value, period, rank }) => {
+    const { account, sides } = BALANCE_WORDS[indicatorId];
+    const side = sides[direction];
+    const amount = `${INDEFINITE_ARTICLES[side.article]} ${side.noun} ${withArticle('de', value)}`;
+    return `${account} tuvo ${amount} del PIB en ${period}, ${describeMoveRank(rank, side)}.`;
+  },
+  describeEvenBalance: (indicatorId, period) =>
+    `${BALANCE_WORDS[indicatorId].account} estuvo equilibrada en ${period}.`,
   describeEstimatedLevel: ({ indicatorId, value, period, estimatedPeriods }) => {
     const subject = openSentence(GRAMMAR[indicatorId]);
     const level = `${subject} fue ${withArticle('de', value)} en ${period}`;
@@ -657,7 +1004,10 @@ export const es: Messages = {
   describeCoverage: (withData) => `${withData} países con datos. Elige una barra para leer su tramo.`,
   describeProducers: (producerCount) =>
     `${producerCount} países productores. Elige una barra para leer su tramo.`,
-  countNoOutput: (noOutputCount) => `Sin producción: ${noOutputCount} países`,
+  countNoOutput: (kind, noOutputCount) =>
+    kind === 'production'
+      ? `Sin producción: ${noOutputCount} países`
+      : `Cero: ${noOutputCount} ${noOutputCount === 1 ? 'país' : 'países'}`,
   describeWorldOutput: (value, period) => `Total mundial: ${value} en ${period}`,
   countEstimates: (estimateCount, withData) =>
     `Estimación: ${estimateCount} de los ${withData} países`,
@@ -675,6 +1025,16 @@ export const es: Messages = {
     'world-bank-edgar': 'EDGAR, JRC de la Comisión Europea, vía Banco Mundial',
     'world-bank-ipu': 'Unión Interparlamentaria, vía Banco Mundial',
     'world-bank-un-population': 'World Population Prospects de la ONU, vía Banco Mundial',
+    'world-bank-oecd': 'Banco Mundial y OCDE, cuentas nacionales',
+    'world-bank-ppp':
+      'Programa de Comparación Internacional, Eurostat, OCDE y FMI, vía Banco Mundial',
+    'world-bank-icao': 'OACI, Civil Aviation Statistics of the World, vía Banco Mundial',
+    'world-bank-imf-oecd': 'FMI (balanza de pagos), OCDE y Banco Mundial',
+    'world-bank-comtrade': 'UN Comtrade y WITS, vía Banco Mundial',
+    'world-bank-imf-payments': 'Balance of Payments Statistics del FMI, vía Banco Mundial',
+    'world-bank-imf-credit': 'FMI (International Financial Statistics), OCDE y Banco Mundial',
+    'world-bank-wfe': 'World Federation of Exchanges, vía Banco Mundial',
+    'world-bank-imf-access': 'Financial Access Survey del FMI, vía Banco Mundial',
     eia: 'U.S. Energy Information Administration',
     'eia-per-person': 'Banco Mundial (población); U.S. Energy Information Administration',
     fao: 'FAO, FAOSTAT (Crops and livestock products), vía Our World in Data',
@@ -719,8 +1079,11 @@ export const es: Messages = {
   figures: 'Datos',
   survey: 'Encuesta',
   unrankedEstimates: 'Estimaciones de la OIT, sin posición',
-  unrankedStarted: 'Empezaron a producir, sin posición',
-  unrankedNoOutput: 'Sin producción, sin posición',
+  unrankedStarted: {
+    production: 'Empezaron a producir, sin posición',
+    total: 'Salieron de cero, sin posición',
+  },
+  unrankedNoOutput: { production: 'Sin producción, sin posición', total: 'Cero, sin posición' },
   worldShare: '% del mundo',
 
   compare: 'Comparar',

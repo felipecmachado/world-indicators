@@ -3,13 +3,23 @@ import { describe, expect, it } from 'vitest';
 import type { WorldTopology } from '../data/types';
 import { getMessages, type Messages } from '../i18n/messages';
 import {
+  AGRICULTURE_SHARE_SERIES_CODE,
   CO2_SERIES_CODE,
+  CURRENT_ACCOUNT_SERIES_CODE,
+  EXPORTS_SERIES_CODE,
   findIndicator,
   INDICATORS,
   GINI_SERIES_CODE,
+  GOVERNMENT_CONSUMPTION_SERIES_CODE,
+  HOUSEHOLD_CONSUMPTION_SERIES_CODE,
+  INVESTMENT_SERIES_CODE,
+  MANUFACTURING_SHARE_SERIES_CODE,
   MEDIAN_AGE_SERIES_CODE,
+  PRIVATE_CREDIT_SERIES_CODE,
   QUARTERLY_UNEMPLOYMENT_SERIES_CODE,
   SERIES_CODES,
+  SERVICES_SHARE_SERIES_CODE,
+  TRADE_SERIES_CODE,
   UNEMPLOYMENT_SERIES_CODE,
   WOMEN_IN_LABOUR_FORCE_SERIES_CODE,
   YOUTH_UNEMPLOYMENT_SERIES_CODE,
@@ -36,6 +46,20 @@ function readSeries(code: string): Series {
 const CODES_WITHOUT_WORLD: readonly string[] = [
   QUARTERLY_UNEMPLOYMENT_SERIES_CODE,
   GINI_SERIES_CODE,
+  CURRENT_ACCOUNT_SERIES_CODE,
+];
+const CODES_WITH_LATE_WORLD: readonly string[] = [
+  HOUSEHOLD_CONSUMPTION_SERIES_CODE,
+  SERVICES_SHARE_SERIES_CODE,
+];
+const CODES_WHERE_ZERO_IS_MISSING: readonly string[] = [
+  INVESTMENT_SERIES_CODE,
+  GOVERNMENT_CONSUMPTION_SERIES_CODE,
+  AGRICULTURE_SHARE_SERIES_CODE,
+  MANUFACTURING_SHARE_SERIES_CODE,
+  SERVICES_SHARE_SERIES_CODE,
+  TRADE_SERIES_CODE,
+  EXPORTS_SERIES_CODE,
 ];
 
 const EN = getMessages('en');
@@ -51,6 +75,8 @@ const MIN_COUNTRIES_WITHOUT_OUTPUT: Record<OutputId, number> = {
   'soybean-production': 80,
   'coffee-production': 100,
   'beef-production': 0,
+  gdp: 0,
+  'air-passengers': 0,
 };
 const ENERGY_OUTPUTS: readonly OutputId[] = ['oil-production', 'gas-production', 'coal-production'];
 const FARM_OUTPUTS: readonly OutputId[] = [
@@ -60,7 +86,8 @@ const FARM_OUTPUTS: readonly OutputId[] = [
   'coffee-production',
   'beef-production',
 ];
-const OUTPUTS: readonly OutputId[] = [...ENERGY_OUTPUTS, ...FARM_OUTPUTS];
+const TOTALS: readonly OutputId[] = ['gdp', 'air-passengers'];
+const OUTPUTS: readonly OutputId[] = [...ENERGY_OUTPUTS, ...FARM_OUTPUTS, ...TOTALS];
 const MAX_BAND_SHARE = 0.4;
 const MAX_LEVEL_BAND_SHARES: Partial<Record<IndicatorId, number>> = { 'soybean-production': 0.5 };
 const FEWER_WINDOWS: Partial<Record<IndicatorId, readonly ChangeWindow[]>> = {
@@ -108,7 +135,9 @@ describe('generated snapshot', () => {
     expect(view.withData).toBeGreaterThan(countryCodes.length * minShare);
     expect(view.withData + view.withoutData).toBe(countryCodes.length);
     expect(view.bands.filter((band) => band.countryCount === 0).length).toBeLessThanOrEqual(1);
-    const hasWorldFigure = !CODES_WITHOUT_WORLD.includes(indicator.seriesCode);
+    const hasWorldFigure = ![...CODES_WITHOUT_WORLD, ...CODES_WITH_LATE_WORLD].includes(
+      indicator.seriesCode,
+    );
     expect(view.world !== null).toBe(hasWorldFigure && !isOutput(indicator));
     expect(view.worldOutput !== null).toBe(isOutput(indicator));
   });
@@ -121,6 +150,25 @@ describe('generated snapshot', () => {
 
   it.each<IndicatorId>([
     ...OUTPUTS,
+    'gdp-per-capita-ppp',
+    'household-consumption',
+    'investment',
+    'savings',
+    'government-consumption',
+    'agriculture-share',
+    'manufacturing-share',
+    'services-share',
+    'trade',
+    'exports',
+    'foreign-investment',
+    'current-account',
+    'remittances',
+    'high-tech-exports',
+    'ict-service-exports',
+    'private-credit',
+    'market-capitalisation',
+    'bank-branches',
+    'atms',
     'electricity-per-person',
     'co2-per-person',
     'population-growth',
@@ -177,10 +225,20 @@ describe('generated snapshot', () => {
     expect(values.GRL).toBeUndefined();
   });
 
+  it.each(CODES_WHERE_ZERO_IS_MISSING)('has no zero in %s, where one stands for a missing figure', (code) => {
+    expect(Object.values(readSeries(code).values).flat()).not.toContain(0);
+  });
+
   it('leaves out the CO2 figures too low to be real', () => {
     const { values } = readSeries(CO2_SERIES_CODE);
     const figures = Object.values(values).flat().filter((value) => value !== null);
     expect(Math.min(...figures)).toBeGreaterThanOrEqual(0.02);
+  });
+
+  it('leaves out the private credit too high to be real', () => {
+    const { values } = readSeries(PRIVATE_CREDIT_SERIES_CODE);
+    const figures = Object.values(values).flat().filter((value) => value !== null);
+    expect(Math.max(...figures)).toBeLessThan(400);
   });
 
   it.each(INDICATORS)('supports every window the catalogue gives $id', (indicator) => {
@@ -256,6 +314,27 @@ describe('generated snapshot', () => {
     ['coffee-production', '2024', 185],
     ['beef-production', '2024', 185],
     ['internet-users', '2024', 175],
+    ['gdp', '2025', 195],
+    ['gdp-per-capita-ppp', '2025', 190],
+    ['household-consumption', '2025', 145],
+    ['investment', '2025', 150],
+    ['savings', '2024', 150],
+    ['government-consumption', '2025', 150],
+    ['agriculture-share', '2025', 170],
+    ['manufacturing-share', '2025', 150],
+    ['services-share', '2025', 170],
+    ['air-passengers', '2023', 145],
+    ['trade', '2025', 160],
+    ['exports', '2025', 160],
+    ['foreign-investment', '2025', 190],
+    ['current-account', '2025', 150],
+    ['remittances', '2025', 145],
+    ['high-tech-exports', '2024', 144],
+    ['ict-service-exports', '2025', 145],
+    ['private-credit', '2024', 144],
+    ['market-capitalisation', '2025', 70],
+    ['bank-branches', '2024', 145],
+    ['atms', '2024', 145],
   ])('shows %s in its latest well-covered year', (id, year, minCountries) => {
     const { span, withData } = viewLevel(id);
     expect(getYear(span.to)).toBeGreaterThanOrEqual(Number(year));
@@ -311,8 +390,15 @@ describe('searchIndicators', () => {
       ...ENERGY_OUTPUTS,
       'electricity-per-person',
     ]);
-    expect(searchIndicators(EN, 'agriculture').map(({ id }) => id)).toEqual(FARM_OUTPUTS);
-    expect(searchIndicators(EN, 'technology').map(({ id }) => id)).toEqual(['internet-users']);
+    expect(searchIndicators(EN, 'agriculture').map(({ id }) => id)).toEqual([
+      'agriculture-share',
+      ...FARM_OUTPUTS,
+    ]);
+    expect(searchIndicators(EN, 'technology').map(({ id }) => id)).toEqual([
+      'high-tech-exports',
+      'ict-service-exports',
+      'internet-users',
+    ]);
     expect(searchIndicators(EN, '')).toHaveLength(INDICATORS.length);
     expect(searchIndicators(EN, 'xyz')).toEqual([]);
   });
@@ -333,11 +419,15 @@ describe('searchIndicators', () => {
     expect(find(portuguese, 'meio ambiente')).toEqual(['co2-per-person']);
     expect(find(portuguese, 'petroleo')).toEqual(['oil-production']);
     expect(find(spanish, 'carbon mineria')).toEqual(['coal-production']);
-    expect(find(portuguese, 'agropecuaria')).toEqual(FARM_OUTPUTS);
-    expect(find(spanish, 'ganaderia')).toEqual(FARM_OUTPUTS);
+    expect(find(portuguese, 'agropecuaria')).toEqual(['agriculture-share', ...FARM_OUTPUTS]);
+    expect(find(spanish, 'ganaderia')).toEqual(['agriculture-share', ...FARM_OUTPUTS]);
     expect(find(portuguese, 'cafe')).toEqual(['coffee-production']);
     expect(find(spanish, 'vacuno')).toEqual(['beef-production']);
-    expect(find(spanish, 'tecnologia')).toEqual(['internet-users']);
+    expect(find(spanish, 'tecnologia')).toEqual([
+      'high-tech-exports',
+      'ict-service-exports',
+      'internet-users',
+    ]);
     expect(find(portuguese, 'mulheres')).toEqual(['women-in-labour-force', 'women-in-parliament']);
     expect(find(spanish, 'desempleo juvenil')).toEqual(['youth-unemployment']);
     expect(find(EN, 'inflacao')).toEqual([]);

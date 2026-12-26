@@ -28,9 +28,30 @@ export const RICE_SERIES_CODE = 'rice-production';
 export const SOYBEAN_SERIES_CODE = 'soybean-production';
 export const COFFEE_SERIES_CODE = 'coffee-production';
 export const BEEF_SERIES_CODE = 'beef-production';
+export const GDP_SERIES_CODE = 'NY.GDP.MKTP.CD';
+export const GDP_PER_CAPITA_PPP_SERIES_CODE = 'NY.GDP.PCAP.PP.CD';
+export const HOUSEHOLD_CONSUMPTION_SERIES_CODE = 'NE.CON.PRVT.PC.KD';
+export const INVESTMENT_SERIES_CODE = 'NE.GDI.TOTL.ZS';
+export const GOVERNMENT_CONSUMPTION_SERIES_CODE = 'NE.CON.GOVT.ZS';
+export const AGRICULTURE_SHARE_SERIES_CODE = 'NV.AGR.TOTL.ZS';
+export const MANUFACTURING_SHARE_SERIES_CODE = 'NV.IND.MANF.ZS';
+export const SERVICES_SHARE_SERIES_CODE = 'NV.SRV.TOTL.ZS';
+export const AIR_PASSENGERS_SERIES_CODE = 'IS.AIR.PSGR';
+export const TRADE_SERIES_CODE = 'NE.TRD.GNFS.ZS';
+export const EXPORTS_SERIES_CODE = 'NE.EXP.GNFS.ZS';
+export const FOREIGN_INVESTMENT_SERIES_CODE = 'BX.KLT.DINV.WD.GD.ZS';
+export const CURRENT_ACCOUNT_SERIES_CODE = 'BN.CAB.XOKA.GD.ZS';
+export const REMITTANCES_SERIES_CODE = 'BX.TRF.PWKR.DT.GD.ZS';
+export const HIGH_TECH_EXPORTS_SERIES_CODE = 'TX.VAL.TECH.MF.ZS';
+export const ICT_SERVICE_EXPORTS_SERIES_CODE = 'BX.GSR.CCIS.ZS';
+export const PRIVATE_CREDIT_SERIES_CODE = 'FS.AST.PRVT.GD.ZS';
+export const MARKET_CAPITALISATION_SERIES_CODE = 'CM.MKT.LCAP.GD.ZS';
+export const BANK_BRANCHES_SERIES_CODE = 'FB.CBK.BRCH.P5';
+export const ATMS_SERIES_CODE = 'FB.ATM.TOTL.P5';
 
 const UNEMPLOYMENT_THRESHOLDS: readonly number[] = [3, 5, 8, 12, 20];
 const WORLD_SHARE_THRESHOLDS: readonly number[] = [0.01, 0.1, 1, 5, 10];
+const COMMON_SHARE_THRESHOLDS: readonly number[] = [0.01, 0.05, 0.2, 1, 3];
 const GROWTH_THRESHOLDS: readonly number[] = [-5, -3, -1, 1, 3, 5];
 const GROWTH_CHANGE_THRESHOLDS: ChangeThresholds = {
   1: mirror(0.5, 1, 2.5),
@@ -112,6 +133,24 @@ export const INDICATORS: readonly Indicator[] = [
     },
   },
   {
+    id: 'gdp',
+    category: 'economy',
+    seriesCode: GDP_SERIES_CODE,
+    timing: { type: 'yearly' },
+    valueStyle: 'us-dollars',
+    scale: { type: 'sequential', thresholds: COMMON_SHARE_THRESHOLDS },
+    change: {
+      valueStyle: 'percent-change',
+      goodDirection: null,
+      thresholds: {
+        1: mirror(2.5, 7.5, 12.5),
+        3: mirror(5, 20, 30),
+        5: mirror(10, 40, 60),
+        10: mirror(20, 50, 100),
+      },
+    },
+  },
+  {
     id: 'gdp-per-capita',
     category: 'economy',
     seriesCode: 'NY.GDP.PCAP.CD',
@@ -126,6 +165,24 @@ export const INDICATORS: readonly Indicator[] = [
         3: mirror(5, 20, 40),
         5: mirror(10, 30, 50),
         10: mirror(20, 50, 100),
+      },
+    },
+  },
+  {
+    id: 'gdp-per-capita-ppp',
+    category: 'economy',
+    seriesCode: GDP_PER_CAPITA_PPP_SERIES_CODE,
+    timing: { type: 'yearly' },
+    valueStyle: 'international-dollars',
+    scale: { type: 'sequential', thresholds: [5000, 10000, 20000, 40000, 60000] },
+    change: {
+      valueStyle: 'percent-change',
+      goodDirection: 'up',
+      thresholds: {
+        1: mirror(1, 4, 6),
+        3: mirror(5, 15, 20),
+        5: mirror(10, 35, 50),
+        10: mirror(20, 50, 75),
       },
     },
   },
@@ -170,6 +227,348 @@ export const INDICATORS: readonly Indicator[] = [
         3: mirror(1, 5, 10),
         5: mirror(0.5, 2, 5),
         10: mirror(0.5, 2, 5),
+      },
+    },
+  },
+  {
+    id: 'household-consumption',
+    category: 'economy',
+    seriesCode: HOUSEHOLD_CONSUMPTION_SERIES_CODE,
+    timing: { type: 'yearly' },
+    valueStyle: 'money',
+    scale: { type: 'sequential', thresholds: [1000, 2500, 5000, 10000, 20000] },
+    change: {
+      valueStyle: 'percent-change',
+      goodDirection: 'up',
+      thresholds: {
+        1: mirror(0.5, 2, 4),
+        3: mirror(2.5, 7.5, 15),
+        5: mirror(5, 15, 25),
+        10: mirror(5, 20, 40),
+      },
+    },
+  },
+  {
+    id: 'investment',
+    category: 'economy',
+    seriesCode: INVESTMENT_SERIES_CODE,
+    timing: { type: 'yearly' },
+    valueStyle: 'percent',
+    scale: { type: 'sequential', thresholds: [15, 20, 25, 30, 35] },
+    change: {
+      valueStyle: 'percent',
+      goodDirection: null,
+      thresholds: {
+        1: mirror(0.5, 1.5, 3),
+        3: mirror(1, 3, 6),
+        5: mirror(1, 3, 6),
+        10: mirror(1, 4, 8),
+      },
+    },
+  },
+  {
+    id: 'savings',
+    category: 'economy',
+    seriesCode: 'NY.GNS.ICTR.ZS',
+    timing: { type: 'yearly' },
+    valueStyle: 'percent',
+    scale: { type: 'sequential', thresholds: [10, 15, 20, 25, 30] },
+    change: {
+      valueStyle: 'percent',
+      goodDirection: null,
+      thresholds: {
+        1: mirror(0.5, 1.5, 3),
+        3: mirror(1, 3, 6),
+        5: mirror(1, 4, 8),
+        10: mirror(1, 5, 10),
+      },
+    },
+  },
+  {
+    id: 'government-consumption',
+    category: 'economy',
+    seriesCode: GOVERNMENT_CONSUMPTION_SERIES_CODE,
+    timing: { type: 'yearly' },
+    valueStyle: 'percent',
+    scale: { type: 'sequential', thresholds: [10, 15, 20, 25, 30] },
+    change: {
+      valueStyle: 'percent',
+      goodDirection: null,
+      thresholds: {
+        1: mirror(0.2, 0.5, 1),
+        3: mirror(0.5, 1.5, 3),
+        5: mirror(0.5, 2, 4),
+        10: mirror(0.5, 2, 4),
+      },
+    },
+  },
+  {
+    id: 'agriculture-share',
+    category: 'economy',
+    seriesCode: AGRICULTURE_SHARE_SERIES_CODE,
+    timing: { type: 'yearly' },
+    valueStyle: 'percent',
+    scale: { type: 'sequential', thresholds: [1, 2, 5, 10, 20] },
+    change: {
+      valueStyle: 'percent',
+      goodDirection: null,
+      thresholds: {
+        1: mirror(0.05, 0.25, 0.75),
+        3: mirror(0.25, 1, 2),
+        5: mirror(0.25, 1, 2.5),
+        10: mirror(0.25, 1, 3),
+      },
+    },
+  },
+  {
+    id: 'manufacturing-share',
+    category: 'economy',
+    seriesCode: MANUFACTURING_SHARE_SERIES_CODE,
+    timing: { type: 'yearly' },
+    valueStyle: 'percent',
+    scale: { type: 'sequential', thresholds: [5, 10, 15, 20, 25] },
+    change: {
+      valueStyle: 'percent',
+      goodDirection: null,
+      thresholds: {
+        1: mirror(0.1, 0.25, 0.5),
+        3: mirror(0.25, 1, 2),
+        5: mirror(0.25, 1, 2),
+        10: mirror(0.5, 1.5, 3),
+      },
+    },
+  },
+  {
+    id: 'services-share',
+    category: 'economy',
+    seriesCode: SERVICES_SHARE_SERIES_CODE,
+    timing: { type: 'yearly' },
+    valueStyle: 'percent',
+    scale: { type: 'sequential', thresholds: [40, 50, 55, 60, 70] },
+    change: {
+      valueStyle: 'percent',
+      goodDirection: null,
+      thresholds: {
+        1: mirror(0.25, 0.75, 1.5),
+        3: mirror(0.5, 2, 4),
+        5: mirror(0.5, 2, 4),
+        10: mirror(0.5, 2.5, 5),
+      },
+    },
+  },
+  {
+    id: 'air-passengers',
+    category: 'economy',
+    seriesCode: AIR_PASSENGERS_SERIES_CODE,
+    timing: { type: 'yearly' },
+    valueStyle: 'passengers',
+    scale: { type: 'sequential', thresholds: COMMON_SHARE_THRESHOLDS },
+    change: {
+      valueStyle: 'percent-change',
+      goodDirection: null,
+      thresholds: {
+        1: mirror(5, 20, 40),
+        3: mirror(25, 150, 250),
+        5: mirror(5, 20, 40),
+        10: mirror(10, 40, 80),
+      },
+    },
+  },
+  {
+    id: 'trade',
+    category: 'trade',
+    seriesCode: TRADE_SERIES_CODE,
+    timing: { type: 'yearly' },
+    valueStyle: 'percent',
+    scale: { type: 'sequential', thresholds: [40, 60, 80, 100, 150] },
+    change: {
+      valueStyle: 'percent',
+      goodDirection: null,
+      thresholds: {
+        1: mirror(1, 3, 6),
+        3: mirror(2.5, 7.5, 15),
+        5: mirror(2.5, 10, 20),
+        10: mirror(2.5, 10, 20),
+      },
+    },
+  },
+  {
+    id: 'exports',
+    category: 'trade',
+    seriesCode: EXPORTS_SERIES_CODE,
+    timing: { type: 'yearly' },
+    valueStyle: 'percent',
+    scale: { type: 'sequential', thresholds: [15, 25, 35, 50, 75] },
+    change: {
+      valueStyle: 'percent',
+      goodDirection: null,
+      thresholds: {
+        1: mirror(0.5, 2, 4),
+        3: mirror(1, 4, 8),
+        5: mirror(1, 5, 10),
+        10: mirror(1, 5, 10),
+      },
+    },
+  },
+  {
+    id: 'foreign-investment',
+    category: 'trade',
+    seriesCode: FOREIGN_INVESTMENT_SERIES_CODE,
+    timing: { type: 'yearly' },
+    valueStyle: 'percent',
+    scale: { type: 'sequential', thresholds: [0, 1, 2, 4, 8] },
+    change: {
+      valueStyle: 'percent',
+      goodDirection: null,
+      thresholds: {
+        1: mirror(0.25, 1, 3),
+        3: mirror(0.5, 2, 5),
+        5: mirror(0.5, 2, 4),
+        10: mirror(0.5, 2, 5),
+      },
+    },
+  },
+  {
+    id: 'current-account',
+    category: 'trade',
+    seriesCode: CURRENT_ACCOUNT_SERIES_CODE,
+    timing: { type: 'yearly' },
+    valueStyle: 'percent',
+    scale: { type: 'diverging', thresholds: mirror(1, 5, 10), goodDirection: null },
+    change: {
+      valueStyle: 'percent',
+      goodDirection: null,
+      thresholds: {
+        1: mirror(0.5, 1.5, 4),
+        3: mirror(1, 4, 8),
+        5: mirror(1, 4, 8),
+        10: mirror(1, 4, 8),
+      },
+    },
+  },
+  {
+    id: 'remittances',
+    category: 'trade',
+    seriesCode: REMITTANCES_SERIES_CODE,
+    timing: { type: 'yearly' },
+    valueStyle: 'percent',
+    scale: { type: 'sequential', thresholds: [0.25, 1, 2.5, 5, 10] },
+    change: {
+      valueStyle: 'percent',
+      goodDirection: null,
+      thresholds: {
+        1: mirror(0.05, 0.25, 1),
+        3: mirror(0.1, 0.5, 2),
+        5: mirror(0.1, 0.5, 2),
+        10: mirror(0.1, 1, 3),
+      },
+    },
+  },
+  {
+    id: 'high-tech-exports',
+    category: 'trade',
+    seriesCode: HIGH_TECH_EXPORTS_SERIES_CODE,
+    timing: { type: 'yearly' },
+    valueStyle: 'percent',
+    scale: { type: 'sequential', thresholds: [1, 5, 10, 20, 30] },
+    change: {
+      valueStyle: 'percent',
+      goodDirection: null,
+      thresholds: {
+        1: mirror(0.25, 1, 2.5),
+        3: mirror(0.5, 2, 5),
+        5: mirror(0.5, 2, 5),
+        10: mirror(0.5, 2.5, 6),
+      },
+    },
+  },
+  {
+    id: 'ict-service-exports',
+    category: 'trade',
+    seriesCode: ICT_SERVICE_EXPORTS_SERIES_CODE,
+    timing: { type: 'yearly' },
+    valueStyle: 'percent',
+    scale: { type: 'sequential', thresholds: [1, 3, 6, 10, 20] },
+    change: {
+      valueStyle: 'percent',
+      goodDirection: null,
+      thresholds: {
+        1: mirror(0.1, 0.5, 1),
+        3: mirror(0.5, 1.5, 3),
+        5: mirror(0.5, 2, 5),
+        10: mirror(0.5, 2.5, 8),
+      },
+    },
+  },
+  {
+    id: 'private-credit',
+    category: 'finance',
+    seriesCode: PRIVATE_CREDIT_SERIES_CODE,
+    timing: { type: 'yearly' },
+    valueStyle: 'percent',
+    scale: { type: 'sequential', thresholds: [15, 30, 50, 75, 100] },
+    change: {
+      valueStyle: 'percent',
+      goodDirection: null,
+      thresholds: {
+        1: mirror(0.5, 1.5, 3),
+        3: mirror(1, 4, 10),
+        5: mirror(1, 4, 10),
+        10: mirror(2, 8, 20),
+      },
+    },
+  },
+  {
+    id: 'market-capitalisation',
+    category: 'finance',
+    seriesCode: MARKET_CAPITALISATION_SERIES_CODE,
+    timing: { type: 'sparse', spanYears: 4 },
+    valueStyle: 'percent',
+    scale: { type: 'sequential', thresholds: [15, 30, 50, 75, 150] },
+    change: {
+      valueStyle: 'percent',
+      goodDirection: null,
+      thresholds: {
+        1: mirror(2.5, 7.5, 15),
+        3: mirror(5, 10, 25),
+        5: mirror(5, 15, 30),
+        10: mirror(5, 15, 50),
+      },
+    },
+  },
+  {
+    id: 'bank-branches',
+    category: 'finance',
+    seriesCode: BANK_BRANCHES_SERIES_CODE,
+    timing: { type: 'yearly' },
+    valueStyle: 'per-100k-adults',
+    scale: { type: 'sequential', thresholds: [5, 10, 15, 20, 30] },
+    change: {
+      valueStyle: 'per-100k-adults',
+      goodDirection: null,
+      thresholds: {
+        1: mirror(0.1, 0.25, 0.75),
+        3: mirror(0.25, 1, 2.5),
+        5: mirror(0.5, 2, 5),
+        10: mirror(1, 4, 10),
+      },
+    },
+  },
+  {
+    id: 'atms',
+    category: 'finance',
+    seriesCode: ATMS_SERIES_CODE,
+    timing: { type: 'yearly' },
+    valueStyle: 'per-100k-adults',
+    scale: { type: 'sequential', thresholds: [10, 25, 50, 75, 100] },
+    change: {
+      valueStyle: 'per-100k-adults',
+      goodDirection: null,
+      thresholds: {
+        1: mirror(0.5, 1.5, 3),
+        3: mirror(1, 4, 10),
+        5: mirror(2, 8, 15),
+        10: mirror(2, 10, 20),
       },
     },
   },

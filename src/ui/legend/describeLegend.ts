@@ -3,7 +3,7 @@ import {
   describeBandRange,
   formatSource,
   formatWithUnit,
-  isOutput,
+  getOutputKind,
   type CountedBand,
   type IndicatorLens,
   type IndicatorView,
@@ -23,7 +23,7 @@ export function describeReadout(
   band: CountedBand | null,
 ): string {
   if (band) return `${describeBand(messages, lens, band)}.`;
-  return isOutput(lens.indicator)
+  return getOutputKind(lens.indicator) === 'production'
     ? messages.describeProducers(withData - noOutputCount)
     : messages.describeCoverage(withData);
 }
@@ -46,10 +46,13 @@ export function describeNoData(
 
 export function describeNoOutput(
   messages: Messages,
-  { noOutputCount }: IndicatorView,
+  { lens, noOutputCount }: IndicatorView,
   isExpanded: boolean,
 ): string {
-  return isExpanded ? messages.countNoOutput(noOutputCount) : messages.noOutput;
+  const kind = getOutputKind(lens.indicator);
+  return isExpanded
+    ? messages.countNoOutput(kind, noOutputCount)
+    : messages.outputStates[kind].none;
 }
 
 export function describeWorldOutput(

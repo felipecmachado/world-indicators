@@ -54,6 +54,11 @@ describe('format', () => {
       '12,4 por mil nascidos vivos',
       '12,4 por cada 1000 nacidos vivos',
     ]);
+    expect(format(makeLevel({ valueStyle: 'per-100k-adults' }), 12.34)).toEqual([
+      '12.3 per 100,000 adults',
+      '12,3 por 100 mil adultos',
+      '12,3 por cada 100.000 adultos',
+    ]);
     expect(format(emissions, 1.99)).toEqual(['1.99 tonnes', '1,99 tonelada', '1,99 toneladas']);
     expect(format(emissions, 1.996)[1]).toBe('2,00 toneladas');
     expect(format(makeLevel({ valueStyle: 'index' }), 50.3)).toEqual(['50.3', '50,3', '50,3']);

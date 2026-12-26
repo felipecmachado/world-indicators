@@ -17,7 +17,7 @@ import {
 import { buildIndicatorView, type IndicatorView } from './indicatorView';
 import { buildLedger } from './ledger';
 import { createChangeLens, createLevelLens } from './lens';
-import type { IndicatorId, OutputId, OutputStyle } from './types';
+import type { IndicatorId, OutputId, OutputStyle, Series } from './types';
 import { describeCountry } from './wording';
 
 const LANGUAGES = [getMessages('en'), getMessages('pt-BR'), getMessages('es')];
@@ -228,6 +228,79 @@ describe('sentences about an output', () => {
   });
 });
 
+describe('totals that are not a production', () => {
+  const COUNTRY_CODES = ['BRA', 'ARM', 'GAB', 'JAM'];
+  const gdp = makeSeries([2020, 2025], {
+    BRA: [2.2e12, 2.28e12],
+    ARM: [12.6e9, 26e9],
+    GAB: [15.6e9, 20.9e9],
+    JAM: [13.8e9, 22e9],
+    WLD: [86.5e12, 118.6e12],
+  });
+  const passengers = makeSeries([2020, 2025], {
+    BRA: [80_000_000, 95_600_000],
+    ARM: [0, 269_000],
+    GAB: [42_700, 0],
+    JAM: [0, 0],
+    WLD: [4e9, 4e9],
+  });
+  const viewLevel = (id: IndicatorId, series: Series) =>
+    buildIndicatorView(createLevelLens(findIndicator(id)!), series, COUNTRY_CODES);
+  const viewChange = (id: IndicatorId, series: Series) =>
+    buildIndicatorView(createChangeLens(findIndicator(id)!, 5), series, COUNTRY_CODES);
+
+  it('gives the GDP, its share of the world and the rank among all countries', () => {
+    expect(describeInAll(viewLevel('gdp', gdp), 'BRA', 'Brazil')).toEqual([
+      'GDP was US$2.28 trillion in 2025, 1.9% of world GDP, the largest among 4 countries.',
+      'O PIB foi de US$ 2,28 trilhões em 2025, 1,9% do PIB mundial, o maior entre 4 países.',
+      'El PIB fue de US$ 2,28 billones en 2025, el 1,9 % del PIB mundial, el mayor entre 4 países.',
+    ]);
+    expect(describeInAll(viewChange('gdp', gdp), 'BRA', 'Brazil')).toEqual([
+      'GDP rose 3.6%, from US$2.20 trillion to US$2.28 trillion, a smaller rise than in 3 of 4 countries.',
+      'O PIB subiu 3,6%, de US$ 2,20 trilhões para US$ 2,28 trilhões, alta menor que a de 3 dos 4 países.',
+      'El PIB subió un 3,6 %, de US$ 2,20 billones a US$ 2,28 billones, un aumento menor que el de 3 de los 4 países.',
+    ]);
+  });
+
+  it('names the airlines of the country', () => {
+    const level = viewLevel('air-passengers', passengers);
+    expect(describeInAll(level, 'BRA', 'Brazil')).toEqual([
+      "Traffic on the country's airlines was 95.6 million passengers in 2025, 2.4% of the world total, the largest among 2 countries.",
+      'O tráfego das companhias aéreas do país foi de 95,6 milhões de passageiros em 2025, 2,4% do total mundial, o maior entre 2 países.',
+      'El tráfico de las aerolíneas del país fue de 95,6 millones de pasajeros en 2025, el 2,4 % del total mundial, el mayor entre 2 países.',
+    ]);
+    expect(describeInAll(level, 'JAM', 'Jamaica')).toEqual([
+      "Traffic on the country's airlines was zero in 2025.",
+      'O tráfego das companhias aéreas do país foi zero em 2025.',
+      'El tráfico de las aerolíneas del país fue cero en 2025.',
+    ]);
+  });
+
+  it('says that a total left zero, fell to zero or stayed there', () => {
+    const change = viewChange('air-passengers', passengers);
+    expect(describeInAll(change, 'ARM', 'Armenia')).toEqual([
+      "Traffic on the country's airlines was zero in 2020 and 269 thousand passengers in 2025.",
+      'O tráfego das companhias aéreas do país foi zero em 2020; em 2025, foi de 269 mil passageiros.',
+      'El tráfico de las aerolíneas del país fue cero en 2020; en 2025, fue de 269 mil pasajeros.',
+    ]);
+    expect(describeInAll(change, 'GAB', 'Gabon')).toEqual([
+      "Traffic on the country's airlines was 43 thousand passengers in 2020 and zero in 2025.",
+      'O tráfego das companhias aéreas do país foi de 43 mil passageiros em 2020; em 2025, foi zero.',
+      'El tráfico de las aerolíneas del país fue de 43 mil pasajeros en 2020; en 2025, fue cero.',
+    ]);
+    expect(LANGUAGES.map((messages) => getHeadline(messages, change, 'ARM'))).toEqual([
+      ['From zero', 'between 2020 and 2025'],
+      ['Saiu de zero', 'entre 2020 e 2025'],
+      ['Salió de cero', 'entre 2020 y 2025'],
+    ]);
+    expect(LANGUAGES.map((messages) => getHeadline(messages, change, 'JAM'))).toEqual([
+      ['Zero', 'in 2020 and 2025'],
+      ['Zero', 'em 2020 e em 2025'],
+      ['Cero', 'en 2020 y en 2025'],
+    ]);
+  });
+});
+
 describe('ledger of an output', () => {
   it('ranks by amount with the share, and closes with the countries that produce none', () => {
     const rows = buildLedger(EN, LEVEL).map(({ iso3, rank, text, worldShare, group }) => [
@@ -310,6 +383,22 @@ describe('amounts', () => {
     ['rice-production', 310_000, ['310 thousand tonnes', '310 mil toneladas', '310 mil toneladas']],
     ['soybean-production', 2906, ['2,906 tonnes', '2.906 toneladas', '2906 toneladas']],
     ['beef-production', 1.82, ['1.8 tonnes', '1,8 toneladas', '1,8 toneladas']],
+    ['gdp', 30.7697e12, ['US$30.8 trillion', 'US$ 30,8 trilhões', 'US$ 30,8 billones']],
+    ['gdp', 1.234e12, ['US$1.23 trillion', 'US$ 1,23 trilhão', 'US$ 1,23 billones']],
+    ['gdp', 121.4e9, ['US$121 billion', 'US$ 121 bilhões', 'US$ 121 mil millones']],
+    ['gdp', 1.2e9, ['US$1.2 billion', 'US$ 1,2 bilhão', 'US$ 1,2 mil millones']],
+    ['gdp', 13_964_732, ['US$14 million', 'US$ 14 milhões', 'US$ 14 millones']],
+    [
+      'air-passengers',
+      4_269_000_000,
+      ['4.3 billion passengers', '4,3 bilhões de passageiros', '4,3 mil millones de pasajeros'],
+    ],
+    ['air-passengers', 3510, ['3,510 passengers', '3.510 passageiros', '3510 pasajeros']],
+    [
+      'gdp-per-capita-ppp',
+      25_770.4,
+      ['Int$25,770', 'Int$ 25.770', 'Int$ 25.770'],
+    ],
     ['electricity-per-person', 3489.2, ['3,489 kWh', '3.489 kWh', '3489 kWh']],
   ])('formats %s of %d in each language', (id, value, texts) => {
     const indicator = findIndicator(id)!;
@@ -377,6 +466,20 @@ describe('amounts', () => {
       140_100_000,
       50_000_000,
       ['million tonnes', 'milhões de toneladas', 'millones de toneladas'],
+      ['50', '50', '50'],
+    ],
+    [
+      'us-dollars',
+      30.8e12,
+      10e12,
+      ['US$ trillion', 'US$ trilhões', 'US$ billones'],
+      ['10', '10', '10'],
+    ],
+    [
+      'passengers',
+      95_600_000,
+      50_000_000,
+      ['million passengers', 'milhões de passageiros', 'millones de pasajeros'],
       ['50', '50', '50'],
     ],
     ['coal-tonnes', 0, 0, ['tonnes', 'toneladas', 'toneladas'], ['0', '0', '0']],

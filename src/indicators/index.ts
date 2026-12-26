@@ -12,6 +12,7 @@ export {
   createChangeLens,
   createLevelLens,
   getMode,
+  getOutputKind,
   isGrowth,
   isOutput,
   isQuarterly,

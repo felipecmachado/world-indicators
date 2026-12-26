@@ -22,7 +22,7 @@ import {
 } from './format';
 import type { IndicatorView } from './indicatorView';
 import type { Measurement } from './measurements';
-import { isGrowth, isOutput, isOutputId, isQuarterly, isSparse } from './lens';
+import { isBalanceId, isGrowth, isOutputId, isProductId, isQuarterly, isSparse } from './lens';
 import type { Period, PeriodSpan } from './periods';
 import type { Indicator, IndicatorLens, OutputId } from './types';
 
@@ -50,7 +50,7 @@ function rankFrom(
     total,
     isBehindMost: position > total / 2,
     isSurveyOnly: estimateCount > 0,
-    isProducersOnly: isOutput(lens.indicator),
+    isProducersOnly: isProductId(lens.indicator.id),
   };
 }
 
@@ -131,16 +131,21 @@ function describeGrowth(
   const { id, valueStyle } = view.lens.indicator;
   const amount = formatMagnitude(messages, value, valueStyle);
   const label = getPeriodLabel(messages, period);
-  if (amount === formatMagnitude(messages, 0, valueStyle)) {
-    return messages.describeStandstill(id, label);
-  }
-  return messages.describeGrowth({
-    indicatorId: id,
+  const isZero = amount === formatMagnitude(messages, 0, valueStyle);
+  const phrase = {
     direction: getDirection(value),
     value: amount,
     period: label,
     rank: rankMove(view, value, rank),
-  });
+  };
+  if (isBalanceId(id)) {
+    return isZero
+      ? messages.describeEvenBalance(id, label)
+      : messages.describeBalance({ indicatorId: id, ...phrase });
+  }
+  return isZero
+    ? messages.describeStandstill(id, label)
+    : messages.describeGrowth({ indicatorId: id, ...phrase });
 }
 
 function describeLevel(

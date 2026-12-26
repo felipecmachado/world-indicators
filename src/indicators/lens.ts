@@ -1,11 +1,15 @@
 import type {
+  BalanceId,
   ChangeWindow,
   Indicator,
   IndicatorId,
   IndicatorLens,
   IndicatorMode,
   OutputId,
+  OutputKind,
   OutputStyle,
+  ProductId,
+  TotalId,
   ValueStyle,
 } from './types';
 
@@ -16,9 +20,11 @@ const OUTPUT_STYLES: readonly ValueStyle[] = [
   'cubic-metres',
   'coal-tonnes',
   'farm-tonnes',
+  'us-dollars',
+  'passengers',
 ] satisfies OutputStyle[];
 
-const OUTPUT_IDS: readonly IndicatorId[] = [
+const PRODUCT_IDS: readonly IndicatorId[] = [
   'oil-production',
   'gas-production',
   'coal-production',
@@ -27,18 +33,34 @@ const OUTPUT_IDS: readonly IndicatorId[] = [
   'soybean-production',
   'coffee-production',
   'beef-production',
-] satisfies OutputId[];
+] satisfies ProductId[];
+
+const TOTAL_IDS: readonly IndicatorId[] = ['gdp', 'air-passengers'] satisfies TotalId[];
+
+const BALANCE_IDS: readonly IndicatorId[] = ['current-account'] satisfies BalanceId[];
 
 export function isOutputStyle(style: ValueStyle): style is OutputStyle {
   return OUTPUT_STYLES.includes(style);
 }
 
+export function isProductId(id: IndicatorId): id is ProductId {
+  return PRODUCT_IDS.includes(id);
+}
+
 export function isOutputId(id: IndicatorId): id is OutputId {
-  return OUTPUT_IDS.includes(id);
+  return isProductId(id) || TOTAL_IDS.includes(id);
 }
 
 export function isOutput({ valueStyle }: Indicator): boolean {
   return isOutputStyle(valueStyle);
+}
+
+export function getOutputKind({ id }: Indicator): OutputKind {
+  return isProductId(id) ? 'production' : 'total';
+}
+
+export function isBalanceId(id: IndicatorId): id is BalanceId {
+  return BALANCE_IDS.includes(id);
 }
 
 export function isGrowth({ scale }: Indicator): boolean {

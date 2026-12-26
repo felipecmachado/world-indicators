@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Language } from '../i18n/languages';
 import { getMessages } from '../i18n/messages';
 import {
+  CURRENT_ACCOUNT_SERIES_CODE,
   ELECTRICITY_SERIES_CODE,
   findIndicator,
   GINI_SERIES_CODE,
@@ -167,6 +168,13 @@ const SERIES: Readonly<Record<string, Series>> = {
     USA: [12800, 13100],
     DEU: [6700, 5900],
     ARG: [3400, 3500],
+  }),
+  [CURRENT_ACCOUNT_SERIES_CODE]: makeSeries([2022, 2025], {
+    BRA: [-2, -3.04],
+    CHN: [2.4, 3.7],
+    USA: [-3.8, -3.6],
+    DEU: [3.8, 0.02],
+    ARG: [-0.6, 1.2],
   }),
   'IT.NET.USER.ZS': makeSeries([2024], { BRA: [84.5], CHN: [91.6], USA: [94.7], DEU: [93.5], ARG: [89.7] }),
 };
@@ -430,6 +438,35 @@ describe('sheet sentences', () => {
         es: 'La generación de electricidad por persona fue de 3489 kWh en 2025, la más baja entre 5 países.',
       },
     ],
+    [
+      'current-account',
+      'CHN',
+      {
+        en: 'The current account had a surplus of 3.7% of GDP in 2025, the largest surplus among 5 countries.',
+        'pt-BR':
+          'A conta corrente teve superávit de 3,7% do PIB em 2025, o maior superávit entre 5 países.',
+        es: 'La cuenta corriente tuvo un superávit del 3,7 % del PIB en 2025, el mayor superávit entre 5 países.',
+      },
+    ],
+    [
+      'current-account',
+      'BRA',
+      {
+        en: 'The current account had a deficit of 3.0% of GDP in 2025, the 2nd largest deficit among 5 countries.',
+        'pt-BR':
+          'A conta corrente teve déficit de 3,0% do PIB em 2025, o 2º maior déficit entre 5 países.',
+        es: 'La cuenta corriente tuvo un déficit del 3,0 % del PIB en 2025, el 2.º mayor déficit entre 5 países.',
+      },
+    ],
+    [
+      'current-account',
+      'DEU',
+      {
+        en: 'The current account was in balance in 2025.',
+        'pt-BR': 'A conta corrente ficou equilibrada em 2025.',
+        es: 'La cuenta corriente estuvo equilibrada en 2025.',
+      },
+    ],
   ])('describes %s in %s', (id, iso3, sentences) => {
     expect(describeInAll(viewIndicator(id), iso3)).toEqual(sentences);
   });
@@ -542,6 +579,17 @@ describe('sheet sentences', () => {
         'pt-BR':
           'A geração de eletricidade por pessoa caiu 11,9%, de 6.700 para 5.900 kWh, a maior queda entre 5 países.',
         es: 'La generación de electricidad por persona bajó un 11,9 %, de 6700 a 5900 kWh, la mayor caída entre 5 países.',
+      },
+    ],
+    [
+      'current-account',
+      3,
+      'ARG',
+      {
+        en: 'The current account balance as a share of GDP rose from −0.6% to 1.2%, the largest rise among 5 countries.',
+        'pt-BR':
+          'O saldo em conta corrente como proporção do PIB subiu de −0,6% para 1,2%, a maior alta entre 5 países.',
+        es: 'El saldo por cuenta corriente como proporción del PIB subió de −0,6 % al 1,2 %, el mayor aumento entre 5 países.',
       },
     ],
   ])('describes the change of %s over %i years in %s', (id, windowYears, iso3, sentences) => {
