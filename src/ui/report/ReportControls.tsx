@@ -5,14 +5,13 @@ import type { ReportChoice } from '../../app/reportChoice';
 import { useMessages } from '../../i18n';
 import {
   CHANGE_WINDOWS,
-  getPlaceName,
   isReportFilter,
-  PLACE_IDS,
   REPORT_GROUPS,
   type FinderGroup,
 } from '../../indicators';
 import { ChevronIcon } from '../icons';
 import { WindowPicker } from '../legend/WindowPicker';
+import { PlaceMenu } from '../place/PlaceMenu';
 import { getGroupName } from '../search/groupWords';
 
 export interface ReportControlsProps {
@@ -65,32 +64,19 @@ function FilterSelect({ report, onChange }: ReportControlsProps) {
   );
 }
 
-function PlaceTabs({ report, onChange }: ReportControlsProps) {
-  const messages = useMessages();
-  const pressed = useRef<HTMLButtonElement>(null);
+function PlaceFilter({ report, onChange }: ReportControlsProps) {
+  const button = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    if (document.activeElement === document.body) pressed.current?.focus();
+    if (document.activeElement === document.body) button.current?.focus();
   }, []);
 
   return (
-    <div
-      className="report-tabs report-places"
-      role="group"
-      aria-label={messages.report.choosePlace}
-    >
-      {PLACE_IDS.map((place) => (
-        <button
-          key={place}
-          ref={place === report.place ? pressed : undefined}
-          type="button"
-          aria-pressed={place === report.place}
-          onClick={() => onChange({ place })}
-        >
-          {getPlaceName(messages, place)}
-        </button>
-      ))}
-    </div>
+    <PlaceMenu
+      buttonRef={button}
+      place={report.place}
+      onChoose={(place) => onChange({ place })}
+    />
   );
 }
 
@@ -112,16 +98,18 @@ export function ReportControls({ report, onChange }: ReportControlsProps) {
           </button>
         ))}
       </div>
-      <FilterSelect report={report} onChange={onChange} />
-      <div className="report-window">
-        <span className="small-caps">{messages.modes.change}</span>
-        <WindowPicker
-          current={report.windowYears}
-          supported={CHANGE_WINDOWS}
-          onChange={(windowYears) => onChange({ windowYears })}
-        />
+      {report.view === 'place' && <PlaceFilter report={report} onChange={onChange} />}
+      <div className="report-options">
+        <FilterSelect report={report} onChange={onChange} />
+        <div className="report-window">
+          <span className="small-caps">{messages.modes.change}</span>
+          <WindowPicker
+            current={report.windowYears}
+            supported={CHANGE_WINDOWS}
+            onChange={(windowYears) => onChange({ windowYears })}
+          />
+        </div>
       </div>
-      {report.view === 'place' && <PlaceTabs report={report} onChange={onChange} />}
     </>
   );
 }

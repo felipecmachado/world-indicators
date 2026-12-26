@@ -342,7 +342,6 @@ export interface ReportWords {
   views: ReportViewWords;
   viewHints: ReportViewWords;
   chooseView: string;
-  choosePlace: string;
   show: string;
   theme: string;
   indicator: string;

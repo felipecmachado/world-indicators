@@ -24,10 +24,22 @@
   color: #f6ecd4;
 }
 
-.report-places {
-  flex-basis: 100%;
-  overflow-x: auto;
-  scrollbar-width: none;
+.full-page-header .place-button {
+  box-shadow: none;
+}
+
+.full-page-header .place-chooser {
+  z-index: 4;
+  top: auto;
+  left: auto;
+  margin-top: 8px;
+}
+
+.report-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-left: auto;
 }
 
 .report-show,
@@ -35,10 +47,6 @@
   display: flex;
   align-items: center;
   gap: 10px;
-}
-
-.report-show {
-  margin-left: auto;
 }
 
 .report-select {
@@ -620,7 +628,7 @@
 }
 
 @container panel (max-width: 860px) {
-  .report-show {
+  .report-options {
     margin-left: 0;
   }
 

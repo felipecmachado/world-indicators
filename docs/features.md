@@ -157,7 +157,7 @@ The expand button opens the comparison as a full page. The chart is on top and s
 
 *World report*, in the Tools menu, shows every indicator at once as a full page. The last button of a place's sheet opens it on that place. It has two views, and in both you choose the years of the change (1, 3, 5 or 10) and which indicators to show: all, one collection or one theme.
 
-**One place** answers "how is this place doing?". Choose the World, a group or a region at the top.
+**One place** answers "how is this place doing?". The *Filter countries* button at the top, like the one on the map, opens the list of places: the World, a bloc, a list of powers or a region.
 
 - One sentence counts the indicators that are improving, slowing, worsening and steady, among those with a better side. A second one counts the others, which are only rising, falling or steady, and those without enough data.
 - The table has one row per indicator: its latest figure, how far it moved, the verdict, its history since 2000, and how many countries are improving, steady and worsening. A row without a figure says why.

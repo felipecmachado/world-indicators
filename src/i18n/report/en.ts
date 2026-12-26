@@ -45,7 +45,6 @@ export const REPORT_EN: ReportWords = {
   views: { place: 'One place', groups: 'All groups' },
   viewHints: { place: 'Every indicator for one place', groups: 'Every indicator, every group' },
   chooseView: 'What the report compares',
-  choosePlace: 'Choose a place',
   show: 'Show',
   theme: 'Theme',
   indicator: 'Indicator',

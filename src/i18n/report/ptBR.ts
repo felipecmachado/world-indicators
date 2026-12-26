@@ -68,7 +68,6 @@ export const REPORT_PT_BR: ReportWords = {
     groups: 'Todos os indicadores, todos os grupos',
   },
   chooseView: 'O que o relatório compara',
-  choosePlace: 'Escolher um lugar',
   show: 'Mostrar',
   theme: 'Tema',
   indicator: 'Indicador',

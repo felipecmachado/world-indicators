@@ -49,6 +49,7 @@ main[data-full-page='true'] .share-message {
 }
 
 .full-page-header {
+  position: relative;
   flex: none;
   display: flex;
   flex-wrap: wrap;
