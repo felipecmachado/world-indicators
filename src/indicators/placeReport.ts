@@ -1,7 +1,8 @@
 import type { Country } from '../data/types';
 import { getHistoryCodes, INDICATORS, POPULATION_SERIES_CODE } from './catalogue';
-import { isQuarterly } from './lens';
-import type { Period } from './periods';
+import { createLevelLens, isQuarterly } from './lens';
+import { planMeasure } from './measurements';
+import { isRecent, type Period } from './periods';
 import {
   createFigureReader,
   type FigureReader,
@@ -12,11 +13,16 @@ import {
   type PlaceSeries,
 } from './placeFigures';
 import { countMembers, listMembers, type MemberCounts, type MemberReport } from './placeMembers';
-import { buildPlaces, type PlaceId, type PlacesById } from './places';
+import { buildPlaces, WORLD_PLACE, type PlaceId, type PlacesById } from './places';
 import type { ChangeWindow, Indicator, PeriodValue, Series, SeriesByCode } from './types';
 import { judgeChange, type Verdict } from './verdict';
 
-export type VerdictGap = 'not-averaged' | 'not-enough-data' | 'window-not-offered' | 'no-output';
+export type VerdictGap =
+  | 'not-averaged'
+  | 'no-recent-figure'
+  | 'not-enough-data'
+  | 'window-not-offered'
+  | 'no-output';
 
 export interface PlaceRequest {
   indicator: Indicator;
@@ -32,6 +38,7 @@ export interface PlaceReport {
   windowYears: ChangeWindow | null;
   method: PlaceMethod;
   figure: PlaceFigure | null;
+  outdated: PlaceFigure | null;
   coverage: PlaceCoverage;
   change: PlaceChange | null;
   before: PlaceChange | null;
@@ -60,6 +67,10 @@ interface KnownSeries {
   reports: Map<string, PlaceReport>;
 }
 
+interface GapSource extends Pick<PlaceReport, 'method' | 'figure' | 'outdated' | 'change'> {
+  isWindowOffered: boolean;
+}
+
 export const PLACE_INDICATORS: readonly Indicator[] = INDICATORS.filter(
   (indicator) => !isQuarterly(indicator),
 );
@@ -70,16 +81,22 @@ export function getPlaceIndicator(indicator: Indicator): Indicator {
   return PLACE_INDICATORS.find(({ seriesCode }) => seriesCode === annual) ?? indicator;
 }
 
-function findGap(
-  { change: { thresholds } }: Indicator,
-  windowYears: ChangeWindow | null,
-  method: PlaceMethod,
-  change: PlaceChange | null,
-): VerdictGap | null {
+function findGap(report: GapSource): VerdictGap | null {
+  const { method, figure, outdated, change, isWindowOffered } = report;
   if (method === 'not-averaged') return 'not-averaged';
-  if (windowYears === null || !thresholds[windowYears]) return 'window-not-offered';
+  if (outdated !== null) return 'no-recent-figure';
+  if (figure === null) return 'not-enough-data';
+  if (!isWindowOffered) return 'window-not-offered';
   if (change === null) return 'not-enough-data';
   return change.output?.state === 'none' ? 'no-output' : null;
+}
+
+function getMapYear(
+  { indicator, series, countryCodes }: PlaceSeries,
+  chosenYear: Period | null,
+): Period | null {
+  const plan = planMeasure(createLevelLens(indicator), series, countryCodes, chosenYear);
+  return plan?.span.to ?? null;
 }
 
 function getPlaceHistory({ periods }: Series, reader: FigureReader): PeriodValue[] {
@@ -99,10 +116,18 @@ function buildReport(
   const offered = windowYears !== null && indicator.change.thresholds[windowYears] ? windowYears : null;
   const readChange = (year: Period | undefined) =>
     offered === null || year === undefined ? null : reader.readChange(year, offered);
-  const figure = reader.findLatest(chosenYear);
+  const latest = reader.findLatest(chosenYear);
+  const mapYear = getMapYear(source, chosenYear);
+  const isOutdated = latest !== null && mapYear !== null && !isRecent(latest.period, mapYear);
+  const figure = isOutdated ? null : latest;
+  const outdated = isOutdated ? latest : null;
   const change = readChange(figure?.period);
   const before = readChange(change?.basePeriod);
-  const table = listMembers(source, windowYears, { until: figure?.period ?? null, chosenYear });
+  const table = listMembers(source, windowYears, {
+    mapYear,
+    until: figure?.period ?? null,
+    chosenYear,
+  });
   return {
     indicator,
     series,
@@ -110,15 +135,26 @@ function buildReport(
     windowYears,
     method: reader.method,
     figure,
+    outdated,
     coverage: figure?.coverage ?? reader.getCoverage(table.year ?? series.periods[0]),
     change,
     before,
     verdict: offered === null ? null : judgeChange(indicator, offered, change, before),
-    gap: findGap(indicator, windowYears, reader.method, change),
+    gap: findGap({
+      method: reader.method,
+      figure,
+      outdated,
+      change,
+      isWindowOffered: offered !== null,
+    }),
     history: getPlaceHistory(series, reader),
     members: countMembers(table),
     rows: table.rows,
   };
+}
+
+export function isComputedWorld({ placeId, method }: PlaceReport): boolean {
+  return placeId === WORLD_PLACE && method !== 'source' && method !== 'not-averaged';
 }
 
 export function createPlaceReader(countries: readonly Country[]): ReadPlaces {

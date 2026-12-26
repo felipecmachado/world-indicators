@@ -21,6 +21,7 @@ import {
   type SharePhrase,
 } from '../phrases';
 import { countYearsEs, PLACES_ES } from '../places/es';
+import { REPORT_ES } from '../report/es';
 import type { Messages } from './en';
 
 type Article = 'el' | 'la';
@@ -1671,6 +1672,7 @@ export const es: Messages = {
   },
 
   places: PLACES_ES,
+  report: REPORT_ES,
   explanations: EXPLANATIONS_ES,
   explanationParts: {
     measures: 'Qué mide',

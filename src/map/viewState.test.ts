@@ -3,6 +3,7 @@ import type { Point } from './polygonGeometry';
 import {
   clampView,
   followPan,
+  getGroupZoom,
   homeView,
   interpolateView,
   NO_INSET,
@@ -21,6 +22,7 @@ const frame: MapFrame = {
   world: { width: 1600, height: 900 },
   screen: { width: 1000, height: 900 },
   inset: NO_INSET,
+  minZoom: 1,
 };
 const home = homeView(frame);
 
@@ -145,5 +147,33 @@ describe('interpolateView', () => {
   it('moves evenly between views of the same zoom', () => {
     const middle = interpolateView({ zoom: 3, center: [0, 0] }, { zoom: 3, center: [10, 20] }, 0.5);
     expect(middle.center).toEqual([5, 10]);
+  });
+});
+
+describe('a group wider than the free area', () => {
+  const box = { minX: 100, minY: 200, maxX: 1500, maxY: 700 };
+  const area = { minX: 16, minY: 80, maxX: 684, maxY: 884 };
+  const covered: MapFrame = { ...frame, inset: { ...NO_INSET, right: 300 } };
+
+  it('gets just enough zoom to fit', () => {
+    const zoom = getGroupZoom(box, area, covered);
+    expect(zoom).toBeCloseTo(668 / 875);
+    const wide: MapFrame = { ...covered, minZoom: zoom };
+    const view = revealBounds(clampView({ ...home, zoom }, wide), box, area, wide);
+    expect(view.zoom).toBe(zoom);
+    expect(toScreen([box.minX, box.minY], view, wide)[0]).toBeCloseTo(area.minX);
+    expect(toScreen([box.maxX, box.maxY], view, wide)[0]).toBeCloseTo(area.maxX);
+  });
+
+  it('keeps the whole world in view when the group already fits', () => {
+    expect(getGroupZoom({ ...box, maxX: 400 }, area, covered)).toBe(1);
+  });
+
+  it('never shrinks the map past its lowest group zoom', () => {
+    expect(getGroupZoom(box, { ...area, maxX: 200 }, covered)).toBe(0.6);
+  });
+
+  it('returns to the whole world once the frame allows no less', () => {
+    expect(clampView({ ...home, zoom: 0.7 }, frame)).toEqual(home);
   });
 });

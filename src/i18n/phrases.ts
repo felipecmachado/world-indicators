@@ -1,6 +1,7 @@
 import type { GroupId, PlaceId } from '../indicators/places';
 import type { BalanceId, GoodDirection, IndicatorId, OutputId } from '../indicators/types';
 import type { Verdict } from '../indicators/verdict';
+import type { JudgedTally, UnjudgedTally } from '../indicators/verdictTally';
 
 export type Direction = 'rise' | 'fall';
 
@@ -274,6 +275,7 @@ export interface PlaceWords {
   notAveraged: string;
   notEnoughData: (share: string, needed: string) => string;
   notEnoughForChange: (needed: string) => string;
+  noRecentFigure: (period: string) => string;
   windowNotOffered: string;
   noOutput: string;
   average: (coverage: CoveragePhrase) => string;
@@ -285,4 +287,80 @@ export interface PlaceWords {
   latestWithin: (years: number) => string;
   yearlyFigures: string;
   describeChart: (title: string, from: string, to: string) => string;
+}
+
+export interface EmphasisedText {
+  before: string;
+  strong: string;
+  after: string;
+}
+
+export interface JudgedPhrase {
+  place: PlaceId;
+  years: number;
+  tally: JudgedTally;
+}
+
+export interface UnjudgedPhrase {
+  tally: UnjudgedTally;
+  hasJudged: boolean;
+}
+
+export interface GapPhrase {
+  missing: number;
+  atZero: number;
+  notOffered: number;
+  notAveraged: number;
+  years: number;
+}
+
+export interface CellPhrase {
+  indicator: string;
+  place: string;
+  figure: string;
+  period: string;
+  change: string;
+  basePeriod: string;
+  verdict: string;
+}
+
+export interface ReportViewWords {
+  place: string;
+  groups: string;
+}
+
+export interface ReportWords {
+  title: string;
+  menuHint: string;
+  views: ReportViewWords;
+  viewHints: ReportViewWords;
+  chooseView: string;
+  show: string;
+  theme: string;
+  indicator: string;
+  map: string;
+  openPlace: (place: PlaceId) => string;
+  openOnMap: (indicator: string) => string;
+  figureNow: (placeName: string) => string;
+  changeOver: (years: number) => string;
+  countries: string;
+  loading: (ready: number, total: number) => string;
+  describeJudged: (phrase: JudgedPhrase) => EmphasisedText | null;
+  describeUnjudged: (phrase: UnjudgedPhrase) => string | null;
+  describeGaps: (phrase: GapPhrase) => string | null;
+  clickRow: string;
+  clickCell: string;
+  computedWorld: string;
+  computedGroups: string;
+  quarterlyLeftOut: string;
+  better: string;
+  worse: string;
+  moved: string;
+  notEnoughData: string;
+  noChange: string;
+  figuresNote: (years: number) => string;
+  underNames: string;
+  notAveraged: string;
+  windowNotOffered: (years: number) => string;
+  describeCell: (phrase: CellPhrase) => string;
 }

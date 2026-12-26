@@ -4,8 +4,9 @@ import { getPeriodLabel, getYear, type DatedText } from '../../indicators';
 import type { CountryFill } from '../../theme/fill';
 import { toCssBackground } from '../../theme/fill';
 import type { BarScale } from '../country/barScale';
+import { HistoryLine } from './HistoryLine';
 import type { LedgerRow } from './ledgerRows';
-import { SPARKLINE_HEIGHT, SPARKLINE_WIDTH, type Sparkline } from './sparkline';
+import type { Sparkline } from './sparkline';
 
 export interface LedgerRowViewProps {
   row: LedgerRow;
@@ -25,11 +26,6 @@ interface EndCellProps {
   isOwnPeriod: boolean;
 }
 
-interface HistoryLineProps {
-  sparkline: Sparkline;
-  year: number;
-}
-
 function EndCell({ className, end, isOwnPeriod }: EndCellProps) {
   const messages = useMessages();
   return (
@@ -37,20 +33,6 @@ function EndCell({ className, end, isOwnPeriod }: EndCellProps) {
       {end.text}
       {isOwnPeriod && <small> {getPeriodLabel(messages, end.period)}</small>}
     </td>
-  );
-}
-
-function HistoryLine({ sparkline, year }: HistoryLineProps) {
-  const dot = sparkline.pointsByYear.get(year);
-  return (
-    <svg width={SPARKLINE_WIDTH} height={SPARKLINE_HEIGHT} aria-hidden="true">
-      <path className="ledger-bridge" d={sparkline.bridgePath} />
-      <path d={sparkline.path} />
-      {sparkline.figures.map(({ x, y }) => (
-        <circle key={x} className="ledger-figure" cx={x} cy={y} r="1.5" />
-      ))}
-      {dot && <circle cx={dot.x} cy={dot.y} r="3" />}
-    </svg>
   );
 }
 

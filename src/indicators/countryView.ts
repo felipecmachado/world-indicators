@@ -18,7 +18,7 @@ import {
   type Measurement,
   type OutputFigure,
 } from './measurements';
-import { getYear, getYearEarlier, type Period } from './periods';
+import { getYearEarlier, isRecent, type Period } from './periods';
 import { getHistory, getLatest, getValueIn, hasProduced, WORLD_CODE } from './series';
 import type {
   Indicator,
@@ -100,7 +100,6 @@ export interface CountryView {
 type ValueFormatter = (value: number) => string;
 
 const FIRST_CHART_QUARTER: Period = '2016-Q1';
-const RECENT_YEARS = 2;
 export const LISTED_LEVELS: readonly IndicatorId[] = [
   'unemployment',
   'gdp-per-capita',
@@ -124,7 +123,7 @@ function describeWhen(
 }
 
 function endsEarly({ series: { periods }, span }: IndicatorView): boolean {
-  return getYear(periods[periods.length - 1]) - getYear(span.to) > RECENT_YEARS;
+  return !isRecent(span.to, periods[periods.length - 1]);
 }
 
 export function needsBothPeriods(view: IndicatorView): boolean {

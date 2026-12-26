@@ -13,10 +13,12 @@ export interface SeriesLoader {
   subscribe: (listener: () => void) => () => void;
   want: (codes: readonly string[]) => void;
   hurry: (code: string) => void;
+  loadAhead: (codes: readonly string[]) => void;
   loadRest: (codes: readonly string[]) => void;
 }
 
 export const BACKGROUND_REQUESTS = 4;
+export const AHEAD_REQUESTS = 8;
 export const FLUSH_MS = 500;
 export const FIRST_RETRY_MS = 5_000;
 export const LAST_RETRY_MS = 300_000;
@@ -31,11 +33,16 @@ export function createSeriesLoader(load: LoadSeries = loadSeries): SeriesLoader 
   const hurried = new Set<string>();
   let loaded: LoadedSeries = { allSeries: new Map(), failed: NONE };
   let wanted = NONE;
+  let ahead = NONE;
   let queue: string[] = [];
   let flushTimer: ReturnType<typeof setTimeout> | undefined;
 
   const isKnown = (code: string) =>
     loading.has(code) || arrived.has(code) || loaded.allSeries.has(code);
+
+  const listFailed = () => new Set([...loaded.failed].filter((code) => !arrived.has(code)));
+
+  const listWantedFailed = () => new Set([...loaded.failed].filter((code) => wanted.has(code)));
 
   const publish = (failed: ReadonlySet<string>) => {
     clearTimeout(flushTimer);
@@ -52,9 +59,9 @@ export function createSeriesLoader(load: LoadSeries = loadSeries): SeriesLoader 
     failures.delete(code);
     arrived.set(code, series);
     if (hurried.delete(code) || wanted.has(code)) {
-      publish(new Set([...loaded.failed].filter((other) => other !== code)));
+      publish(listFailed());
     } else {
-      flushTimer ??= setTimeout(() => publish(loaded.failed), FLUSH_MS);
+      flushTimer ??= setTimeout(() => publish(listFailed()), FLUSH_MS);
     }
     loadNext();
   };
@@ -65,7 +72,7 @@ export function createSeriesLoader(load: LoadSeries = loadSeries): SeriesLoader 
     const failureCount = failures.get(code) ?? 0;
     failures.set(code, failureCount + 1);
     setTimeout(() => retryQuietly(code), Math.min(FIRST_RETRY_MS * 2 ** failureCount, LAST_RETRY_MS));
-    if (wanted.has(code)) publish(new Set([...loaded.failed, code]));
+    if (wanted.has(code) || ahead.has(code)) publish(new Set([...loaded.failed, code]));
     loadNext();
   };
 
@@ -78,11 +85,12 @@ export function createSeriesLoader(load: LoadSeries = loadSeries): SeriesLoader 
   };
 
   const loadNext = () => {
-    if ([...wanted].some((code) => loading.has(code))) return;
-    while (loading.size < BACKGROUND_REQUESTS) {
+    const isAhead = ahead.size > 0;
+    if (!isAhead && [...wanted].some((code) => loading.has(code))) return;
+    while (loading.size < (isAhead ? AHEAD_REQUESTS : BACKGROUND_REQUESTS)) {
       const code = queue.shift();
       if (code === undefined) return;
-      if (!isKnown(code)) start(code, 'low');
+      if (!isKnown(code)) start(code, ahead.has(code) ? undefined : 'low');
     }
   };
 
@@ -117,8 +125,15 @@ export function createSeriesLoader(load: LoadSeries = loadSeries): SeriesLoader 
       hurried.add(code);
       if (!loading.has(code)) start(code);
     },
+    loadAhead: (codes) => {
+      ahead = new Set(codes);
+      queue = [...codes, ...queue.filter((code) => !ahead.has(code))];
+      const failed = listWantedFailed();
+      if (failed.size < loaded.failed.size) publish(failed);
+      loadNext();
+    },
     loadRest: (codes) => {
-      queue = [...codes];
+      queue = [...queue.filter((code) => ahead.has(code)), ...codes];
       loadNext();
     },
   };

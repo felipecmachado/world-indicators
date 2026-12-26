@@ -16,7 +16,7 @@ function fitBar(bar: HTMLElement): void {
   }
 }
 
-export function useFitLevel(bar: RefObject<HTMLElement | null>): void {
+export function useFitLevel(bar: RefObject<HTMLElement | null>, hasPageTitle: boolean): void {
   useLayoutEffect(() => {
     const element = bar.current;
     if (!element) return;
@@ -24,5 +24,5 @@ export function useFitLevel(bar: RefObject<HTMLElement | null>): void {
     [element, ...element.children].forEach((target) => observer.observe(target));
     fitBar(element);
     return () => observer.disconnect();
-  }, [bar]);
+  }, [bar, hasPageTitle]);
 }

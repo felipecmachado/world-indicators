@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { SERIES_CODES } from '../indicators';
-import { FIGURE_CODES, getNeededCodes, getRestCodes, isHistoryPending } from './loadOrder';
+import { FIGURE_CODES, getNeededCodes, getReportCodes, getRestCodes, isHistoryPending } from './loadOrder';
 import { parseViewLink } from './viewLink';
 
 const YEARLY = 'UNE_2EAP_SEX_AGE_RT_A';
@@ -47,5 +47,14 @@ describe('isHistoryPending', () => {
     const { indicator } = parseViewLink('unemployment');
     expect(isHistoryPending(indicator, (code) => code === YEARLY)).toBe(true);
     expect(isHistoryPending(indicator, () => true)).toBe(false);
+  });
+});
+
+describe('getReportCodes', () => {
+  it('starts with the population and the indicators shown, then lists the others once', () => {
+    const codes = getReportCodes('labour');
+    expect(codes.slice(0, 3)).toEqual(['SP.POP.TOTL', YEARLY, 'youth-unemployment']);
+    expect(codes).not.toContain(QUARTERLY);
+    expect(codes.toSorted()).toEqual(SERIES_CODES.filter((code) => code !== QUARTERLY).toSorted());
   });
 });

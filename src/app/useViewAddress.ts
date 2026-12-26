@@ -1,14 +1,12 @@
 import { useEffect, useRef } from 'react';
 import { readHash, replaceHash } from './address';
-import type { ViewChoice } from './viewChoice';
-import { parseViewLink } from './viewLink';
 
 const SETTLE_MS = 200;
 
 export function useViewAddress(
   link: string | null,
   isPlaying: boolean,
-  openView: (view: ViewChoice) => void,
+  openLink: (link: string) => void,
 ): void {
   const written = useRef<string | null>(null);
 
@@ -24,9 +22,9 @@ export function useViewAddress(
   useEffect(() => {
     const followHash = () => {
       const hash = readHash();
-      if (hash !== written.current) openView(parseViewLink(hash));
+      if (hash !== written.current) openLink(hash);
     };
     window.addEventListener('hashchange', followHash);
     return () => window.removeEventListener('hashchange', followHash);
-  }, [openView]);
+  }, [openLink]);
 }

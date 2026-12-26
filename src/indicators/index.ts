@@ -32,6 +32,7 @@ export type { Period, PeriodSpan } from './periods';
 export { isEstimate } from './measurements';
 export type { Measurement } from './measurements';
 export type { FigureSource, SpansById } from './figures';
+export { getBands, getBandIndex } from './bands';
 export type { Band, ScaleTick } from './bands';
 export {
   formatAxisValue,
@@ -101,7 +102,12 @@ export type { BlocId, GroupId, Place, PlaceId, PlacesById, RegionId } from './pl
 export type { JudgedVerdict, UnjudgedVerdict, Verdict } from './verdict';
 export type { PlaceChange, PlaceCoverage, PlaceFigure, PlaceMethod } from './placeFigures';
 export type { MemberCounts, MemberReport } from './placeMembers';
-export { createPlaceReader, getPlaceIndicator, PLACE_INDICATORS } from './placeReport';
+export {
+  createPlaceReader,
+  getPlaceIndicator,
+  isComputedWorld,
+  PLACE_INDICATORS,
+} from './placeReport';
 export type { PlaceReport, PlaceReports, PlaceRequest, ReadPlaces, VerdictGap } from './placeReport';
 export {
   describeGap,
@@ -116,4 +122,11 @@ export {
 } from './placeWording';
 export type { FigureText } from './placeWording';
 export { tallyVerdicts } from './verdictTally';
-export type { JudgedTally, UnjudgedTally, VerdictTally } from './verdictTally';
+export type { GapTally, JudgedTally, UnjudgedTally, VerdictTally } from './verdictTally';
+export {
+  isReportFilter,
+  listReportIndicators,
+  listReportThemes,
+  REPORT_GROUPS,
+} from './reportFilter';
+export type { ReportFilter, ReportTheme } from './reportFilter';

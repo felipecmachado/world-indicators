@@ -4,7 +4,8 @@ main[data-full-page='true'] {
   height: 100%;
 }
 
-main[data-full-page='true'] :is(.world-map, .tooltip, .dock) {
+main[data-full-page='true'] :is(.world-map, .tooltip, .dock),
+main[data-report='true'] :is(.sheet, .bottom-panel) {
   visibility: hidden;
 }
 

@@ -109,6 +109,8 @@ export const PLACES_ES: PlaceWords = {
     `Datos insuficientes. Los miembros con datos suman el ${share} de la población, y hace falta el ${needed} para hablar por todos.`,
   notEnoughForChange: (needed) =>
     `Datos insuficientes para mostrar la variación. Hacen falta miembros con el ${needed} de la población, cada uno con datos en los dos años.`,
+  noRecentFigure: (period) =>
+    `Sin dato reciente. El último año con datos suficientes es ${period}, demasiado antiguo para contar.`,
   windowNotOffered: 'Este indicador no tiene una variación que evaluar en este periodo.',
   noOutput: 'El total fue cero en los dos años.',
   average: (coverage) => `Promedio ponderado por la población: ${describeMembers(coverage)}.`,

@@ -10,7 +10,7 @@ import {
 } from 'react';
 import type { PanelName } from '../../app/viewChoice';
 import { useMessages, type Messages } from '../../i18n';
-import { CompareIcon, TableIcon, TimelineIcon, ToolsIcon } from '../icons';
+import { CompareIcon, GlobeIcon, TableIcon, TimelineIcon, ToolsIcon } from '../icons';
 import { getNextIndex, listTools, type Tool, type ToolName, type ToolsState } from './toolList';
 import './tools.css';
 
@@ -18,6 +18,7 @@ export interface ToolsMenuProps extends ToolsState {
   buttonRef: RefObject<HTMLButtonElement | null>;
   onToggleTimeline: () => void;
   onTogglePanel: (panel: PanelName) => void;
+  onToggleReport: () => void;
 }
 
 interface ToolWords {
@@ -34,6 +35,7 @@ const ICONS: Record<ToolName, ReactNode> = {
   timeline: <TimelineIcon />,
   ledger: <TableIcon />,
   compare: <CompareIcon />,
+  report: <GlobeIcon />,
 };
 
 function getToolWords(messages: Messages, { name, isAvailable }: Tool): ToolWords {
@@ -47,6 +49,8 @@ function getToolWords(messages: Messages, { name, isAvailable }: Tool): ToolWord
       return { label: messages.ledger, hint: messages.showLedger };
     case 'compare':
       return { label: messages.compareCountries, hint: messages.showComparison };
+    case 'report':
+      return { label: messages.report.title, hint: messages.report.menuHint };
   }
 }
 
@@ -78,7 +82,7 @@ function isControl(target: Element | null): boolean {
 }
 
 export function ToolsMenu(props: ToolsMenuProps) {
-  const { buttonRef, onToggleTimeline, onTogglePanel, ...state } = props;
+  const { buttonRef, onToggleTimeline, onTogglePanel, onToggleReport, ...state } = props;
   const messages = useMessages();
   const menuId = useId();
   const [isOpen, setIsOpen] = useState(false);
@@ -119,7 +123,10 @@ export function ToolsMenu(props: ToolsMenuProps) {
 
   const toggleTool = (name: ToolName) => {
     if (name === 'timeline') onToggleTimeline();
-    else onTogglePanel(name);
+    else if (name === 'report') {
+      setIsOpen(false);
+      onToggleReport();
+    } else onTogglePanel(name);
   };
 
   return (

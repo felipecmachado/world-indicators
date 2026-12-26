@@ -11,6 +11,7 @@ export interface PeriodParts {
 }
 
 const PERIOD_PATTERN = /^(\d{4})(?:-?Q([1-4]))?$/;
+export const RECENT_YEARS = 2;
 const QUARTERS_PER_YEAR = 4;
 const MONTHS_PER_QUARTER = 3;
 
@@ -51,6 +52,10 @@ function toQuarter(count: number): Period {
 
 export function getYear(period: Period): number {
   return parsePeriod(period).year;
+}
+
+export function isRecent(period: Period, latest: Period): boolean {
+  return getYear(latest) - getYear(period) <= RECENT_YEARS;
 }
 
 export function isQuarter(period: Period): boolean {

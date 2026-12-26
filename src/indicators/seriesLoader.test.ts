@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { makeSeries } from './fixtures';
 import {
+  AHEAD_REQUESTS,
   BACKGROUND_REQUESTS,
   createSeriesLoader,
   FIRST_RETRY_MS,
@@ -195,5 +196,51 @@ describe('createSeriesLoader', () => {
       await vi.advanceTimersByTimeAsync(LAST_RETRY_MS);
     }
     expect(listRequested()).toHaveLength(11);
+  });
+
+  it('loads a report ahead of the rest, more at a time and with a normal priority', async () => {
+    const { loader, find, listRequested } = start();
+    const codes = Array.from({ length: AHEAD_REQUESTS + 2 }, (_, index) => `R${index}`);
+    loader.loadRest(REST);
+    loader.loadAhead(codes);
+    const free = AHEAD_REQUESTS - BACKGROUND_REQUESTS;
+    expect(listRequested()).toEqual([...REST.slice(0, BACKGROUND_REQUESTS), ...codes.slice(0, free)]);
+    expect(find('R0').priority).toBeUndefined();
+    await find('A').succeed();
+    expect(listRequested().at(-1)).toBe(codes[free]);
+  });
+
+  it('keeps the report first when the rest is asked for again', async () => {
+    const { loader, find, listRequested } = start();
+    const codes = Array.from({ length: AHEAD_REQUESTS + 1 }, (_, index) => `R${index}`);
+    loader.loadAhead(codes);
+    loader.loadRest(REST);
+    await find('R0').succeed();
+    expect(listRequested().at(-1)).toBe(codes.at(-1));
+    await find('R1').succeed();
+    expect(listRequested().at(-1)).toBe('A');
+  });
+
+  it('publishes the series of a report in groups', async () => {
+    const { loader, listener, find, listLoaded } = start();
+    loader.loadAhead(['A', 'B']);
+    await find('A').succeed();
+    await find('B').succeed();
+    expect(listener).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(FLUSH_MS);
+    expect(listener).toHaveBeenCalledTimes(1);
+    expect(listLoaded()).toEqual(['A', 'B']);
+  });
+
+  it('reports a failure in a report, and asks again on request', async () => {
+    const { loader, find, listFailed, listLoaded, listRequested } = start();
+    loader.loadAhead(['A', 'B']);
+    await find('A').fail();
+    expect(listFailed()).toEqual(['A']);
+    loader.loadAhead(['A', 'B']);
+    expect([listFailed(), listRequested()]).toEqual([[], ['A', 'B', 'A']]);
+    await find('A').succeed();
+    await vi.advanceTimersByTimeAsync(FLUSH_MS);
+    expect([listFailed(), listLoaded()]).toEqual([[], ['A']]);
   });
 });

@@ -126,10 +126,11 @@ export function describePlaceMove(messages: Messages, report: PlaceReport): stri
 
 export function describeGap(messages: Messages, report: PlaceReport): string | null {
   const { places } = messages;
-  const { gap, method, figure, coverage } = report;
+  const { gap, method, figure, outdated, coverage } = report;
   const needed = formatWholeShare(messages, MIN_POPULATION_SHARE);
   const texts: Record<VerdictGap, () => string> = {
     'not-averaged': () => places.notAveraged,
+    'no-recent-figure': () => places.noRecentFigure(outdated?.period ?? ''),
     'window-not-offered': () => places.windowNotOffered,
     'no-output': () => places.noOutput,
     'not-enough-data': () => {

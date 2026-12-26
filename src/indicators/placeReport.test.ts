@@ -185,3 +185,47 @@ describe('describePlaceMove', () => {
     expect(describePlaceMove(getMessages(language), report('life-expectancy', 'g20'))).toBe(sentence);
   });
 });
+
+describe('a figure behind the map', () => {
+  it.each<[IndicatorId, PlaceId, string]>([
+    ['overweight', 'world', '2016'],
+    ['atms', 'g7', '2009'],
+    ['bank-branches', 'africa', '2019'],
+    ['investment', 'oceania', '2004'],
+  ])('leaves out %s for %s, last known in %s', (id, placeId, period) => {
+    const old = report(id, placeId);
+    expect(old).toMatchObject({ figure: null, change: null, verdict: null });
+    expect(old).toMatchObject({ gap: 'no-recent-figure', outdated: { period } });
+    expect(old.history.some(({ value }) => value !== null)).toBe(true);
+    for (const language of LANGUAGES) {
+      expect(describeGap(getMessages(language), old)).toContain(period);
+    }
+  });
+
+  it('keeps a figure at most two years behind', () => {
+    expect(report('co2-emissions', 'world')).toMatchObject({ outdated: null, gap: null });
+  });
+
+  it('compares with the chosen year, not with today', () => {
+    const request = { indicator: getIndicator('overweight'), placeId: 'world', windowYears: 10 } as const;
+    expect(read({ ...request, chosenYear: '2016' })).toMatchObject({
+      outdated: null,
+      figure: { period: '2016' },
+    });
+    expect(read({ ...request, chosenYear: '2022' }).gap).toBe('no-recent-figure');
+  });
+
+  it('counts the members in the year of the map', () => {
+    const { members, rows } = report('investment', 'oceania');
+    expect(rows.some(({ change }) => change !== null)).toBe(true);
+    expect(members.improving + members.rising + members.steady + members.falling).toBeGreaterThan(0);
+  });
+
+  it('is tallied apart from missing data', () => {
+    const { gaps, withoutVerdict } = tallyVerdicts(
+      PLACE_INDICATORS.map(({ id }) => report(id, 'world')),
+    );
+    expect(gaps).toMatchObject({ 'no-recent-figure': 1, 'not-averaged': 1 });
+    expect(gaps['no-recent-figure'] + gaps['not-enough-data'] + gaps['no-output']).toBe(withoutVerdict);
+  });
+});

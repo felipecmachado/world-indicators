@@ -1,11 +1,12 @@
 import type { PanelName } from '../../app/viewChoice';
 
-export type ToolName = 'timeline' | PanelName;
+export type ToolName = 'timeline' | PanelName | 'report';
 
 export interface ToolsState {
   isTimelineOn: boolean;
   hasYears: boolean;
   panel: PanelName | null;
+  isReportOpen: boolean;
 }
 
 export interface Tool {
@@ -14,11 +15,14 @@ export interface Tool {
   isAvailable: boolean;
 }
 
-export function listTools({ isTimelineOn, hasYears, panel }: ToolsState): Tool[] {
+export function listTools(state: ToolsState): Tool[] {
+  const { isTimelineOn, hasYears, isReportOpen } = state;
+  const panel = isReportOpen ? null : state.panel;
   return [
     { name: 'timeline', isOn: isTimelineOn && hasYears, isAvailable: hasYears },
     { name: 'ledger', isOn: panel === 'ledger', isAvailable: true },
     { name: 'compare', isOn: panel === 'compare', isAvailable: true },
+    { name: 'report', isOn: isReportOpen, isAvailable: true },
   ];
 }
 

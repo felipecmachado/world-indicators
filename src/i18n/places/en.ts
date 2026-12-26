@@ -103,6 +103,8 @@ export const PLACES_EN: PlaceWords = {
     `Not enough data. The members with a figure hold ${share} of the population, and it takes ${needed} to speak for them all.`,
   notEnoughForChange: (needed) =>
     `Not enough data to show the change. It takes members with ${needed} of the population, each with a figure in both years.`,
+  noRecentFigure: (period) =>
+    `No recent figure. The latest year with enough data is ${period}, too old to count.`,
   windowNotOffered: 'This indicator has no change to judge over these years.',
   noOutput: 'The total was zero in both years.',
   average: (coverage) => `Average weighted by population: ${describeMembers(coverage)}.`,

@@ -20,6 +20,7 @@ import { EXPLANATIONS_EN } from '../explanations/en';
 import type { Language } from '../languages';
 import { lowerFirst } from '../lowerFirst';
 import { countYearsEn, PLACES_EN } from '../places/en';
+import { REPORT_EN } from '../report/en';
 import type {
   AmountScale,
   BalancePhrase,
@@ -1584,6 +1585,7 @@ export const en = {
   } as Record<SeriesSource, string>,
 
   places: PLACES_EN,
+  report: REPORT_EN,
   explanations: EXPLANATIONS_EN,
   explanationParts: {
     measures: 'What it measures',

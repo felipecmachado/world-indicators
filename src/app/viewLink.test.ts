@@ -4,10 +4,20 @@ import {
   createChangeLens,
   createLevelLens,
   INDICATORS,
+  PLACE_IDS,
+  REPORT_GROUPS,
+  isReportFilter,
   type IndicatorLens,
 } from '../indicators';
+import { OPENING_REPORT, type ReportChoice } from './reportChoice';
 import { OPENING_VIEW, resolveView } from './viewChoice';
-import { formatViewLink, parseViewLink, type LinkedView } from './viewLink';
+import {
+  formatReportLink,
+  formatViewLink,
+  parseReportLink,
+  parseViewLink,
+  type LinkedView,
+} from './viewLink';
 
 const RESERVED = /^(settings|sidebar|customize|upgrade|downloads|comment-)/;
 
@@ -262,5 +272,49 @@ describe('parseViewLink', () => {
       compared: ['BRA'],
       isFullPage: false,
     });
+  });
+});
+
+describe('the links of the report', () => {
+  const FILTERS = REPORT_GROUPS.map(({ id }) => id).filter(isReportFilter);
+  const REPORTS: ReportChoice[] = CHANGE_WINDOWS.flatMap((windowYears) =>
+    FILTERS.flatMap((filter) => [
+      { ...OPENING_REPORT, view: 'groups' as const, windowYears, filter },
+      ...PLACE_IDS.map((place) => ({ view: 'place' as const, place, windowYears, filter })),
+    ]),
+  );
+
+  it.each<[string, Partial<ReportChoice>]>([
+    ['report-world-10y', {}],
+    ['report-g20-3y', { place: 'g20', windowYears: 3 }],
+    ['report-eu-5y-climate-and-energy', { place: 'eu', windowYears: 5, filter: 'climate-and-energy' }],
+    ['groups-10y-full', { view: 'groups' }],
+    ['groups-1y-cost-of-living-full', { view: 'groups', windowYears: 1, filter: 'cost-of-living' }],
+  ])('writes and reads %s', (link, choice) => {
+    const report = { ...OPENING_REPORT, ...choice };
+    expect(formatReportLink(report)).toBe(link);
+    expect(parseReportLink(link)).toEqual(report);
+  });
+
+  it('comes back the same for every place, window and filter', () => {
+    expect(REPORTS.map(formatReportLink).map(parseReportLink)).toEqual(REPORTS);
+  });
+
+  it('has one address for each report, safe to share', () => {
+    const links = REPORTS.map(formatReportLink);
+    expect(new Set(links).size).toBe(REPORTS.length);
+    expect(links.filter((link) => !/^[a-z0-9-]+$/.test(link) || RESERVED.test(link))).toEqual([]);
+  });
+
+  it('fills in what a shorter link leaves out', () => {
+    expect(parseReportLink('report')).toEqual(OPENING_REPORT);
+    expect(parseReportLink('REPORT-Africa-7y-nothing')).toEqual({ ...OPENING_REPORT, place: 'africa' });
+    expect(parseReportLink('groups')).toEqual({ ...OPENING_REPORT, view: 'groups' });
+  });
+
+  it('is told apart from the links of the map', () => {
+    expect(INDICATORS.map(({ id }) => parseReportLink(id)).filter(Boolean)).toEqual([]);
+    expect(parseReportLink('')).toBeNull();
+    expect(parseViewLink('report-g20-3y')).toBe(OPENING_VIEW);
   });
 });

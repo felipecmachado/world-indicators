@@ -10,6 +10,7 @@ import {
   type Indicator,
   type PlaceId,
   type PlaceReport,
+  type PlaceReports,
   type PlaceRequest,
   type SeriesByCode,
 } from '../indicators';
@@ -36,6 +37,7 @@ export interface PlacesState {
   members: readonly string[];
   memberCount: number | null;
   hasFailed: boolean;
+  reports: PlaceReports | null;
   getReport: (placeId: PlaceId) => PlaceReport | null;
 }
 
@@ -90,6 +92,7 @@ export function usePlaces(request: PlacesRequest): PlacesState {
     members: place === WORLD_PLACE ? NO_MEMBERS : (known ?? NO_MEMBERS),
     memberCount: known?.length ?? null,
     hasFailed: getPlaceCodes(indicator).some((code) => failed.has(code)),
+    reports,
     getReport,
   };
 }

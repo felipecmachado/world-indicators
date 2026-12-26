@@ -35,6 +35,16 @@
   max-width: 100%;
 }
 
+.page-title {
+  grid-area: indicator;
+  justify-self: start;
+  cursor: default;
+}
+
+.page-title:hover {
+  background: var(--parchment);
+}
+
 .indicator-info {
   flex: none;
   margin-left: -1px;

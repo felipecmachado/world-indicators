@@ -12,6 +12,7 @@ What you can do in the app, part by part. The [README](../README.md) has the sho
 - [Timeline](#timeline)
 - [Ledger](#ledger)
 - [Comparison](#comparison)
+- [World report](#world-report)
 - [Measured, estimated and missing](#measured-estimated-and-missing)
 - [Share a view](#share-a-view)
 - [Languages](#languages)
@@ -104,13 +105,13 @@ With a group chosen, its members keep their colours on the map and the other cou
 - Population density is all the people divided by all the land.
 - The Gini index is never averaged. It describes how income is spread inside one country.
 
-A group has a figure only when the members with data hold at least 85% of its population, and a change uses only the members with a figure in both years. Today's members count in every year. For the World the app uses the figure the source publishes, and computes one only when there is none. Quarterly unemployment shows the yearly figures here.
+A group has a figure only when the members with data hold at least 85% of its population, and a change uses only the members with a figure in both years. A figure more than two years behind the map is too old to stand for the place today, so the sheet names its year and shows none. Today's members count in every year. For the World the app uses the figure the source publishes, and computes one only when there is none. Quarterly unemployment shows the yearly figures here.
 
 A weighted average of shares of GDP, such as trade or credit, is the figure of the average person's country. It is not the share of the group's whole economy.
 
 ## Tools
 
-The *Tools* button at the top left opens a short menu with three switches: the timeline, the ledger and the comparison. The ledger and the comparison share the bottom of the window, so turning one on turns the other off.
+The *Tools* button at the top left opens a short menu with four switches: the timeline, the ledger, the comparison and the [World report](#world-report). The ledger and the comparison share the bottom of the window, so turning one on turns the other off.
 
 ![The Tools menu, with switches for the timeline, the ledger and the comparison](screenshots/tools.jpg)
 
@@ -144,6 +145,20 @@ The expand button opens the comparison as a full page. The chart is on top and s
 
 ![Eight countries compared as a full page](screenshots/compare-full.jpg)
 
+## World report
+
+*World report*, in the Tools menu, shows every indicator at once as a full page. The last button of a place's sheet opens it on that place. It has two views, and in both you choose the years of the change (1, 3, 5 or 10) and which indicators to show: all, one collection or one theme.
+
+**One place** answers "how is this place doing?". Choose the World, a group or a region at the top.
+
+- One sentence counts the indicators that are improving, slowing, worsening and steady, among those with a better side. A second one counts the others, which are only rising, falling or steady, and those without enough data.
+- The table has one row per indicator: its latest figure, how far it moved, the verdict, its history since 2000, and how many countries are improving, steady and worsening. A row without a figure says why.
+- Click a row to see that indicator on the map, with the sheet of the place.
+
+**All groups** puts the ten places side by side, one column each, with the change of every indicator. The colours are those of the change maps: green is better and red is worse. Brown means it moved but has no better side, grey means steady, and hatching means there is not enough data. A small triangle marks a change that is slowing. Under each name are the numbers of indicators getting better and getting worse. Click a cell to open the map, or a name to open that place in the first view.
+
+Quarterly unemployment is left out, because few countries report it and it has only a one-year change. *Back to map*, or the Esc key, returns to the map as you left it.
+
 ## Measured, estimated and missing
 
 - A **solid colour** is a measured figure.
@@ -158,7 +173,7 @@ In the charts, a dotted line joins two figures across the years without one, and
 
 ## Share a view
 
-*Copy link*, at the top right, copies the address of the view on screen: the indicator, level or change, the year, the place, the open country, and the ledger or the comparison if one is open, as a full page if that is how you see it. Whoever opens the link sees the same map. The country sheet has its own copy button.
+*Copy link*, at the top right, copies the address of the view on screen: the indicator, level or change, the year, the place, the open country, and the ledger or the comparison if one is open, as a full page if that is how you see it. On the World report it copies the view, the place, the years and the indicators shown. Whoever opens the link sees the same map. The country sheet has its own copy button.
 
 ## Languages
 

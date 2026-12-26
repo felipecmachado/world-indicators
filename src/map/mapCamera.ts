@@ -3,7 +3,9 @@ import {
   clampView,
   getDistance,
   clampZoom,
+  getGroupZoom,
   homeView,
+  MIN_ZOOM,
   NO_INSET,
   interpolateView,
   panBy,
@@ -27,6 +29,7 @@ export interface MapCamera {
   fling: (velocity: Point) => void;
   flyHome: () => void;
   reveal: (box: Bounds, area: VisibleArea) => void;
+  revealGroup: (box: Bounds, area: VisibleArea) => void;
   cover: (inset: MapInset) => void;
   stop: () => void;
   resize: (screen: Size) => void;
@@ -74,7 +77,7 @@ function easeInOut(t: number): number {
 }
 
 export function createMapCamera(world: Size, screen: Size, onChange: ViewListener): MapCamera {
-  let frame: MapFrame = { world, screen, inset: NO_INSET };
+  let frame: MapFrame = { world, screen, inset: NO_INSET, minZoom: MIN_ZOOM };
   let covered = NO_INSET;
   let view = homeView(frame);
   let targetZoom = view.zoom;
@@ -150,6 +153,17 @@ export function createMapCamera(world: Size, screen: Size, onChange: ViewListene
     });
   };
 
+  const reveal = (box: Bounds, { bounds, controls, inset }: VisibleArea, zoom: number) => {
+    covered = inset;
+    frame = { ...frame, inset, minZoom: Math.min(zoom, MIN_ZOOM) };
+    const from = zoom === view.zoom ? view : clampView({ ...view, zoom }, frame);
+    const next = controls
+      ? revealBesideControls(from, box, bounds, controls, frame)
+      : revealBounds(from, box, bounds, frame);
+    const isMoved = getDistance(view, next, frame) >= PIXEL_TOLERANCE;
+    if (isMoved || next.zoom !== view.zoom) flyTo(next, REVEAL_MS);
+  };
+
   return {
     view: () => view,
     frame: () => frame,
@@ -160,7 +174,7 @@ export function createMapCamera(world: Size, screen: Size, onChange: ViewListene
       targetZoom = view.zoom;
     },
     glideZoom: (factor, anchor = [frame.screen.width / 2, frame.screen.height / 2]) => {
-      targetZoom = clampZoom(targetZoom * factor);
+      targetZoom = clampZoom(targetZoom * factor, frame);
       if (prefersReducedMotion()) {
         motion = null;
         show(zoomTo(view, targetZoom, anchor, frame));
@@ -188,16 +202,17 @@ export function createMapCamera(world: Size, screen: Size, onChange: ViewListene
       });
     },
     flyHome: () => flyTo(homeView(frame), FLIGHT_MS),
-    reveal: (box, { bounds, controls, inset }) => {
-      covered = inset;
-      frame = { ...frame, inset };
-      const next = controls
-        ? revealBesideControls(view, box, bounds, controls, frame)
-        : revealBounds(view, box, bounds, frame);
-      if (getDistance(view, next, frame) >= PIXEL_TOLERANCE) flyTo(next, REVEAL_MS);
-    },
+    reveal: (box, area) => reveal(box, area, Math.max(view.zoom, MIN_ZOOM)),
+    revealGroup: (box, area) =>
+      reveal(box, area, view.zoom > MIN_ZOOM ? view.zoom : getGroupZoom(box, area.bounds, frame)),
     cover: (inset) => {
       covered = inset;
+      frame = { ...frame, minZoom: MIN_ZOOM };
+      if (view.zoom < MIN_ZOOM) {
+        frame = { ...frame, inset };
+        flyTo(clampView(view, frame), REVEAL_MS);
+        return;
+      }
       stop();
       setInset(blendInsets(frame.inset, inset, Math.max));
       uncoverRest();

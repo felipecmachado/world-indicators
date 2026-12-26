@@ -24,11 +24,20 @@ import { politicalFill } from '../theme/palette';
 import { readHash } from './address';
 import { buildView, createDataBuilder, indexCountries, type CountriesByCode, type FactsById } from './atlasData';
 import { getPlaceCodes, isHistoryPending } from './loadOrder';
-import { backToPlace, choosePlace, closeSheets, leaveGroup, openLedger } from './panelChoice';
+import {
+  backToPlace,
+  choosePlace,
+  closeSheets,
+  collapsePanel,
+  leaveGroup,
+  openLedger,
+} from './panelChoice';
+import { openCell, type ReportCell, type ReportChoice } from './reportChoice';
 import { leaveTimeline } from './timelineChoice';
 import { usePanels, type Panels } from './usePanels';
 import { usePlaces, type PlacesState } from './usePlaces';
 import { usePlayback, type Playback } from './usePlayback';
+import { useReport, type ChangeReport } from './useReport';
 import { useSeries } from './useSeries';
 import { useTimelineSwitch } from './useTimelineSwitch';
 import { useViewAddress } from './useViewAddress';
@@ -38,7 +47,7 @@ import {
   type ChosenYear,
   type ViewChoice,
 } from './viewChoice';
-import { formatViewLink, parseViewLink } from './viewLink';
+import { formatReportLink, formatViewLink, parseViewLink } from './viewLink';
 
 export type ChangeView = (change: Partial<Pick<ViewChoice, 'indicator' | 'mode' | 'windowYears'>>) => void;
 
@@ -71,6 +80,8 @@ export interface Atlas {
   hasFailed: boolean;
   getFill: GetFill;
   getDetail: GetDetail;
+  report: ReportChoice | null;
+  hasReportFailed: boolean;
   startBackground: () => void;
   hurry: (indicator: Indicator) => void;
   changeView: ChangeView;
@@ -82,6 +93,11 @@ export interface Atlas {
   leaveGroup: () => void;
   hurryPlaces: () => void;
   openPlaceLedger: (closesSheet: boolean) => void;
+  openReport: () => void;
+  changeReport: ChangeReport;
+  closeReport: () => void;
+  openReportCell: (cell: ReportCell) => void;
+  retryReport: () => void;
   retry: () => void;
 }
 
@@ -108,7 +124,10 @@ function createGetDetail(messages: Messages, view: IndicatorView | null): GetDet
 export function useAtlas(world: World | null): Atlas {
   const messages = useMessages();
   const [choice, setChoice] = useState(() => parseViewLink(readHash()));
-  const { allSeries, failed, retry, loadRest, hurry: hurryFile } = useSeries(choice);
+  const reportState = useReport();
+  const { report, close: closeReport, followLink: followReport } = reportState;
+  const series = useSeries(choice, report?.filter ?? null);
+  const { allSeries, failed, retry, loadAhead, loadRest, hurry: hurryFile } = series;
   const [isMapDrawn, setIsMapDrawn] = useState(false);
   const topology = world?.topology;
   const { indicator: picked, mode, windowYears, year, iso3 } = choice;
@@ -207,17 +226,19 @@ export function useAtlas(world: World | null): Atlas {
     }
     timeline.turn(!timeline.isOn);
   };
-  const openView = useCallback(
-    (opened: ViewChoice) => {
+  const openLink = useCallback(
+    (opening: string) => {
       stop();
+      if (followReport(opening)) return;
+      const opened = parseViewLink(opening);
       setChoice(opened);
       followView(opened);
       followTimeline(opened);
     },
-    [stop, followView, followTimeline],
+    [stop, followReport, followView, followTimeline],
   );
   const selectedIso3 = selected?.country.iso3 ?? null;
-  const link =
+  const mapLink =
     resolved &&
     formatViewLink({
       lens: resolved.lens,
@@ -229,7 +250,8 @@ export function useAtlas(world: World | null): Atlas {
       compared: compared.map(({ iso3: code }) => code),
       place: places.isOpen || places.place !== WORLD_PLACE ? places.place : null,
     });
-  useViewAddress(isPickSettled ? link : null, playback.isPlaying, openView);
+  const link = report ? formatReportLink(report) : mapLink;
+  useViewAddress(report || isPickSettled ? link : null, playback.isPlaying, openLink);
   const closeSheet = useCallback(() => setChoice(closeSheets), []);
   const openPlace = useCallback(
     (place: PlaceId) => setChoice((current) => choosePlace(current, place)),
@@ -237,6 +259,22 @@ export function useAtlas(world: World | null): Atlas {
   );
   const openPlaceLedger = (closesSheet: boolean) =>
     setChoice((current) => openLedger(closesSheet ? closeSheets(current) : current));
+  const openReport = () => {
+    stop();
+    setChoice(collapsePanel);
+    reportState.open(
+      places.place,
+      mode === 'change' || places.isOpen ? places.windowYears : null,
+    );
+  };
+  const openReportCell = useCallback(
+    (cell: ReportCell) => {
+      if (!report) return;
+      setChoice((current) => openCell(current, cell, report.windowYears));
+      closeReport();
+    },
+    [report, closeReport],
+  );
   const isCountryOpen = iso3 !== null && (countries.size === 0 || countries.has(iso3));
   const hurryPlaces = () => getPlaceCodes(indicator).forEach(hurryFile);
   const hurry = useCallback(({ seriesCode }: Indicator) => hurryFile(seriesCode), [hurryFile]);
@@ -271,6 +309,8 @@ export function useAtlas(world: World | null): Atlas {
     hasFailed,
     getFill,
     getDetail,
+    report,
+    hasReportFailed: failed.size > 0,
     startBackground,
     hurry,
     changeView,
@@ -282,6 +322,11 @@ export function useAtlas(world: World | null): Atlas {
     leaveGroup: () => setChoice(leaveGroup),
     hurryPlaces,
     openPlaceLedger,
+    openReport,
+    changeReport: reportState.change,
+    closeReport,
+    openReportCell,
+    retryReport: loadAhead,
     retry,
   };
 }

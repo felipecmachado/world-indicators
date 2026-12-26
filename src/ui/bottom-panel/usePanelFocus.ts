@@ -12,8 +12,10 @@ export interface PanelFocus {
   buttons: PanelButtons;
 }
 
+export type ShownPanelName = PanelName | 'report';
+
 interface ShownPanel {
-  panel: PanelName | null;
+  panel: ShownPanelName | null;
   isFullPage: boolean;
 }
 
@@ -21,7 +23,7 @@ function isInMenu(element: Element | null): boolean {
   return Boolean(element?.closest('[role="menu"]'));
 }
 
-export function usePanelFocus(panel: PanelName | null, isFullPage: boolean): PanelFocus {
+export function usePanelFocus(panel: ShownPanelName | null, isFullPage: boolean): PanelFocus {
   const panelRef = useRef<HTMLElement>(null);
   const toolsButton = useRef<HTMLButtonElement>(null);
   const expandButton = useRef<HTMLButtonElement>(null);

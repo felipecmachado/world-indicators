@@ -15,6 +15,7 @@ export interface MapFrame {
   world: Size;
   screen: Size;
   inset: MapInset;
+  minZoom: number;
 }
 
 export interface MapView {
@@ -31,14 +32,15 @@ export interface Bounds {
 
 export const NO_INSET: MapInset = { left: 0, right: 0, bottom: 0 };
 export const MIN_ZOOM = 1;
+export const MIN_GROUP_ZOOM = 0.6;
 export const MAX_ZOOM = 12;
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
 }
 
-export function clampZoom(zoom: number): number {
-  return clamp(zoom, MIN_ZOOM, MAX_ZOOM);
+export function clampZoom(zoom: number, { minZoom }: MapFrame): number {
+  return clamp(zoom, minZoom, MAX_ZOOM);
 }
 
 export function fitScale({ world, screen }: MapFrame): number {
@@ -54,11 +56,12 @@ export function homeView({ world }: MapFrame): MapView {
 }
 
 export function clampView(view: MapView, frame: MapFrame): MapView {
-  const zoom = clampZoom(view.zoom);
+  const zoom = clampZoom(view.zoom, frame);
   const { center: home } = homeView(frame);
-  const slackPerPixel = (1 - 1 / zoom) / (2 * fitScale(frame));
+  const slackPerPixel = Math.max(0, 1 - 1 / zoom) / (2 * fitScale(frame));
+  const marginScale = fitScale(frame) * Math.min(zoom, MIN_ZOOM);
   const getRoom = (inset: number, screenSize: number, worldSize: number) => {
-    const oceanMargin = (screenSize / fitScale(frame) - worldSize) / 2;
+    const oceanMargin = (screenSize / marginScale - worldSize) / 2;
     return Math.max(0, inset / (fitScale(frame) * zoom) - oceanMargin);
   };
   const { world, screen, inset } = frame;
@@ -115,7 +118,7 @@ export function panBy(view: MapView, [dx, dy]: Point, frame: MapFrame): MapView 
 
 export function zoomTo(view: MapView, zoom: number, anchor: Point, frame: MapFrame): MapView {
   const [x, y] = toWorld(anchor, view, frame);
-  const next = clampZoom(zoom);
+  const next = clampZoom(zoom, frame);
   const share = view.zoom / next;
   return clampView(
     {
@@ -130,6 +133,14 @@ function getShift(min: number, max: number, areaMin: number, areaMax: number): n
   if (max - min > areaMax - areaMin) return (areaMin + areaMax - min - max) / 2;
   if (min < areaMin) return areaMin - min;
   return Math.min(0, areaMax - max);
+}
+
+export function getGroupZoom(box: Bounds, area: Bounds, frame: MapFrame): number {
+  const fitting = Math.min(
+    (area.maxX - area.minX) / (box.maxX - box.minX),
+    (area.maxY - area.minY) / (box.maxY - box.minY),
+  );
+  return clamp(fitting / fitScale(frame), MIN_GROUP_ZOOM, MIN_ZOOM);
 }
 
 export function revealBounds(view: MapView, box: Bounds, area: Bounds, frame: MapFrame): MapView {

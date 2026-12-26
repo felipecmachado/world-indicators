@@ -1,6 +1,6 @@
 import { createChangeLens, createLevelLens } from './lens';
 import { measureYear, planMeasure, type Measurement } from './measurements';
-import type { Period } from './periods';
+import { isRecent, type Period } from './periods';
 import type { PlaceSeries } from './placeFigures';
 import { findReferenceYear } from './series';
 import type { ChangeWindow, IndicatorLens } from './types';
@@ -32,6 +32,7 @@ export interface MemberCounts {
 }
 
 export interface MemberYears {
+  mapYear: Period | null;
   until: Period | null;
   chosenYear: Period | null;
 }
@@ -45,8 +46,10 @@ function pickYear({ indicator, series, place, countryCodes }: PlaceSeries, years
     const plan = planMeasure(createLevelLens(indicator), series, countryCodes, years.chosenYear);
     return plan?.span.to ?? null;
   }
+  const { mapYear } = years;
   const until = years.until ?? years.chosenYear;
-  return findReferenceYear(series, place.members, until) ?? until;
+  const year = findReferenceYear(series, place.members, until) ?? until;
+  return mapYear !== null && (year === null || !isRecent(year, mapYear)) ? mapYear : year;
 }
 
 function createMeasure(

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { getNextIndex, listTools, type ToolName, type ToolsState } from './toolList';
 
-const CLOSED: ToolsState = { isTimelineOn: false, hasYears: true, panel: null };
+const CLOSED: ToolsState = { isTimelineOn: false, hasYears: true, panel: null, isReportOpen: false };
 
 function getToolsOn(state: ToolsState): ToolName[] {
   return listTools(state)
@@ -10,8 +10,13 @@ function getToolsOn(state: ToolsState): ToolName[] {
 }
 
 describe('listTools', () => {
-  it('lists the timeline, the ledger and the comparison, all off at first', () => {
-    expect(listTools(CLOSED).map(({ name }) => name)).toEqual(['timeline', 'ledger', 'compare']);
+  it('lists the timeline, the ledger, the comparison and the report, all off at first', () => {
+    expect(listTools(CLOSED).map(({ name }) => name)).toEqual([
+      'timeline',
+      'ledger',
+      'compare',
+      'report',
+    ]);
     expect(getToolsOn(CLOSED)).toEqual([]);
   });
 
@@ -22,6 +27,10 @@ describe('listTools', () => {
       'timeline',
       'compare',
     ]);
+  });
+
+  it('shows the panel behind the report as off', () => {
+    expect(getToolsOn({ ...CLOSED, panel: 'ledger', isReportOpen: true })).toEqual(['report']);
   });
 
   it('has no timeline for an indicator without years', () => {
