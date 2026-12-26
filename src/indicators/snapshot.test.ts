@@ -558,7 +558,7 @@ describe('generated snapshot', () => {
 });
 
 describe('searchIndicators', () => {
-  it('matches name and category without case', () => {
+  it('matches name and category without case, and then the descriptions', () => {
     expect(searchIndicators(EN, 'LABOUR').map(({ id }) => id)).toEqual([
       'unemployment',
       'unemployment-quarterly',
@@ -606,12 +606,19 @@ describe('searchIndicators', () => {
       'working-age-population',
       'aged-65-and-over',
       'old-age-dependency',
+      'undernourishment',
+      'drinking-water',
+      'sanitation',
+      'electricity-access',
+      'internet-users',
     ]);
     expect(searchIndicators(EN, 'environment').map(({ id }) => id)).toEqual(ENVIRONMENT);
     expect(searchIndicators(EN, 'energy').map(({ id }) => id)).toEqual([
       ...ENERGY_OUTPUTS,
       'electricity-per-person',
       'electricity-access',
+      'undernourishment',
+      'co2-emissions',
     ]);
     expect(searchIndicators(EN, 'agriculture').map(({ id }) => id)).toEqual([
       'agriculture-share',
@@ -631,11 +638,11 @@ describe('searchIndicators', () => {
     const [portuguese, spanish] = [getMessages('pt-BR'), getMessages('es')];
     const find = (messages: Messages, query: string) =>
       searchIndicators(messages, query).map(({ id }) => id);
-    const inflation = ['inflation'];
+    const inflation = ['inflation', 'gdp-per-capita-growth', 'gdp-growth'];
     expect(find(portuguese, 'inflacao')).toEqual(inflation);
     expect(find(portuguese, 'INFLAÇÃO')).toEqual(inflation);
     expect(find(spanish, 'inflacion')).toEqual(inflation);
-    expect(find(portuguese, 'inflation')).toEqual(inflation);
+    expect(find(portuguese, 'inflation')).toEqual(['inflation']);
     expect(find(spanish, 'gdp crecimiento')).toEqual(['gdp-per-capita-growth', 'gdp-growth']);
     expect(find(portuguese, 'homicidios')).toEqual(['homicide-rate']);
     expect(find(spanish, 'natalidad')).toEqual(['fertility', 'birth-rate']);
@@ -644,7 +651,7 @@ describe('searchIndicators', () => {
     expect(find(portuguese, 'petroleo')).toEqual(['oil-production']);
     expect(find(spanish, 'carbon mineria')).toEqual(['coal-production']);
     const farming = ['agriculture-share', ...FARM_OUTPUTS, ...FARM_LAND];
-    expect(find(portuguese, 'agropecuaria')).toEqual(farming);
+    expect(find(portuguese, 'agropecuaria')).toEqual([...farming, 'co2-emissions']);
     expect(find(spanish, 'ganaderia')).toEqual(farming);
     expect(find(portuguese, 'cafe')).toEqual(['coffee-production']);
     expect(find(spanish, 'vacuno')).toEqual(['beef-production']);
@@ -657,6 +664,7 @@ describe('searchIndicators', () => {
       'women-in-labour-force',
       'maternal-mortality',
       'women-in-parliament',
+      'adolescent-fertility',
     ]);
     expect(find(spanish, 'desempleo juvenil')).toEqual(['youth-unemployment']);
     expect(find(EN, 'inflacao')).toEqual([]);

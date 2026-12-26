@@ -6,6 +6,7 @@ import type { ViewChoice } from './viewChoice';
 export interface SeriesState extends LoadedSeries {
   retry: () => void;
   loadRest: () => void;
+  hurry: (code: string) => void;
 }
 
 export function useSeries({ indicator, iso3, panel }: ViewChoice): SeriesState {
@@ -21,5 +22,5 @@ export function useSeries({ indicator, iso3, panel }: ViewChoice): SeriesState {
 
   useEffect(retry, [retry]);
 
-  return { ...loaded, retry, loadRest };
+  return { ...loaded, retry, loadRest, hurry: loader.hurry };
 }

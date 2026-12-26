@@ -13,14 +13,13 @@ import {
   type Indicator,
   type IndicatorView,
   type Series,
-  type SpansById,
 } from '../indicators';
 import { useMessages, type Messages } from '../i18n';
 import type { GetDetail } from '../map/WorldMap';
 import type { GetFill } from '../map/mapLayers';
 import { politicalFill } from '../theme/palette';
 import { readHash } from './address';
-import { buildView, createDataBuilder, indexCountries, type CountriesByCode } from './atlasData';
+import { buildView, createDataBuilder, indexCountries, type CountriesByCode, type FactsById } from './atlasData';
 import { isHistoryPending } from './loadOrder';
 import { leaveTimeline } from './timelineChoice';
 import { usePanels, type Panels } from './usePanels';
@@ -54,7 +53,7 @@ export interface Atlas {
   chosenYear: ChosenYear | null;
   isTimelineOn: boolean;
   playback: Playback;
-  spans: SpansById;
+  facts: FactsById;
   countries: CountriesByCode;
   selected: SelectedCountry | null;
   panels: Panels;
@@ -66,6 +65,7 @@ export interface Atlas {
   getFill: GetFill;
   getDetail: GetDetail;
   startBackground: () => void;
+  hurry: (indicator: Indicator) => void;
   changeView: ChangeView;
   chooseYear: (year: number) => void;
   toggleTimeline: () => void;
@@ -75,7 +75,7 @@ export interface Atlas {
 
 const NO_WINDOWS: readonly ChangeWindow[] = [];
 const NO_ROWS: readonly ComparisonRow[] = [];
-const NO_SPANS: SpansById = new Map();
+const NO_FACTS: FactsById = new Map();
 const MAP_WAIT_MS = 5000;
 
 function createGetFill(view: IndicatorView | null): GetFill {
@@ -93,7 +93,7 @@ function createGetDetail(messages: Messages, view: IndicatorView | null): GetDet
 export function useAtlas(world: World | null): Atlas {
   const messages = useMessages();
   const [choice, setChoice] = useState(() => parseViewLink(readHash()));
-  const { allSeries, failed, retry, loadRest } = useSeries(choice);
+  const { allSeries, failed, retry, loadRest, hurry: hurryFile } = useSeries(choice);
   const [isMapDrawn, setIsMapDrawn] = useState(false);
   const topology = world?.topology;
   const { indicator: picked, mode, windowYears, year, iso3 } = choice;
@@ -208,6 +208,7 @@ export function useAtlas(world: World | null): Atlas {
     () => setChoice((current) => ({ ...current, iso3: null })),
     [],
   );
+  const hurry = useCallback(({ seriesCode }: Indicator) => hurryFile(seriesCode), [hurryFile]);
   const startBackground = useCallback(() => setIsMapDrawn(true), []);
   const hasView = view !== null;
   useEffect(() => {
@@ -226,7 +227,7 @@ export function useAtlas(world: World | null): Atlas {
     chosenYear,
     isTimelineOn: timeline.isOn,
     playback,
-    spans: data?.spans ?? NO_SPANS,
+    facts: data?.facts ?? NO_FACTS,
     countries,
     selected,
     panels,
@@ -238,6 +239,7 @@ export function useAtlas(world: World | null): Atlas {
     getFill,
     getDetail,
     startBackground,
+    hurry,
     changeView,
     chooseYear,
     toggleTimeline,

@@ -12,6 +12,7 @@ export interface SeriesLoader {
   getLoaded: () => LoadedSeries;
   subscribe: (listener: () => void) => () => void;
   want: (codes: readonly string[]) => void;
+  hurry: (code: string) => void;
   loadRest: (codes: readonly string[]) => void;
 }
 
@@ -27,6 +28,7 @@ export function createSeriesLoader(load: LoadSeries = loadSeries): SeriesLoader 
   const loading = new Set<string>();
   const failures = new Map<string, number>();
   const arrived = new Map<string, Series>();
+  const hurried = new Set<string>();
   let loaded: LoadedSeries = { allSeries: new Map(), failed: NONE };
   let wanted = NONE;
   let queue: string[] = [];
@@ -49,7 +51,7 @@ export function createSeriesLoader(load: LoadSeries = loadSeries): SeriesLoader 
     loading.delete(code);
     failures.delete(code);
     arrived.set(code, series);
-    if (wanted.has(code)) {
+    if (hurried.delete(code) || wanted.has(code)) {
       publish(new Set([...loaded.failed].filter((other) => other !== code)));
     } else {
       flushTimer ??= setTimeout(() => publish(loaded.failed), FLUSH_MS);
@@ -59,6 +61,7 @@ export function createSeriesLoader(load: LoadSeries = loadSeries): SeriesLoader 
 
   const fail = (code: string) => {
     loading.delete(code);
+    hurried.delete(code);
     const failureCount = failures.get(code) ?? 0;
     failures.set(code, failureCount + 1);
     setTimeout(() => retryQuietly(code), Math.min(FIRST_RETRY_MS * 2 ** failureCount, LAST_RETRY_MS));
@@ -104,6 +107,15 @@ export function createSeriesLoader(load: LoadSeries = loadSeries): SeriesLoader 
       codes.filter((code) => !isKnown(code)).forEach((code) => start(code));
       if (loaded.failed.size > 0 || codes.some((code) => arrived.has(code))) publish(NONE);
       loadNext();
+    },
+    hurry: (code) => {
+      if (loaded.allSeries.has(code)) return;
+      if (arrived.has(code)) {
+        publish(loaded.failed);
+        return;
+      }
+      hurried.add(code);
+      if (!loading.has(code)) start(code);
     },
     loadRest: (codes) => {
       queue = [...codes];

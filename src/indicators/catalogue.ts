@@ -13,6 +13,7 @@ export const GINI_SERIES_CODE = 'SI.POV.GINI';
 export const MEDIAN_AGE_SERIES_CODE = 'median-age';
 export const YOUTH_UNEMPLOYMENT_SERIES_CODE = 'youth-unemployment';
 export const WOMEN_IN_LABOUR_FORCE_SERIES_CODE = 'women-in-labour-force';
+export const HOMICIDE_RATE_SERIES_CODE = 'VC.IHR.PSRC.P5';
 export const INFANT_MORTALITY_SERIES_CODE = 'SP.DYN.IMRT.IN';
 export const HEALTH_SPENDING_SERIES_CODE = 'SH.XPD.CHEX.GD.ZS';
 export const INTERNET_USERS_SERIES_CODE = 'IT.NET.USER.ZS';
@@ -107,6 +108,7 @@ export const INDICATORS: readonly Indicator[] = [
     category: 'labour',
     seriesCode: UNEMPLOYMENT_SERIES_CODE,
     timing: { type: 'yearly' },
+    estimates: 'some',
     valueStyle: 'percent',
     scale: { type: 'sequential', thresholds: UNEMPLOYMENT_THRESHOLDS },
     change: {
@@ -138,6 +140,7 @@ export const INDICATORS: readonly Indicator[] = [
     category: 'labour',
     seriesCode: YOUTH_UNEMPLOYMENT_SERIES_CODE,
     timing: { type: 'yearly' },
+    estimates: 'some',
     valueStyle: 'percent',
     scale: { type: 'sequential', thresholds: [5, 10, 15, 20, 30] },
     change: {
@@ -156,6 +159,7 @@ export const INDICATORS: readonly Indicator[] = [
     category: 'labour',
     seriesCode: WOMEN_IN_LABOUR_FORCE_SERIES_CODE,
     timing: { type: 'yearly' },
+    estimates: 'some',
     valueStyle: 'percent',
     scale: { type: 'sequential', thresholds: [30, 40, 50, 55, 60] },
     change: {
@@ -668,6 +672,7 @@ export const INDICATORS: readonly Indicator[] = [
     category: 'health',
     seriesCode: INFANT_MORTALITY_SERIES_CODE,
     timing: { type: 'yearly' },
+    estimates: 'all',
     valueStyle: 'per-1000-births',
     scale: { type: 'sequential', thresholds: [3, 5, 10, 20, 40] },
     change: {
@@ -686,6 +691,7 @@ export const INDICATORS: readonly Indicator[] = [
     category: 'health',
     seriesCode: CHILD_MORTALITY_SERIES_CODE,
     timing: { type: 'yearly' },
+    estimates: 'all',
     valueStyle: 'per-1000-births',
     scale: { type: 'sequential', thresholds: [5, 10, 20, 40, 80] },
     change: {
@@ -704,6 +710,7 @@ export const INDICATORS: readonly Indicator[] = [
     category: 'health',
     seriesCode: MATERNAL_MORTALITY_SERIES_CODE,
     timing: { type: 'yearly' },
+    estimates: 'all',
     valueStyle: 'per-100k-births',
     scale: { type: 'sequential', thresholds: [5, 15, 50, 150, 400] },
     change: {
@@ -722,6 +729,7 @@ export const INDICATORS: readonly Indicator[] = [
     category: 'health',
     seriesCode: MEASLES_IMMUNISATION_SERIES_CODE,
     timing: { type: 'yearly' },
+    estimates: 'all',
     valueStyle: 'percent',
     scale: { type: 'sequential', thresholds: [60, 75, 85, 92, 97] },
     change: {
@@ -739,6 +747,7 @@ export const INDICATORS: readonly Indicator[] = [
     category: 'health',
     seriesCode: TUBERCULOSIS_SERIES_CODE,
     timing: { type: 'yearly' },
+    estimates: 'all',
     valueStyle: 'per-100k',
     scale: { type: 'sequential', thresholds: [5, 15, 50, 100, 250] },
     change: {
@@ -757,6 +766,7 @@ export const INDICATORS: readonly Indicator[] = [
     category: 'health',
     seriesCode: UNDERNOURISHMENT_SERIES_CODE,
     timing: { type: 'yearly' },
+    estimates: 'all',
     valueStyle: 'percent',
     scale: { type: 'sequential', thresholds: [2.5, 5, 10, 20, 30] },
     reportingFloor: 2.5,
@@ -776,6 +786,7 @@ export const INDICATORS: readonly Indicator[] = [
     category: 'health',
     seriesCode: OVERWEIGHT_SERIES_CODE,
     timing: { type: 'yearly' },
+    estimates: 'all',
     valueStyle: 'percent',
     scale: { type: 'sequential', thresholds: [30, 40, 50, 60, 70] },
     change: {
@@ -830,6 +841,7 @@ export const INDICATORS: readonly Indicator[] = [
     category: 'health',
     seriesCode: DRINKING_WATER_SERIES_CODE,
     timing: { type: 'yearly' },
+    estimates: 'all',
     valueStyle: 'percent',
     scale: { type: 'sequential', thresholds: [50, 75, 90, 95, 99] },
     fullFrom: 99.95,
@@ -848,6 +860,7 @@ export const INDICATORS: readonly Indicator[] = [
     category: 'health',
     seriesCode: SANITATION_SERIES_CODE,
     timing: { type: 'yearly' },
+    estimates: 'all',
     valueStyle: 'percent',
     scale: { type: 'sequential', thresholds: [25, 50, 75, 90, 98] },
     fullFrom: 99.95,
@@ -866,6 +879,7 @@ export const INDICATORS: readonly Indicator[] = [
     category: 'health',
     seriesCode: SUICIDE_RATE_SERIES_CODE,
     timing: { type: 'yearly' },
+    estimates: 'all',
     valueStyle: 'per-100k',
     scale: { type: 'sequential', thresholds: [2, 5, 8, 12, 18] },
     change: {
@@ -884,6 +898,7 @@ export const INDICATORS: readonly Indicator[] = [
     category: 'health',
     seriesCode: ALCOHOL_CONSUMPTION_SERIES_CODE,
     timing: { type: 'yearly' },
+    estimates: 'all',
     valueStyle: 'litres',
     scale: { type: 'sequential', thresholds: [0.5, 2, 5, 8, 11] },
     change: {
@@ -936,7 +951,7 @@ export const INDICATORS: readonly Indicator[] = [
   {
     id: 'homicide-rate',
     category: 'society',
-    seriesCode: 'VC.IHR.PSRC.P5',
+    seriesCode: HOMICIDE_RATE_SERIES_CODE,
     timing: { type: 'sparse', spanYears: 4 },
     valueStyle: 'per-100k',
     scale: { type: 'sequential', thresholds: [1, 2, 5, 10, 20] },
@@ -1116,6 +1131,7 @@ export const INDICATORS: readonly Indicator[] = [
     category: 'population',
     seriesCode: NET_MIGRATION_SERIES_CODE,
     timing: { type: 'yearly' },
+    estimates: 'all',
     valueStyle: 'per-1000',
     scale: { type: 'diverging', thresholds: mirror(1, 3, 10), goodDirection: null },
     change: {
@@ -1278,6 +1294,7 @@ export const INDICATORS: readonly Indicator[] = [
     category: 'environment',
     seriesCode: AIR_POLLUTION_SERIES_CODE,
     timing: { type: 'yearly' },
+    estimates: 'all',
     valueStyle: 'micrograms',
     scale: { type: 'sequential', thresholds: [5, 10, 15, 25, 35] },
     change: {

@@ -7,9 +7,11 @@ import type {
   TotalId,
   ValueStyle,
 } from '../../indicators/types';
+import { EXPLANATIONS_ES } from '../explanations/es';
 import {
   findScale,
   type AmountScale,
+  type BetterSide,
   type ChangeEndPhrase,
   type Direction,
   type OutputTurn,
@@ -707,6 +709,17 @@ function describeGap(estimatedPeriods: readonly string[]): string {
   return `No hay datos de encuestas nacionales para ${periods}.`;
 }
 
+const CHANGE_COLORS: Record<BetterSide, string> = {
+  up: 'el verde es una subida y el rojo es una bajada',
+  down: 'el verde es una bajada y el rojo es una subida',
+  neither: 'el ocre es una subida y el azul es una bajada',
+};
+const SIDE_COLORS: Record<BetterSide, [low: string, high: string]> = {
+  up: ['rojo', 'verde'],
+  down: ['verde', 'rojo'],
+  neither: ['azul', 'ocre'],
+};
+
 export const es: Messages = {
   language: 'es',
   locale: 'es',
@@ -972,7 +985,7 @@ export const es: Messages = {
     },
     'measles-immunisation': {
       name: 'Vacunación contra el sarampión',
-      unit: '% de los niños de 12 a 23 meses',
+      unit: '% de los niños de 12 a 23 meses que recibieron una dosis',
       low: 'Menor',
       high: 'Mayor',
       keywords: 'inmunización vacuna cobertura',
@@ -1000,7 +1013,7 @@ export const es: Messages = {
     },
     'health-spending': {
       name: 'Gasto en salud',
-      unit: '% del PIB',
+      unit: 'gasto corriente, sin edificios ni equipos, % del PIB',
       low: 'Menor',
       high: 'Mayor',
       keywords: 'sanidad sanitario médicos hospitales',
@@ -1028,7 +1041,7 @@ export const es: Messages = {
     },
     'suicide-rate': {
       name: 'Tasa de suicidio',
-      unit: 'suicidios por cada 100.000 habitantes, estimaciones de la OMS',
+      unit: 'suicidios por cada 100.000 habitantes, sin ajuste por edad, estimaciones de la OMS',
       low: 'Menor',
       high: 'Mayor',
       keywords: 'salud mental muertes mortalidad',
@@ -1056,7 +1069,7 @@ export const es: Messages = {
     },
     'homicide-rate': {
       name: 'Tasa de homicidios',
-      unit: 'homicidios por cada 100.000 habitantes',
+      unit: 'homicidios intencionales por cada 100.000 habitantes',
       low: 'Menor',
       high: 'Mayor',
       keywords: 'asesinatos crimen violencia',
@@ -1259,7 +1272,7 @@ export const es: Messages = {
     },
     'rice-production': {
       name: 'Producción de arroz',
-      unit: 'cuota de la producción mundial',
+      unit: 'cuota de la producción mundial, pesado con la cáscara (paddy)',
       low: 'Menor',
       high: 'Mayor',
       keywords: 'cultivo cereal grano alimento',
@@ -1329,7 +1342,7 @@ export const es: Messages = {
     },
     'secure-servers': {
       name: 'Servidores seguros de internet',
-      unit: 'por cada millón de habitantes, según el país que los aloja',
+      unit: 'certificados TLS/SSL válidos por millón de habitantes, según el país que los aloja',
       low: 'Menor',
       high: 'Mayor',
       keywords: 'web alojamiento TLS SSL certificados cifrado',
@@ -1601,6 +1614,8 @@ export const es: Messages = {
     'world-bank-netcraft': 'Netcraft, Secure Server Survey, vía Banco Mundial',
     'world-bank-nsf':
       'National Science Foundation de EE. UU., Science and Engineering Indicators, vía Banco Mundial',
+    'world-bank-unodc':
+      'Oficina de la ONU contra la Droga y el Delito (UNODC), vía Banco Mundial',
     eia: 'U.S. Energy Information Administration',
     'eia-per-person': 'Banco Mundial (población); U.S. Energy Information Administration',
     fao: 'FAO, FAOSTAT (Crops and livestock products), vía Our World in Data',
@@ -1608,12 +1623,122 @@ export const es: Messages = {
     'economist-per-gdp': 'Banco Mundial (PIB per cápita); The Economist, índice Big Mac, CC BY 4.0',
   },
 
+  explanations: EXPLANATIONS_ES,
+  explanationParts: {
+    measures: 'Qué mide',
+    reading: 'Cómo leerlo',
+    origin: 'De dónde viene',
+    keepInMind: 'Ten en cuenta',
+  },
+  aboutIndicator: (name) => `Sobre este indicador: ${name}`,
+  closeExplanation: 'Cerrar la explicación',
+  kinds: {
+    'higher-better': 'Mayor es mejor',
+    'lower-better': 'Menor es mejor',
+    'world-share': 'Cuota del mundo',
+    'some-estimates': 'Algunas estimaciones',
+    estimates: 'Estimaciones',
+    sparse: 'No todos los años',
+    quarterly: 'Trimestral',
+  },
+  kindDetails: {
+    'higher-better': 'Mayor es mejor',
+    'lower-better': 'Menor es mejor',
+    'world-share': 'Pintado según la cuota del mundo',
+    'some-estimates': 'Estimado por un modelo donde un país no tiene encuesta',
+    estimates: 'Estimado por la fuente para todos los países',
+    sparse: 'No se mide todos los años en todos los países',
+    quarterly: 'Una cifra por trimestre',
+  },
+  betterSides: {
+    up: 'Mayor es mejor.',
+    down: 'Menor es mejor.',
+    neither: 'Ninguno de los lados es mejor.',
+  },
+  describeChangeColors: (side, isPercent) =>
+    `En Variación, ${CHANGE_COLORS[side]}${isPercent ? ', en %' : ''}.`,
+  darkerIsHigher: 'En Nivel, un color más oscuro es una cifra mayor.',
+  shareColors: {
+    production:
+      'En Nivel, el color es la cuota de la producción mundial: cuanto más oscuro, mayor la cuota.',
+    total: 'En Nivel, el color es la cuota del total mundial: cuanto más oscuro, mayor la cuota.',
+  },
+  describeTwoSides: ({ side, low, high }) => {
+    const [lowColor, highColor] = SIDE_COLORS[side];
+    return `En Nivel, los colores tienen dos lados: ${lowColor} (${low}) y ${highColor} (${high}).`;
+  },
+  describeFloorReading: (floor) =>
+    `Los países por debajo ${withArticle('de', floor)} aparecen como <${floor}, porque la fuente no da la cifra exacta. En Variación, los que están por debajo en ambos años tienen un color claro propio.`,
+  describeSparsePace: (first) =>
+    `Cifras desde ${first}, pero no todos los años en todos los países.`,
+  describeYearlyPace: (first, last) => `Una cifra al año, de ${first} a ${last}.`,
+  describeQuarterlyPace: (first) => `Una cifra por trimestre, desde ${first}.`,
+  describeLatestMap: ({ countryCount, from, to, isEuroAreaOnce }) => {
+    const period = from === null ? '' : `, de ${from} a ${to}`;
+    const euroArea = isEuroAreaOnce ? ', con la zona del euro contada una vez' : '';
+    return `El mapa más reciente tiene cifras de ${countryCount} países${period}${euroArea}.`;
+  },
+  describeUpdate: (month) => `La fuente las actualizó por última vez en ${month}.`,
+
   findIndicator: 'Buscar un indicador',
   searchPlaceholder: 'Buscar: desempleo, inflación, PIB…',
-  searchResults: 'Indicadores',
-  searchEmpty: 'Ningún indicador tiene ese nombre.',
-  searchEnterHint: 'Enter elige el indicador resaltado',
-  searchEscapeHint: 'Esc cierra',
+  searchEmpty: 'Ningún indicador coincide con esas palabras.',
+  searchEnterHint: 'Enter abre el indicador resaltado',
+  searchEscapeHint: 'Esc borra la búsqueda y luego cierra',
+  allIndicators: 'Todos',
+  recentIndicators: 'Recientes',
+  collectionsTitle: 'Colecciones',
+  themesTitle: 'Temas',
+  indicatorGroups: 'Temas y colecciones',
+  collections: {
+    ageing: {
+      name: 'Envejecimiento',
+      description: '¿La población envejece, y quién estará en edad de trabajar?',
+    },
+    'cost-of-living': {
+      name: 'Coste de vida',
+      description: 'Cuánto cuestan las cosas, y con qué las paga la gente.',
+    },
+    'climate-and-energy': {
+      name: 'Clima y energía',
+      description: 'Qué se emite, y la energía que hay detrás.',
+    },
+    'digital-life': {
+      name: 'Vida digital',
+      description: 'Quién está conectado, y quién vende la tecnología.',
+    },
+    work: { name: 'Empleo', description: 'Quién tiene trabajo, y quién podría tenerlo.' },
+    'ai-and-society': {
+      name: '¿La IA mejora la sociedad?',
+      description: 'Indicadores muy citados en ese debate. Por sí solos no prueban nada.',
+    },
+  },
+  sections: {
+    'size-and-growth': 'Tamaño y crecimiento',
+    'prices-and-spending': 'Precios y consumo de los hogares',
+    'saving-and-investment': 'Ahorro, inversión y gobierno',
+    sectors: 'Campo, industria y servicios',
+    'life-and-deaths': 'Duración de la vida y muertes',
+    illness: 'Enfermedades y prevención',
+    'food-and-alcohol': 'Alimentación, peso y alcohol',
+    care: 'Atención y servicios básicos',
+    'people-and-places': 'Cuántas personas, y dónde',
+    'births-and-migration': 'Nacimientos, muertes y migración',
+    ages: 'Edad de la población',
+  },
+  describeGroup: (name, count) => `${name}, ${count} ${count === 1 ? 'indicador' : 'indicadores'}`,
+  describeHits: (count, themeCount) => {
+    const indicators = count === 1 ? '1 indicador' : `${count} indicadores`;
+    return `${indicators} en ${themeCount === 1 ? '1 tema' : `${themeCount} temas`}.`;
+  },
+  keepGroupHint: 'Elige un tema o una colección para quedarte solo con sus resultados.',
+  onTheMap: 'ahora en el mapa',
+  clearSearch: 'Borrar la búsqueda',
+  closeFinder: 'Cerrar',
+  chooseHint: '↑↓ elige',
+  groupHint: '←→ tema o colección',
+  openHint: 'Enter abre',
+  swipeHint: 'Desliza la fila de arriba para ver más temas y colecciones',
   changeIndicator: 'Cambiar indicador',
   chooseLanguage: 'Idioma',
   copyLink: 'Copiar enlace',

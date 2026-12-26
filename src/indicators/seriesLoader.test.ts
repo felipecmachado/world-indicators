@@ -101,6 +101,41 @@ describe('createSeriesLoader', () => {
     expect(listRequested()).toEqual(['A', 'B']);
   });
 
+  it('requests a hurried file ahead of the queue and shows it as soon as it is in', async () => {
+    const { loader, find, listRequested, listLoaded } = start();
+    loader.loadRest(REST);
+    loader.hurry('F');
+    expect(listRequested()).toEqual(['A', 'B', 'C', 'D', 'F']);
+    expect(find('F').priority).toBeUndefined();
+    await find('F').succeed();
+    expect(listLoaded()).toEqual(['F']);
+  });
+
+  it('hurries a file on its way or already in without asking twice', async () => {
+    const { loader, find, listRequested, listLoaded } = start();
+    loader.loadRest(['A', 'B']);
+    loader.hurry('A');
+    await find('A').succeed();
+    expect(listLoaded()).toEqual(['A']);
+    await find('B').succeed();
+    loader.hurry('B');
+    loader.hurry('B');
+    expect(listLoaded()).toEqual(['A', 'B']);
+    expect(listRequested()).toEqual(['A', 'B']);
+  });
+
+  it('keeps the failure of a hurried file quiet and the picked file waited for', async () => {
+    const { loader, find, listFailed, listRequested } = start();
+    loader.want(['X']);
+    loader.hurry('A');
+    await find('A').fail();
+    expect(listFailed()).toEqual([]);
+    await find('X').fail();
+    expect(listFailed()).toEqual(['X']);
+    await vi.advanceTimersByTimeAsync(FIRST_RETRY_MS);
+    expect(listRequested()).toEqual(['X', 'A', 'A', 'X']);
+  });
+
   it('hands over background files in groups', async () => {
     const { loader, listener, find, listLoaded } = start();
     loader.loadRest(REST);

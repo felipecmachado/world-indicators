@@ -6,7 +6,7 @@ A world map, drawn like a 19th-century engraved atlas, that paints every country
 
 ## Main features
 
-- **Eighty-eight indicators on one map.** Labour, economy, trade, finance, health, society, population, environment, energy, agriculture and technology. Press `/` and type a few letters to change what the map shows.
+- **Eighty-eight indicators on one map.** Labour, economy, trade, finance, health, society, population, environment, energy, agriculture and technology. Press `/` to pick one by theme, by collection or by typing a few letters, with a short explanation of each.
 - **Level or change.** See the figure itself, or how far it moved over 1, 3, 5 or 10 years. Green means improving and red means getting worse.
 - **A sheet for every country.** Click a country for its figure in one sentence, its rank, its history since 2000, its neighbours and its other main indicators.
 - **A timeline.** Drag it or press play to watch the map change year by year.

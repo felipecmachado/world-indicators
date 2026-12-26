@@ -3,6 +3,7 @@
 What you can do in the app, part by part. The [README](../README.md) has the short version, and [Indicators and sources](indicators.md) lists every indicator and where its figures come from.
 
 - [Choose an indicator](#choose-an-indicator)
+- [What an indicator means](#what-an-indicator-means)
 - [Level or change](#level-or-change)
 - [The legend](#the-legend)
 - [Open a country](#open-a-country)
@@ -16,9 +17,31 @@ What you can do in the app, part by part. The [README](../README.md) has the sho
 
 ## Choose an indicator
 
-Press the button at the top, or the `/` key, and type a few letters. The list shows the eighty-eight indicators with the theme, the unit and the latest year of each one. Enter picks the highlighted indicator and Esc closes the list.
+Press the button at the top, or the `/` key. Groups are on the left and the indicators of the chosen group are on the right, each with one line about what it is and its latest year. The list opens on the theme of the indicator on the map.
+
+- **Themes** hold every indicator once, in eleven groups. Economy, health and population have sub-headings, because they are long.
+- **Collections** gather indicators that answer one question, from any theme: ageing, cost of living, climate and energy, digital life, work, and *Is AI improving society?* An indicator can be in several.
+- **Recent** has the last five indicators you opened from the list. The app remembers them in your browser and never puts them in a link.
+- **All** has the eighty-eight.
+
+Type a few letters to search all of them, by name, theme, unit, description or related words. Each group then shows how many hits it has. Press a group to keep only its hits.
+
+Small marks beside a name say what kind of indicator it is: higher is better, lower is better, painted by share of the world, estimates, not measured every year, or quarterly. The key is at the bottom of the list, and pointing at a mark says it in words.
+
+With the keyboard, ↑ and ↓ move through the indicators, ← and → change the group while the search field is empty, and Enter opens the highlighted indicator. Esc clears the search first and closes the list next. On a phone the groups are a row of buttons to swipe, and the *i* button of each row says in words what its marks mean.
 
 ![Search list of indicators](screenshots/search.jpg)
+
+## What an indicator means
+
+Every indicator has a short explanation in four parts:
+
+- **What it measures**, in plain words.
+- **How to read it**: which side is better, if one is, and what the colours mean on Level and on Change.
+- **Where it comes from**: the source, the years covered, how many countries the latest map shows, and when the source last updated the figures.
+- **Keep in mind**: what the figure does not tell you.
+
+Press the *i* button beside the name, in the legend or at the top, to read it over the map. On a wide window the list of indicators shows the explanation of the highlighted one beside it, so you can read before you choose. On a narrower one, each row of the list has its own *i* button.
 
 ## Level or change
 

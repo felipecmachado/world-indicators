@@ -1,0 +1,161 @@
+import type { CollectionId, IndicatorCategory, IndicatorId, SectionId } from './types';
+
+export interface Collection {
+  id: CollectionId;
+  indicatorIds: readonly IndicatorId[];
+}
+
+export interface Section {
+  id: SectionId;
+  indicatorIds: readonly IndicatorId[];
+}
+
+export const COLLECTIONS: readonly Collection[] = [
+  {
+    id: 'ageing',
+    indicatorIds: [
+      'median-age',
+      'aged-65-and-over',
+      'old-age-dependency',
+      'working-age-population',
+      'fertility',
+      'life-expectancy',
+    ],
+  },
+  {
+    id: 'cost-of-living',
+    indicatorIds: [
+      'inflation',
+      'big-mac-price',
+      'gdp-per-capita-ppp',
+      'household-consumption',
+      'poverty',
+      'out-of-pocket-health-spending',
+    ],
+  },
+  {
+    id: 'climate-and-energy',
+    indicatorIds: [
+      'co2-per-person',
+      'co2-emissions',
+      'greenhouse-gases-per-person',
+      'coal-production',
+      'oil-production',
+      'gas-production',
+      'electricity-per-person',
+      'forest-area',
+    ],
+  },
+  {
+    id: 'digital-life',
+    indicatorIds: [
+      'internet-users',
+      'mobile-subscriptions',
+      'broadband-subscriptions',
+      'secure-servers',
+      'ict-service-exports',
+      'high-tech-exports',
+    ],
+  },
+  {
+    id: 'work',
+    indicatorIds: [
+      'unemployment',
+      'unemployment-quarterly',
+      'youth-unemployment',
+      'women-in-labour-force',
+      'working-age-population',
+    ],
+  },
+  {
+    id: 'ai-and-society',
+    indicatorIds: [
+      'youth-unemployment',
+      'unemployment',
+      'gdp-per-capita-growth',
+      'internet-users',
+      'electricity-per-person',
+      'women-in-labour-force',
+    ],
+  },
+];
+
+export const MAX_WITHOUT_SECTIONS = 10;
+
+export const SECTIONS: Partial<Record<IndicatorCategory, readonly Section[]>> = {
+  economy: [
+    {
+      id: 'size-and-growth',
+      indicatorIds: [
+        'gdp',
+        'gdp-growth',
+        'gdp-per-capita',
+        'gdp-per-capita-ppp',
+        'gdp-per-capita-growth',
+      ],
+    },
+    {
+      id: 'prices-and-spending',
+      indicatorIds: [
+        'inflation',
+        'big-mac-price',
+        'big-macs-per-gdp-per-person',
+        'household-consumption',
+      ],
+    },
+    {
+      id: 'saving-and-investment',
+      indicatorIds: ['investment', 'savings', 'government-consumption'],
+    },
+    {
+      id: 'sectors',
+      indicatorIds: ['agriculture-share', 'manufacturing-share', 'services-share', 'air-passengers'],
+    },
+  ],
+  health: [
+    {
+      id: 'life-and-deaths',
+      indicatorIds: [
+        'life-expectancy',
+        'infant-mortality',
+        'child-mortality',
+        'maternal-mortality',
+        'suicide-rate',
+      ],
+    },
+    { id: 'illness', indicatorIds: ['tuberculosis', 'measles-immunisation'] },
+    {
+      id: 'food-and-alcohol',
+      indicatorIds: ['undernourishment', 'overweight', 'alcohol-consumption'],
+    },
+    {
+      id: 'care',
+      indicatorIds: [
+        'health-spending',
+        'out-of-pocket-health-spending',
+        'drinking-water',
+        'sanitation',
+      ],
+    },
+  ],
+  population: [
+    {
+      id: 'people-and-places',
+      indicatorIds: ['population', 'population-growth', 'population-density', 'urban-population'],
+    },
+    {
+      id: 'births-and-migration',
+      indicatorIds: ['fertility', 'adolescent-fertility', 'birth-rate', 'death-rate', 'net-migration'],
+    },
+    {
+      id: 'ages',
+      indicatorIds: [
+        'median-age',
+        'aged-0-to-14',
+        'working-age-population',
+        'aged-65-and-over',
+        'old-age-dependency',
+      ],
+    },
+  ],
+};

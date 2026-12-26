@@ -19,6 +19,7 @@ The map waits for one series only: the one of the indicator in the link. `getNee
 - A background file that fails is tried again later, with a longer wait each time, and nothing is shown. The failure message is only for the file of the indicator on the map.
 - `createDataBuilder` (`src/app/atlasData.ts`) builds the data of an indicator once, when its series arrives. `figures` changes only when a series in `FIGURE_CODES` arrives, so the others do not rebuild the sheet or the comparison. An indicator that a fixed part lists belongs in that list.
 - `WorldMap` is memoised: a new function in its props repaints or renders the map again on every arrival.
+- `hurry` puts one file ahead of the queue without making it a wanted one. The finder calls it for the highlighted indicator, after a short pause, so its explanation can fill in.
 - An indicator picked before its file is in keeps the previous map, legend and panels, and the indicator button says that it is loading.
 - A figure still to come has `isPending`, and `src/ui/pending/` holds its place.
 
@@ -45,6 +46,25 @@ An indicator seen as a level or as a change is an `IndicatorLens` (`src/indicato
 **Change.** Money, amounts, electricity per person, cereal yield and secure servers change in percent; everything else in its own unit, so percentages change in percentage points. The thresholds are fixed, so a colour means the same in every year. They were set from the spread of the changes in the latest year, and `snapshot.test.ts` checks that no band takes more than 40% of the countries in the latest year, for every indicator and window. `MAX_LEVEL_BAND_SHARES` and `MAX_CHANGE_BAND_SHARES` in that file hold the exceptions: more than half of the countries have electricity for everyone, and FAO repeats the last freshwater figure of many countries for years. A year with a crisis can go over it. When you change them, look at the distribution in the expanded legend.
 
 **Years.** The timeline is off until the person turns it on in the Tools menu (`src/app/useTimelineSwitch.ts`). A link with a year turns it on for that visit without saving the choice, and turning it off goes back to the latest year. It covers the years that at least 60% of the map's countries have data for; in Change it starts one window later. A sparse indicator starts when its first full span ends.
+
+## The indicator finder
+
+`src/ui/search/` draws the finder and `src/indicators/finder.ts` decides what it holds: `listGroups` gives the groups with the indicators of each one, with or without a search, and `listSections` splits a long theme.
+
+- **Collections** are `COLLECTIONS` in `src/indicators/collections.ts`, lists of ids. Their names and descriptions are `collections` in each language file.
+- **Sub-headings** are `SECTIONS` in the same file, for the themes with more than `MAX_WITHOUT_SECTIONS` indicators. Each indicator of the theme is in one section; the names are `sections` in each language file.
+- **Recent** is `src/app/recentIndicators.ts`. Only what is opened from the finder counts.
+- **Marks** come from the catalogue through `listKinds` in `src/indicators/kinds.ts`: the good direction, `isOutput`, the timing and `estimates`. That last field is `all` when the source estimates the figure for every country and `some` when a model fills in for the countries without a survey. It is not the `estimates` of the data files, which marks single figures.
+- **Widths.** From 1240 px there are three panes, with the explanation of the highlighted indicator in the third. Below that each row has an *i* button instead, below 1001 px a row takes two lines, and below 785 px there is one column with the groups as a row to swipe.
+
+## Explanations
+
+The explanation of an indicator has four parts. Two are written by hand and two are built from the catalogue and the series, so they cannot go out of step with the map.
+
+- **Written:** `src/i18n/explanations/`, one file per language, with three texts per indicator. `line` is the one line in the finder, up to 70 characters and without a final full stop. `measures` has up to 160 characters and `keepInMind` up to 240, both with a full stop. `explanations.test.ts` checks the limits.
+- **Built:** `explainIndicator` in `src/indicators/explanation.ts` writes *How to read it* and *Where it comes from*, with sentences from each language file. The figures come from `getSeriesFacts`, so that part waits for the file of the indicator.
+
+`src/ui/explanation/` shows them: `ExplanationText` in the finder and in `InfoPanel`, which `IndicatorInfo` opens from the *i* buttons. The panel sits beside its button, or at the bottom of the window below 785 px. It never changes the address.
 
 ## Data
 
@@ -93,6 +113,7 @@ The app never calls a data provider: it reads one JSON file per series from `pub
 | Credit to the private sector, yearly from 2000 | IMF, OECD and World Bank, via the World Bank (`FS.AST.PRVT.GD.ZS`) |
 | Stock market capitalisation, yearly from 2000 | World Federation of Exchanges, via the World Bank (`CM.MKT.LCAP.GD.ZS`) |
 | Bank branches and ATMs, yearly from 2000 | IMF Financial Access Survey, via the World Bank (`FB.CBK.BRCH.P5`, `FB.ATM.TOTL.P5`) |
+| Homicide rate, yearly from 2000 | UN Office on Drugs and Crime (UNODC), via the World Bank (`VC.IHR.PSRC.P5`) |
 | Everything else, yearly from 2000 | [World Bank, World Development Indicators](https://data.worldbank.org/) |
 
 **Periods.** A year is `2025` and a quarter is `2026-Q1`, in the files and in the code, so they sort as text. `src/indicators/periods.ts` reads, labels and shifts them.
@@ -133,10 +154,11 @@ To refresh the data, run `npm run build:data`, then `npm test`. When a new year 
 
 To add an indicator:
 
-1. Add an entry to `INDICATORS` in `src/indicators/catalogue.ts`: its series code, timing, unit and level thresholds, and the unit, good direction and thresholds of its change for each window. Add its id to `IndicatorId`, and its name and words to each table in `src/i18n/messages/`; the type check lists what is missing.
-2. If the series is new, run `npm run build:data`. A code the script does not know is downloaded from the World Bank; ILOSTAT series are built in `scripts/ilostat.mjs`, where `ANNUAL_SLICES` has the dataset, sex and age band of each yearly one, the median age and the FAO series in `scripts/our-world-in-data.mjs`, the EIA series in `scripts/eia.mjs`, and the Big Mac figures in `scripts/big-mac.mjs`. A World Bank series that comes from another organisation gets a `SeriesSource` in `ORIGINAL_SOURCES`, in the build script, and its credit in each language file. A figure made from two World Bank series is built like `buildNetMigration`, with its code in `DERIVED_CODES`. A series without a world figure goes in `CODES_WITHOUT_WORLD`, in the build script and in `snapshot.test.ts`.
-3. A unit that is not a percentage, money or years needs a `ValueStyle`, with its decimals in `format.ts` and its words in each language file. A total needs its id in `OutputId` and, for a new unit, an `OutputStyle` instead: list both in `lens.ts`, give its base unit in `format.ts`, and its scales and words in each language file.
-4. Add the indicator to its theme in [`indicators.md`](indicators.md), and its source and licence to the table there. Check the terms of a new source first: the snapshots are republished with the app.
+1. Add an entry to `INDICATORS` in `src/indicators/catalogue.ts`: its series code, timing, unit and level thresholds, and the unit, good direction and thresholds of its change for each window. Add its id to `IndicatorId`, and its name and words to each table in `src/i18n/messages/`; the type check lists what is missing. Set `estimates` when the source estimates the figures.
+2. Write its explanation in the three files of `src/i18n/explanations/`, in the order of the catalogue. In a theme with sub-headings, add its id to a section in `src/indicators/collections.ts`, and to a collection if it belongs in one.
+3. If the series is new, run `npm run build:data`. A code the script does not know is downloaded from the World Bank; ILOSTAT series are built in `scripts/ilostat.mjs`, where `ANNUAL_SLICES` has the dataset, sex and age band of each yearly one, the median age and the FAO series in `scripts/our-world-in-data.mjs`, the EIA series in `scripts/eia.mjs`, and the Big Mac figures in `scripts/big-mac.mjs`. A World Bank series that comes from another organisation gets a `SeriesSource` in `ORIGINAL_SOURCES`, in the build script, and its credit in each language file. A figure made from two World Bank series is built like `buildNetMigration`, with its code in `DERIVED_CODES`. A series without a world figure goes in `CODES_WITHOUT_WORLD`, in the build script and in `snapshot.test.ts`.
+4. A unit that is not a percentage, money or years needs a `ValueStyle`, with its decimals in `format.ts` and its words in each language file. A total needs its id in `OutputId` and, for a new unit, an `OutputStyle` instead: list both in `lens.ts`, give its base unit in `format.ts`, and its scales and words in each language file.
+5. Add the indicator to its theme in [`indicators.md`](indicators.md), and its source and licence to the table there. Check the terms of a new source first: the snapshots are republished with the app.
 
 A sequential scale needs 5 thresholds, a diverging one (every change, and the growth levels) 4 or 6; other counts need a palette in `src/indicators/colors.ts`. The search, legend, map and country sheet pick the new entry up on their own. "Other indicators" in the sheet and the table of the comparison keep fixed lists, `LISTED_LEVELS` in `countryView.ts` and `COMPARED_LEVELS` in `comparison.ts`, so a new indicator does not make them longer. They show levels at the timeline's year, each with the year of its figure (`src/indicators/figures.ts`).
 
@@ -166,7 +188,7 @@ The Tools menu (`src/ui/tools/`), first in the top bar, has a switch for each; `
 
 **The top bar.** Tools and the indicator button are on the left; the language list and *Copy link* are on the right. The name of the app is an `<h1>` that only screen readers get. `useFitLevel` measures the bar and steps down until it fits: *Copy link* as an icon, then Tools as an icon too, then the language list and *Copy link* in a second row, as on a phone, then the indicator button without its icon. `--top-bar-space` in `theme.css` is the room the legend leaves for the bar: one row or two.
 
-**What is remembered.** The timeline switch and the collapsed legend are kept in the browser's local storage (`src/app/savedSwitch.ts`), not in the address.
+**What is remembered.** The timeline switch and the collapsed legend are kept in the browser's local storage (`src/app/savedSwitch.ts`), not in the address. The last five indicators opened from the finder are there too, under `world-indicators.recent`.
 
 ## Links to a view
 
@@ -205,12 +227,12 @@ Set it to the address people open; the app adds the `#` part. When the browser r
 
 The app opens in the language chosen last, then in the first browser language it has, then in English. The choice is kept in the browser's local storage.
 
-All texts live in `src/i18n/messages/`, one file per language. `en.ts` defines the shape and the others must match it. Sentences are whole functions per language, not pieces joined in the components, so each language keeps its own word order, gender and plural. Numbers go through `Intl`. Country names come from `Intl.DisplayNames` and are written into `public/data/world.topo.json` when the map data is built. Search ignores accents and also finds the English names in every language.
+All texts live in `src/i18n/messages/`, one file per language, and the explanations of the indicators in `src/i18n/explanations/`. `en.ts` defines the shape and the others must match it. Sentences are whole functions per language, not pieces joined in the components, so each language keeps its own word order, gender and plural. Numbers go through `Intl`. Country names come from `Intl.DisplayNames` and are written into `public/data/world.topo.json` when the map data is built. Search ignores accents and also finds the English names in every language.
 
 To add a language:
 
 1. Add it to `Language` and `LANGUAGE_OPTIONS` in `src/i18n/languages.ts`.
-2. Copy `src/i18n/messages/en.ts`, translate it, and add it to `MESSAGES` in `src/i18n/messages/index.ts`.
+2. Copy `src/i18n/messages/en.ts`, translate it, do the same with `src/i18n/explanations/en.ts`, and add it to `MESSAGES` in `src/i18n/messages/index.ts`.
 3. In `scripts/build-map-data.mjs`, add it to `NATURAL_EARTH_NAMES`, `PREFERRED_NAMES` and `SHORT_NAMES`, then run `npm run build:map`.
 4. The fonts cover the Latin alphabet of Western Europe. Another script needs its own font files.
 

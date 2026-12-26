@@ -35,6 +35,7 @@ import {
   GREENHOUSE_GASES_SERIES_CODE,
   HEALTH_SPENDING_SERIES_CODE,
   HIGH_TECH_EXPORTS_SERIES_CODE,
+  HOMICIDE_RATE_SERIES_CODE,
   ICT_SERVICE_EXPORTS_SERIES_CODE,
   INFANT_MORTALITY_SERIES_CODE,
   INTERNET_USERS_SERIES_CODE,
@@ -77,6 +78,7 @@ import { buildOurWorldInDataSeries, OUR_WORLD_IN_DATA_CODES } from './our-world-
 const API_URL = 'https://api.worldbank.org/v2/country/all/indicator';
 const DEFAULT_SOURCE = 'world-bank';
 const ORIGINAL_SOURCES = new Map([
+  [HOMICIDE_RATE_SERIES_CODE, 'world-bank-unodc'],
   [INFANT_MORTALITY_SERIES_CODE, 'world-bank-child-mortality'],
   [HEALTH_SPENDING_SERIES_CODE, 'world-bank-who'],
   [INTERNET_USERS_SERIES_CODE, 'world-bank-itu'],

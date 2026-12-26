@@ -43,8 +43,19 @@
   background: var(--parchment-dark);
 }
 
-.legend-collapse .icon {
+.legend-collapse:not(.legend-info) .icon {
   transform: rotate(180deg);
+}
+
+.legend-info {
+  width: 40px;
+  height: 40px;
+  margin: -9px auto -7px 2px;
+}
+
+.legend-info[aria-expanded='true'] {
+  background: var(--ink);
+  color: #f6ecd4;
 }
 
 .legend-button {
@@ -342,6 +353,7 @@
   }
 
   .legend[data-expanded='false'] .legend-title,
+  .legend[data-expanded='false'] .legend-info,
   .legend[data-expanded='false'] .legend-toggle {
     display: none;
   }

@@ -108,6 +108,38 @@ export type IndicatorCategory =
   | 'agriculture'
   | 'technology';
 
+export type CollectionId =
+  | 'ageing'
+  | 'cost-of-living'
+  | 'climate-and-energy'
+  | 'digital-life'
+  | 'work'
+  | 'ai-and-society';
+
+export type SectionId =
+  | 'size-and-growth'
+  | 'prices-and-spending'
+  | 'saving-and-investment'
+  | 'sectors'
+  | 'life-and-deaths'
+  | 'illness'
+  | 'food-and-alcohol'
+  | 'care'
+  | 'people-and-places'
+  | 'births-and-migration'
+  | 'ages';
+
+export type EstimatedShare = 'some' | 'all';
+
+export type KindMark =
+  | 'higher-better'
+  | 'lower-better'
+  | 'world-share'
+  | 'some-estimates'
+  | 'estimates'
+  | 'sparse'
+  | 'quarterly';
+
 export type IndicatorMode = 'level' | 'change';
 
 export type ChangeWindow = 1 | 3 | 5 | 10;
@@ -193,6 +225,7 @@ export interface Indicator {
   category: IndicatorCategory;
   seriesCode: string;
   timing: IndicatorTiming;
+  estimates?: EstimatedShare;
   valueStyle: ValueStyle;
   scale: IndicatorScale;
   reportingFloor?: number;
@@ -242,6 +275,7 @@ export type SeriesSource =
   | 'world-bank-protected-planet'
   | 'world-bank-netcraft'
   | 'world-bank-nsf'
+  | 'world-bank-unodc'
   | 'eia'
   | 'eia-per-person'
   | 'fao'

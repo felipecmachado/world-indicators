@@ -1,4 +1,4 @@
-import type { BalanceId, IndicatorId, OutputId } from '../indicators/types';
+import type { BalanceId, GoodDirection, IndicatorId, OutputId } from '../indicators/types';
 
 export type Direction = 'rise' | 'fall';
 
@@ -14,6 +14,41 @@ export interface IndicatorWords {
   low: string;
   high: string;
   keywords: string;
+}
+
+export interface ExplanationTexts {
+  line: string;
+  measures: string;
+  keepInMind: string;
+}
+
+export type Explanations = Record<IndicatorId, ExplanationTexts>;
+
+export interface CollectionWords {
+  name: string;
+  description: string;
+}
+
+export interface ExplanationPartWords {
+  measures: string;
+  reading: string;
+  origin: string;
+  keepInMind: string;
+}
+
+export type BetterSide = GoodDirection | 'neither';
+
+export interface TwoSidesPhrase {
+  side: BetterSide;
+  low: string;
+  high: string;
+}
+
+export interface LatestMapPhrase {
+  countryCount: number;
+  from: string | null;
+  to: string;
+  isEuroAreaOnce: boolean;
 }
 
 export interface UnitWords {

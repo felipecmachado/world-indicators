@@ -2,9 +2,12 @@ import type { Continent } from '../../data/types';
 import { isProductId } from '../../indicators/lens';
 import type {
   BalanceId,
+  CollectionId,
   IndicatorCategory,
   IndicatorId,
   IndicatorMode,
+  KindMark,
+  SectionId,
   SeriesSource,
   OutputId,
   OutputKind,
@@ -13,22 +16,27 @@ import type {
   TotalId,
   ValueStyle,
 } from '../../indicators/types';
+import { EXPLANATIONS_EN } from '../explanations/en';
 import type { Language } from '../languages';
 import type {
   AmountScale,
   BalancePhrase,
+  BetterSide,
   ChangeEndPhrase,
   ChangePhrase,
   ChartPhrase,
+  CollectionWords,
   Direction,
   EstimatedChangePhrase,
   EstimatedLevelPhrase,
   EstimatedSteadyPhrase,
+  ExplanationPartWords,
   FlooredChangePhrase,
   FlooredLevelPhrase,
   GrowthPhrase,
   HiddenChangePhrase,
   IndicatorWords,
+  LatestMapPhrase,
   LevelPhrase,
   NoOutputPhrase,
   OutputLevelPhrase,
@@ -39,6 +47,7 @@ import type {
   RankPhrase,
   SharePhrase,
   SteadyPhrase,
+  TwoSidesPhrase,
   UnitWords,
 } from '../phrases';
 
@@ -556,6 +565,17 @@ function describeGap(estimatedPeriods: readonly string[]): string {
     : `ILO estimate: there is no national survey figure for ${estimatedPeriods[0]}.`;
 }
 
+const CHANGE_COLORS: Record<BetterSide, string> = {
+  up: 'green is a rise and red is a fall',
+  down: 'green is a fall and red is a rise',
+  neither: 'ochre is a rise and blue is a fall',
+};
+const SIDE_COLORS: Record<BetterSide, [low: string, high: string]> = {
+  up: ['red', 'green'],
+  down: ['green', 'red'],
+  neither: ['blue', 'ochre'],
+};
+
 export const en = {
   language: 'en' as Language,
   locale: 'en-US',
@@ -874,7 +894,7 @@ export const en = {
     },
     'measles-immunisation': {
       name: 'Measles immunisation',
-      unit: '% of children aged 12 to 23 months',
+      unit: '% of children aged 12 to 23 months who received one dose',
       low: 'Lower',
       high: 'Higher',
       keywords: 'immunization vaccination vaccine coverage',
@@ -902,7 +922,7 @@ export const en = {
     },
     'health-spending': {
       name: 'Health spending',
-      unit: '% of GDP',
+      unit: 'current spending, buildings and equipment left out, % of GDP',
       low: 'Lower',
       high: 'Higher',
       keywords: 'expenditure healthcare medical',
@@ -930,7 +950,7 @@ export const en = {
     },
     'suicide-rate': {
       name: 'Suicide rate',
-      unit: 'suicides per 100,000 people, WHO estimates',
+      unit: 'suicides per 100,000 people, not adjusted for age, WHO estimates',
       low: 'Lower',
       high: 'Higher',
       keywords: 'mental health deaths mortality',
@@ -958,7 +978,7 @@ export const en = {
     },
     'homicide-rate': {
       name: 'Homicide rate',
-      unit: 'homicides per 100,000 people',
+      unit: 'intentional homicides per 100,000 people',
       low: 'Lower',
       high: 'Higher',
       keywords: 'murder crime violence',
@@ -1161,7 +1181,7 @@ export const en = {
     },
     'rice-production': {
       name: 'Rice production',
-      unit: 'share of world output',
+      unit: 'share of world output, weighed with the husk (paddy)',
       low: 'Smaller',
       high: 'Larger',
       keywords: 'farming crop cereal grain food',
@@ -1231,7 +1251,7 @@ export const en = {
     },
     'secure-servers': {
       name: 'Secure internet servers',
-      unit: 'per million people, by the country that hosts them',
+      unit: 'valid TLS/SSL certificates per million people, by the country that hosts them',
       low: 'Lower',
       high: 'Higher',
       keywords: 'web hosting TLS SSL certificates encryption',
@@ -1515,6 +1535,7 @@ export const en = {
     'world-bank-netcraft': 'Netcraft, Secure Server Survey, via World Bank',
     'world-bank-nsf':
       'U.S. National Science Foundation, Science and Engineering Indicators, via World Bank',
+    'world-bank-unodc': 'UN Office on Drugs and Crime (UNODC), via World Bank',
     eia: 'U.S. Energy Information Administration',
     'eia-per-person':
       'World Bank (population); U.S. Energy Information Administration',
@@ -1523,12 +1544,122 @@ export const en = {
     'economist-per-gdp': 'World Bank (GDP per person); The Economist, Big Mac index, CC BY 4.0',
   } as Record<SeriesSource, string>,
 
+  explanations: EXPLANATIONS_EN,
+  explanationParts: {
+    measures: 'What it measures',
+    reading: 'How to read it',
+    origin: 'Where it comes from',
+    keepInMind: 'Keep in mind',
+  } as ExplanationPartWords,
+  aboutIndicator: (name: string) => `About this indicator: ${name}`,
+  closeExplanation: 'Close the explanation',
+  kinds: {
+    'higher-better': 'Higher is better',
+    'lower-better': 'Lower is better',
+    'world-share': 'Share of the world',
+    'some-estimates': 'Some estimates',
+    estimates: 'Estimates',
+    sparse: 'Not every year',
+    quarterly: 'Quarterly',
+  } as Record<KindMark, string>,
+  kindDetails: {
+    'higher-better': 'Higher is better',
+    'lower-better': 'Lower is better',
+    'world-share': 'Painted by share of the world',
+    'some-estimates': 'Estimated by a model where a country has no survey',
+    estimates: 'Estimated by the source for every country',
+    sparse: 'Not measured every year in every country',
+    quarterly: 'One figure a quarter',
+  } as Record<KindMark, string>,
+  betterSides: {
+    up: 'Higher is better.',
+    down: 'Lower is better.',
+    neither: 'Neither side is better.',
+  } as Record<BetterSide, string>,
+  describeChangeColors: (side: BetterSide, isPercent: boolean) =>
+    `On Change, ${CHANGE_COLORS[side]}${isPercent ? ', in %' : ''}.`,
+  darkerIsHigher: 'On Level, a darker colour is a higher figure.',
+  shareColors: {
+    production: 'On Level, the colour is the share of world output: the darker, the larger the share.',
+    total: 'On Level, the colour is the share of the world total: the darker, the larger the share.',
+  } as Record<OutputKind, string>,
+  describeTwoSides: ({ side, low, high }: TwoSidesPhrase) => {
+    const [lowColor, highColor] = SIDE_COLORS[side];
+    return `On Level, the colours have two sides: ${lowColor} (${low}) and ${highColor} (${high}).`;
+  },
+  describeFloorReading: (floor: string) =>
+    `Countries below ${floor} show <${floor}, because the source gives no exact figure there. On Change, those below it in both years have a pale colour of their own.`,
+  describeSparsePace: (first: string) =>
+    `Figures since ${first}, but not every year in every country.`,
+  describeYearlyPace: (first: string, last: string) => `One figure a year, ${first} to ${last}.`,
+  describeQuarterlyPace: (first: string) => `One figure a quarter, from ${first}.`,
+  describeLatestMap: ({ countryCount, from, to, isEuroAreaOnce }: LatestMapPhrase) => {
+    const period = from === null ? '' : `, from ${from} to ${to}`;
+    const euroArea = isEuroAreaOnce ? ', with the euro area counted once' : '';
+    return `The latest map has figures for ${countryCount} countries${period}${euroArea}.`;
+  },
+  describeUpdate: (month: string) => `The source last updated them in ${month}.`,
+
   findIndicator: 'Find an indicator',
   searchPlaceholder: 'Find an indicator: unemployment, inflation, life…',
-  searchResults: 'Indicators',
-  searchEmpty: 'No indicator has that name.',
-  searchEnterHint: 'Enter picks the highlighted indicator',
-  searchEscapeHint: 'Esc closes',
+  searchEmpty: 'No indicator matches those words.',
+  searchEnterHint: 'Enter opens the highlighted indicator',
+  searchEscapeHint: 'Esc clears the search, then closes',
+  allIndicators: 'All',
+  recentIndicators: 'Recent',
+  collectionsTitle: 'Collections',
+  themesTitle: 'Themes',
+  indicatorGroups: 'Themes and collections',
+  collections: {
+    ageing: {
+      name: 'Ageing',
+      description: 'Is the population getting older, and who will be of working age?',
+    },
+    'cost-of-living': {
+      name: 'Cost of living',
+      description: 'What things cost, and what people have to pay with.',
+    },
+    'climate-and-energy': {
+      name: 'Climate and energy',
+      description: 'What is emitted, and the energy behind it.',
+    },
+    'digital-life': {
+      name: 'Digital life',
+      description: 'Who is connected, and who sells the technology.',
+    },
+    work: { name: 'Work', description: 'Who has a job, and who could have one.' },
+    'ai-and-society': {
+      name: 'Is AI improving society?',
+      description: 'Indicators often named in that debate. They prove nothing by themselves.',
+    },
+  } as Record<CollectionId, CollectionWords>,
+  sections: {
+    'size-and-growth': 'Size and growth',
+    'prices-and-spending': 'Prices and household spending',
+    'saving-and-investment': 'Saving, investment and government',
+    sectors: 'Farms, factories and services',
+    'life-and-deaths': 'Length of life and deaths',
+    illness: 'Illness and prevention',
+    'food-and-alcohol': 'Food, weight and alcohol',
+    care: 'Care and basic services',
+    'people-and-places': 'How many people, and where',
+    'births-and-migration': 'Births, deaths and migration',
+    ages: 'Age of the population',
+  } as Record<SectionId, string>,
+  describeGroup: (name: string, count: number) =>
+    `${name}, ${count} ${count === 1 ? 'indicator' : 'indicators'}`,
+  describeHits: (count: number, themeCount: number) => {
+    const indicators = count === 1 ? '1 indicator' : `${count} indicators`;
+    return `${indicators} in ${themeCount === 1 ? '1 theme' : `${themeCount} themes`}.`;
+  },
+  keepGroupHint: 'Press a theme or a collection to keep only its hits.',
+  onTheMap: 'on the map now',
+  clearSearch: 'Clear the search',
+  closeFinder: 'Close',
+  chooseHint: '↑↓ choose',
+  groupHint: '←→ theme or collection',
+  openHint: 'Enter opens',
+  swipeHint: 'Swipe the row above for more themes and collections',
   changeIndicator: 'Change indicator',
   chooseLanguage: 'Language',
   copyLink: 'Copy link',

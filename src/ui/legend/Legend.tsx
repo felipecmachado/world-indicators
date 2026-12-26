@@ -1,7 +1,14 @@
 import { useState, type Ref } from 'react';
 import type { ChangeView } from '../../app/useAtlas';
 import { useMessages } from '../../i18n';
-import { getMode, isQuarterly, type ChangeWindow, type IndicatorView } from '../../indicators';
+import {
+  getMode,
+  isQuarterly,
+  type ChangeWindow,
+  type IndicatorView,
+  type SeriesFacts,
+} from '../../indicators';
+import { IndicatorInfo } from '../explanation/IndicatorInfo';
 import { ChevronIcon } from '../icons';
 import { LegendBody } from './LegendBody';
 import { LegendButton } from './LegendButton';
@@ -11,6 +18,7 @@ import './legend.css';
 
 export interface LegendProps {
   view: IndicatorView;
+  facts: SeriesFacts | null;
   windows: readonly ChangeWindow[];
   isOpen: boolean;
   toggleRef: Ref<HTMLButtonElement>;
@@ -19,7 +27,7 @@ export interface LegendProps {
 }
 
 export function Legend(props: LegendProps) {
-  const { view, windows, isOpen, toggleRef, onToggle, onChangeView } = props;
+  const { view, facts, windows, isOpen, toggleRef, onToggle, onChangeView } = props;
   const messages = useMessages();
   const [isExpanded, setIsExpanded] = useState(false);
   const { indicator, windowYears } = view.lens;
@@ -34,6 +42,12 @@ export function Legend(props: LegendProps) {
       <div className="legend-body">
         <div className="legend-header">
           <h2 className="legend-title">{messages.indicators[indicator.id].name}</h2>
+          <IndicatorInfo
+            indicator={indicator}
+            facts={facts}
+            className="legend-collapse legend-info"
+            side="right"
+          />
           <button
             ref={toggleRef}
             type="button"

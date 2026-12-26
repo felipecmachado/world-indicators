@@ -8,7 +8,7 @@ The eighty-eight indicators of the app, what each one measures, and where the fi
 
 ## The indicators
 
-Figures are yearly and start in 2000, unless the table says otherwise.
+Figures are yearly and start in 2000, unless the table says otherwise. The app explains each indicator too: see [What an indicator means](features.md#what-an-indicator-means).
 
 ### Labour
 
@@ -69,15 +69,15 @@ Figures are yearly and start in 2000, unless the table says otherwise.
 | Infant mortality | Deaths before age one per 1,000 live births, UN estimates | UN Inter-agency Group for Child Mortality Estimation, via the World Bank |
 | Child mortality | Deaths before age five per 1,000 live births, UN estimates, up to 2024 | UN Inter-agency Group for Child Mortality Estimation, via the World Bank |
 | Maternal mortality | Deaths per 100,000 live births, UN estimates, up to 2023 | WHO, UNICEF, UNFPA and World Bank |
-| Measles immunisation | % of children aged 12 to 23 months, up to 2024 | WHO and UNICEF, via the World Bank |
+| Measles immunisation | % of children aged 12 to 23 months who received one dose, up to 2024 | WHO and UNICEF, via the World Bank |
 | Tuberculosis | New and relapse cases a year per 100,000 people, WHO estimates, up to 2024 | World Health Organization, via the World Bank |
 | Undernourishment | % of the population, FAO estimates, 2001 to 2024 | FAO, via the World Bank |
 | Overweight adults | % of adults with a body mass index above 25, WHO estimates, up to 2022 | World Health Organization, via the World Bank |
-| Health spending | % of GDP | World Health Organization, via the World Bank |
+| Health spending | Current spending, buildings and equipment left out, % of GDP | World Health Organization, via the World Bank |
 | Out-of-pocket health spending | Paid directly by households, % of current health spending, up to 2023 | World Health Organization, via the World Bank |
 | Drinking water | % of the population using at least basic services, up to 2024 | WHO and UNICEF, via the World Bank |
 | Sanitation | % of the population using at least basic services, up to 2024 | WHO and UNICEF, via the World Bank |
-| Suicide rate | Suicides per 100,000 people, WHO estimates, up to 2021 | World Health Organization, via the World Bank |
+| Suicide rate | Suicides per 100,000 people, not adjusted for age, WHO estimates, up to 2021 | World Health Organization, via the World Bank |
 | Alcohol consumption | Litres of pure alcohol a year per person aged 15 and over, WHO estimates, up to 2020 | World Health Organization, via the World Bank |
 
 ### Society
@@ -86,7 +86,7 @@ Figures are yearly and start in 2000, unless the table says otherwise.
 | --- | --- | --- |
 | Poverty | % of people living below $3.00 a day (2021 PPP) | World Bank |
 | Inequality (Gini index) | From 0, everyone equal, to 100 | World Bank |
-| Homicide rate | Homicides per 100,000 people | World Bank |
+| Homicide rate | Intentional homicides per 100,000 people | UN Office on Drugs and Crime (UNODC), via the World Bank |
 | Women in parliament | % of seats in the single or lower chamber | Inter-Parliamentary Union, via the World Bank |
 
 ### Population
@@ -135,7 +135,7 @@ Figures are yearly and start in 2000, unless the table says otherwise.
 | Indicator | What it measures | Source |
 | --- | --- | --- |
 | Wheat production | Tonnes a year, up to 2024 | FAO, via Our World in Data |
-| Rice production | Tonnes a year, up to 2024 | FAO, via Our World in Data |
+| Rice production | Tonnes a year, weighed with the husk (paddy), up to 2024 | FAO, via Our World in Data |
 | Soybean production | Tonnes a year, up to 2024 | FAO, via Our World in Data |
 | Coffee production | Tonnes of green beans a year, up to 2024 | FAO, via Our World in Data |
 | Beef production | Tonnes a year, buffalo meat included, up to 2024 | FAO, via Our World in Data |
@@ -150,7 +150,7 @@ Figures are yearly and start in 2000, unless the table says otherwise.
 | Internet users | % of the population | International Telecommunication Union, via the World Bank |
 | Mobile phone subscriptions | Per 100 people | International Telecommunication Union, via the World Bank |
 | Fixed broadband subscriptions | Per 100 people, 2004 to 2024 | International Telecommunication Union, via the World Bank |
-| Secure internet servers | Per million people, 2010 to 2024 | Netcraft, via the World Bank |
+| Secure internet servers | Valid TLS/SSL certificates per million people, by the country that hosts them, 2010 to 2024 | Netcraft, via the World Bank |
 | Scientific articles | Science and engineering articles a year, painted as a share of the world's, up to 2023 | U.S. National Science Foundation, via the World Bank |
 
 ## How to read some of them
@@ -226,7 +226,8 @@ Measles immunisation, drinking water and sanitation are also estimates, made by 
 | --- | --- |
 | Unemployment, youth unemployment, women in the labour force, yearly from 2000 | [ILOSTAT](https://ilostat.ilo.org/), International Labour Organization, modelled estimates |
 | Unemployment, quarterly from 2015 | ILOSTAT, national figures, not seasonally adjusted |
-| GDP per capita, GDP growth, inflation, life expectancy, poverty, inequality, homicide rate, fertility | [World Bank, World Development Indicators](https://data.worldbank.org/), CC BY 4.0 |
+| GDP per capita, GDP growth, inflation, life expectancy, poverty, inequality, fertility | [World Bank, World Development Indicators](https://data.worldbank.org/), CC BY 4.0 |
+| Homicide rate | UN Office on Drugs and Crime (UNODC), via the [World Bank](https://data.worldbank.org/indicator/VC.IHR.PSRC.P5), CC BY 4.0 |
 | Household consumption, savings, government consumption, manufacturing, services, exports | World Bank, World Development Indicators, CC BY 4.0 |
 | GDP, investment, agriculture as a share of GDP, trade | World Bank and OECD, national accounts, via the World Bank ([GDP](https://data.worldbank.org/indicator/NY.GDP.MKTP.CD), [investment](https://data.worldbank.org/indicator/NE.GDI.TOTL.ZS), [agriculture](https://data.worldbank.org/indicator/NV.AGR.TOTL.ZS), [trade](https://data.worldbank.org/indicator/NE.TRD.GNFS.ZS)), CC BY 4.0 |
 | GDP per capita, PPP | International Comparison Program, Eurostat, OECD and IMF, via the [World Bank](https://data.worldbank.org/indicator/NY.GDP.PCAP.PP.CD), CC BY 4.0 |

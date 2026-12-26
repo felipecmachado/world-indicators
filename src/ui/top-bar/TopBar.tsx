@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import type { FactsById } from '../../app/atlasData';
 import { useMessages } from '../../i18n';
-import type { Indicator, SpansById } from '../../indicators';
+import type { Indicator, IndicatorId } from '../../indicators';
+import { IndicatorInfo } from '../explanation/IndicatorInfo';
 import { LinkIcon, SearchIcon } from '../icons';
 import { LanguageSelect } from '../language/LanguageSelect';
 import { IndicatorSearch } from '../search/IndicatorSearch';
@@ -10,8 +12,10 @@ import './top-bar.css';
 export interface TopBarProps {
   indicator: Indicator;
   isPending: boolean;
-  spans: SpansById;
+  facts: FactsById;
+  recentIds: readonly IndicatorId[];
   tools: ReactNode;
+  onHurry: (indicator: Indicator) => void;
   onPick: (indicator: Indicator) => void;
   onCopyLink: (() => void) | null;
 }
@@ -24,7 +28,7 @@ function isTextField(target: EventTarget | null): boolean {
 }
 
 export function TopBar(props: TopBarProps) {
-  const { indicator, isPending, spans, tools, onPick, onCopyLink } = props;
+  const { indicator, isPending, facts, recentIds, tools, onHurry, onPick, onCopyLink } = props;
   const messages = useMessages();
   const [isSearching, setIsSearching] = useState(false);
   const bar = useRef<HTMLElement>(null);
@@ -51,22 +55,30 @@ export function TopBar(props: TopBarProps) {
     <header ref={bar} className="top-bar">
       <h1 className="visually-hidden">{messages.brand}</h1>
       {tools}
-      <button
-        ref={searchButton}
-        type="button"
-        className="top-button indicator-button"
-        aria-haspopup="dialog"
-        aria-keyshortcuts="/"
-        onClick={() => setIsSearching(true)}
-      >
-        <SearchIcon size={18} />
-        <span className="top-button-text">
-          <span className="top-button-name">{messages.indicators[indicator.id].name}</span>
-          <span className="top-button-hint" data-resting={messages.changeIndicator}>
-            {isPending ? messages.loading : messages.changeIndicator}
+      <div className="indicator-control">
+        <button
+          ref={searchButton}
+          type="button"
+          className="top-button indicator-button"
+          aria-haspopup="dialog"
+          aria-keyshortcuts="/"
+          onClick={() => setIsSearching(true)}
+        >
+          <SearchIcon size={18} />
+          <span className="top-button-text">
+            <span className="top-button-name">{messages.indicators[indicator.id].name}</span>
+            <span className="top-button-hint" data-resting={messages.changeIndicator}>
+              {isPending ? messages.loading : messages.changeIndicator}
+            </span>
           </span>
-        </span>
-      </button>
+        </button>
+        <IndicatorInfo
+          indicator={indicator}
+          facts={facts.get(indicator.id) ?? null}
+          className="top-button indicator-info"
+          side="below"
+        />
+      </div>
       <p className="visually-hidden" role="status">
         {isPending && messages.loadingData}
       </p>
@@ -90,7 +102,9 @@ export function TopBar(props: TopBarProps) {
       {isSearching && (
         <IndicatorSearch
           current={indicator}
-          spans={spans}
+          facts={facts}
+          recentIds={recentIds}
+          onHurry={onHurry}
           onPick={onPick}
           onClose={closeSearch}
         />

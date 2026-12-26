@@ -20,9 +20,22 @@
   justify-self: start;
 }
 
-.indicator-button {
+.indicator-control {
   grid-area: indicator;
   justify-self: start;
+  display: flex;
+  max-width: 100%;
+}
+
+.indicator-info {
+  flex: none;
+  margin-left: -1px;
+  padding: 6px 14px;
+}
+
+.indicator-info[aria-expanded='true'] {
+  background: var(--ink);
+  color: #f6ecd4;
 }
 
 .top-bar-end {
@@ -105,9 +118,17 @@
     gap: 6px;
   }
 
-  .indicator-button {
+  .indicator-control {
     justify-self: stretch;
+  }
+
+  .indicator-button {
+    flex: 1;
     padding: 4px 13px;
+  }
+
+  .indicator-info {
+    padding: 4px 11px;
   }
 
   .top-bar-end {

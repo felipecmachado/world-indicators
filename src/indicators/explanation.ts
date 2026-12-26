@@ -1,0 +1,117 @@
+import type { Messages } from '../i18n/messages';
+import { formatFloor, getPeriodLabel } from './format';
+import type { IndicatorView } from './indicatorView';
+import { listKinds } from './kinds';
+import { getOutputKind, isGrowth, isOutput } from './lens';
+import type { Period, PeriodSpan } from './periods';
+import { WORLD_CODE } from './series';
+import type { Indicator, KindMark, Series } from './types';
+import { capitalize } from './wording';
+
+export interface SeriesFacts {
+  series: Series;
+  first: Period;
+  span: PeriodSpan;
+  countryCount: number;
+  hasSharedPrice: boolean;
+}
+
+export interface Explanation {
+  kinds: KindMark[];
+  measures: string;
+  reading: string;
+  origin: string | null;
+  keepInMind: string;
+}
+
+function findFirstPeriod({ periods, values }: Series): Period {
+  const countries = Object.entries(values).filter(([code]) => code !== WORLD_CODE);
+  const hasFigure = (index: number) => countries.some(([, row]) => row[index] !== null);
+  return periods.find((_, index) => hasFigure(index)) ?? periods[0];
+}
+
+export function getSeriesFacts({
+  series,
+  span,
+  withData,
+  repeatedCount,
+}: IndicatorView): SeriesFacts {
+  return {
+    series,
+    first: findFirstPeriod(series),
+    span,
+    countryCount: withData - repeatedCount,
+    hasSharedPrice: repeatedCount > 0,
+  };
+}
+
+function describeLevelColors(messages: Messages, indicator: Indicator): string {
+  if (isOutput(indicator)) return messages.shareColors[getOutputKind(indicator)];
+  if (!isGrowth(indicator)) return messages.darkerIsHigher;
+  const { low, high } = messages.indicators[indicator.id];
+  return messages.describeTwoSides({
+    side: indicator.change.goodDirection ?? 'neither',
+    low: low.toLowerCase(),
+    high: high.toLowerCase(),
+  });
+}
+
+function describeReading(messages: Messages, indicator: Indicator): string {
+  const { goodDirection, valueStyle } = indicator.change;
+  const side = goodDirection ?? 'neither';
+  const sentences = [
+    messages.betterSides[side],
+    messages.describeChangeColors(side, valueStyle === 'percent-change'),
+    describeLevelColors(messages, indicator),
+  ];
+  if (indicator.reportingFloor !== undefined) {
+    sentences.push(messages.describeFloorReading(formatFloor(messages, indicator)));
+  }
+  return sentences.join(' ');
+}
+
+function formatMonth({ locale }: Messages, date: string): string {
+  return new Intl.DateTimeFormat(locale, {
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(new Date(date));
+}
+
+function describePace(messages: Messages, { timing }: Indicator, facts: SeriesFacts): string {
+  const first = getPeriodLabel(messages, facts.first);
+  if (timing.type === 'sparse') return messages.describeSparsePace(first);
+  return timing.type === 'quarterly'
+    ? messages.describeQuarterlyPace(first)
+    : messages.describeYearlyPace(first, getPeriodLabel(messages, facts.span.to));
+}
+
+function describeOrigin(messages: Messages, indicator: Indicator, facts: SeriesFacts): string {
+  const { series, span, countryCount, hasSharedPrice } = facts;
+  return [
+    `${capitalize(messages.sources[series.source])}.`,
+    describePace(messages, indicator, facts),
+    messages.describeLatestMap({
+      countryCount,
+      from: span.from && getPeriodLabel(messages, span.from),
+      to: getPeriodLabel(messages, span.to),
+      isEuroAreaOnce: hasSharedPrice,
+    }),
+    messages.describeUpdate(formatMonth(messages, series.updated)),
+  ].join(' ');
+}
+
+export function explainIndicator(
+  messages: Messages,
+  indicator: Indicator,
+  facts: SeriesFacts | null,
+): Explanation {
+  const { measures, keepInMind } = messages.explanations[indicator.id];
+  return {
+    kinds: listKinds(indicator),
+    measures,
+    reading: describeReading(messages, indicator),
+    origin: facts && describeOrigin(messages, indicator, facts),
+    keepInMind,
+  };
+}

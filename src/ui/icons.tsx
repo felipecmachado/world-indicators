@@ -1,28 +1,26 @@
+import type { ReactNode } from 'react';
+import type { KindMark } from '../indicators';
+
 export interface SearchIconProps {
   size: number;
 }
 
-export interface KindIconProps {
-  isGrowth: boolean;
+export interface MarkIconProps {
+  mark: KindMark;
 }
+
+const HATCHED_SQUARE = (
+  <path
+    d="M2.5 2.5h11v11h-11zM2.5 8L8 2.5M2.5 13.5l11-11M8 13.5L13.5 8"
+    strokeWidth="1.2"
+  />
+);
 
 export function SearchIcon({ size }: SearchIconProps) {
   return (
     <svg className="icon" width={size} height={size} viewBox="0 0 18 18" aria-hidden="true">
       <circle cx="7.5" cy="7.5" r="5" strokeWidth="1.6" />
       <path d="M11.5 11.5l4.5 4.5" strokeWidth="1.8" />
-    </svg>
-  );
-}
-
-export function KindIcon({ isGrowth }: KindIconProps) {
-  return (
-    <svg className="icon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
-      {isGrowth ? (
-        <path d="M2 11l4-4 3 3 5-6M14 4h-3.5M14 4v3.5" strokeWidth="1.6" />
-      ) : (
-        <path d="M3 13V8M8 13V3M13 13V6" strokeWidth="2" />
-      )}
     </svg>
   );
 }
@@ -117,6 +115,45 @@ export function CloseIcon() {
   return (
     <svg className="icon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
       <path d="M3 3l10 10M13 3L3 13" strokeWidth="1.6" />
+    </svg>
+  );
+}
+
+export function InfoIcon() {
+  return (
+    <svg className="icon" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+      <circle cx="10" cy="10" r="8" strokeWidth="1.5" />
+      <path d="M8 9h2.4v5M7.8 14.2h5" strokeWidth="1.6" />
+      <circle cx="10" cy="6" r="1.2" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
+const MARK_SHAPES: Record<KindMark, ReactNode> = {
+  'higher-better': <path d="M3 2.5h10M8 14V6M4.5 9L8 5.5 11.5 9" strokeWidth="1.5" />,
+  'lower-better': <path d="M3 13.5h10M8 2v8M4.5 7L8 10.5 11.5 7" strokeWidth="1.5" />,
+  'world-share': (
+    <>
+      <circle cx="8" cy="8" r="5.7" strokeWidth="1.4" />
+      <path d="M8 8V2.3A5.7 5.7 0 0 1 13.7 8z" fill="currentColor" stroke="none" />
+    </>
+  ),
+  'some-estimates': HATCHED_SQUARE,
+  estimates: HATCHED_SQUARE,
+  sparse: (
+    <>
+      <path d="M3 11.5L12.5 4.5" strokeWidth="1.2" strokeDasharray="1.6 1.8" />
+      <circle cx="3" cy="11.5" r="1.9" fill="currentColor" stroke="none" />
+      <circle cx="12.7" cy="4.4" r="1.9" fill="currentColor" stroke="none" />
+    </>
+  ),
+  quarterly: <path d="M2.5 2.5h11v11h-11zM8 2.5v11M2.5 8h11" strokeWidth="1.3" />,
+};
+
+export function MarkIcon({ mark }: MarkIconProps) {
+  return (
+    <svg className="icon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+      {MARK_SHAPES[mark]}
     </svg>
   );
 }

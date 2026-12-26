@@ -1,34 +1,59 @@
-import { useEffect, useRef, useState, type ChangeEvent, type KeyboardEvent, type MouseEvent } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
+import type { FactsById } from '../../app/atlasData';
 import { useMessages } from '../../i18n';
-import { searchIndicators, type Indicator, type SpansById } from '../../indicators';
-import { SearchIcon } from '../icons';
-import { SearchResult } from './SearchResult';
+import { countThemes, type Indicator, type IndicatorId } from '../../indicators';
+import { ExplanationText } from '../explanation/ExplanationText';
+import { InfoPanel } from '../explanation/InfoPanel';
+import { CloseIcon, SearchIcon } from '../icons';
+import { FinderFooter } from './FinderFooter';
+import { GroupList } from './GroupList';
+import { getGroupName } from './groupWords';
+import { ResultList } from './ResultList';
+import { getResultId } from './SearchResult';
+import { useFinder } from './useFinder';
 import './search.css';
 
 export interface IndicatorSearchProps {
   current: Indicator;
-  spans: SpansById;
+  facts: FactsById;
+  recentIds: readonly IndicatorId[];
+  onHurry: (indicator: Indicator) => void;
   onPick: (indicator: Indicator) => void;
   onClose: () => void;
 }
 
-const LIST_ID = 'indicator-results';
-
-function getResultId(indicator: Indicator): string {
-  return `indicator-${indicator.id}`;
+interface ExplainedRow {
+  indicator: Indicator;
+  button: HTMLElement;
 }
 
-export function IndicatorSearch({ current, spans, onPick, onClose }: IndicatorSearchProps) {
+const LIST_ID = 'indicator-results';
+const HURRY_PAUSE_MS = 200;
+
+export function IndicatorSearch(props: IndicatorSearchProps) {
+  const { current, facts, recentIds, onHurry, onPick, onClose } = props;
   const messages = useMessages();
   const dialog = useRef<HTMLDialogElement>(null);
-  const [query, setQuery] = useState('');
-  const [activeIndex, setActiveIndex] = useState(0);
-  const results = searchIndicators(messages, query);
-  const active = results.at(activeIndex);
+  const input = useRef<HTMLInputElement>(null);
+  const [explained, setExplained] = useState<ExplainedRow | null>(null);
+  const finder = useFinder(current, recentIds);
+  const { query, isSearching, groups, selected, active, changeQuery } = finder;
+  const { length: count } = selected.indicators;
+  const summary =
+    count === 0
+      ? messages.searchEmpty
+      : messages.describeHits(count, countThemes(selected.indicators));
+  const isActiveKnown = active === undefined || facts.has(active.id);
 
   useEffect(() => {
     if (!dialog.current?.open) dialog.current?.showModal();
   }, []);
+
+  useEffect(() => {
+    if (isActiveKnown || !active) return;
+    const timer = setTimeout(() => onHurry(active), HURRY_PAUSE_MS);
+    return () => clearTimeout(timer);
+  }, [active, isActiveKnown, onHurry]);
 
   const close = () => dialog.current?.close();
 
@@ -37,21 +62,29 @@ export function IndicatorSearch({ current, spans, onPick, onClose }: IndicatorSe
     close();
   };
 
-  const changeQuery = (event: ChangeEvent<HTMLInputElement>) => {
-    setQuery(event.target.value);
-    setActiveIndex(0);
+  const clearOrClose = () => {
+    if (query === '') {
+      close();
+      return;
+    }
+    changeQuery('');
+    input.current?.focus();
   };
 
-  const moveActive = (step: number) => {
-    if (results.length > 0) setActiveIndex((activeIndex + step + results.length) % results.length);
+  const explain = (indicator: Indicator, button: HTMLElement) => {
+    onHurry(indicator);
+    setExplained({ indicator, button });
   };
 
   const handleKey = (event: KeyboardEvent) => {
-    const actions: Partial<Record<string, () => void>> = {
-      ArrowDown: () => moveActive(1),
-      ArrowUp: () => moveActive(-1),
-      Enter: () => active && pick(active),
-      Escape: close,
+    const isInField = event.target === input.current;
+    const actions: Partial<Record<string, (() => void) | false>> = {
+      ArrowDown: () => finder.moveActive(1),
+      ArrowUp: () => finder.moveActive(-1),
+      ArrowRight: query === '' && (() => finder.moveGroup(1)),
+      ArrowLeft: query === '' && (() => finder.moveGroup(-1)),
+      Enter: isInField && (() => active && pick(active)),
+      Escape: clearOrClose,
     };
     const action = actions[event.key];
     if (!action || event.nativeEvent.isComposing) return;
@@ -77,6 +110,7 @@ export function IndicatorSearch({ current, spans, onPick, onClose }: IndicatorSe
         <div className="search-field">
           <SearchIcon size={20} />
           <input
+            ref={input}
             type="search"
             role="combobox"
             aria-label={messages.findIndicator}
@@ -88,31 +122,59 @@ export function IndicatorSearch({ current, spans, onPick, onClose }: IndicatorSe
             autoComplete="off"
             spellCheck={false}
             value={query}
-            onChange={changeQuery}
+            onChange={(event) => changeQuery(event.target.value)}
           />
+          <button
+            type="button"
+            className="search-clear"
+            data-clears={query !== ''}
+            aria-label={query === '' ? messages.closeFinder : messages.clearSearch}
+            title={query === '' ? messages.closeFinder : messages.clearSearch}
+            onClick={clearOrClose}
+          >
+            <CloseIcon />
+          </button>
         </div>
-        <ul id={LIST_ID} className="search-results" role="listbox" aria-label={messages.searchResults}>
-          {results.map((indicator, index) => (
-            <SearchResult
-              key={indicator.id}
-              id={getResultId(indicator)}
-              indicator={indicator}
-              span={spans.get(indicator.id) ?? null}
-              isActive={index === activeIndex}
-              isCurrent={indicator.id === current.id}
-              onPoint={() => setActiveIndex(index)}
-              onPick={() => pick(indicator)}
-            />
-          ))}
-        </ul>
-        <p className="search-empty" role="status">
-          {results.length === 0 && messages.searchEmpty}
+        <div className="search-panes">
+          <GroupList groups={groups} selectedId={selected.id} onSelect={finder.selectGroup} />
+          <ResultList
+            key={`${selected.id} ${isSearching}`}
+            id={LIST_ID}
+            finder={finder}
+            facts={facts}
+            current={current}
+            summary={summary}
+            onPick={pick}
+            onExplain={explain}
+          />
+          {active && (
+            <section
+              key={active.id}
+              className="finder-preview"
+              aria-label={messages.aboutIndicator(messages.indicators[active.id].name)}
+            >
+              <h2 className="info-panel-title">{messages.indicators[active.id].name}</h2>
+              <ExplanationText indicator={active} facts={facts.get(active.id) ?? null} />
+            </section>
+          )}
+        </div>
+        <p className="visually-hidden" role="status">
+          {isSearching ? summary : messages.describeGroup(getGroupName(messages, selected), count)}
         </p>
-        <div className="search-hints">
-          <span>{messages.searchEnterHint}</span>
-          <span>{messages.searchEscapeHint}</span>
-        </div>
+        <FinderFooter isSearching={isSearching} />
       </div>
+      {explained && (
+        <InfoPanel
+          indicator={explained.indicator}
+          facts={facts.get(explained.indicator.id) ?? null}
+          anchor={explained.button}
+          side="below-end"
+          onClose={() => {
+            setExplained(null);
+            explained.button.focus();
+          }}
+        />
+      )}
     </dialog>
   );
 }

@@ -1,7 +1,9 @@
 import { useAtlas } from './app/useAtlas';
+import { useRecentIndicators } from './app/useRecentIndicators';
 import { getDisplayName } from './data/displayName';
 import { useWorld } from './data/useWorld';
 import { useMessages } from './i18n';
+import type { Indicator } from './indicators';
 import { WorldMap } from './map/WorldMap';
 import { usePanelFocus } from './ui/bottom-panel/usePanelFocus';
 import { ComparePage } from './ui/compare/ComparePage';
@@ -27,6 +29,7 @@ export function App() {
   const { panel, isFullPage, togglePanel, pickCountry } = panels;
   const { panelRef, toolsButton, buttons } = usePanelFocus(panel, isFullPage);
   const legend = useLegendSwitch();
+  const { recentIds, addRecent } = useRecentIndicators();
   useEscape(isFullPage && selected === null, panels.collapse);
   const selectedIso3 = selected?.country.iso3 ?? null;
   const { name } = messages.indicators[indicator.id];
@@ -35,6 +38,11 @@ export function App() {
     atlas.link,
     [name, countryName].filter(Boolean).join(', '),
   );
+
+  const openIndicator = (opened: Indicator) => {
+    addRecent(opened.id);
+    changeView({ indicator: opened });
+  };
 
   const expandPanel = () => {
     playback.stop();
@@ -85,7 +93,8 @@ export function App() {
       <TopBar
         indicator={atlas.picked}
         isPending={atlas.isPickPending}
-        spans={atlas.spans}
+        facts={atlas.facts}
+        recentIds={recentIds}
         tools={
           <ToolsMenu
             buttonRef={toolsButton}
@@ -96,7 +105,8 @@ export function App() {
             onTogglePanel={togglePanel}
           />
         }
-        onPick={(picked) => changeView({ indicator: picked })}
+        onHurry={atlas.hurry}
+        onPick={openIndicator}
         onCopyLink={copyLink}
       />
       <div className="dock">
@@ -104,6 +114,7 @@ export function App() {
           {view && (
             <Legend
               view={view}
+              facts={atlas.facts.get(indicator.id) ?? null}
               windows={atlas.windows}
               isOpen={legend.isOpen}
               toggleRef={legend.toggleRef}

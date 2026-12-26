@@ -54,6 +54,14 @@ describe('createDataBuilder', () => {
     expect([before.spans.has('forest-area'), after.spans.has('forest-area')]).toEqual([false, true]);
   });
 
+  it('has the facts of an explanation as soon as its file is in', () => {
+    const { facts } = createDataBuilder(topology)(pick(LIFE_EXPECTANCY));
+    expect([...facts.keys()]).toEqual(['life-expectancy']);
+    const { first, span, countryCount } = facts.get('life-expectancy')!;
+    expect([first, span]).toEqual(['2000', { from: null, to: '2024' }]);
+    expect(countryCount).toBeGreaterThan(200);
+  });
+
   it('marks the figures of the sheet and the comparison that are still to come', () => {
     const data = createDataBuilder(topology)(pick(LIFE_EXPECTANCY, FERTILITY));
     const { resolved, view } = show('life-expectancy', data);

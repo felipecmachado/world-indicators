@@ -1,55 +1,91 @@
 import { useEffect, useRef } from 'react';
-import { useMessages } from '../../i18n';
-import {
-  createLevelLens,
-  describeUnit,
-  isGrowth,
-  type Indicator,
-  type PeriodSpan,
-} from '../../indicators';
-import { KindIcon } from '../icons';
-import { PendingPeriod } from '../pending/PendingFigure';
+import { useMessages, type Messages } from '../../i18n';
+import { getPeriodLabel, listKinds, type Indicator, type SeriesFacts } from '../../indicators';
+import { KindMarks } from '../explanation/KindMarks';
+import { InfoIcon } from '../icons';
 
 export interface SearchResultProps {
-  id: string;
   indicator: Indicator;
-  span: PeriodSpan | null;
+  facts: SeriesFacts | null;
+  hasTheme: boolean;
   isActive: boolean;
   isCurrent: boolean;
   onPoint: () => void;
   onPick: () => void;
+  onExplain: (button: HTMLElement) => void;
+}
+
+export function getResultId({ id }: Indicator): string {
+  return `indicator-${id}`;
+}
+
+function describeRow(
+  { indicators, explanations, categories, kindDetails, onTheMap }: Messages,
+  indicator: Indicator,
+  hasTheme: boolean,
+  isCurrent: boolean,
+): string {
+  const parts = [
+    indicators[indicator.id].name,
+    explanations[indicator.id].line,
+    ...listKinds(indicator).map((mark) => kindDetails[mark]),
+    hasTheme && categories[indicator.category],
+    isCurrent && onTheMap,
+  ];
+  return parts.filter((part) => part !== false).join('. ');
 }
 
 export function SearchResult(props: SearchResultProps) {
-  const { id, indicator, span, isActive, isCurrent, onPoint, onPick } = props;
+  const { indicator, facts, hasTheme, isActive, isCurrent } = props;
+  const { onPoint, onPick, onExplain } = props;
   const messages = useMessages();
   const { name } = messages.indicators[indicator.id];
-  const row = useRef<HTMLLIElement>(null);
+  const row = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (isActive) row.current?.scrollIntoView({ block: 'nearest' });
   }, [isActive]);
 
   return (
-    <li
+    <div
       ref={row}
-      id={id}
       className="search-result"
-      role="option"
-      aria-selected={isActive}
-      aria-current={isCurrent}
+      data-active={isActive}
+      data-current={isCurrent}
       onPointerMove={isActive ? undefined : onPoint}
-      onClick={onPick}
     >
-      <KindIcon isGrowth={isGrowth(indicator)} />
-      <span className="search-result-text">
+      <div
+        id={getResultId(indicator)}
+        className="search-result-option"
+        role="option"
+        aria-label={describeRow(messages, indicator, hasTheme, isCurrent)}
+        aria-selected={isActive}
+        aria-current={isCurrent}
+        onClick={onPick}
+      >
         <span className="search-result-name">{name}</span>
-        <span className="search-result-unit">
-          {describeUnit(messages, createLevelLens(indicator), span)}
-          {span === null && <PendingPeriod />}
+        <span className="search-result-line">{messages.explanations[indicator.id].line}</span>
+        {hasTheme && (
+          <span className="search-result-category">{messages.categories[indicator.category]}</span>
+        )}
+        <span className="search-result-marks">
+          <span className="search-result-year">
+            {facts && getPeriodLabel(messages, facts.span.to)}
+          </span>
+          <KindMarks indicator={indicator} />
         </span>
-      </span>
-      <span className="search-result-category">{messages.categories[indicator.category]}</span>
-    </li>
+      </div>
+      <button
+        type="button"
+        className="search-result-info"
+        aria-label={messages.aboutIndicator(name)}
+        aria-haspopup="dialog"
+        title={messages.aboutIndicator(name)}
+        tabIndex={isActive ? 0 : -1}
+        onClick={(event) => onExplain(event.currentTarget)}
+      >
+        <InfoIcon />
+      </button>
+    </div>
   );
 }

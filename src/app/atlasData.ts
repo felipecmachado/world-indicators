@@ -4,14 +4,15 @@ import {
   createLevelLens,
   getCountryCodes,
   getCoverage,
+  getSeriesFacts,
   INDICATORS,
   type Coverage,
   type FigureSource,
   type Indicator,
   type IndicatorView,
-  type PeriodSpan,
   type Series,
   type SeriesByCode,
+  type SeriesFacts,
   type SpansById,
 } from '../indicators';
 import { FIGURE_CODES } from './loadOrder';
@@ -22,12 +23,15 @@ export type CountriesByCode = ReadonlyMap<string, Country>;
 export interface IndicatorData {
   series: Series;
   coverage: Coverage;
-  levelSpan: PeriodSpan;
+  facts: SeriesFacts;
 }
+
+export type FactsById = ReadonlyMap<string, SeriesFacts>;
 
 export interface AtlasData {
   countryCodes: string[];
   byIndicator: ReadonlyMap<string, IndicatorData>;
+  facts: FactsById;
   spans: SpansById;
   figures: FigureSource;
 }
@@ -49,9 +53,9 @@ export function createDataBuilder(topology: WorldTopology): BuildData {
   const buildIndicator = (indicator: Indicator, series: Series): IndicatorData => {
     const known = built.get(indicator.id);
     if (known?.series === series) return known;
-    const { span } = buildIndicatorView(createLevelLens(indicator), series, countryCodes);
+    const view = buildIndicatorView(createLevelLens(indicator), series, countryCodes);
     const coverage = getCoverage(indicator, series, countryCodes);
-    const data = { series, coverage, levelSpan: span };
+    const data = { series, coverage, facts: getSeriesFacts(view) };
     built.set(indicator.id, data);
     return data;
   };
@@ -75,8 +79,9 @@ export function createDataBuilder(topology: WorldTopology): BuildData {
         return series ? [[indicator.id, buildIndicator(indicator, series)]] : [];
       }),
     );
-    const spans = new Map([...byIndicator].map(([id, { levelSpan }]) => [id, levelSpan]));
-    return { countryCodes, byIndicator, spans, figures: pickFigures(allSeries, spans) };
+    const facts = new Map([...byIndicator].map(([id, data]) => [id, data.facts]));
+    const spans = new Map([...facts].map(([id, { span }]) => [id, span]));
+    return { countryCodes, byIndicator, facts, spans, figures: pickFigures(allSeries, spans) };
   };
 }
 

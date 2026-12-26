@@ -31,7 +31,7 @@ const OPENS_WITH_SYMBOL = /^\p{Ll}*\p{Lu}/u;
 
 type PhraseEnds = Record<'from' | 'to', ChangeEndPhrase>;
 
-function capitalize(text: string): string {
+export function capitalize(text: string): string {
   if (OPENS_WITH_SYMBOL.test(text)) return text;
   return `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
 }
