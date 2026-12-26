@@ -2,6 +2,7 @@ import type { ComparedCountry } from '../../app/usePanels';
 import { getMapLabel } from '../../data/displayName';
 import { useMessages } from '../../i18n';
 import type { ComparisonRow } from '../../indicators';
+import { PendingPeriod } from '../pending/PendingFigure';
 import { FigureCell } from './FigureCell';
 
 export interface CompareTableProps {
@@ -17,7 +18,11 @@ export function CompareTable({ rows, compared, onShowAll }: CompareTableProps) {
   return (
     <div className="compare-side">
       <div className="compare-figures">
-        <table className="compare-table" aria-label={messages.comparedFigures}>
+        <table
+          className="compare-table"
+          aria-label={messages.comparedFigures}
+          aria-busy={rows.some(({ isPending }) => isPending)}
+        >
           <thead>
             <tr>
               <td />
@@ -30,11 +35,14 @@ export function CompareTable({ rows, compared, onShowAll }: CompareTableProps) {
             </tr>
           </thead>
           <tbody>
-            {rows.map(({ id, label, cells }) => (
+            {rows.map(({ id, label, cells, isPending }) => (
               <tr key={id}>
-                <th scope="row">{label}</th>
+                <th scope="row">
+                  {label}
+                  {isPending && <PendingPeriod />}
+                </th>
                 {cells.slice(0, MAX_COLUMNS).map((cell) => (
-                  <FigureCell key={cell.iso3} cell={cell} />
+                  <FigureCell key={cell.iso3} cell={cell} isPending={isPending} />
                 ))}
               </tr>
             ))}

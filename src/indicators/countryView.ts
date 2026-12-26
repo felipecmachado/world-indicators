@@ -83,6 +83,7 @@ export interface CountryFact {
   id: string;
   name: string;
   latest: DatedText | null;
+  isPending: boolean;
 }
 
 export interface CountryView {
@@ -100,7 +101,7 @@ type ValueFormatter = (value: number) => string;
 
 const FIRST_CHART_QUARTER: Period = '2016-Q1';
 const RECENT_YEARS = 2;
-const LISTED_LEVELS: readonly IndicatorId[] = [
+export const LISTED_LEVELS: readonly IndicatorId[] = [
   'unemployment',
   'gdp-per-capita',
   'inflation',
@@ -307,6 +308,7 @@ function getFacts(
       id: indicator.id,
       name: messages.indicators[indicator.id].name,
       latest: getLevelText(messages, indicator, iso3, source, until),
+      isPending: !source.allSeries.has(indicator.seriesCode),
     })),
     ...(annual === POPULATION_SERIES_CODE
       ? []
@@ -315,6 +317,7 @@ function getFacts(
             id: 'population',
             name: messages.population,
             latest: getPopulationText(messages, iso3, source, until),
+            isPending: !source.allSeries.has(POPULATION_SERIES_CODE),
           },
         ]),
   ];

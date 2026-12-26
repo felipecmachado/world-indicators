@@ -1454,6 +1454,7 @@ export const en = {
   rising: 'Rising',
   showDetails: 'Show distribution and details',
   hideDetails: 'Hide details',
+  loading: 'Loading…',
   loadingData: 'Loading the indicator data…',
   dataFailed: 'The indicator data could not be loaded.',
   mapFailed: 'The map could not be loaded. Reload the page to try again.',

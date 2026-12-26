@@ -9,6 +9,7 @@ import {
   type Series,
 } from '../../indicators';
 import { ChevronIcon } from '../icons';
+import { PendingFigure } from '../pending/PendingFigure';
 import { toggleSort, type LedgerSort, type SortKey } from './ledgerRows';
 
 export interface LedgerHeadProps {
@@ -100,11 +101,13 @@ export function LedgerHead(props: LedgerHeadProps) {
             {messages.worldShare}
           </th>
         )}
-        {annualSeries && (
-          <th scope="col" className="ledger-history">
-            {messages.sinceYear(`${getYear(annualSeries.periods[0])}`)}
-          </th>
-        )}
+        <th scope="col" className="ledger-history">
+          {annualSeries ? (
+            messages.sinceYear(`${getYear(annualSeries.periods[0])}`)
+          ) : (
+            <PendingFigure />
+          )}
+        </th>
         {hasFigures && (
           <th scope="col" className="ledger-figures">
             {messages.figures}

@@ -11,6 +11,17 @@ How the app is put together, for anyone changing it. The [README](../README.md) 
 - `npm run build:map`: regenerate `public/data/` (needed only after changing the source data or `src/map/projection.ts`, because the coastal water lines are stored in projected map units)
 - `npm run build:data`: download the indicator data again into `public/data/indicators/` (needs `curl`, which comes with Windows, macOS and most Linux systems)
 
+## Loading the data
+
+The map waits for one series only: the one of the indicator in the link. `getNeededCodes` (`src/app/loadOrder.ts`) lists it, plus the other of the yearly and quarterly unemployment files when a country, the ledger or the comparison is open. Once the map is drawn, `getRestCodes` gives the order of the others: the same pair, the indicators the sheet and the comparison always list (`LISTED_LEVELS` and `COMPARED_LEVELS`), then the rest.
+
+- `createSeriesLoader` (`src/indicators/seriesLoader.ts`) requests the wanted files at once and the others four at a time. While a wanted file is on its way, no other one starts. Background files reach the app in groups, at most every half second.
+- A background file that fails is tried again later, with a longer wait each time, and nothing is shown. The failure message is only for the file of the indicator on the map.
+- `createDataBuilder` (`src/app/atlasData.ts`) builds the data of an indicator once, when its series arrives. `figures` changes only when a series in `FIGURE_CODES` arrives, so the others do not rebuild the sheet or the comparison. An indicator that a fixed part lists belongs in that list.
+- `WorldMap` is memoised: a new function in its props repaints or renders the map again on every arrival.
+- An indicator picked before its file is in keeps the previous map, legend and panels, and the indicator button says that it is loading.
+- A figure still to come has `isPending`, and `src/ui/pending/` holds its place.
+
 ## Drawing the map
 
 `<WorldMap getFill={(country) => ({ color, pattern })}>` decides how every country is drawn: a colour, and whether it is `solid` (measured), `estimate` or `no-data` (both hatched). Keep `getFill` the same function until the colours change: a new function repaints the map.

@@ -15,7 +15,6 @@ export interface LedgerRowViewProps {
   isOwnPeriod: boolean;
   isSelected: boolean;
   isTabStop: boolean;
-  hasHistory: boolean;
   hasFigures: boolean;
   hasWorldShare: boolean;
 }
@@ -57,7 +56,7 @@ function HistoryLine({ sparkline, year }: HistoryLineProps) {
 
 export const LedgerRowView = memo(function LedgerRowView(props: LedgerRowViewProps) {
   const { row, fill, scale, sparkline, isOwnPeriod, isSelected, isTabStop } = props;
-  const { hasHistory, hasFigures, hasWorldShare } = props;
+  const { hasFigures, hasWorldShare } = props;
   const messages = useMessages();
   const { leftPercent, widthPercent } = scale.place(row.value);
   const isLevel = row.from === null || row.to === null;
@@ -96,11 +95,9 @@ export const LedgerRowView = memo(function LedgerRowView(props: LedgerRowViewPro
         </div>
       </td>
       {hasWorldShare && <td className="ledger-share">{row.worldShare}</td>}
-      {hasHistory && (
-        <td className="ledger-history">
-          {sparkline && <HistoryLine sparkline={sparkline} year={getYear(row.period)} />}
-        </td>
-      )}
+      <td className="ledger-history">
+        {sparkline && <HistoryLine sparkline={sparkline} year={getYear(row.period)} />}
+      </td>
       {hasFigures && (
         <td className="ledger-figures">{row.group === 'estimate' ? messages.estimate : messages.survey}</td>
       )}

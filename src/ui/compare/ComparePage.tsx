@@ -62,7 +62,7 @@ export function ComparePage(props: ComparePageProps) {
         <p className="compare-hint">{messages.addComparedHint}</p>
       ) : (
         <div className="compare-page">
-          {annualSeries && (
+          {annualSeries ? (
             <CompareHistory
               view={view}
               series={annualSeries}
@@ -70,6 +70,10 @@ export function ComparePage(props: ComparePageProps) {
               emphasised={emphasised}
               onEmphasise={setEmphasised}
             />
+          ) : (
+            <div className="compare-history">
+              <div className="compare-frame" />
+            </div>
           )}
           <CountryRows rows={rows} compared={compared} onEmphasise={setEmphasised} />
         </div>

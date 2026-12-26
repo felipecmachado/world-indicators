@@ -9,6 +9,7 @@ import './top-bar.css';
 
 export interface TopBarProps {
   indicator: Indicator;
+  isPending: boolean;
   spans: SpansById;
   tools: ReactNode;
   onPick: (indicator: Indicator) => void;
@@ -22,7 +23,8 @@ function isTextField(target: EventTarget | null): boolean {
   );
 }
 
-export function TopBar({ indicator, spans, tools, onPick, onCopyLink }: TopBarProps) {
+export function TopBar(props: TopBarProps) {
+  const { indicator, isPending, spans, tools, onPick, onCopyLink } = props;
   const messages = useMessages();
   const [isSearching, setIsSearching] = useState(false);
   const bar = useRef<HTMLElement>(null);
@@ -60,9 +62,14 @@ export function TopBar({ indicator, spans, tools, onPick, onCopyLink }: TopBarPr
         <SearchIcon size={18} />
         <span className="top-button-text">
           <span className="top-button-name">{messages.indicators[indicator.id].name}</span>
-          <span className="top-button-hint">{messages.changeIndicator}</span>
+          <span className="top-button-hint" data-resting={messages.changeIndicator}>
+            {isPending ? messages.loading : messages.changeIndicator}
+          </span>
         </span>
       </button>
+      <p className="visually-hidden" role="status">
+        {isPending && messages.loadingData}
+      </p>
       <div className="top-bar-end">
         <LanguageSelect />
         {onCopyLink && (

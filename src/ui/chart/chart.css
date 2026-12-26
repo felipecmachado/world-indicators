@@ -143,6 +143,11 @@
   border: 1px solid var(--frame);
 }
 
+.chart-switch-space {
+  height: 36px;
+  margin-bottom: 4px;
+}
+
 .chart-switch button {
   min-height: 34px;
   padding: 0 14px;

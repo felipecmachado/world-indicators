@@ -29,6 +29,7 @@ export interface MapRendererRequest {
   panel: string | null;
   onHover: (shape: CountryShape | null) => void;
   onTap: (shape: CountryShape | null, hasShift: boolean) => void;
+  onFirstDraw: () => void;
 }
 
 export interface MapZoomControls {
@@ -74,6 +75,7 @@ export function useMapRenderer(request: MapRendererRequest): MapZoomControls {
 
     const findCountry = createCountryLookup(geometry.shapes);
     let pointer: Point | null = null;
+    let isDrawn = false;
     const renderer = createMapRenderer({
       parent,
       geometry,
@@ -84,6 +86,11 @@ export function useMapRenderer(request: MapRendererRequest): MapZoomControls {
         camera.resize(screen);
         if (screen.width === width && screen.height === height) return;
         camera.cover(readArea(latest.current)?.inset ?? NO_INSET);
+      },
+      onDraw: () => {
+        if (isDrawn) return;
+        isDrawn = true;
+        latest.current.onFirstDraw();
       },
     });
     const camera = createMapCamera(

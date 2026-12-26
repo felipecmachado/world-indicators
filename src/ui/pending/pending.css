@@ -1,0 +1,11 @@
+.pending-figure {
+  position: relative;
+  display: inline-block;
+  width: 3.5em;
+  height: 0.6em;
+  background: var(--parchment-dark);
+}
+
+.pending-period {
+  visibility: hidden;
+}

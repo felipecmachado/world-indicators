@@ -351,10 +351,15 @@ export function markEstimate(messages: Messages, text: string, isEstimate: boole
   return isEstimate ? messages.markEstimate(text) : text;
 }
 
-export function describeUnit(messages: Messages, lens: IndicatorLens, span: PeriodSpan): string {
+export function describeUnit(
+  messages: Messages,
+  lens: IndicatorLens,
+  span: PeriodSpan | null,
+): string {
   const { indicator, windowYears, valueStyle } = lens;
   const { unit: levelUnit } = messages.indicators[indicator.id];
   const unit = windowYears === null ? levelUnit : messages.changeUnits[valueStyle];
+  if (span === null) return capitalize(unit);
   const to = getPeriodLabel(messages, span.to);
   if (span.from === null) return `${capitalize(unit)}, ${to}`;
   const from = getPeriodLabel(messages, span.from);

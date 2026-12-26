@@ -8,6 +8,7 @@ import {
   type PeriodSpan,
 } from '../../indicators';
 import { KindIcon } from '../icons';
+import { PendingPeriod } from '../pending/PendingFigure';
 
 export interface SearchResultProps {
   id: string;
@@ -22,7 +23,7 @@ export interface SearchResultProps {
 export function SearchResult(props: SearchResultProps) {
   const { id, indicator, span, isActive, isCurrent, onPoint, onPick } = props;
   const messages = useMessages();
-  const { name, unit } = messages.indicators[indicator.id];
+  const { name } = messages.indicators[indicator.id];
   const row = useRef<HTMLLIElement>(null);
 
   useEffect(() => {
@@ -44,7 +45,8 @@ export function SearchResult(props: SearchResultProps) {
       <span className="search-result-text">
         <span className="search-result-name">{name}</span>
         <span className="search-result-unit">
-          {span === null ? unit : describeUnit(messages, createLevelLens(indicator), span)}
+          {describeUnit(messages, createLevelLens(indicator), span)}
+          {span === null && <PendingPeriod />}
         </span>
       </span>
       <span className="search-result-category">{messages.categories[indicator.category]}</span>

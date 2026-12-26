@@ -24,6 +24,7 @@ export interface ComparisonRow {
   id: string;
   label: string;
   cells: ComparisonCell[];
+  isPending: boolean;
 }
 
 export interface ComparisonRequest {
@@ -38,7 +39,7 @@ type ReadCell = (iso3: string) => ComparisonCell;
 
 type LabelRow = (period: string | null) => string;
 
-const COMPARED_LEVELS: readonly IndicatorId[] = [
+export const COMPARED_LEVELS: readonly IndicatorId[] = [
   'gdp-per-capita',
   'inflation',
   'life-expectancy',
@@ -50,8 +51,24 @@ function buildRow(id: string, codes: readonly string[], label: LabelRow, read: R
   const cells = codes.map(read);
   const periods = new Set(cells.flatMap(({ period }) => (period === null ? [] : [period])));
   const [shared] = periods;
-  if (periods.size > 1) return { id, label: label(null), cells };
-  return { id, label: label(shared ?? null), cells: cells.map((cell) => ({ ...cell, period: null })) };
+  if (periods.size > 1) return { id, label: label(null), cells, isPending: false };
+  return {
+    id,
+    label: label(shared ?? null),
+    cells: cells.map((cell) => ({ ...cell, period: null })),
+    isPending: false,
+  };
+}
+
+function buildSourceRow(
+  id: string,
+  { codes, source }: ComparisonRequest,
+  seriesCode: string,
+  name: string,
+  read: ReadCell,
+): ComparisonRow {
+  const isPending = !source.allSeries.has(seriesCode);
+  return { ...buildRow(id, codes, labelLevel(name), read), isPending };
 }
 
 function toCell(messages: Messages, iso3: string, figure: DatedText | null): ComparisonCell {
@@ -122,15 +139,19 @@ export function buildComparison(messages: Messages, request: ComparisonRequest):
         ]
       : []),
     ...others.map((other) =>
-      buildRow(other.id, codes, labelLevel(nameLevel(messages, other)), (iso3) =>
+      buildSourceRow(other.id, request, other.seriesCode, nameLevel(messages, other), (iso3) =>
         toCell(messages, iso3, getLevelText(messages, other, iso3, source, until)),
       ),
     ),
     ...(indicator.seriesCode === POPULATION_SERIES_CODE
       ? []
       : [
-          buildRow('population', codes, labelLevel(messages.population), (iso3) =>
-            toCell(messages, iso3, getPopulationText(messages, iso3, source, until)),
+          buildSourceRow(
+            'population',
+            request,
+            POPULATION_SERIES_CODE,
+            messages.population,
+            (iso3) => toCell(messages, iso3, getPopulationText(messages, iso3, source, until)),
           ),
         ]),
   ];

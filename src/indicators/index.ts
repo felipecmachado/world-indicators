@@ -43,8 +43,10 @@ export {
   getPeriodLabel,
 } from './format';
 export type { AxisUnit } from './format';
-export { loadAllSeries, loadSeries, SeriesError } from './loadSeries';
+export { loadSeries, SeriesError } from './loadSeries';
 export type { SeriesErrorReason } from './loadSeries';
+export { createSeriesLoader } from './seriesLoader';
+export type { LoadedSeries, SeriesLoader } from './seriesLoader';
 export { buildIndicatorView } from './indicatorView';
 export type {
   CountedBand,
@@ -53,7 +55,7 @@ export type {
   IndicatorView,
   WorldMarker,
 } from './indicatorView';
-export { buildCountryView, getComparisonPeriod, getHeadline } from './countryView';
+export { buildCountryView, getComparisonPeriod, getHeadline, LISTED_LEVELS } from './countryView';
 export type {
   ChangeEnds,
   CountryHistories,
@@ -66,7 +68,7 @@ export type {
   NeighbourValue,
   QuarterlyHistory,
 } from './countryView';
-export { buildComparison } from './comparison';
+export { buildComparison, COMPARED_LEVELS } from './comparison';
 export type { ComparisonCell, ComparisonRequest, ComparisonRow } from './comparison';
 export {
   buildLedger,

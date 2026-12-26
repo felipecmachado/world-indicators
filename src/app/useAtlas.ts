@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { Country, World } from '../data/types';
 import {
   buildComparison,
@@ -10,7 +10,6 @@ import {
   type ChangeWindow,
   type ComparisonRow,
   type CountryView,
-  type FigureSource,
   type Indicator,
   type IndicatorView,
   type Series,
@@ -21,11 +20,12 @@ import type { GetDetail } from '../map/WorldMap';
 import type { GetFill } from '../map/mapLayers';
 import { politicalFill } from '../theme/palette';
 import { readHash } from './address';
-import { buildData, buildView, indexCountries, type CountriesByCode } from './atlasData';
+import { buildView, createDataBuilder, indexCountries, type CountriesByCode } from './atlasData';
+import { isHistoryPending } from './loadOrder';
 import { leaveTimeline } from './timelineChoice';
-import { useAllSeries } from './useAllSeries';
 import { usePanels, type Panels } from './usePanels';
 import { usePlayback, type Playback } from './usePlayback';
+import { useSeries } from './useSeries';
 import { useTimelineSwitch } from './useTimelineSwitch';
 import { useViewAddress } from './useViewAddress';
 import {
@@ -41,10 +41,13 @@ export type ChangeView = (change: Partial<Pick<ViewChoice, 'indicator' | 'mode' 
 export interface SelectedCountry {
   country: Country;
   view: CountryView;
+  isHistoryPending: boolean;
 }
 
 export interface Atlas {
   indicator: Indicator;
+  picked: Indicator;
+  isPickPending: boolean;
   view: IndicatorView | null;
   windows: readonly ChangeWindow[];
   changeWindow: ChangeWindow | null;
@@ -62,6 +65,7 @@ export interface Atlas {
   hasFailed: boolean;
   getFill: GetFill;
   getDetail: GetDetail;
+  startBackground: () => void;
   changeView: ChangeView;
   chooseYear: (year: number) => void;
   toggleTimeline: () => void;
@@ -71,6 +75,8 @@ export interface Atlas {
 
 const NO_WINDOWS: readonly ChangeWindow[] = [];
 const NO_ROWS: readonly ComparisonRow[] = [];
+const NO_SPANS: SpansById = new Map();
+const MAP_WAIT_MS = 5000;
 
 function createGetFill(view: IndicatorView | null): GetFill {
   return view ? ({ iso3 }) => view.getFill(iso3) : politicalFill;
@@ -86,41 +92,52 @@ function createGetDetail(messages: Messages, view: IndicatorView | null): GetDet
 
 export function useAtlas(world: World | null): Atlas {
   const messages = useMessages();
-  const { allSeries, hasFailed, retry } = useAllSeries();
   const [choice, setChoice] = useState(() => parseViewLink(readHash()));
+  const { allSeries, failed, retry, loadRest } = useSeries(choice);
+  const [isMapDrawn, setIsMapDrawn] = useState(false);
   const topology = world?.topology;
-  const { indicator, mode, windowYears, year, iso3 } = choice;
+  const { indicator: picked, mode, windowYears, year, iso3 } = choice;
+  const hasFailed = failed.has(picked.seriesCode);
+  const isPickSettled = hasFailed || allSeries.has(picked.seriesCode);
+  const [settled, setSettled] = useState(picked);
+  if (isPickSettled && settled !== picked) setSettled(picked);
+  const indicator = isPickSettled || !allSeries.has(settled.seriesCode) ? picked : settled;
 
   const countries = useMemo<CountriesByCode>(
     () => (topology ? indexCountries(topology) : new Map()),
     [topology],
   );
   const neighbours = useMemo(() => topology && buildNeighbourIndex(topology), [topology]);
-  const data = useMemo(
-    () => (topology && allSeries ? buildData(topology, allSeries) : null),
-    [topology, allSeries],
-  );
-  const spans = useMemo<SpansById>(
-    () => new Map([...(data?.byIndicator ?? [])].map(([id, { levelSpan }]) => [id, levelSpan])),
-    [data],
-  );
-  const source = useMemo<FigureSource | null>(
-    () => allSeries && { allSeries, spans },
-    [allSeries, spans],
-  );
-  const coverage = data?.byIndicator.get(indicator.id)?.coverage;
+  const buildData = useMemo(() => topology && createDataBuilder(topology), [topology]);
+  const data = useMemo(() => buildData?.(allSeries), [buildData, allSeries]);
+  const countryCodes = data?.countryCodes;
+  const source = data?.figures;
+  const indicatorData = data?.byIndicator.get(indicator.id);
+  const coverage = indicatorData?.coverage;
+  const shownSeries = indicatorData?.series;
   const resolved = useMemo(
     () => (coverage ? resolveView({ indicator, mode, windowYears, year }, coverage) : null),
     [coverage, indicator, mode, windowYears, year],
   );
-  const view = useMemo(() => resolved && data && buildView(resolved, data), [resolved, data]);
+  const view = useMemo(
+    () =>
+      resolved && shownSeries && countryCodes
+        ? buildView(resolved, shownSeries, countryCodes)
+        : null,
+    [resolved, shownSeries, countryCodes],
+  );
+  const isChartPending = isHistoryPending(
+    indicator,
+    (code) => allSeries.has(code) || failed.has(code),
+  );
   const getFill = useMemo(() => createGetFill(view), [view]);
   const getDetail = useMemo(() => createGetDetail(messages, view), [messages, view]);
   const selected = useMemo<SelectedCountry | null>(() => {
     const country = iso3 === null ? undefined : countries.get(iso3);
     if (!country || !view || !neighbours || !source) return null;
-    return { country, view: buildCountryView(messages, view, country.iso3, neighbours, source) };
-  }, [messages, iso3, countries, view, neighbours, source]);
+    const countryView = buildCountryView(messages, view, country.iso3, neighbours, source);
+    return { country, view: countryView, isHistoryPending: isChartPending };
+  }, [messages, iso3, countries, view, neighbours, source, isChartPending]);
   const changePanels = useCallback(
     ({ iso3, panel, isFullPage, compared }: ViewChoice) =>
       setChoice((current) => ({ ...current, iso3, panel, isFullPage, compared })),
@@ -132,11 +149,10 @@ export function useAtlas(world: World | null): Atlas {
   const { followView: followTimeline } = timeline;
   const changeWindow = resolved?.changeWindow ?? null;
   const comparison = useMemo(() => {
-    if (panel !== 'compare' || !view || !data || !source) return NO_ROWS;
+    if (panel !== 'compare' || !view || !countryCodes || !source) return NO_ROWS;
     const codes = compared.map(({ iso3: code }) => code);
-    const { countryCodes } = data;
     return buildComparison(messages, { view, codes, changeWindow, countryCodes, source });
-  }, [messages, panel, compared, view, changeWindow, data, source]);
+  }, [messages, panel, compared, view, changeWindow, countryCodes, source]);
   const chosenYear = resolved?.chosenYear ?? null;
   const last = chosenYear?.years.last;
   const showYear = useCallback(
@@ -187,31 +203,41 @@ export function useAtlas(world: World | null): Atlas {
       changeWindow,
       compared: compared.map(({ iso3: code }) => code),
     });
-  useViewAddress(link, playback.isPlaying, openView);
+  useViewAddress(isPickSettled ? link : null, playback.isPlaying, openView);
   const closeSheet = useCallback(
     () => setChoice((current) => ({ ...current, iso3: null })),
     [],
   );
+  const startBackground = useCallback(() => setIsMapDrawn(true), []);
+  const hasView = view !== null;
+  useEffect(() => {
+    if (!hasView) return;
+    const timer = setTimeout(loadRest, isMapDrawn ? 0 : MAP_WAIT_MS);
+    return () => clearTimeout(timer);
+  }, [hasView, isMapDrawn]);
 
   return {
     indicator,
+    picked,
+    isPickPending: hasView && !isPickSettled,
     view,
     windows: coverage?.windows ?? NO_WINDOWS,
     changeWindow,
     chosenYear,
     isTimelineOn: timeline.isOn,
     playback,
-    spans,
+    spans: data?.spans ?? NO_SPANS,
     countries,
     selected,
     panels,
     comparison,
-    annualSeries: allSeries?.get(getHistoryCodes(indicator).annual) ?? null,
+    annualSeries: allSeries.get(getHistoryCodes(indicator).annual) ?? null,
     focusIso3: panel === 'compare' ? panels.lastAdded : selectedIso3,
     link,
     hasFailed,
     getFill,
     getDetail,
+    startBackground,
     changeView,
     chooseYear,
     toggleTimeline,

@@ -35,6 +35,7 @@ export interface HistoryChartProps {
   countryName: string;
   indicator: Indicator;
   histories: CountryHistories;
+  isPending: boolean;
   chosenYear: Period | null;
   defaultFrequency: ChartFrequency;
 }
@@ -174,7 +175,8 @@ function QuarterlyChart({ title, countryName, indicator, history }: QuarterlyCha
   );
 }
 
-export function HistoryChart({ histories, chosenYear, defaultFrequency, ...chart }: HistoryChartProps) {
+export function HistoryChart(props: HistoryChartProps) {
+  const { histories, isPending, chosenYear, defaultFrequency, ...chart } = props;
   const [chosen, setChosen] = useState(defaultFrequency);
   const { annual, quarterly } = histories;
   if (!annual && !quarterly) return null;
@@ -183,6 +185,7 @@ export function HistoryChart({ histories, chosenYear, defaultFrequency, ...chart
   return (
     <section className="sheet-section chart">
       {annual && quarterly && <FrequencySwitch frequency={chosen} onChange={setChosen} />}
+      {isPending && <div className="chart-switch-space" />}
       {isQuarterly && <QuarterlyChart {...chart} history={quarterly} />}
       {!isQuarterly && annual && <AnnualChart {...chart} history={annual} chosenYear={chosenYear} />}
     </section>

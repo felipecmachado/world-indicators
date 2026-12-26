@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
+import { memo, useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
 import { getDisplayName } from '../data/displayName';
 import type { Country, World } from '../data/types';
 import { useLanguage } from '../i18n';
@@ -29,6 +29,7 @@ export interface WorldMapProps {
   panel: string | null;
   onPick: (country: Country | null, isAdding: boolean) => void;
   onClear: () => void;
+  onFirstDraw: () => void;
 }
 
 const TOOLTIP_OFFSET = 16;
@@ -42,9 +43,9 @@ function moveTooltip(tooltip: HTMLElement, x: number, y: number): void {
   style.transform = `translate(${left}px, ${top}px)`;
 }
 
-export function WorldMap(props: WorldMapProps) {
+export const WorldMap = memo(function WorldMap(props: WorldMapProps) {
   const { world, label, getFill, getDetail, selectedIso3, compared, focusIso3, panel } = props;
-  const { onPick, onClear } = props;
+  const { onPick, onClear, onFirstDraw } = props;
   const { language } = useLanguage();
   const viewport = useRef<HTMLDivElement>(null);
   const visibleArea = useRef<HTMLDivElement>(null);
@@ -92,6 +93,7 @@ export function WorldMap(props: WorldMapProps) {
     panel,
     onHover: setHovered,
     onTap: pickShape,
+    onFirstDraw,
   });
 
   useEffect(() => {
@@ -129,4 +131,4 @@ export function WorldMap(props: WorldMapProps) {
       <ZoomControls ref={controls} {...zoomControls} />
     </div>
   );
-}
+});

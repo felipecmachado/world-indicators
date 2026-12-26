@@ -27,6 +27,7 @@ export interface MapRendererOptions {
   glyphs: CountryGlyph[];
   getFill: GetFill;
   onResize: (screen: Size) => void;
+  onDraw: () => void;
 }
 
 export interface MapRenderer {
@@ -44,7 +45,7 @@ function oceanColor(element: HTMLElement): number[] {
 }
 
 export function createMapRenderer(options: MapRendererOptions): MapRenderer {
-  const { parent, geometry, onResize } = options;
+  const { parent, geometry, onResize, onDraw } = options;
   const buildLayers = createLayerBuilder(geometry);
   const isAnimated = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let { getFill, glyphs } = options;
@@ -68,6 +69,7 @@ export function createMapRenderer(options: MapRendererOptions): MapRenderer {
     _pickable: false,
     getCursor: () => 'inherit',
     onResize,
+    onAfterRender: onDraw,
   });
 
   return {

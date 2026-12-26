@@ -1,0 +1,164 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { makeSeries } from './fixtures';
+import {
+  BACKGROUND_REQUESTS,
+  createSeriesLoader,
+  FIRST_RETRY_MS,
+  FLUSH_MS,
+  LAST_RETRY_MS,
+} from './seriesLoader';
+import type { Series } from './types';
+
+interface Request {
+  code: string;
+  priority: RequestPriority | undefined;
+  succeed: () => Promise<void>;
+  fail: () => Promise<void>;
+}
+
+const REST = ['A', 'B', 'C', 'D', 'E', 'F'];
+
+function settle(): Promise<void> {
+  return vi.advanceTimersByTimeAsync(0).then(() => undefined);
+}
+
+function start() {
+  const requests: Request[] = [];
+  const loader = createSeriesLoader(
+    (code, priority) =>
+      new Promise<Series>((resolve, reject) => {
+        requests.push({
+          code,
+          priority,
+          succeed: () => {
+            resolve({ ...makeSeries([2025], { AAA: [1] }), code });
+            return settle();
+          },
+          fail: () => {
+            reject(new Error('offline'));
+            return settle();
+          },
+        });
+      }),
+  );
+  const listener = vi.fn();
+  loader.subscribe(listener);
+  return {
+    loader,
+    listener,
+    listRequested: () => requests.map(({ code }) => code),
+    listLoaded: () => [...loader.getLoaded().allSeries.keys()],
+    listFailed: () => [...loader.getLoaded().failed],
+    find: (code: string) => requests.findLast((request) => request.code === code)!,
+  };
+}
+
+beforeEach(() => vi.useFakeTimers());
+afterEach(() => vi.useRealTimers());
+
+describe('createSeriesLoader', () => {
+  it('requests only the wanted files until the rest is asked for', async () => {
+    const { loader, find, listRequested, listLoaded } = start();
+    loader.want(['X', 'Y']);
+    expect(listRequested()).toEqual(['X', 'Y']);
+    await find('X').succeed();
+    expect(listLoaded()).toEqual(['X']);
+    expect(listRequested()).toEqual(['X', 'Y']);
+  });
+
+  it('requests the rest in order, a few at a time and with a low priority', async () => {
+    const { loader, find, listRequested } = start();
+    loader.want(['X']);
+    await find('X').succeed();
+    loader.loadRest(['X', ...REST]);
+    expect(listRequested()).toEqual(['X', ...REST.slice(0, BACKGROUND_REQUESTS)]);
+    expect([find('X').priority, find('A').priority]).toEqual([undefined, 'low']);
+    await find('C').succeed();
+    expect(listRequested()).toEqual(['X', ...REST.slice(0, BACKGROUND_REQUESTS + 1)]);
+  });
+
+  it('requests a picked file ahead of the queue and holds the queue until it is in', async () => {
+    const { loader, find, listRequested, listLoaded } = start();
+    loader.loadRest(REST);
+    loader.want(['F']);
+    expect(listRequested()).toEqual(['A', 'B', 'C', 'D', 'F']);
+    await find('A').succeed();
+    expect(listRequested()).toEqual(['A', 'B', 'C', 'D', 'F']);
+    await find('F').succeed();
+    expect(listLoaded()).toEqual(['A', 'F']);
+    expect(listRequested()).toEqual(['A', 'B', 'C', 'D', 'F', 'E']);
+  });
+
+  it('does not request a picked file twice and shows it as soon as it is in', async () => {
+    const { loader, find, listRequested, listLoaded } = start();
+    loader.loadRest(['A', 'B']);
+    loader.want(['A']);
+    await find('A').succeed();
+    expect(listLoaded()).toEqual(['A']);
+    await find('B').succeed();
+    loader.want(['B']);
+    expect(listLoaded()).toEqual(['A', 'B']);
+    expect(listRequested()).toEqual(['A', 'B']);
+  });
+
+  it('hands over background files in groups', async () => {
+    const { loader, listener, find, listLoaded } = start();
+    loader.loadRest(REST);
+    for (const code of REST) await find(code).succeed();
+    expect(listener).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(FLUSH_MS);
+    expect(listener).toHaveBeenCalledOnce();
+    expect(listLoaded()).toEqual(REST);
+  });
+
+  it('reports a wanted file that fails, and asks again on a retry', async () => {
+    const { loader, find, listRequested, listFailed, listLoaded } = start();
+    loader.want(['X']);
+    await find('X').fail();
+    expect(listFailed()).toEqual(['X']);
+    loader.want(['X']);
+    expect([listRequested(), listFailed()]).toEqual([['X', 'X'], []]);
+    await find('X').succeed();
+    expect([listLoaded(), listFailed()]).toEqual([['X'], []]);
+  });
+
+  it('keeps a background failure quiet and tries again later', async () => {
+    const { loader, listener, find, listRequested, listFailed, listLoaded } = start();
+    loader.loadRest(['A']);
+    await find('A').fail();
+    expect(listener).not.toHaveBeenCalled();
+    expect(listFailed()).toEqual([]);
+    await vi.advanceTimersByTimeAsync(FIRST_RETRY_MS);
+    expect(listRequested()).toEqual(['A', 'A']);
+    await find('A').succeed();
+    await vi.advanceTimersByTimeAsync(FLUSH_MS);
+    expect(listLoaded()).toEqual(['A']);
+  });
+
+  it('reports a background failure only when the file is picked and fails again', async () => {
+    const { loader, find, listFailed, listRequested } = start();
+    loader.loadRest(['A']);
+    await find('A').fail();
+    loader.want(['A']);
+    expect([listRequested(), listFailed()]).toEqual([['A', 'A'], []]);
+    await find('A').fail();
+    expect(listFailed()).toEqual(['A']);
+  });
+
+  it('waits longer after each failure, up to a limit', async () => {
+    const { loader, find, listRequested } = start();
+    loader.loadRest(['A']);
+    await find('A').fail();
+    await vi.advanceTimersByTimeAsync(FIRST_RETRY_MS);
+    await find('A').fail();
+    await vi.advanceTimersByTimeAsync(FIRST_RETRY_MS);
+    expect(listRequested()).toHaveLength(2);
+    await vi.advanceTimersByTimeAsync(FIRST_RETRY_MS);
+    expect(listRequested()).toHaveLength(3);
+    for (let attempt = 0; attempt < 8; attempt += 1) {
+      await find('A').fail();
+      await vi.advanceTimersByTimeAsync(LAST_RETRY_MS);
+    }
+    expect(listRequested()).toHaveLength(11);
+  });
+});

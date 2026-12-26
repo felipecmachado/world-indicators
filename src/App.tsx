@@ -74,6 +74,7 @@ export function App() {
           panel={view && panel}
           onPick={pickCountry}
           onClear={closeSheet}
+          onFirstDraw={atlas.startBackground}
         />
       )}
       {hasFailed && (
@@ -82,7 +83,8 @@ export function App() {
         </p>
       )}
       <TopBar
-        indicator={indicator}
+        indicator={atlas.picked}
+        isPending={atlas.isPickPending}
         spans={atlas.spans}
         tools={
           <ToolsMenu

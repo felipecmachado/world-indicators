@@ -1600,6 +1600,7 @@ export const ptBR: Messages = {
   rising: 'Em alta',
   showDetails: 'Mostrar distribuição e detalhes',
   hideDetails: 'Ocultar detalhes',
+  loading: 'Carregando…',
   loadingData: 'Carregando os dados do indicador…',
   dataFailed: 'Não foi possível carregar os dados do indicador.',
   mapFailed: 'Não foi possível carregar o mapa. Recarregue a página para tentar de novo.',

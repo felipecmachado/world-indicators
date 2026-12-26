@@ -1,6 +1,5 @@
-import { SERIES_CODES } from './catalogue';
 import { parseSeries } from './parseSeries';
-import type { Series, SeriesByCode } from './types';
+import type { Series } from './types';
 
 export type SeriesErrorReason = 'network' | 'http' | 'malformed';
 
@@ -20,12 +19,15 @@ const SERIES_URL = `${import.meta.env.BASE_URL}data/indicators`;
 
 const requests = new Map<string, Promise<Series>>();
 
-async function fetchSeries(code: string): Promise<Series> {
-  const response = await fetch(`${SERIES_URL}/${encodeURIComponent(code)}.json`).catch(
-    (cause: unknown) => {
-      throw new SeriesError(code, 'network', 'request failed', { cause });
-    },
-  );
+async function requestFile(code: string, priority?: RequestPriority): Promise<Response> {
+  const url = `${SERIES_URL}/${encodeURIComponent(code)}.json`;
+  return priority ? fetch(url, { priority }) : fetch(url);
+}
+
+async function fetchSeries(code: string, priority?: RequestPriority): Promise<Series> {
+  const response = await requestFile(code, priority).catch((cause: unknown) => {
+    throw new SeriesError(code, 'network', 'request failed', { cause });
+  });
   if (!response.ok) throw new SeriesError(code, 'http', `HTTP ${response.status}`);
 
   const data: unknown = await response.json().catch((cause: unknown) => {
@@ -36,19 +38,14 @@ async function fetchSeries(code: string): Promise<Series> {
   return series;
 }
 
-export function loadSeries(code: string): Promise<Series> {
+export function loadSeries(code: string, priority?: RequestPriority): Promise<Series> {
   const existing = requests.get(code);
   if (existing) return existing;
 
-  const request = fetchSeries(code).catch((error: unknown) => {
+  const request = fetchSeries(code, priority).catch((error: unknown) => {
     requests.delete(code);
     throw error;
   });
   requests.set(code, request);
   return request;
-}
-
-export async function loadAllSeries(): Promise<SeriesByCode> {
-  const allSeries = await Promise.all(SERIES_CODES.map(loadSeries));
-  return new Map(allSeries.map((series) => [series.code, series]));
 }

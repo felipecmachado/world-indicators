@@ -1540,6 +1540,7 @@ export const es: Messages = {
   rising: 'Al alza',
   showDetails: 'Mostrar distribución y detalles',
   hideDetails: 'Ocultar detalles',
+  loading: 'Cargando…',
   loadingData: 'Cargando los datos del indicador…',
   dataFailed: 'No se pudieron cargar los datos del indicador.',
   mapFailed: 'No se pudo cargar el mapa. Recarga la página para volver a intentarlo.',

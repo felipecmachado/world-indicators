@@ -72,6 +72,14 @@
   font-size: 14px;
 }
 
+.top-button-hint[data-resting]::after {
+  content: attr(data-resting);
+  display: block;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+
 .top-bar:not([data-fit='full']) .copy-link {
   padding: 6px 16px;
 }

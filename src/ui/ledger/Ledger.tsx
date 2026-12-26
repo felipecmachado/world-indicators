@@ -209,7 +209,6 @@ export function Ledger(props: LedgerProps) {
       isOwnPeriod={isOwnPeriod}
       isSelected={row.iso3 === selectedIso3}
       isTabStop={row.iso3 === tabStop}
-      hasHistory={annualSeries !== null}
       hasFigures={hasFigures}
       hasWorldShare={hasWorldShare}
     />

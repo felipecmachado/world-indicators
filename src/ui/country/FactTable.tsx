@@ -1,36 +1,36 @@
 import { useMessages } from '../../i18n';
-import { getPeriodLabel, markEstimate, type CountryFact, type DatedText } from '../../indicators';
+import { getPeriodLabel, markEstimate, type CountryFact } from '../../indicators';
+import { PendingFigure, PendingPeriod } from '../pending/PendingFigure';
 
 export interface FactTableProps {
   facts: readonly CountryFact[];
 }
 
-interface KnownFact extends CountryFact {
-  latest: DatedText;
-}
-
-function isKnown(fact: CountryFact): fact is KnownFact {
-  return fact.latest !== null;
-}
-
 export function FactTable({ facts }: FactTableProps) {
   const messages = useMessages();
-  const known = facts.filter(isKnown);
-  if (known.length === 0) return null;
+  const shown = facts.filter(({ latest, isPending }) => latest !== null || isPending);
+  if (shown.length === 0) return null;
 
   return (
     <section className="sheet-section">
       <h3 className="small-caps" id="facts-title">
         {messages.otherIndicators}
       </h3>
-      <table className="sheet-table facts" aria-labelledby="facts-title">
+      <table
+        className="sheet-table facts"
+        aria-labelledby="facts-title"
+        aria-busy={shown.some(({ isPending }) => isPending)}
+      >
         <tbody>
-          {known.map(({ id, name, latest }) => (
+          {shown.map(({ id, name, latest }) => (
             <tr key={id}>
               <th scope="row">
-                {name}, {getPeriodLabel(messages, latest.period)}
+                {name}
+                {latest ? `, ${getPeriodLabel(messages, latest.period)}` : <PendingPeriod />}
               </th>
-              <td>{markEstimate(messages, latest.text, latest.isEstimate)}</td>
+              <td>
+                {latest ? markEstimate(messages, latest.text, latest.isEstimate) : <PendingFigure />}
+              </td>
             </tr>
           ))}
         </tbody>

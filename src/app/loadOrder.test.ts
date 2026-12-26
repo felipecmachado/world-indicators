@@ -1,0 +1,47 @@
+import { describe, expect, it } from 'vitest';
+import { SERIES_CODES } from '../indicators';
+import { FIGURE_CODES, getNeededCodes, getRestCodes, isHistoryPending } from './loadOrder';
+import { parseViewLink } from './viewLink';
+
+const YEARLY = 'UNE_2EAP_SEX_AGE_RT_A';
+const QUARTERLY = 'UNE_DEAP_SEX_AGE_RT_Q';
+
+describe('getNeededCodes', () => {
+  it.each([
+    ['', [YEARLY]],
+    ['unemployment', [YEARLY]],
+    ['unemployment-quarterly', [QUARTERLY]],
+    ['big-mac-price-deu', ['big-mac-price']],
+    ['life-expectancy-change-10y-2015', ['SP.DYN.LE00.IN']],
+    ['life-expectancy-ledger-full', ['SP.DYN.LE00.IN']],
+    ['life-expectancy-vs-bra-arg-mex-full', ['SP.DYN.LE00.IN']],
+    ['unemployment-bra', [YEARLY, QUARTERLY]],
+    ['unemployment-quarterly-ledger', [QUARTERLY, YEARLY]],
+    ['unemployment-vs-bra-arg', [YEARLY, QUARTERLY]],
+  ])('starts #%s with %j', (link, codes) => {
+    expect(getNeededCodes(parseViewLink(link))).toEqual(codes);
+  });
+});
+
+describe('getRestCodes', () => {
+  it('lists every series once, the ones of the fixed parts first', () => {
+    const codes = getRestCodes(parseViewLink('big-mac-price'));
+    expect(codes[0]).toBe('big-mac-price');
+    expect(codes.toSorted()).toEqual(SERIES_CODES.toSorted());
+    const listed = new Set(codes.slice(0, FIGURE_CODES.length));
+    expect(FIGURE_CODES.filter((code) => !listed.has(code))).toEqual([QUARTERLY]);
+  });
+
+  it('puts the compared indicators first for a comparison', () => {
+    const codes = getRestCodes(parseViewLink('big-mac-price-vs-bra-arg'));
+    expect(codes.indexOf('SP.POP.TOTL')).toBeLessThan(codes.indexOf(YEARLY));
+  });
+});
+
+describe('isHistoryPending', () => {
+  it('waits for the yearly and the quarterly file of an indicator that has both', () => {
+    const { indicator } = parseViewLink('unemployment');
+    expect(isHistoryPending(indicator, (code) => code === YEARLY)).toBe(true);
+    expect(isHistoryPending(indicator, () => true)).toBe(false);
+  });
+});

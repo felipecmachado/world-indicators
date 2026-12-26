@@ -59,7 +59,7 @@ export function CompareTray(props: CompareTrayProps) {
         <p className="compare-hint">{messages.comparisonHint}</p>
       ) : (
         <div className="compare-body">
-          {annualSeries && (
+          {annualSeries ? (
             <CompareHistory
               view={view}
               series={annualSeries}
@@ -67,6 +67,10 @@ export function CompareTray(props: CompareTrayProps) {
               emphasised={emphasised}
               onEmphasise={setEmphasised}
             />
+          ) : (
+            <div className="compare-history">
+              <div className="compare-frame" />
+            </div>
           )}
           <CompareTable rows={rows} compared={compared} onShowAll={onExpand} />
         </div>

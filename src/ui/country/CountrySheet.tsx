@@ -51,7 +51,7 @@ function CountryHeadline({ view, name, country }: CountryHeadlineProps) {
 export function CountrySheet(props: CountrySheetProps) {
   const { view, selected, countries, onCompare, onCopyLink, onClose } = props;
   const messages = useMessages();
-  const { country, view: countryView } = selected;
+  const { country, view: countryView, isHistoryPending } = selected;
   const { indicator } = view.lens;
   const name = getDisplayName(messages.language, country);
 
@@ -98,6 +98,7 @@ export function CountrySheet(props: CountrySheetProps) {
           countryName={name}
           indicator={indicator}
           histories={countryView.histories}
+          isPending={isHistoryPending}
           chosenYear={view.isLatest ? null : view.span.to}
           defaultFrequency={isQuarterly(indicator) ? 'quarterly' : 'annual'}
         />

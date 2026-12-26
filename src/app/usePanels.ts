@@ -55,9 +55,9 @@ export function usePanels(
   changeChoice: (choice: ViewChoice) => void,
 ): Panels {
   const { panel, isFullPage, compared } = current;
-  const choice = dropUnknown(current, countries);
+  const choice = useMemo(() => dropUnknown(current, countries), [current, countries]);
   const [added, setAdded] = useState(() => findLast(current));
-  const limit = useRaisedFlag(LIMIT_TOAST_MS);
+  const { isRaised: isOverLimit, raise: raiseLimit } = useRaisedFlag(LIMIT_TOAST_MS);
 
   const comparedCountries = useMemo(() => {
     if (panel !== 'compare') return NONE;
@@ -67,11 +67,14 @@ export function usePanels(
     });
   }, [panel, compared, countries]);
 
-  const compare = (added: string | null) => {
-    const opened = openComparison(choice, added);
-    setAdded(findLast(opened));
-    changeChoice(opened);
-  };
+  const compare = useCallback(
+    (added: string | null) => {
+      const opened = openComparison(choice, added);
+      setAdded(findLast(opened));
+      changeChoice(opened);
+    },
+    [choice, changeChoice],
+  );
 
   const togglePanel = (toggled: PanelName) => {
     if (toggled === panel) changeChoice(closePanel(choice));
@@ -79,22 +82,28 @@ export function usePanels(
     else compare(null);
   };
 
-  const toggleCountry = ({ iso3 }: Country) => {
-    const toggled = toggleCompared(choice, iso3);
-    if (!toggled) {
-      limit.raise();
-      return;
-    }
-    setAdded(toggled.compared.includes(iso3) ? iso3 : null);
-    changeChoice(toggled);
-  };
+  const toggleCountry = useCallback(
+    ({ iso3 }: Country) => {
+      const toggled = toggleCompared(choice, iso3);
+      if (!toggled) {
+        raiseLimit();
+        return;
+      }
+      setAdded(toggled.compared.includes(iso3) ? iso3 : null);
+      changeChoice(toggled);
+    },
+    [choice, changeChoice, raiseLimit],
+  );
 
-  const pickCountry = (country: Country | null, isAdding: boolean) => {
-    if (panel === 'compare') {
-      if (country) toggleCountry(country);
-    } else if (country && isAdding) compare(country.iso3);
-    else changeChoice({ ...choice, iso3: country?.iso3 ?? null });
-  };
+  const pickCountry = useCallback(
+    (country: Country | null, isAdding: boolean) => {
+      if (panel === 'compare') {
+        if (country) toggleCountry(country);
+      } else if (country && isAdding) compare(country.iso3);
+      else changeChoice({ ...choice, iso3: country?.iso3 ?? null });
+    },
+    [panel, choice, compare, toggleCountry, changeChoice],
+  );
 
   const removeCountry = ({ iso3 }: Country) => {
     setAdded(null);
@@ -108,7 +117,7 @@ export function usePanels(
     isFullPage,
     compared: comparedCountries,
     lastAdded: panel === 'compare' ? added : null,
-    isOverLimit: limit.isRaised,
+    isOverLimit,
     togglePanel,
     expand: () => changeChoice(expandPanel(choice)),
     collapse: () => changeChoice(collapsePanel(choice)),
