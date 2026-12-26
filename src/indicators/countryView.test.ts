@@ -19,7 +19,7 @@ const SERIES = makeSeries([2022, 2023, 2024, 2025], {
 const NEIGHBOURS: NeighbourIndex = new Map([['AAA', ['DDD', 'BBB', 'CCC']]]);
 
 function makeMeasurement(value: number, estimatedPeriods: string[] = []): Measurement {
-  return { value, period: '2025', basePeriod: null, estimatedPeriods, breakPeriods: [], flooredPeriods: [], output: null };
+  return { value, period: '2025', basePeriod: null, estimatedPeriods, breakPeriods: [], flooredPeriods: [], isEuroArea: false, output: null };
 }
 
 describe('getRank', () => {

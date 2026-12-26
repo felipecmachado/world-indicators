@@ -16,7 +16,7 @@ What you can do in the app, part by part. The [README](../README.md) has the sho
 
 ## Choose an indicator
 
-Press the button at the top, or the `/` key, and type a few letters. The list shows the eighty-six indicators with the theme, the unit and the latest year of each one. Enter picks the highlighted indicator and Esc closes the list.
+Press the button at the top, or the `/` key, and type a few letters. The list shows the eighty-eight indicators with the theme, the unit and the latest year of each one. Enter picks the highlighted indicator and Esc closes the list.
 
 ![Search list of indicators](screenshots/search.jpg)
 

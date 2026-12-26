@@ -46,6 +46,10 @@ export function isSameSurvey(series: Series, code: string, a: Period, b: Period)
   return surveys[series.periods.indexOf(a)] === surveys[series.periods.indexOf(b)];
 }
 
+export function hasEuroAreaValue(series: Series, code: string, period: Period): boolean {
+  return series.euroArea[code]?.[series.periods.indexOf(period)] === RAISED_FLAG;
+}
+
 export function getBreaksAfter(series: Series, code: string, from: Period, to: Period): Period[] {
   const flags = series.breaks[code] ?? '';
   return series.periods.filter(

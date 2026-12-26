@@ -42,6 +42,8 @@ const SOURCES: readonly unknown[] = [
   'eia',
   'eia-per-person',
   'fao',
+  'economist',
+  'economist-per-gdp',
 ] satisfies SeriesSource[];
 
 function isRecord(value: unknown): value is UnknownRecord {
@@ -89,12 +91,25 @@ function isEdition(value: unknown): value is Series['edition'] {
 export function parseSeries(data: unknown): Series | null {
   if (!isRecord(data)) return null;
   const { code, name, source, edition = null, updated, periods, values } = data;
-  const { estimates = {}, breaks = {}, surveys = {} } = data;
+  const { estimates = {}, breaks = {}, surveys = {}, euroArea = {} } = data;
   if (typeof code !== 'string' || typeof name !== 'string') return null;
   if (!isSource(source) || !isEdition(edition) || typeof updated !== 'string') return null;
   if (!isPeriods(periods) || !isValues(values, periods.length)) return null;
   if (!isMarks(estimates, periods.length, FLAGS)) return null;
   if (!isMarks(breaks, periods.length, FLAGS)) return null;
   if (!isMarks(surveys, periods.length, SURVEYS)) return null;
-  return { code, name, source, edition, updated, periods, values, estimates, breaks, surveys };
+  if (!isMarks(euroArea, periods.length, FLAGS)) return null;
+  return {
+    code,
+    name,
+    source,
+    edition,
+    updated,
+    periods,
+    values,
+    estimates,
+    breaks,
+    surveys,
+    euroArea,
+  };
 }

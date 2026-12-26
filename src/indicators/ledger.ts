@@ -5,6 +5,7 @@ import { formatMeasurement, formatShare } from './format';
 import type { IndicatorView } from './indicatorView';
 import { isQuarterly, isSparse } from './lens';
 import {
+  dropEuroAreaRepeats,
   hasFlooredEnd,
   hasStarted,
   isEstimate,
@@ -26,6 +27,8 @@ export interface LedgerEntry {
   from: DatedText | null;
   to: DatedText | null;
   worldShare: string | null;
+  isEuroAreaFigure: boolean;
+  isRepeat: boolean;
   group: LedgerGroup;
 }
 
@@ -60,8 +63,10 @@ export function describeLedgerPeriod(messages: Messages, { lens, span }: Indicat
 
 function placeEntries(entries: LedgerEntry[]): LedgerEntry[] {
   let position = 0;
+  let countedBefore = 0;
   return entries.map((entry, index) => {
-    if (index === 0 || entry.value !== entries[index - 1].value) position = index + 1;
+    if (index === 0 || entry.value !== entries[index - 1].value) position = countedBefore + 1;
+    if (!entry.isRepeat) countedBefore += 1;
     return { ...entry, position, rank: entry.group === 'ranked' ? position : null };
   });
 }
@@ -81,6 +86,7 @@ function getWorldShare(messages: Messages, { output }: Measurement): string | nu
 
 export function buildLedger(messages: Messages, view: IndicatorView): LedgerEntry[] {
   const sign = getFirstRank(view) === 'lowest' ? 1 : -1;
+  const counted = new Set(dropEuroAreaRepeats(view.measurements.values()));
   const entries = [...view.measurements]
     .map(([iso3, measurement]): LedgerEntry => {
       const ends = getChangeEnds(messages, view, iso3, measurement);
@@ -94,6 +100,8 @@ export function buildLedger(messages: Messages, view: IndicatorView): LedgerEntr
         from: ends?.from ?? null,
         to: ends?.to ?? null,
         worldShare: getWorldShare(messages, measurement),
+        isEuroAreaFigure: measurement.isEuroArea && view.repeatedCount > 0,
+        isRepeat: !counted.has(measurement),
         group: getGroup(measurement),
       };
     })

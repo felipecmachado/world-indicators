@@ -4,6 +4,7 @@ import type { CountryFill } from '../theme/fill';
 import { NO_DATA_FILL, NO_OUTPUT_FILL } from './colors';
 import { isOutput } from './lens';
 import {
+  dropEuroAreaRepeats,
   getScaleValue,
   hidesChange,
   isEstimate,
@@ -49,6 +50,7 @@ export interface IndicatorView {
   estimateCount: number;
   noOutputCount: number;
   belowFloorCount: number;
+  repeatedCount: number;
   world: WorldMarker | null;
   worldOutput: SeriesValue;
   extremes: Extremes | null;
@@ -109,9 +111,11 @@ export function buildIndicatorView(
         getBandIndex(getScaleValue(measurement), lens.scale.thresholds),
       ]),
   );
+  const counted = new Set(dropEuroAreaRepeats(measurements.values()));
+  const countedEntries = entries.filter(([, measurement]) => counted.has(measurement));
   const bands = getBands(lens.scale).map((band, index) => ({
     ...band,
-    countryCount: [...bandIndexes.values()].filter((other) => other === index).length,
+    countryCount: countedEntries.filter(([iso3]) => bandIndexes.get(iso3) === index).length,
   }));
   const findBandIndex = (iso3: string) => bandIndexes.get(iso3) ?? null;
   const hasOutput = isOutput(lens.indicator);
@@ -129,6 +133,7 @@ export function buildIndicatorView(
     estimateCount: entries.filter(([, measurement]) => isEstimate(measurement)).length,
     noOutputCount: entries.filter(([, measurement]) => producesNone(measurement)).length,
     belowFloorCount: entries.filter(([, measurement]) => hidesChange(measurement)).length,
+    repeatedCount: entries.length - countedEntries.length,
     world: hasOutput ? null : getWorldMarker(lens.scale, plan.measure(WORLD_CODE)),
     worldOutput: hasOutput ? getValueIn(series, WORLD_CODE, plan.span.to).value : null,
     extremes: getExtremes(entries.filter(([, measurement]) => isRanked(measurement))),

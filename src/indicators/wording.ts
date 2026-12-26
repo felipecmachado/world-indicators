@@ -41,7 +41,7 @@ function getDirection(value: number): Direction {
 }
 
 function rankFrom(
-  { lens, estimateCount }: IndicatorView,
+  { lens, estimateCount, repeatedCount }: IndicatorView,
   position: number,
   { tiedWith, total }: CountryRank,
 ): RankPhrase {
@@ -52,6 +52,7 @@ function rankFrom(
     isBehindMost: position > total / 2,
     isSurveyOnly: estimateCount > 0,
     isProducersOnly: isProductId(lens.indicator.id),
+    isEuroAreaOnce: repeatedCount > 0,
   };
 }
 
@@ -332,9 +333,14 @@ export function describeCountry(
   const { headline, measurement } = country;
   if (!headline || !measurement) return null;
   const sentence = describeMeasurement(messages, view, name, country, headline, measurement);
-  if (measurement.breakPeriods.length === 0) return sentence;
-  const breaks = measurement.breakPeriods.map((period) => getPeriodLabel(messages, period));
-  return `${sentence} ${messages.describeBreaks(breaks)}`;
+  const { breakPeriods, isEuroArea } = measurement;
+  const breaks = breakPeriods.map((period) => getPeriodLabel(messages, period));
+  const notes = [
+    breaks.length > 0 && messages.describeBreaks(breaks),
+    messages.indicatorNotes[view.lens.indicator.id],
+    isEuroArea && messages.euroAreaPriceNote,
+  ].filter(Boolean);
+  return [sentence, ...notes].join(' ');
 }
 
 export function describeHeadline({ text, caption }: Headline): string {

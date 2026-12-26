@@ -20,13 +20,20 @@ export function describeBand(
 
 export function describeReadout(
   messages: Messages,
-  { lens, withData, noOutputCount }: IndicatorView,
+  { lens, withData, noOutputCount, repeatedCount }: IndicatorView,
   band: CountedBand | null,
 ): string {
   if (band) return `${describeBand(messages, lens, band)}.`;
   return getOutputKind(lens.indicator) === 'production'
     ? messages.describeProducers(withData - noOutputCount)
-    : messages.describeCoverage(withData);
+    : messages.describeCoverage(withData - repeatedCount);
+}
+
+export function describeEuroArea(
+  messages: Messages,
+  { repeatedCount }: IndicatorView,
+): string | null {
+  return repeatedCount === 0 ? null : messages.countEuroArea(repeatedCount + 1);
 }
 
 export function describeEstimates(

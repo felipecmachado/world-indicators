@@ -11,6 +11,7 @@ import { readFigure, type FigureSource } from './figures';
 import type { IndicatorView } from './indicatorView';
 import { getOutputKind, isOutput, isQuarterly, isSparse } from './lens';
 import {
+  dropEuroAreaRepeats,
   hidesChange,
   isEstimate,
   isRanked,
@@ -224,7 +225,7 @@ export function getChangeEnds(
 }
 
 export function getRank(measurements: Iterable<Measurement>, value: number): CountryRank {
-  const known = [...measurements]
+  const known = dropEuroAreaRepeats(measurements)
     .filter(isRanked)
     .map((measurement) => measurement.value);
   const lower = known.filter((other) => other < value).length;

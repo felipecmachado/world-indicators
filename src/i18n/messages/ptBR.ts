@@ -133,6 +133,16 @@ const GDP_PER_CAPITA_PPP: Grammar = {
   subject: 'PIB per capita em paridade do poder de compra',
   moves: RISE_AND_FALL,
 };
+const BIG_MAC_PRICE: Grammar = {
+  article: 'o',
+  subject: 'preço do Big Mac',
+  moves: RISE_AND_FALL,
+};
+const BIG_MACS_PER_GDP: Grammar = {
+  article: 'o',
+  subject: 'PIB per capita medido em Big Macs',
+  moves: RISE_AND_FALL,
+};
 const HOUSEHOLD_CONSUMPTION: Grammar = {
   article: 'o',
   subject: 'consumo das famílias por pessoa',
@@ -390,6 +400,8 @@ const GRAMMAR: Record<IndicatorId, Grammar> = {
   'gdp-per-capita-growth': GDP_PER_CAPITA,
   'gdp-growth': GDP,
   inflation: INFLATION,
+  'big-mac-price': BIG_MAC_PRICE,
+  'big-macs-per-gdp-per-person': BIG_MACS_PER_GDP,
   'household-consumption': HOUSEHOLD_CONSUMPTION,
   investment: INVESTMENT,
   savings: SAVINGS,
@@ -621,6 +633,7 @@ const SINGULAR_UNITS: Record<ValueStyle, string> = {
   years: 'ano',
   money: '',
   'international-dollars': '',
+  price: '',
   index: 'ponto',
   'per-100k': PER_100K,
   'per-100k-adults': PER_100K_ADULTS,
@@ -638,6 +651,7 @@ const SINGULAR_UNITS: Record<ValueStyle, string> = {
   micrograms: 'µg/m³',
   'kg-per-hectare': KG_PER_HECTARE,
   kwh: 'kWh',
+  burgers: 'hambúrguer',
   ...OUTPUT_UNITS,
 };
 const PLURAL_UNITS: Record<ValueStyle, string> = {
@@ -646,6 +660,7 @@ const PLURAL_UNITS: Record<ValueStyle, string> = {
   years: 'anos',
   money: '',
   'international-dollars': '',
+  price: '',
   index: 'pontos',
   'per-100k': PER_100K,
   'per-100k-adults': PER_100K_ADULTS,
@@ -663,6 +678,7 @@ const PLURAL_UNITS: Record<ValueStyle, string> = {
   micrograms: 'µg/m³',
   'kg-per-hectare': KG_PER_HECTARE,
   kwh: 'kWh',
+  burgers: 'hambúrgueres',
   ...OUTPUT_UNITS,
 };
 const STYLES_WITH_VALUE_UNIT: readonly ValueStyle[] = [
@@ -682,6 +698,7 @@ const STYLES_WITH_VALUE_UNIT: readonly ValueStyle[] = [
   'micrograms',
   'kg-per-hectare',
   'kwh',
+  'burgers',
 ];
 const TWO_DECIMAL_STYLES: readonly ValueStyle[] = ['births', 'tonnes'];
 const FIRST_PLURAL = 1.95;
@@ -720,8 +737,9 @@ function describePlace(position: number, article: Article): string {
   return position === 1 ? article : `${article} ${position}${ORDINAL_SIGNS[article]}`;
 }
 
-function describeRivals({ isSurveyOnly, isProducersOnly }: RankPhrase): string {
+function describeRivals({ isSurveyOnly, isProducersOnly, isEuroAreaOnce }: RankPhrase): string {
   if (isProducersOnly) return 'países produtores';
+  if (isEuroAreaOnce) return 'países, contando a zona do euro como um só';
   return isSurveyOnly ? 'países com dados de pesquisas' : 'países';
 }
 
@@ -841,6 +859,20 @@ export const ptBR: Messages = {
       low: 'Menor',
       high: 'Maior',
       keywords: '',
+    },
+    'big-mac-price': {
+      name: 'Preço do Big Mac',
+      unit: 'índice da The Economist, US$ à taxa de câmbio de mercado, que pesa tanto quanto o preço do lanche',
+      low: 'Mais baixo',
+      high: 'Mais alto',
+      keywords: "McDonald's hambúrguer lanche câmbio moeda custo de vida",
+    },
+    'big-macs-per-gdp-per-person': {
+      name: 'PIB per capita em Big Macs',
+      unit: 'Big Macs por ano que o PIB per capita compraria (a economia dividida pelos habitantes, não um salário)',
+      low: 'Menos',
+      high: 'Mais',
+      keywords: "McDonald's hambúrguer lanche poder de compra",
     },
     'household-consumption': {
       name: 'Consumo das famílias por pessoa',
@@ -1393,6 +1425,7 @@ export const ptBR: Messages = {
     'percent-change': 'variação em %',
     money: 'US$ correntes',
     'international-dollars': 'dólares internacionais correntes',
+    price: 'US$ correntes',
     years: 'anos',
     index: 'pontos',
     'per-100k': PER_100K,
@@ -1411,6 +1444,7 @@ export const ptBR: Messages = {
     micrograms: 'microgramas por metro cúbico',
     'kg-per-hectare': KG_PER_HECTARE,
     kwh: 'kWh por pessoa',
+    burgers: 'hambúrgueres por ano',
     ...OUTPUT_UNITS,
     'us-dollars': 'US$ correntes',
   },
@@ -1532,6 +1566,15 @@ export const ptBR: Messages = {
     const steady = `${openSentence(CHANGE_GRAMMAR[indicatorId])} ficou estável em ${value} entre ${from} e ${to}`;
     return `${steady}, segundo estimativas da OIT. ${describeGap(estimatedPeriods)}`;
   },
+  indicatorNotes: {
+    'big-macs-per-gdp-per-person':
+      'O PIB per capita é a economia dividida pelo número de habitantes, não um salário: isto mostra, de forma aproximada, até onde vai uma parcela média da economia, não o que um trabalhador ganha.',
+  },
+  euroArea: 'zona do euro',
+  euroAreaPriceNote:
+    'O preço do Big Mac usado é o que a The Economist publica para toda a zona do euro, não o do próprio país.',
+  euroAreaShare:
+    'Zona do euro: a The Economist publica um só preço para todos os membros; por isso, eles dividem uma posição e contam como um país.',
   describeBreaks: (periods) => {
     const breaks = periods.length > 1 ? 'quebras' : 'uma quebra';
     return `O ILOSTAT registra ${breaks} nesta série em ${LIST.format(periods)}; por isso, a variação pode não ser comparável.`;
@@ -1575,6 +1618,8 @@ export const ptBR: Messages = {
     `Abaixo de ${floor} nos dois anos: ${countryCount} ${countryCount === 1 ? 'país' : 'países'}`,
   describeWorldOutput: (value, period) => `Total mundial: ${value} em ${period}`,
   countEstimates: (estimateCount, withData) => `Estimativa: ${estimateCount} dos ${withData} países`,
+  countEuroArea: (countryCount) =>
+    `Zona do euro: um só preço para ${countryCount} países, contado uma vez`,
   countNoData: (withoutData) => `Sem dados: ${withoutData} países e territórios`,
   describeSource: (source) => `Fonte: ${source}`,
   sources: {
@@ -1617,6 +1662,8 @@ export const ptBR: Messages = {
     eia: 'U.S. Energy Information Administration',
     'eia-per-person': 'Banco Mundial (população); U.S. Energy Information Administration',
     fao: 'FAO, FAOSTAT (Crops and livestock products), via Our World in Data',
+    economist: 'The Economist, índice Big Mac, CC BY 4.0',
+    'economist-per-gdp': 'Banco Mundial (PIB per capita); The Economist, índice Big Mac, CC BY 4.0',
   },
 
   findIndicator: 'Buscar um indicador',

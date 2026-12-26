@@ -43,6 +43,7 @@ export interface RankPhrase {
   isBehindMost: boolean;
   isSurveyOnly: boolean;
   isProducersOnly: boolean;
+  isEuroAreaOnce: boolean;
 }
 
 export interface LevelPhrase {

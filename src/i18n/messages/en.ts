@@ -140,6 +140,11 @@ const GDP_PER_CAPITA_PPP: Grammar = {
   subject: 'GDP per capita at purchasing power parity',
   moves: RISE_AND_FALL,
 };
+const BIG_MAC_PRICE: Grammar = { subject: 'The price of a Big Mac', moves: RISE_AND_FALL };
+const BIG_MACS_PER_GDP: Grammar = {
+  subject: 'GDP per person, measured in Big Macs,',
+  moves: RISE_AND_FALL,
+};
 const HOUSEHOLD_CONSUMPTION: Grammar = {
   subject: 'Household consumption per person',
   moves: RISE_AND_FALL,
@@ -313,6 +318,8 @@ const GRAMMAR: Record<IndicatorId, Grammar> = {
   'gdp-per-capita-growth': GDP_PER_CAPITA,
   'gdp-growth': GDP,
   inflation: INFLATION,
+  'big-mac-price': BIG_MAC_PRICE,
+  'big-macs-per-gdp-per-person': BIG_MACS_PER_GDP,
   'household-consumption': HOUSEHOLD_CONSUMPTION,
   investment: INVESTMENT,
   savings: SAVINGS,
@@ -466,6 +473,7 @@ const VALUE_UNITS: Record<ValueStyle, string> = {
   years: '',
   money: '',
   'international-dollars': '',
+  price: '',
   index: '',
   'per-100k': 'per 100,000 people',
   'per-100k-adults': 'per 100,000 adults',
@@ -483,6 +491,7 @@ const VALUE_UNITS: Record<ValueStyle, string> = {
   micrograms: 'µg/m³',
   'kg-per-hectare': 'kg per hectare',
   kwh: 'kWh',
+  burgers: 'burgers',
   'barrels-a-day': 'barrels a day',
   'cubic-metres': 'm³',
   'coal-tonnes': 'tonnes',
@@ -505,8 +514,10 @@ function formatOrdinal(value: number): string {
   return `${value}${ORDINAL_SUFFIXES[ORDINAL_RULES.select(value)] ?? 'th'}`;
 }
 
-function describeRivals({ total, isSurveyOnly, isProducersOnly }: RankPhrase): string {
+function describeRivals(rank: RankPhrase): string {
+  const { total, isSurveyOnly, isProducersOnly, isEuroAreaOnce } = rank;
   if (isProducersOnly) return `${total} producing countries`;
+  if (isEuroAreaOnce) return `${total} countries, counting the euro area as one`;
   return isSurveyOnly ? `${total} countries with survey figures` : `${total} countries`;
 }
 
@@ -685,6 +696,20 @@ export const en = {
       low: 'Lower',
       high: 'Higher',
       keywords: '',
+    },
+    'big-mac-price': {
+      name: 'Big Mac price',
+      unit: "The Economist's index, US$ at market exchange rates, which move it as much as the burger does",
+      low: 'Lower',
+      high: 'Higher',
+      keywords: "McDonald's hamburger burger currency exchange rate cost of living",
+    },
+    'big-macs-per-gdp-per-person': {
+      name: 'GDP per person in Big Macs',
+      unit: 'Big Macs a year that GDP per person would buy (the economy divided by its people, not a salary)',
+      low: 'Fewer',
+      high: 'More',
+      keywords: "McDonald's hamburger burger purchasing power capita",
     },
     'household-consumption': {
       name: 'Household consumption per person',
@@ -1237,6 +1262,7 @@ export const en = {
     'percent-change': '% change',
     money: 'current US$',
     'international-dollars': 'current international $',
+    price: 'current US$',
     years: 'years',
     index: 'points',
     'per-100k': 'per 100,000 people',
@@ -1255,6 +1281,7 @@ export const en = {
     micrograms: 'micrograms per cubic metre',
     'kg-per-hectare': 'kg per hectare',
     kwh: 'kWh per person',
+    burgers: 'burgers a year',
     'barrels-a-day': 'barrels a day',
     'cubic-metres': 'm³',
     'coal-tonnes': 'tonnes',
@@ -1393,6 +1420,15 @@ export const en = {
     const steady = `${subject} is estimated to have held steady at ${value} between ${from} and ${to}.`;
     return `${steady} ${describeGap(estimatedPeriods)}`;
   },
+  indicatorNotes: {
+    'big-macs-per-gdp-per-person':
+      'GDP per person is the economy divided by the number of people, not a salary: this shows roughly how far an average share of the economy goes, not what a worker earns.',
+  } as Partial<Record<IndicatorId, string>>,
+  euroArea: 'euro area',
+  euroAreaPriceNote:
+    "The Big Mac price used is the one The Economist gives for the whole euro area, not the country's own.",
+  euroAreaShare:
+    'Euro area: The Economist gives one price for all its members, so they share one rank and count as one country.',
   describeBreaks: (periods: readonly string[]) => {
     const breaks = periods.length > 1 ? 'breaks' : 'a break';
     return `ILOSTAT marks ${breaks} in this series in ${LIST.format(periods)}, so the change may not be comparable.`;
@@ -1438,6 +1474,8 @@ export const en = {
   describeWorldOutput: (value: string, period: string) => `World total: ${value} in ${period}`,
   countEstimates: (estimateCount: number, withData: number) =>
     `Estimate: ${estimateCount} of the ${withData} countries`,
+  countEuroArea: (countryCount: number) =>
+    `Euro area: one price for ${countryCount} countries, counted once`,
   countNoData: (withoutData: number) => `No data: ${withoutData} countries and territories`,
   describeSource: (source: string) => `Source: ${source}`,
   sources: {
@@ -1480,6 +1518,8 @@ export const en = {
     'eia-per-person':
       'World Bank (population); U.S. Energy Information Administration',
     fao: 'FAO, FAOSTAT (Crops and livestock products), via Our World in Data',
+    economist: 'The Economist, Big Mac index, CC BY 4.0',
+    'economist-per-gdp': 'World Bank (GDP per person); The Economist, Big Mac index, CC BY 4.0',
   } as Record<SeriesSource, string>,
 
   findIndicator: 'Find an indicator',

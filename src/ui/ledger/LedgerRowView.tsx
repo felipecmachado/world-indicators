@@ -68,6 +68,7 @@ export const LedgerRowView = memo(function LedgerRowView(props: LedgerRowViewPro
       <th scope="row" className="ledger-country">
         <button type="button" tabIndex={isTabStop ? 0 : -1} aria-pressed={isSelected}>
           {row.name}
+          {row.isEuroAreaFigure && <small> {messages.euroArea}</small>}
         </button>
       </th>
       <td className="ledger-region">{row.region}</td>

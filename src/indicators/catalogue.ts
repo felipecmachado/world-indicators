@@ -29,6 +29,7 @@ export const SOYBEAN_SERIES_CODE = 'soybean-production';
 export const COFFEE_SERIES_CODE = 'coffee-production';
 export const BEEF_SERIES_CODE = 'beef-production';
 export const GDP_SERIES_CODE = 'NY.GDP.MKTP.CD';
+export const GDP_PER_CAPITA_SERIES_CODE = 'NY.GDP.PCAP.CD';
 export const GDP_PER_CAPITA_PPP_SERIES_CODE = 'NY.GDP.PCAP.PP.CD';
 export const HOUSEHOLD_CONSUMPTION_SERIES_CODE = 'NE.CON.PRVT.PC.KD';
 export const INVESTMENT_SERIES_CODE = 'NE.GDI.TOTL.ZS';
@@ -82,6 +83,8 @@ export const SECURE_SERVERS_SERIES_CODE = 'IT.NET.SECR.P6';
 export const SCIENTIFIC_ARTICLES_SERIES_CODE = 'IP.JRN.ARTC.SC';
 export const WORKING_AGE_POPULATION_SERIES_CODE = 'SP.POP.1564.TO.ZS';
 export const OLD_AGE_DEPENDENCY_SERIES_CODE = 'SP.POP.DPND.OL';
+export const BIG_MAC_PRICE_SERIES_CODE = 'big-mac-price';
+export const BIG_MACS_PER_GDP_SERIES_CODE = 'big-macs-per-gdp-per-person';
 
 const UNEMPLOYMENT_THRESHOLDS: readonly number[] = [3, 5, 8, 12, 20];
 const WORLD_SHARE_THRESHOLDS: readonly number[] = [0.01, 0.1, 1, 5, 10];
@@ -187,7 +190,7 @@ export const INDICATORS: readonly Indicator[] = [
   {
     id: 'gdp-per-capita',
     category: 'economy',
-    seriesCode: 'NY.GDP.PCAP.CD',
+    seriesCode: GDP_PER_CAPITA_SERIES_CODE,
     timing: { type: 'yearly' },
     valueStyle: 'money',
     scale: { type: 'sequential', thresholds: [1500, 4000, 10000, 25000, 50000] },
@@ -261,6 +264,42 @@ export const INDICATORS: readonly Indicator[] = [
         3: mirror(1, 5, 10),
         5: mirror(0.5, 2, 5),
         10: mirror(0.5, 2, 5),
+      },
+    },
+  },
+  {
+    id: 'big-mac-price',
+    category: 'economy',
+    seriesCode: BIG_MAC_PRICE_SERIES_CODE,
+    timing: { type: 'sparse', spanYears: 2 },
+    valueStyle: 'price',
+    scale: { type: 'sequential', thresholds: [3, 4, 5, 6, 7] },
+    change: {
+      valueStyle: 'percent-change',
+      goodDirection: null,
+      thresholds: {
+        1: mirror(2.5, 5, 10),
+        3: mirror(5, 15, 30),
+        5: mirror(5, 20, 40),
+        10: mirror(10, 30, 50),
+      },
+    },
+  },
+  {
+    id: 'big-macs-per-gdp-per-person',
+    category: 'economy',
+    seriesCode: BIG_MACS_PER_GDP_SERIES_CODE,
+    timing: { type: 'sparse', spanYears: 2 },
+    valueStyle: 'burgers',
+    scale: { type: 'sequential', thresholds: [1000, 2000, 4000, 8000, 12000] },
+    change: {
+      valueStyle: 'percent-change',
+      goodDirection: 'up',
+      thresholds: {
+        1: mirror(2.5, 5, 10),
+        3: mirror(5, 15, 30),
+        5: mirror(5, 15, 30),
+        10: mirror(5, 15, 30),
       },
     },
   },

@@ -6,6 +6,8 @@ import {
   AGRICULTURAL_LAND_SERIES_CODE,
   AGRICULTURE_SHARE_SERIES_CODE,
   ARABLE_LAND_SERIES_CODE,
+  BIG_MAC_PRICE_SERIES_CODE,
+  BIG_MACS_PER_GDP_SERIES_CODE,
   BROADBAND_SUBSCRIPTIONS_SERIES_CODE,
   CEREAL_YIELD_SERIES_CODE,
   CO2_EMISSIONS_SERIES_CODE,
@@ -14,6 +16,7 @@ import {
   EXPORTS_SERIES_CODE,
   findIndicator,
   FOREST_AREA_SERIES_CODE,
+  GDP_PER_CAPITA_SERIES_CODE,
   INDICATORS,
   GINI_SERIES_CODE,
   GOVERNMENT_CONSUMPTION_SERIES_CODE,
@@ -58,6 +61,8 @@ const CODES_WITHOUT_WORLD: readonly string[] = [
   GINI_SERIES_CODE,
   CURRENT_ACCOUNT_SERIES_CODE,
   NET_MIGRATION_SERIES_CODE,
+  BIG_MAC_PRICE_SERIES_CODE,
+  BIG_MACS_PER_GDP_SERIES_CODE,
 ];
 const CODES_WITH_LATE_WORLD: readonly string[] = [
   HOUSEHOLD_CONSUMPTION_SERIES_CODE,
@@ -187,9 +192,10 @@ function getLargestBandShare({
   withData,
   noOutputCount,
   belowFloorCount,
+  repeatedCount,
 }: IndicatorView): number {
   const largest = Math.max(...bands.map(({ countryCount }) => countryCount));
-  return largest / (withData - noOutputCount - belowFloorCount);
+  return largest / (withData - noOutputCount - belowFloorCount - repeatedCount);
 }
 
 describe('generated snapshot', () => {
@@ -226,6 +232,8 @@ describe('generated snapshot', () => {
   it.each<IndicatorId>([
     ...OUTPUTS,
     'gdp-per-capita-ppp',
+    'big-mac-price',
+    'big-macs-per-gdp-per-person',
     'household-consumption',
     'investment',
     'savings',
@@ -398,6 +406,31 @@ describe('generated snapshot', () => {
     expect(view.withData).toBeGreaterThanOrEqual(110);
   });
 
+  it('repeats the euro-area price in its members and counts it once', () => {
+    const { euroArea, periods, values } = readSeries(BIG_MAC_PRICE_SERIES_CODE);
+    const { withData, repeatedCount, span } = viewLevel('big-mac-price');
+    expect(span).toEqual({ from: '2024', to: '2025' });
+    expect([withData, repeatedCount]).toEqual([73, 19]);
+    expect(Object.keys(euroArea)).toHaveLength(20);
+    expect(values.DEU).toEqual(values.FRA);
+    expect(values.HRV.findIndex((price) => price !== null)).toBe(periods.indexOf('2023'));
+    expect(values.TWN[periods.indexOf('2025')]).toBeGreaterThan(0);
+    expect(readSeries(BIG_MACS_PER_GDP_SERIES_CODE).values.TWN).toBeUndefined();
+  });
+
+  it('divides the GDP per person of each country by its price', () => {
+    const [gdp, prices, burgers] = [
+      GDP_PER_CAPITA_SERIES_CODE,
+      BIG_MAC_PRICE_SERIES_CODE,
+      BIG_MACS_PER_GDP_SERIES_CODE,
+    ].map(readSeries);
+    const index = burgers.periods.indexOf('2024');
+    for (const iso3 of ['BRA', 'DEU', 'USA']) {
+      const expected = gdp.values[iso3][index]! / prices.values[iso3][index]!;
+      expect(burgers.values[iso3][index]).toBeCloseTo(expected, 1);
+    }
+  });
+
   it('shows a figure newer than the reference year', () => {
     expect(viewLevel('poverty').measurements.get('ECU')?.period).toBe('2025');
   });
@@ -447,6 +480,8 @@ describe('generated snapshot', () => {
     ['internet-users', '2024', 175],
     ['gdp', '2025', 195],
     ['gdp-per-capita-ppp', '2025', 190],
+    ['big-mac-price', '2025', 73],
+    ['big-macs-per-gdp-per-person', '2025', 72],
     ['household-consumption', '2025', 145],
     ['investment', '2025', 150],
     ['savings', '2024', 150],

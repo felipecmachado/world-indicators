@@ -133,6 +133,16 @@ const GDP_PER_CAPITA_PPP: Grammar = {
   subject: 'PIB per cápita en paridad del poder adquisitivo',
   moves: RISE_AND_FALL,
 };
+const BIG_MAC_PRICE: Grammar = {
+  article: 'el',
+  subject: 'precio del Big Mac',
+  moves: RISE_AND_FALL,
+};
+const BIG_MACS_PER_GDP: Grammar = {
+  article: 'el',
+  subject: 'PIB per cápita medido en Big Macs',
+  moves: RISE_AND_FALL,
+};
 const HOUSEHOLD_CONSUMPTION: Grammar = {
   article: 'el',
   subject: 'consumo de los hogares por persona',
@@ -394,6 +404,8 @@ const GRAMMAR: Record<IndicatorId, Grammar> = {
   'gdp-per-capita-growth': GDP_PER_CAPITA,
   'gdp-growth': GDP,
   inflation: INFLATION,
+  'big-mac-price': BIG_MAC_PRICE,
+  'big-macs-per-gdp-per-person': BIG_MACS_PER_GDP,
   'household-consumption': HOUSEHOLD_CONSUMPTION,
   investment: INVESTMENT,
   savings: SAVINGS,
@@ -605,6 +617,7 @@ const VALUE_UNITS: Record<ValueStyle, string> = {
   years: '',
   money: '',
   'international-dollars': '',
+  price: '',
   index: '',
   'per-100k': 'por cada 100.000 habitantes',
   'per-100k-adults': 'por cada 100.000 adultos',
@@ -622,6 +635,7 @@ const VALUE_UNITS: Record<ValueStyle, string> = {
   micrograms: 'µg/m³',
   'kg-per-hectare': 'kg por hectárea',
   kwh: 'kWh',
+  burgers: 'hamburguesas',
   ...OUTPUT_UNITS,
 };
 const CHANGE_UNITS: Record<ValueStyle, string> = {
@@ -656,8 +670,9 @@ function describePlace(position: number, article: Article): string {
   return position === 1 ? article : `${article} ${position}${ORDINAL_SIGNS[article]}`;
 }
 
-function describeRivals({ isSurveyOnly, isProducersOnly }: RankPhrase): string {
+function describeRivals({ isSurveyOnly, isProducersOnly, isEuroAreaOnce }: RankPhrase): string {
   if (isProducersOnly) return 'países productores';
+  if (isEuroAreaOnce) return 'países, contando la zona del euro como uno solo';
   return isSurveyOnly ? 'países con datos de encuestas' : 'países';
 }
 
@@ -779,6 +794,20 @@ export const es: Messages = {
       low: 'Menor',
       high: 'Mayor',
       keywords: '',
+    },
+    'big-mac-price': {
+      name: 'Precio del Big Mac',
+      unit: 'índice de The Economist, US$ al tipo de cambio de mercado, que influye tanto como el precio de la hamburguesa',
+      low: 'Más bajo',
+      high: 'Más alto',
+      keywords: "McDonald's hamburguesa tipo de cambio moneda divisa coste de vida",
+    },
+    'big-macs-per-gdp-per-person': {
+      name: 'PIB per cápita en Big Macs',
+      unit: 'Big Macs al año que compraría el PIB per cápita (la economía dividida entre los habitantes, no un salario)',
+      low: 'Menos',
+      high: 'Más',
+      keywords: "McDonald's hamburguesa poder adquisitivo de compra",
     },
     'household-consumption': {
       name: 'Consumo de los hogares por persona',
@@ -1331,6 +1360,7 @@ export const es: Messages = {
     'percent-change': 'variación en %',
     money: 'US$ corrientes',
     'international-dollars': 'dólares internacionales corrientes',
+    price: 'US$ corrientes',
     years: 'años',
     index: 'puntos',
     'per-100k': 'por cada 100.000 habitantes',
@@ -1349,6 +1379,7 @@ export const es: Messages = {
     micrograms: 'microgramos por metro cúbico',
     'kg-per-hectare': 'kg por hectárea',
     kwh: 'kWh por persona',
+    burgers: 'hamburguesas al año',
     ...OUTPUT_UNITS,
     'us-dollars': 'US$ corrientes',
   },
@@ -1475,6 +1506,15 @@ export const es: Messages = {
     const steady = `${subject} se mantuvo estable ${withArticle('en', value)} entre ${from} y ${to}`;
     return `${steady}, según estimaciones de la OIT. ${describeGap(estimatedPeriods)}`;
   },
+  indicatorNotes: {
+    'big-macs-per-gdp-per-person':
+      'El PIB per cápita es la economía dividida entre el número de habitantes, no un salario: esto muestra, de forma aproximada, hasta dónde llega una parte media de la economía, no lo que gana un trabajador.',
+  },
+  euroArea: 'zona del euro',
+  euroAreaPriceNote:
+    'El precio del Big Mac usado es el que The Economist publica para toda la zona del euro, no el del propio país.',
+  euroAreaShare:
+    'Zona del euro: The Economist publica un solo precio para todos los miembros, así que comparten posición y cuentan como un país.',
   describeBreaks: (periods) => {
     const breaks = periods.length > 1 ? 'rupturas' : 'una ruptura';
     return `ILOSTAT señala ${breaks} en esta serie en ${LIST.format(periods)}, por lo que la variación podría no ser comparable.`;
@@ -1519,6 +1559,8 @@ export const es: Messages = {
   describeWorldOutput: (value, period) => `Total mundial: ${value} en ${period}`,
   countEstimates: (estimateCount, withData) =>
     `Estimación: ${estimateCount} de los ${withData} países`,
+  countEuroArea: (countryCount) =>
+    `Zona del euro: un solo precio para ${countryCount} países, contado una vez`,
   countNoData: (withoutData) => `Sin datos: ${withoutData} países y territorios`,
   describeSource: (source) => `Fuente: ${source}`,
   sources: {
@@ -1561,6 +1603,8 @@ export const es: Messages = {
     eia: 'U.S. Energy Information Administration',
     'eia-per-person': 'Banco Mundial (población); U.S. Energy Information Administration',
     fao: 'FAO, FAOSTAT (Crops and livestock products), vía Our World in Data',
+    economist: 'The Economist, índice Big Mac, CC BY 4.0',
+    'economist-per-gdp': 'Banco Mundial (PIB per cápita); The Economist, índice Big Mac, CC BY 4.0',
   },
 
   findIndicator: 'Buscar un indicador',

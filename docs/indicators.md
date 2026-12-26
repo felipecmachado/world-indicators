@@ -1,6 +1,6 @@
 # Indicators and sources
 
-The eighty-six indicators of the app, what each one measures, and where the figures come from. Every indicator can be seen as a level or as a change over time: see [Features](features.md#level-or-change).
+The eighty-eight indicators of the app, what each one measures, and where the figures come from. Every indicator can be seen as a level or as a change over time: see [Features](features.md#level-or-change).
 
 - [The indicators](#the-indicators)
 - [How to read some of them](#how-to-read-some-of-them)
@@ -29,6 +29,8 @@ Figures are yearly and start in 2000, unless the table says otherwise.
 | GDP per capita growth | Annual % change | World Bank |
 | GDP growth | Annual % change | World Bank |
 | Inflation | Consumer prices, annual % | World Bank |
+| Big Mac price | US$ at market exchange rates, one edition a year | The Economist |
+| GDP per person in Big Macs | Big Macs a year that GDP per person would buy | World Bank, and The Economist for the price |
 | Household consumption per person | Constant 2015 US$, from 2005 | World Bank |
 | Investment | Gross capital formation, % of GDP | World Bank and OECD |
 | Savings | Gross savings, % of GDP, 2005 to 2024 | World Bank |
@@ -157,6 +159,12 @@ Figures are yearly and start in 2000, unless the table says otherwise.
 
 **GDP.** The map is painted by each country's share of world GDP. The country sheet, the ledger and the comparison show the amounts, in current US dollars, so a change includes inflation and the exchange rate.
 
+**Big Mac price.** The price of one burger in US dollars, from The Economist's Big Mac index. It uses the market exchange rate, so the figure moves with the currency as much as with the price in the shop: a burger can get cheaper in dollars while it gets dearer for the people who live there. The index comes out once or twice a year, and the app uses the last edition of each year, which is July since 2009. Only about 55 economies are in it, so each country shows its latest figure from the last two years.
+
+**The euro area in the Big Mac figures.** The Economist publishes one price for the whole euro area. The app repeats it in every country that was a member in that year, and the country sheet says that it is not the country's own price. In the ranks and in the counts of the legend the euro area is one country: its members share one place, and the ledger marks them. A member is only compared with a year in which it already had the euro.
+
+**GDP per person in Big Macs.** GDP per person in current US dollars, divided by the price of a Big Mac in the same year. GDP per person is not a salary: it is the size of the economy divided by the number of people. The figure is a rough measure of how far an average share of the economy goes, not of what a worker earns. In the euro area each country's own GDP per person is divided by the shared price, so the members are ranked one by one. Taiwan has a price but no figure here, because the World Bank does not publish its GDP.
+
 **Air passengers.** Passengers count for the country where the airline is registered, not for the country they fly from or to. Ireland is high for that reason. The map is painted by the share of the world total. Norway and Denmark have no figure since 2004.
 
 **Current account.** A surplus and a deficit are the two sides of the scale. Neither one is shown as better than the other.
@@ -222,6 +230,8 @@ Measles immunisation, drinking water and sanitation are also estimates, made by 
 | Household consumption, savings, government consumption, manufacturing, services, exports | World Bank, World Development Indicators, CC BY 4.0 |
 | GDP, investment, agriculture as a share of GDP, trade | World Bank and OECD, national accounts, via the World Bank ([GDP](https://data.worldbank.org/indicator/NY.GDP.MKTP.CD), [investment](https://data.worldbank.org/indicator/NE.GDI.TOTL.ZS), [agriculture](https://data.worldbank.org/indicator/NV.AGR.TOTL.ZS), [trade](https://data.worldbank.org/indicator/NE.TRD.GNFS.ZS)), CC BY 4.0 |
 | GDP per capita, PPP | International Comparison Program, Eurostat, OECD and IMF, via the [World Bank](https://data.worldbank.org/indicator/NY.GDP.PCAP.PP.CD), CC BY 4.0 |
+| Big Mac price | The Economist, [Big Mac index](https://github.com/TheEconomist/big-mac-data), July 2025 edition, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changed here: one edition a year, rounded to four decimals, and the euro-area price repeated in each member |
+| GDP per person in Big Macs | [World Bank](https://data.worldbank.org/indicator/NY.GDP.PCAP.CD), CC BY 4.0, divided by the price from The Economist, CC BY 4.0 |
 | Air passengers | International Civil Aviation Organization (ICAO), Civil Aviation Statistics of the World, via the [World Bank](https://data.worldbank.org/indicator/IS.AIR.PSGR), CC BY 4.0 |
 | Foreign direct investment, current account, remittances | International Monetary Fund (IMF), balance of payments, OECD and World Bank, via the World Bank ([investment](https://data.worldbank.org/indicator/BX.KLT.DINV.WD.GD.ZS), [current account](https://data.worldbank.org/indicator/BN.CAB.XOKA.GD.ZS), [remittances](https://data.worldbank.org/indicator/BX.TRF.PWKR.DT.GD.ZS)), CC BY 4.0 |
 | ICT service exports | IMF, Balance of Payments Statistics, via the [World Bank](https://data.worldbank.org/indicator/BX.GSR.CCIS.ZS), CC BY 4.0 |
@@ -259,6 +269,8 @@ Measles immunisation, drinking water and sanitation are also estimates, made by 
 | Scientific articles | U.S. National Science Foundation, Science and Engineering Indicators, via the [World Bank](https://data.worldbank.org/indicator/IP.JRN.ARTC.SC), CC BY 4.0 |
 | Median age | UN World Population Prospects 2024, via [Our World in Data](https://ourworldindata.org/grapher/median-age), estimates up to 2023 |
 | Country shapes and names | [Natural Earth](https://www.naturalearthdata.com/), public domain |
+
+The Economist's licence covers only the data it generates itself. The file also has columns from other organisations, such as the GDP per person of the International Monetary Fund and the exchange rates, and columns worked out from them. The app does not use or store any of those.
 
 The figures are a snapshot stored with the app, last refreshed in December 2026. The app does not call any data provider while you use it.
 

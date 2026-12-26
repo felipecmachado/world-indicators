@@ -27,6 +27,7 @@ import {
   FOREIGN_INVESTMENT_SERIES_CODE,
   FOREST_AREA_SERIES_CODE,
   FRESHWATER_WITHDRAWALS_SERIES_CODE,
+  GDP_PER_CAPITA_SERIES_CODE,
   GDP_PER_CAPITA_PPP_SERIES_CODE,
   GDP_SERIES_CODE,
   GINI_SERIES_CODE,
@@ -67,6 +68,7 @@ import {
   WORKING_AGE_POPULATION_SERIES_CODE,
 } from '../src/indicators/catalogue.ts';
 import { listYears } from '../src/indicators/periods.ts';
+import { BIG_MAC_CODES, buildBigMacSeries } from './big-mac.mjs';
 import { requireShape } from './downloads.mjs';
 import { buildEiaSeries, EIA_CODES } from './eia.mjs';
 import { buildIlostatSeries, ILOSTAT_CODES } from './ilostat.mjs';
@@ -171,7 +173,12 @@ const WORLD_CODE = 'WLD';
 const NET_MIGRANTS_CODE = 'SM.POP.NETM';
 const NET_MIGRATION_DECIMALS = 4;
 const CODES_WITHOUT_WORLD = [GINI_SERIES_CODE, CURRENT_ACCOUNT_SERIES_CODE, NET_MIGRANTS_CODE];
-const OTHER_SOURCE_CODES = [...ILOSTAT_CODES, ...OUR_WORLD_IN_DATA_CODES, ...EIA_CODES];
+const OTHER_SOURCE_CODES = [
+  ...ILOSTAT_CODES,
+  ...OUR_WORLD_IN_DATA_CODES,
+  ...EIA_CODES,
+  ...BIG_MAC_CODES,
+];
 const DERIVED_CODES = [NET_MIGRATION_SERIES_CODE];
 const TIMEOUT_MS = 90_000;
 
@@ -266,6 +273,8 @@ for (const code of SERIES_CODES) {
 const population = allSeries.find(({ code }) => code === POPULATION_SERIES_CODE);
 allSeries.push(await buildNetMigration(mapCodes, population));
 allSeries.push(...(await buildEiaSeries(YEARS, mapCodes, population)));
+const gdpPerPerson = allSeries.find(({ code }) => code === GDP_PER_CAPITA_SERIES_CODE);
+allSeries.push(...(await buildBigMacSeries(YEARS, mapCodes, gdpPerPerson)));
 
 await mkdir(OUTPUT_DIR, { recursive: true });
 for (const series of allSeries) {

@@ -12,6 +12,7 @@ import { LegendKey } from './LegendKey';
 import {
   describeBelowFloor,
   describeEstimates,
+  describeEuroArea,
   describeNoData,
   describeNoOutput,
   describeReadout,
@@ -45,6 +46,7 @@ export function LegendBody({ view, isExpanded }: LegendBodyProps) {
   const messages = useMessages();
   const { lens, span, estimateCount, noOutputCount, belowFloorCount } = view;
   const worldOutput = describeWorldOutput(messages, view);
+  const euroArea = describeEuroArea(messages, view);
   const picked = pickedIndex === null ? null : view.bands[pickedIndex];
 
   return (
@@ -80,6 +82,7 @@ export function LegendBody({ view, isExpanded }: LegendBodyProps) {
         )}
         <LegendMark fill={NO_DATA_FILL} text={describeNoData(messages, view, isExpanded)} />
       </div>
+      {isExpanded && euroArea !== null && <p className="legend-source">{euroArea}</p>}
       {isExpanded && worldOutput !== null && <p className="legend-source">{worldOutput}</p>}
       {isExpanded && <p className="legend-source">{describeSource(messages, view)}</p>}
     </>

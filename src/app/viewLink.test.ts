@@ -183,6 +183,12 @@ describe('parseViewLink', () => {
     ['working-age-population-2010-jpn', 'working-age-population', 'JPN'],
     ['old-age-dependency-change-10y-2015-jpn', 'old-age-dependency', 'JPN'],
     ['mobile-subscriptions-vs-bra', 'mobile-subscriptions', null],
+    ['big-mac-price', 'big-mac-price', null],
+    ['big-mac-price-mac', 'big-mac-price', 'MAC'],
+    ['big-mac-price-change-5y-2015-per', 'big-mac-price', 'PER'],
+    ['big-macs-per-gdp-per-person', 'big-macs-per-gdp-per-person', null],
+    ['big-macs-per-gdp-per-person-per', 'big-macs-per-gdp-per-person', 'PER'],
+    ['big-macs-per-gdp-per-person-change-10y-ledger', 'big-macs-per-gdp-per-person', null],
   ])('tells the name of the indicator from the country in %s', (link, id, iso3) => {
     expect(parseViewLink(link)).toMatchObject({ indicator: { id }, iso3 });
   });

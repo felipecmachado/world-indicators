@@ -45,6 +45,7 @@ describe('planMeasure by year', () => {
       estimatedPeriods: [],
       breakPeriods: [],
       flooredPeriods: [],
+      isEuroArea: false,
       output: null,
     });
   });

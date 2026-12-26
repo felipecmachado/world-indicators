@@ -263,6 +263,9 @@ export function Ledger(props: LedgerProps) {
           {rows.length === 0 && messages.noCountryFound}
         </p>
       </div>
+      {rows.some(({ isEuroAreaFigure }) => isEuroAreaFigure) && (
+        <p className="ledger-key">{messages.euroAreaShare}</p>
+      )}
       {rows.some(({ iso3 }) => sparklines.get(iso3)?.bridgePath) && (
         <div className="ledger-key">
           <BridgeKey text={messages.bridgedYears} />

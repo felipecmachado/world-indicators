@@ -22,12 +22,14 @@ const MONEY = makeLevel({ valueStyle: 'money' });
 
 describe('format', () => {
   it('formats values by style in each language', () => {
-    const format = (value: number, style: 'percent' | 'money' | 'years') =>
+    const format = (value: number, style: 'percent' | 'money' | 'price' | 'years') =>
       LANGUAGES.map((messages) => formatValue(messages, value, style));
     expect(format(5.978, 'percent')).toEqual(['6.0%', '6,0%', '6,0\u00a0%']);
     expect(format(-0.52, 'percent')).toEqual(['−0.5%', '−0,5%', '−0,5\u00a0%']);
     expect(format(10295.3, 'money')).toEqual(['US$10,295', 'US$\u00a010.295', 'US$\u00a010.295']);
     expect(format(1500, 'money')).toEqual(['US$1,500', 'US$\u00a01.500', 'US$\u00a01500']);
+    expect(format(6.915, 'price')).toEqual(['US$6.92', 'US$\u00a06,92', 'US$\u00a06,92']);
+    expect(format(5, 'price')).toEqual(['US$5.00', 'US$\u00a05,00', 'US$\u00a05,00']);
     expect(format(76.02, 'years')).toEqual(['76.0 years', '76,0 anos', '76,0 años']);
   });
 
@@ -44,6 +46,11 @@ describe('format', () => {
       '1,61 hijos por mujer',
     ]);
     expect(format(births, 1.996)[1]).toBe('2,00 filhos por mulher');
+    expect(format(makeLevel({ valueStyle: 'burgers' }), 14_978.6)).toEqual([
+      '14,979 burgers',
+      '14.979 hambúrgueres',
+      '14.979 hamburguesas',
+    ]);
     expect(format(homicides, 19.28)).toEqual([
       '19.3 per 100,000 people',
       '19,3 por 100 mil habitantes',

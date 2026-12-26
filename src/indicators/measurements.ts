@@ -5,6 +5,7 @@ import {
   findReferenceYear,
   getBreaksAfter,
   getValueIn,
+  hasEuroAreaValue,
   isSameSurvey,
   subtract,
   WORLD_CODE,
@@ -33,6 +34,7 @@ export interface Measurement {
   estimatedPeriods: Period[];
   breakPeriods: Period[];
   flooredPeriods: Period[];
+  isEuroArea: boolean;
   output: OutputFigure | null;
 }
 
@@ -81,6 +83,16 @@ export function isRanked(measurement: Measurement): boolean {
     !hasStarted(measurement) &&
     !hasFlooredEnd(measurement)
   );
+}
+
+export function dropEuroAreaRepeats(measurements: Iterable<Measurement>): Measurement[] {
+  const seen = new Set<number>();
+  return [...measurements].filter(({ isEuroArea, value }) => {
+    if (!isEuroArea) return true;
+    const isRepeat = seen.has(value);
+    seen.add(value);
+    return !isRepeat;
+  });
 }
 
 export function getScaleValue(measurement: Measurement): number {
@@ -143,6 +155,7 @@ function createMeasureIn(series: Series, lens: IndicatorLens): MeasureIn {
       flooredPeriods: entries
         .filter((entry) => isAtFloor(indicator, entry.value))
         .map((entry) => entry.period),
+      isEuroArea: hasEuroAreaValue(series, code, period),
     };
   };
 }
@@ -201,7 +214,8 @@ export function findBaseYear(
   windowYears: ChangeWindow,
 ): Period | null {
   const target = shiftYears(year, -windowYears);
-  const distances = Array.from({ length: BASE_TOLERANCE_YEARS[windowYears] + 1 }, (_, index) => index);
+  const tolerance = hasEuroAreaValue(series, code, year) ? 0 : BASE_TOLERANCE_YEARS[windowYears];
+  const distances = Array.from({ length: tolerance + 1 }, (_, index) => index);
   const candidates = distances.flatMap((distance) => [
     shiftYears(target, -distance),
     shiftYears(target, distance),

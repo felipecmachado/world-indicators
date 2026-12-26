@@ -10,11 +10,13 @@ const WORD_JOINER = '\u2060';
 const THOUSAND = 1e3;
 const THRESHOLD_DECIMALS = 3;
 export const SMALLEST_SHOWN_SHARE = 0.1;
+const DOLLAR_STYLES: readonly ValueStyle[] = ['money', 'price', 'us-dollars'];
 const DECIMALS: Record<Exclude<ValueStyle, OutputStyle>, number> = {
   percent: 1,
   'percent-change': 1,
   money: 0,
   'international-dollars': 0,
+  price: 2,
   years: 1,
   index: 1,
   'per-100k': 1,
@@ -33,6 +35,7 @@ const DECIMALS: Record<Exclude<ValueStyle, OutputStyle>, number> = {
   micrograms: 1,
   'kg-per-hectare': 0,
   kwh: 0,
+  burgers: 0,
 };
 
 export interface AxisUnit {
@@ -88,7 +91,7 @@ function getSign(value: number, absoluteText: string, showPlus: boolean): string
 
 function getCurrency({ units }: Messages, style: ValueStyle): string {
   if (style === 'international-dollars') return units.internationalCurrency;
-  return style === 'money' || style === 'us-dollars' ? units.currency : '';
+  return DOLLAR_STYLES.includes(style) ? units.currency : '';
 }
 
 function formatStyledAbsolute(messages: Messages, value: number, style: ValueStyle): string {

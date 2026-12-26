@@ -42,6 +42,8 @@ export type IndicatorId =
   | 'aged-65-and-over'
   | 'co2-per-person'
   | 'electricity-per-person'
+  | 'big-mac-price'
+  | 'big-macs-per-gdp-per-person'
   | 'gdp-per-capita-ppp'
   | 'household-consumption'
   | 'investment'
@@ -126,6 +128,7 @@ export type ValueStyle =
   | 'percent-change'
   | 'money'
   | 'international-dollars'
+  | 'price'
   | 'years'
   | 'index'
   | 'per-100k'
@@ -144,6 +147,7 @@ export type ValueStyle =
   | 'micrograms'
   | 'kg-per-hectare'
   | 'kwh'
+  | 'burgers'
   | OutputStyle;
 
 export type GoodDirection = 'up' | 'down';
@@ -240,7 +244,9 @@ export type SeriesSource =
   | 'world-bank-nsf'
   | 'eia'
   | 'eia-per-person'
-  | 'fao';
+  | 'fao'
+  | 'economist'
+  | 'economist-per-gdp';
 
 export interface Series {
   code: string;
@@ -253,6 +259,7 @@ export interface Series {
   estimates: Record<string, string>;
   breaks: Record<string, string>;
   surveys: Record<string, string>;
+  euroArea: Record<string, string>;
 }
 
 export type SeriesByCode = ReadonlyMap<string, Series>;
