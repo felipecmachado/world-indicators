@@ -45,6 +45,15 @@
   background: var(--parchment);
 }
 
+.map-controls-room {
+  display: contents;
+  visibility: hidden;
+}
+
+.top-bar:is([data-fit='icon-tools'], [data-fit='three-rows']) .map-controls-room {
+  display: none;
+}
+
 .indicator-info {
   flex: none;
   margin-left: -1px;
@@ -63,7 +72,9 @@
   gap: 10px;
 }
 
-.top-bar:is([data-fit='two-rows-narrow'], [data-fit='three-rows']) .indicator-button .icon {
+.top-bar:is([data-fit='two-rows-narrow'], [data-fit='three-rows'])
+  :is(.indicator-button, .page-title)
+  .icon {
   display: none;
 }
 
@@ -142,6 +153,10 @@
 
   .indicator-button {
     flex: 1;
+    padding: 4px 13px;
+  }
+
+  .page-title {
     padding: 4px 13px;
   }
 

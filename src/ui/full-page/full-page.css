@@ -16,7 +16,7 @@ main[data-full-page='true'] .top-bar {
   right: auto;
   left: auto;
   flex: none;
-  margin: 12px calc(var(--map-inset-right, 0px) + 20px) 12px 20px;
+  margin: 20px calc(var(--map-inset-right, 0px) + 20px) 12px 20px;
 }
 
 main[data-full-page='true'] .share-message {

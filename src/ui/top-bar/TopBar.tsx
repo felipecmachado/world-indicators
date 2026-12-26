@@ -61,45 +61,54 @@ export function TopBar(props: TopBarProps) {
     searchButton.current?.focus();
   }, []);
 
+  const mapControls = (
+    <>
+      <div className="indicator-control">
+        <button
+          ref={searchButton}
+          type="button"
+          className="top-button indicator-button"
+          aria-haspopup="dialog"
+          aria-keyshortcuts="/"
+          onClick={() => setIsSearching(true)}
+        >
+          <SearchIcon size={18} />
+          <span className="top-button-text">
+            <span className="top-button-name">{messages.indicators[indicator.id].name}</span>
+            <span className="top-button-hint" data-resting={messages.changeIndicator}>
+              {isPending ? messages.loading : messages.changeIndicator}
+            </span>
+          </span>
+        </button>
+        <IndicatorInfo
+          indicator={indicator}
+          facts={facts.get(indicator.id) ?? null}
+          className="top-button indicator-info"
+          side="below"
+        />
+      </div>
+      {place}
+    </>
+  );
+
   return (
     <header ref={bar} className="top-bar">
       <h1 className="visually-hidden">{messages.brand}</h1>
       {tools}
       {pageTitle ? (
-        <div className="top-button page-title">
-          <GlobeIcon />
-          <span className="top-button-text">
-            <span className="top-button-name">{pageTitle.name}</span>
-            <span className="top-button-hint">{pageTitle.hint}</span>
-          </span>
-        </div>
-      ) : (
-        <div className="indicator-control">
-          <button
-            ref={searchButton}
-            type="button"
-            className="top-button indicator-button"
-            aria-haspopup="dialog"
-            aria-keyshortcuts="/"
-            onClick={() => setIsSearching(true)}
-          >
-            <SearchIcon size={18} />
+        <>
+          <div className="top-button page-title">
+            <GlobeIcon />
             <span className="top-button-text">
-              <span className="top-button-name">{messages.indicators[indicator.id].name}</span>
-              <span className="top-button-hint" data-resting={messages.changeIndicator}>
-                {isPending ? messages.loading : messages.changeIndicator}
-              </span>
+              <span className="top-button-name">{pageTitle.name}</span>
+              <span className="top-button-hint">{pageTitle.hint}</span>
             </span>
-          </button>
-          <IndicatorInfo
-            indicator={indicator}
-            facts={facts.get(indicator.id) ?? null}
-            className="top-button indicator-info"
-            side="below"
-          />
-        </div>
+          </div>
+          <div className="map-controls-room">{mapControls}</div>
+        </>
+      ) : (
+        mapControls
       )}
-      {!pageTitle && place}
       <p className="visually-hidden" role="status">
         {isPending && messages.loadingData}
       </p>
