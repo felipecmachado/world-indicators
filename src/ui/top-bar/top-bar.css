@@ -4,38 +4,15 @@
   left: 20px;
   right: calc(var(--map-inset-right, 0px) + 20px);
   display: grid;
-  grid-template:
-    'brand indicator end' auto
-    'tools . .' auto / max-content max-content minmax(max-content, 1fr);
+  grid-template: 'tools indicator end' auto / max-content max-content minmax(max-content, 1fr);
   gap: 10px;
   pointer-events: none;
 }
 
-.top-bar[data-fit='two-rows'] {
+.top-bar[data-fit^='two-rows'] {
   grid-template:
-    'brand brand end' auto
-    'tools indicator indicator' auto / auto 1fr auto;
-}
-
-.top-bar[data-fit='three-rows'] {
-  grid-template:
-    'brand brand' auto
     'tools indicator' auto
     'end end' auto / auto minmax(0, 1fr);
-}
-
-.cartouche {
-  grid-area: brand;
-  justify-self: start;
-  display: flex;
-  align-items: center;
-  margin: 0;
-  padding: 12px 20px;
-  font-family: var(--display-font);
-  font-size: 16px;
-  font-weight: 500;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
 }
 
 .top-bar .tools {
@@ -55,11 +32,7 @@
   gap: 10px;
 }
 
-.top-bar[data-fit='three-rows'] .top-bar-end {
-  justify-self: start;
-}
-
-.top-bar[data-fit='three-rows'] .indicator-button .icon {
+.top-bar[data-fit='two-rows-narrow'] .indicator-button .icon {
   display: none;
 }
 
@@ -103,12 +76,12 @@
   padding: 6px 16px;
 }
 
-.top-bar[data-fit='three-rows'] .tools-button {
+.top-bar:not([data-fit='full'], [data-fit='icon-link']) .tools-button {
   padding: 4px 13px;
 }
 
 .top-bar:not([data-fit='full']) .copy-link .top-button-text,
-.top-bar[data-fit='three-rows'] .tools-button .top-button-text {
+.top-bar:not([data-fit='full'], [data-fit='icon-link']) .tools-button .top-button-text {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -122,13 +95,6 @@
     right: 10px;
     left: 10px;
     gap: 6px;
-  }
-
-  .cartouche {
-    justify-self: stretch;
-    padding: 8px 14px;
-    font-size: 14px;
-    line-height: 1.25;
   }
 
   .indicator-button {

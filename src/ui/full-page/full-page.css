@@ -18,16 +18,6 @@ main[data-full-page='true'] .top-bar {
   margin: 12px calc(var(--map-inset-right, 0px) + 20px) 12px 20px;
 }
 
-main[data-full-page='true'] .top-bar:is([data-fit='full'], [data-fit='icon-link']) {
-  grid-template:
-    'brand tools indicator end' auto / max-content max-content minmax(max-content, 1fr)
-    max-content;
-}
-
-main[data-full-page='true'] .top-bar:is([data-fit='full'], [data-fit='icon-link']) .tools-button {
-  min-height: 52px;
-}
-
 main[data-full-page='true'] .share-message {
   bottom: 32px;
 }

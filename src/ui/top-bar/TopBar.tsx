@@ -47,7 +47,7 @@ export function TopBar({ indicator, spans, tools, onPick, onCopyLink }: TopBarPr
 
   return (
     <header ref={bar} className="top-bar">
-      <h1 className="cartouche panel">{messages.brand}</h1>
+      <h1 className="visually-hidden">{messages.brand}</h1>
       {tools}
       <button
         ref={searchButton}

@@ -1,6 +1,6 @@
 import { useLayoutEffect, type RefObject } from 'react';
 
-const FIT_LEVELS = ['full', 'icon-link', 'two-rows', 'three-rows'];
+const FIT_LEVELS = ['full', 'icon-link', 'icon-tools', 'two-rows', 'two-rows-narrow'];
 
 function fitBar(bar: HTMLElement): void {
   for (const level of FIT_LEVELS) {

@@ -5,7 +5,6 @@
 
 .tools .tools-button {
   gap: 10px;
-  min-height: 44px;
   padding: 4px 16px;
 }
 
@@ -97,21 +96,6 @@
 
 .tool-switch[aria-disabled='true'] .tool-switch-track {
   opacity: 0.4;
-}
-
-@media (max-width: 444px) {
-  .tools .tools-button {
-    min-height: 52px;
-    padding: 4px 13px;
-  }
-
-  .tools-button .top-button-text {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

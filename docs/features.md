@@ -58,7 +58,7 @@ Unemployment also has a quarterly chart for the countries that publish one. The 
 
 ## Tools
 
-The *Tools* button below the title opens a short menu with three switches: the timeline, the ledger and the comparison. The ledger and the comparison share the bottom of the window, so turning one on turns the other off.
+The *Tools* button at the top left opens a short menu with three switches: the timeline, the ledger and the comparison. The ledger and the comparison share the bottom of the window, so turning one on turns the other off.
 
 ![The Tools menu, with switches for the timeline, the ledger and the comparison](screenshots/tools.jpg)
 
