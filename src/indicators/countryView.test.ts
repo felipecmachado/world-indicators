@@ -19,7 +19,7 @@ const SERIES = makeSeries([2022, 2023, 2024, 2025], {
 const NEIGHBOURS: NeighbourIndex = new Map([['AAA', ['DDD', 'BBB', 'CCC']]]);
 
 function makeMeasurement(value: number, estimatedPeriods: string[] = []): Measurement {
-  return { value, period: '2025', basePeriod: null, estimatedPeriods, breakPeriods: [], output: null };
+  return { value, period: '2025', basePeriod: null, estimatedPeriods, breakPeriods: [], flooredPeriods: [], output: null };
 }
 
 describe('getRank', () => {
@@ -152,6 +152,13 @@ describe('buildCountryView', () => {
       'median-age',
       'population',
     ]);
+  });
+
+  it('leaves the population out of the list when the map shows it', () => {
+    const people = makeLevel({ id: 'population', seriesCode: 'SP.POP.TOTL', valueStyle: 'people' });
+    const view = buildIndicatorView(people, SERIES, COUNTRIES);
+    const { facts } = buildCountryView(EN, view, 'AAA', NEIGHBOURS, NO_SOURCE);
+    expect(facts.map(({ id }) => id)).not.toContain('population');
   });
 
   it('lists the other levels as they were in the chosen year', () => {

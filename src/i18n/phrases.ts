@@ -121,6 +121,29 @@ export interface BalancePhrase {
   rank: RankPhrase;
 }
 
+export interface FlooredLevelPhrase {
+  indicatorId: IndicatorId;
+  floor: string;
+  period: string;
+  countryCount: number;
+  total: number;
+}
+
+export interface FlooredChangePhrase {
+  indicatorId: IndicatorId;
+  direction: Direction;
+  floor: string;
+  from: ChangeEndPhrase;
+  to: ChangeEndPhrase;
+}
+
+export interface HiddenChangePhrase {
+  indicatorId: IndicatorId;
+  floor: string;
+  from: string;
+  to: string;
+}
+
 export interface EstimatedLevelPhrase {
   indicatorId: IndicatorId;
   value: string;

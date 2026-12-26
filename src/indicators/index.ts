@@ -31,6 +31,7 @@ export {
   formatAxisValue,
   formatChange,
   formatFigure,
+  formatFloor,
   formatLevel,
   formatPopulation,
   formatShownValue,

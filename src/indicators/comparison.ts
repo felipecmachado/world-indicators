@@ -8,7 +8,7 @@ import {
 import { formatMeasurement, getPeriodLabel } from './format';
 import type { FigureSource } from './figures';
 import type { IndicatorView } from './indicatorView';
-import { INDICATORS } from './catalogue';
+import { INDICATORS, POPULATION_SERIES_CODE } from './catalogue';
 import { createChangeLens, createLevelLens, isOutput, isQuarterly } from './lens';
 import { isEstimate, planMeasure, type Measurement } from './measurements';
 import type { ChangeWindow, Indicator, IndicatorId, IndicatorLens } from './types';
@@ -126,8 +126,12 @@ export function buildComparison(messages: Messages, request: ComparisonRequest):
         toCell(messages, iso3, getLevelText(messages, other, iso3, source, until)),
       ),
     ),
-    buildRow('population', codes, labelLevel(messages.population), (iso3) =>
-      toCell(messages, iso3, getPopulationText(messages, iso3, source, until)),
-    ),
+    ...(indicator.seriesCode === POPULATION_SERIES_CODE
+      ? []
+      : [
+          buildRow('population', codes, labelLevel(messages.population), (iso3) =>
+            toCell(messages, iso3, getPopulationText(messages, iso3, source, until)),
+          ),
+        ]),
   ];
 }

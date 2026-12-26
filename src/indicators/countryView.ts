@@ -4,14 +4,20 @@ import {
   formatLevel,
   formatMeasurement,
   formatPopulation,
-  formatValue,
+  formatUnsignedLevel,
   getPeriodLabel,
 } from './format';
 import { readFigure, type FigureSource } from './figures';
 import type { IndicatorView } from './indicatorView';
 import { getOutputKind, isOutput, isQuarterly, isSparse } from './lens';
-import { isEstimate, isRanked, type Measurement, type OutputFigure } from './measurements';
-import { getYearEarlier, type Period } from './periods';
+import {
+  hidesChange,
+  isEstimate,
+  isRanked,
+  type Measurement,
+  type OutputFigure,
+} from './measurements';
+import { getYear, getYearEarlier, type Period } from './periods';
 import { getHistory, getLatest, getValueIn, hasProduced, WORLD_CODE } from './series';
 import type {
   Indicator,
@@ -92,6 +98,7 @@ export interface CountryView {
 type ValueFormatter = (value: number) => string;
 
 const FIRST_CHART_QUARTER: Period = '2016-Q1';
+const RECENT_YEARS = 2;
 const LISTED_LEVELS: readonly IndicatorId[] = [
   'unemployment',
   'gdp-per-capita',
@@ -114,8 +121,12 @@ function describeWhen(
   return `${messages.getValueUnit(valueStyle, value)} ${when}`.trim();
 }
 
-export function needsBothPeriods({ lens: { indicator }, isLatest }: IndicatorView): boolean {
-  return !isLatest || isSparse(indicator);
+function endsEarly({ series: { periods }, span }: IndicatorView): boolean {
+  return getYear(periods[periods.length - 1]) - getYear(span.to) > RECENT_YEARS;
+}
+
+export function needsBothPeriods(view: IndicatorView): boolean {
+  return !view.isLatest || isSparse(view.lens.indicator) || endsEarly(view);
 }
 
 function describeSpan(
@@ -176,13 +187,17 @@ export function getHeadline(
   const kind = getOutputKind(view.lens.indicator);
   const outputHeadline = output && getOutputHeadline(messages, measurement, output, kind);
   if (outputHeadline) return outputHeadline;
+  const text = formatMeasurement(messages, view.lens, measurement);
+  if (basePeriod !== null && hidesChange(measurement)) {
+    return { value, text, caption: messages.inNeitherPeriod(kind, basePeriod, period) };
+  }
   const caption =
     basePeriod === null
       ? describeWhen(messages, view.lens, period, value)
       : describeSpan(messages, view, basePeriod, period, value);
   return {
     value,
-    text: formatMeasurement(messages, view.lens, measurement),
+    text,
     caption: isEstimate(measurement) ? messages.estimatedCaption(caption) : caption,
   };
 }
@@ -201,7 +216,7 @@ export function getChangeEnds(
   if (!measurement || measurement.basePeriod === null) return null;
   const read = (period: Period) =>
     getDatedText(getValueIn(view.series, iso3, period), (value) =>
-      formatValue(messages, value, view.lens.indicator.valueStyle),
+      formatUnsignedLevel(messages, view.lens.indicator, value),
     );
   const from = read(measurement.basePeriod);
   const to = read(measurement.period);
@@ -292,11 +307,15 @@ function getFacts(
       name: messages.indicators[indicator.id].name,
       latest: getLevelText(messages, indicator, iso3, source, until),
     })),
-    {
-      id: 'population',
-      name: messages.population,
-      latest: getPopulationText(messages, iso3, source, until),
-    },
+    ...(annual === POPULATION_SERIES_CODE
+      ? []
+      : [
+          {
+            id: 'population',
+            name: messages.population,
+            latest: getPopulationText(messages, iso3, source, until),
+          },
+        ]),
   ];
 }
 

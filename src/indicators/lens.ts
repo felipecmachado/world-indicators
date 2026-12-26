@@ -9,6 +9,7 @@ import type {
   OutputKind,
   OutputStyle,
   ProductId,
+  SeriesValue,
   TotalId,
   ValueStyle,
 } from './types';
@@ -22,6 +23,7 @@ const OUTPUT_STYLES: readonly ValueStyle[] = [
   'farm-tonnes',
   'us-dollars',
   'passengers',
+  'people',
 ] satisfies OutputStyle[];
 
 const PRODUCT_IDS: readonly IndicatorId[] = [
@@ -35,9 +37,16 @@ const PRODUCT_IDS: readonly IndicatorId[] = [
   'beef-production',
 ] satisfies ProductId[];
 
-const TOTAL_IDS: readonly IndicatorId[] = ['gdp', 'air-passengers'] satisfies TotalId[];
+const TOTAL_IDS: readonly IndicatorId[] = [
+  'gdp',
+  'air-passengers',
+  'population',
+] satisfies TotalId[];
 
-const BALANCE_IDS: readonly IndicatorId[] = ['current-account'] satisfies BalanceId[];
+const BALANCE_IDS: readonly IndicatorId[] = [
+  'current-account',
+  'net-migration',
+] satisfies BalanceId[];
 
 export function isOutputStyle(style: ValueStyle): style is OutputStyle {
   return OUTPUT_STYLES.includes(style);
@@ -65,6 +74,10 @@ export function isBalanceId(id: IndicatorId): id is BalanceId {
 
 export function isGrowth({ scale }: Indicator): boolean {
   return scale.type === 'diverging';
+}
+
+export function isAtFloor({ reportingFloor }: Indicator, value: SeriesValue): boolean {
+  return reportingFloor !== undefined && value !== null && value <= reportingFloor;
 }
 
 export function isQuarterly({ timing }: Indicator): boolean {

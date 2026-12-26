@@ -44,6 +44,7 @@ describe('planMeasure by year', () => {
       basePeriod: '2020',
       estimatedPeriods: [],
       breakPeriods: [],
+      flooredPeriods: [],
       output: null,
     });
   });

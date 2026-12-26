@@ -1,6 +1,6 @@
 # Indicators and sources
 
-The fifty-one indicators of the app, what each one measures, and where the figures come from. Every indicator can be seen as a level or as a change over time: see [Features](features.md#level-or-change).
+The seventy indicators of the app, what each one measures, and where the figures come from. Every indicator can be seen as a level or as a change over time: see [Features](features.md#level-or-change).
 
 - [The indicators](#the-indicators)
 - [How to read some of them](#how-to-read-some-of-them)
@@ -64,8 +64,19 @@ Figures are yearly and start in 2000, unless the table says otherwise.
 | Indicator | What it measures | Source |
 | --- | --- | --- |
 | Life expectancy | Years at birth | World Bank |
-| Infant mortality | Deaths before age one per 1,000 live births | UN Inter-agency Group for Child Mortality Estimation, via the World Bank |
+| Infant mortality | Deaths before age one per 1,000 live births, UN estimates | UN Inter-agency Group for Child Mortality Estimation, via the World Bank |
+| Child mortality | Deaths before age five per 1,000 live births, UN estimates, up to 2024 | UN Inter-agency Group for Child Mortality Estimation, via the World Bank |
+| Maternal mortality | Deaths per 100,000 live births, UN estimates, up to 2023 | WHO, UNICEF, UNFPA and World Bank |
+| Measles immunisation | % of children aged 12 to 23 months, up to 2024 | WHO and UNICEF, via the World Bank |
+| Tuberculosis | New and relapse cases a year per 100,000 people, WHO estimates, up to 2024 | World Health Organization, via the World Bank |
+| Undernourishment | % of the population, FAO estimates, 2001 to 2024 | FAO, via the World Bank |
+| Overweight adults | % of adults with a body mass index above 25, WHO estimates, up to 2022 | World Health Organization, via the World Bank |
 | Health spending | % of GDP | World Health Organization, via the World Bank |
+| Out-of-pocket health spending | Paid directly by households, % of current health spending, up to 2023 | World Health Organization, via the World Bank |
+| Drinking water | % of the population using at least basic services, up to 2024 | WHO and UNICEF, via the World Bank |
+| Sanitation | % of the population using at least basic services, up to 2024 | WHO and UNICEF, via the World Bank |
+| Suicide rate | Suicides per 100,000 people, WHO estimates, up to 2021 | World Health Organization, via the World Bank |
+| Alcohol consumption | Litres of pure alcohol a year per person aged 15 and over, WHO estimates, up to 2020 | World Health Organization, via the World Bank |
 
 ### Society
 
@@ -80,9 +91,17 @@ Figures are yearly and start in 2000, unless the table says otherwise.
 
 | Indicator | What it measures | Source |
 | --- | --- | --- |
+| Population | People, painted as a share of the world population | UN World Population Prospects, via the World Bank |
 | Population growth | Annual % change | UN World Population Prospects, via the World Bank |
+| Population density | People per km² of land, up to 2024 | FAO and World Bank |
+| Urban population | % of the population | UN World Urbanization Prospects, via the World Bank |
 | Fertility | Births per woman | World Bank |
+| Adolescent fertility | Births per 1,000 women aged 15 to 19, up to 2024 | UN World Population Prospects, via the World Bank |
+| Birth rate | Births per 1,000 people, up to 2024 | UN World Population Prospects, via the World Bank |
+| Death rate | Deaths per 1,000 people, not adjusted for age, up to 2024 | UN World Population Prospects, via the World Bank |
+| Net migration | Arrivals minus departures, per 1,000 people, UN estimates and projections | UN World Population Prospects, via the World Bank |
 | Median age | Years, up to 2023 | UN World Population Prospects, via Our World in Data |
+| Population aged 0 to 14 | % of the population | UN World Population Prospects, via the World Bank |
 | Population aged 65 and over | % of the population | UN World Population Prospects, via the World Bank |
 
 ### Environment
@@ -126,7 +145,28 @@ Figures are yearly and start in 2000, unless the table says otherwise.
 
 **Current account.** A surplus and a deficit are the two sides of the scale. Neither one is shown as better than the other.
 
-**Estimates.** For unemployment, youth unemployment and women in the labour force, the International Labour Organization fills the years without a national survey with a model. Those figures are hatched on the map, labelled in the country sheet, and never ranked.
+**Population.** The map is painted by each country's share of the world population. The country sheet, the ledger and the comparison show the number of people.
+
+**Net migration.** The people who arrived minus the people who left in a year, divided by the population. More arriving and more leaving are the two sides of the scale, and neither one is shown as better. The source's figures are estimates, and the ones for the latest years are projections, so a large movement after a war can be an assumption about people returning. There is no world figure, because arrivals and departures cancel out.
+
+**Death rate.** It depends on the age of the population: a country with many older people has a high rate even when people live long. For that reason no direction is shown as better.
+
+**Health figures that come from a model.** Many countries do not count these directly, so an organisation estimates them for every country. The unit of each one says so. The source does not mark which countries have a direct count, so nothing is hatched and every country is ranked. Read small differences between countries with care.
+
+| Indicator | Estimated by |
+| --- | --- |
+| Infant mortality, child mortality | UN Inter-agency Group for Child Mortality Estimation |
+| Maternal mortality | WHO, UNICEF, UNFPA and World Bank |
+| Tuberculosis, overweight adults, suicide rate, alcohol consumption | World Health Organization |
+| Undernourishment | FAO |
+
+Measles immunisation, drinking water and sanitation are also estimates, made by WHO and UNICEF from surveys and national records.
+
+**Undernourishment below 2.5%.** FAO gives no exact figure for a country below 2.5%, and the file has 2.5 for all of them. The app shows *<2.5%* and puts these countries in the lowest band. On a change, a country below that level in both years has a colour of its own and no rank, and one that crossed the level shows the least it can have moved, such as *>+1.6*.
+
+**Series that end earlier.** Overweight adults end in 2022, suicide in 2021 and alcohol consumption in 2020. The latest view shows those years, and the sentence about a change names both of its years.
+
+**Labour estimates.** For unemployment, youth unemployment and women in the labour force, the International Labour Organization fills the years without a national survey with a model. Those figures are hatched on the map, labelled in the country sheet, and never ranked.
 
 **Quarterly unemployment.** Each country shows its own latest quarter. The figures are not seasonally adjusted, so a change always compares with the same quarter a year earlier.
 
@@ -146,7 +186,7 @@ Figures are yearly and start in 2000, unless the table says otherwise.
 | --- | --- |
 | Unemployment, youth unemployment, women in the labour force, yearly from 2000 | [ILOSTAT](https://ilostat.ilo.org/), International Labour Organization, modelled estimates |
 | Unemployment, quarterly from 2015 | ILOSTAT, national figures, not seasonally adjusted |
-| GDP per capita, GDP growth, inflation, life expectancy, poverty, inequality, homicide rate, fertility, population | [World Bank, World Development Indicators](https://data.worldbank.org/), CC BY 4.0 |
+| GDP per capita, GDP growth, inflation, life expectancy, poverty, inequality, homicide rate, fertility | [World Bank, World Development Indicators](https://data.worldbank.org/), CC BY 4.0 |
 | Household consumption, savings, government consumption, manufacturing, services, exports | World Bank, World Development Indicators, CC BY 4.0 |
 | GDP, investment, agriculture as a share of GDP, trade | World Bank and OECD, national accounts, via the World Bank ([GDP](https://data.worldbank.org/indicator/NY.GDP.MKTP.CD), [investment](https://data.worldbank.org/indicator/NE.GDI.TOTL.ZS), [agriculture](https://data.worldbank.org/indicator/NV.AGR.TOTL.ZS), [trade](https://data.worldbank.org/indicator/NE.TRD.GNFS.ZS)), CC BY 4.0 |
 | GDP per capita, PPP | International Comparison Program, Eurostat, OECD and IMF, via the [World Bank](https://data.worldbank.org/indicator/NY.GDP.PCAP.PP.CD), CC BY 4.0 |
@@ -157,11 +197,21 @@ Figures are yearly and start in 2000, unless the table says otherwise.
 | Credit to the private sector | IMF, International Financial Statistics, OECD and World Bank, via the [World Bank](https://data.worldbank.org/indicator/FS.AST.PRVT.GD.ZS), CC BY 4.0 |
 | Stock market capitalisation | World Federation of Exchanges, via the [World Bank](https://data.worldbank.org/indicator/CM.MKT.LCAP.GD.ZS), CC BY 4.0 |
 | Bank branches, ATMs | IMF, Financial Access Survey, via the World Bank ([branches](https://data.worldbank.org/indicator/FB.CBK.BRCH.P5), [ATMs](https://data.worldbank.org/indicator/FB.ATM.TOTL.P5)), CC BY 4.0 |
-| Infant mortality | UN Inter-agency Group for Child Mortality Estimation, via the [World Bank](https://data.worldbank.org/indicator/SP.DYN.IMRT.IN), CC BY 4.0 |
-| Health spending | World Health Organization, Global Health Expenditure Database, via the [World Bank](https://data.worldbank.org/indicator/SH.XPD.CHEX.GD.ZS), CC BY 4.0 |
+| Infant mortality, child mortality | UN Inter-agency Group for Child Mortality Estimation, via the World Bank ([infant](https://data.worldbank.org/indicator/SP.DYN.IMRT.IN), [child](https://data.worldbank.org/indicator/SH.DYN.MORT)), CC BY 4.0 |
+| Maternal mortality | WHO, UNICEF, UNFPA and World Bank, Trends in Maternal Mortality, via the [World Bank](https://data.worldbank.org/indicator/SH.STA.MMRT), CC BY 4.0 |
+| Measles immunisation | WHO and UNICEF, via the [World Bank](https://data.worldbank.org/indicator/SH.IMM.MEAS), CC BY 4.0 |
+| Tuberculosis | World Health Organization, Global Tuberculosis Report, via the [World Bank](https://data.worldbank.org/indicator/SH.TBS.INCD), CC BY 4.0 |
+| Undernourishment | FAO, FAOSTAT, via the [World Bank](https://data.worldbank.org/indicator/SN.ITK.DEFC.ZS), CC BY 4.0 |
+| Overweight adults, suicide rate, alcohol consumption | World Health Organization, Global Health Observatory, via the World Bank ([overweight](https://data.worldbank.org/indicator/SH.STA.OWAD.ZS), [suicide](https://data.worldbank.org/indicator/SH.STA.SUIC.P5), [alcohol](https://data.worldbank.org/indicator/SH.ALC.PCAP.LI)), CC BY 4.0 |
+| Health spending, out-of-pocket health spending | World Health Organization, Global Health Expenditure Database, via the World Bank ([health spending](https://data.worldbank.org/indicator/SH.XPD.CHEX.GD.ZS), [out-of-pocket](https://data.worldbank.org/indicator/SH.XPD.OOPC.CH.ZS)), CC BY 4.0 |
+| Drinking water, sanitation | WHO/UNICEF Joint Monitoring Programme, via the World Bank ([drinking water](https://data.worldbank.org/indicator/SH.H2O.BASW.ZS), [sanitation](https://data.worldbank.org/indicator/SH.STA.BASS.ZS)), CC BY 4.0 |
 | Women in parliament | Inter-Parliamentary Union, via the [World Bank](https://data.worldbank.org/indicator/SG.GEN.PARL.ZS), CC BY 4.0 |
-| Population growth | UN World Population Prospects, via the [World Bank](https://data.worldbank.org/indicator/SP.POP.GROW), CC BY 4.0 |
-| Population aged 65 and over | UN World Population Prospects, via the [World Bank](https://data.worldbank.org/indicator/SP.POP.65UP.TO.ZS), CC BY 4.0 |
+| Population, population growth | UN World Population Prospects, via the World Bank ([population](https://data.worldbank.org/indicator/SP.POP.TOTL), [growth](https://data.worldbank.org/indicator/SP.POP.GROW)), CC BY 4.0 |
+| Population aged 0 to 14, population aged 65 and over | UN World Population Prospects, via the World Bank ([0 to 14](https://data.worldbank.org/indicator/SP.POP.0014.TO.ZS), [65 and over](https://data.worldbank.org/indicator/SP.POP.65UP.TO.ZS)), CC BY 4.0 |
+| Birth rate, death rate, adolescent fertility | UN World Population Prospects, via the World Bank ([births](https://data.worldbank.org/indicator/SP.DYN.CBRT.IN), [deaths](https://data.worldbank.org/indicator/SP.DYN.CDRT.IN), [adolescent fertility](https://data.worldbank.org/indicator/SP.ADO.TFRT)), CC BY 4.0 |
+| Net migration | UN World Population Prospects, via the [World Bank](https://data.worldbank.org/indicator/SM.POP.NETM), divided by the population, CC BY 4.0 |
+| Population density | FAO and World Bank, via the [World Bank](https://data.worldbank.org/indicator/EN.POP.DNST), CC BY 4.0 |
+| Urban population | UN World Urbanization Prospects, via the [World Bank](https://data.worldbank.org/indicator/SP.URB.TOTL.IN.ZS), CC BY 4.0 |
 | CO2 emissions per person | EDGAR, European Commission Joint Research Centre, via the [World Bank](https://data.worldbank.org/indicator/EN.GHG.CO2.PC.CE.AR5), CC BY 4.0 |
 | Oil, natural gas and coal production | U.S. Energy Information Administration, [international data](https://www.eia.gov/international/data/world), December 2026, public domain |
 | Electricity generation per person | U.S. Energy Information Administration, international data, December 2026, divided by the World Bank population |

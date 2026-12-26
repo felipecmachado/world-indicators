@@ -5,6 +5,7 @@ import { NO_DATA_FILL, NO_OUTPUT_FILL } from './colors';
 import { isOutput } from './lens';
 import {
   getScaleValue,
+  hidesChange,
   isEstimate,
   isRanked,
   planMeasure,
@@ -47,6 +48,7 @@ export interface IndicatorView {
   withoutData: number;
   estimateCount: number;
   noOutputCount: number;
+  belowFloorCount: number;
   world: WorldMarker | null;
   worldOutput: SeriesValue;
   extremes: Extremes | null;
@@ -101,7 +103,7 @@ export function buildIndicatorView(
   const measurements = new Map(entries);
   const bandIndexes = new Map(
     entries
-      .filter(([, measurement]) => !producesNone(measurement))
+      .filter(([, measurement]) => !producesNone(measurement) && !hidesChange(measurement))
       .map(([iso3, measurement]) => [
         iso3,
         getBandIndex(getScaleValue(measurement), lens.scale.thresholds),
@@ -125,7 +127,8 @@ export function buildIndicatorView(
     withData: entries.length,
     withoutData: countryCodes.length - entries.length,
     estimateCount: entries.filter(([, measurement]) => isEstimate(measurement)).length,
-    noOutputCount: entries.length - bandIndexes.size,
+    noOutputCount: entries.filter(([, measurement]) => producesNone(measurement)).length,
+    belowFloorCount: entries.filter(([, measurement]) => hidesChange(measurement)).length,
     world: hasOutput ? null : getWorldMarker(lens.scale, plan.measure(WORLD_CODE)),
     worldOutput: hasOutput ? getValueIn(series, WORLD_CODE, plan.span.to).value : null,
     extremes: getExtremes(entries.filter(([, measurement]) => isRanked(measurement))),

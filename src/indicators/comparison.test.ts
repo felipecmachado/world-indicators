@@ -73,5 +73,8 @@ describe('buildComparison', () => {
   it('does not repeat the indicator on the map', () => {
     const wealth = makeIndicator({ id: 'gdp-per-capita', seriesCode: 'NY.GDP.PCAP.CD', valueStyle: 'money' });
     expect(compare(wealth, SERIES).map(({ id }) => id)).not.toContain('gdp-per-capita');
+    const people = makeIndicator({ id: 'population', seriesCode: 'SP.POP.TOTL', valueStyle: 'people' });
+    const labels = compare(people, SERIES).map(({ label }) => label);
+    expect(labels.filter((label) => label.startsWith('Population'))).toHaveLength(1);
   });
 });

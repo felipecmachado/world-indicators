@@ -15,6 +15,9 @@ import {
   INVESTMENT_SERIES_CODE,
   MANUFACTURING_SHARE_SERIES_CODE,
   MEDIAN_AGE_SERIES_CODE,
+  NET_MIGRATION_SERIES_CODE,
+  OVERWEIGHT_SERIES_CODE,
+  POPULATION_DENSITY_SERIES_CODE,
   PRIVATE_CREDIT_SERIES_CODE,
   QUARTERLY_UNEMPLOYMENT_SERIES_CODE,
   SERIES_CODES,
@@ -47,10 +50,13 @@ const CODES_WITHOUT_WORLD: readonly string[] = [
   QUARTERLY_UNEMPLOYMENT_SERIES_CODE,
   GINI_SERIES_CODE,
   CURRENT_ACCOUNT_SERIES_CODE,
+  NET_MIGRATION_SERIES_CODE,
 ];
 const CODES_WITH_LATE_WORLD: readonly string[] = [
   HOUSEHOLD_CONSUMPTION_SERIES_CODE,
   SERVICES_SHARE_SERIES_CODE,
+  OVERWEIGHT_SERIES_CODE,
+  POPULATION_DENSITY_SERIES_CODE,
 ];
 const CODES_WHERE_ZERO_IS_MISSING: readonly string[] = [
   INVESTMENT_SERIES_CODE,
@@ -77,6 +83,7 @@ const MIN_COUNTRIES_WITHOUT_OUTPUT: Record<OutputId, number> = {
   'beef-production': 0,
   gdp: 0,
   'air-passengers': 0,
+  population: 0,
 };
 const ENERGY_OUTPUTS: readonly OutputId[] = ['oil-production', 'gas-production', 'coal-production'];
 const FARM_OUTPUTS: readonly OutputId[] = [
@@ -86,7 +93,7 @@ const FARM_OUTPUTS: readonly OutputId[] = [
   'coffee-production',
   'beef-production',
 ];
-const TOTALS: readonly OutputId[] = ['gdp', 'air-passengers'];
+const TOTALS: readonly OutputId[] = ['gdp', 'air-passengers', 'population'];
 const OUTPUTS: readonly OutputId[] = [...ENERGY_OUTPUTS, ...FARM_OUTPUTS, ...TOTALS];
 const MAX_BAND_SHARE = 0.4;
 const MAX_LEVEL_BAND_SHARES: Partial<Record<IndicatorId, number>> = { 'soybean-production': 0.5 };
@@ -94,6 +101,15 @@ const FEWER_WINDOWS: Partial<Record<IndicatorId, readonly ChangeWindow[]>> = {
   'unemployment-quarterly': [1],
   'women-in-parliament': [3, 5, 10],
   'population-growth': [3, 5, 10],
+  'measles-immunisation': [3, 5, 10],
+  'drinking-water': [3, 5, 10],
+  sanitation: [3, 5, 10],
+};
+const RECENT_YEAR = 2023;
+const EARLIER_LATEST_YEARS: Partial<Record<IndicatorId, number>> = {
+  overweight: 2022,
+  'suicide-rate': 2021,
+  'alcohol-consumption': 2020,
 };
 
 function listChanges(): [IndicatorId, ChangeWindow][] {
@@ -115,9 +131,14 @@ function viewChange(id: IndicatorId, windowYears: ChangeWindow): IndicatorView {
   return buildIndicatorView(lens, readSeries(indicator.seriesCode), countryCodes);
 }
 
-function getLargestBandShare({ bands, withData, noOutputCount }: IndicatorView): number {
+function getLargestBandShare({
+  bands,
+  withData,
+  noOutputCount,
+  belowFloorCount,
+}: IndicatorView): number {
   const largest = Math.max(...bands.map(({ countryCount }) => countryCount));
-  return largest / (withData - noOutputCount);
+  return largest / (withData - noOutputCount - belowFloorCount);
 }
 
 describe('generated snapshot', () => {
@@ -131,7 +152,9 @@ describe('generated snapshot', () => {
   it.each(INDICATORS)('builds a view of $id', (indicator) => {
     const view = viewLevel(indicator.id);
     const minShare = indicator.timing.type === 'yearly' ? 0.5 : 0.25;
-    expect(getYear(view.span.to)).toBeGreaterThanOrEqual(2023);
+    expect(getYear(view.span.to)).toBeGreaterThanOrEqual(
+      EARLIER_LATEST_YEARS[indicator.id] ?? RECENT_YEAR,
+    );
     expect(view.withData).toBeGreaterThan(countryCodes.length * minShare);
     expect(view.withData + view.withoutData).toBe(countryCodes.length);
     expect(view.bands.filter((band) => band.countryCount === 0).length).toBeLessThanOrEqual(1);
@@ -172,6 +195,24 @@ describe('generated snapshot', () => {
     'electricity-per-person',
     'co2-per-person',
     'population-growth',
+    'child-mortality',
+    'maternal-mortality',
+    'measles-immunisation',
+    'tuberculosis',
+    'undernourishment',
+    'overweight',
+    'out-of-pocket-health-spending',
+    'drinking-water',
+    'sanitation',
+    'suicide-rate',
+    'alcohol-consumption',
+    'population-density',
+    'urban-population',
+    'adolescent-fertility',
+    'birth-rate',
+    'death-rate',
+    'net-migration',
+    'aged-0-to-14',
   ])('spreads the level of %s across the bands', (id) => {
     const maxShare = MAX_LEVEL_BAND_SHARES[id] ?? MAX_BAND_SHARE;
     expect(getLargestBandShare(viewLevel(id))).toBeLessThanOrEqual(maxShare);
@@ -335,6 +376,25 @@ describe('generated snapshot', () => {
     ['market-capitalisation', '2025', 70],
     ['bank-branches', '2024', 145],
     ['atms', '2024', 145],
+    ['child-mortality', '2024', 190],
+    ['maternal-mortality', '2023', 190],
+    ['measles-immunisation', '2024', 185],
+    ['tuberculosis', '2024', 200],
+    ['undernourishment', '2024', 160],
+    ['overweight', '2022', 190],
+    ['out-of-pocket-health-spending', '2023', 185],
+    ['drinking-water', '2024', 195],
+    ['sanitation', '2024', 185],
+    ['suicide-rate', '2021', 180],
+    ['alcohol-consumption', '2020', 180],
+    ['population', '2025', 210],
+    ['population-density', '2024', 210],
+    ['urban-population', '2025', 210],
+    ['adolescent-fertility', '2024', 210],
+    ['birth-rate', '2024', 210],
+    ['death-rate', '2024', 210],
+    ['net-migration', '2025', 210],
+    ['aged-0-to-14', '2025', 210],
   ])('shows %s in its latest well-covered year', (id, year, minCountries) => {
     const { span, withData } = viewLevel(id);
     expect(getYear(span.to)).toBeGreaterThanOrEqual(Number(year));
@@ -371,7 +431,18 @@ describe('searchIndicators', () => {
     expect(searchIndicators(EN, 'health').map(({ id }) => id)).toEqual([
       'life-expectancy',
       'infant-mortality',
+      'child-mortality',
+      'maternal-mortality',
+      'measles-immunisation',
+      'tuberculosis',
+      'undernourishment',
+      'overweight',
       'health-spending',
+      'out-of-pocket-health-spending',
+      'drinking-water',
+      'sanitation',
+      'suicide-rate',
+      'alcohol-consumption',
     ]);
     expect(searchIndicators(EN, 'society').map(({ id }) => id)).toEqual([
       'poverty',
@@ -380,9 +451,17 @@ describe('searchIndicators', () => {
       'women-in-parliament',
     ]);
     expect(searchIndicators(EN, 'population').map(({ id }) => id)).toEqual([
+      'population',
       'population-growth',
+      'population-density',
+      'urban-population',
       'fertility',
+      'adolescent-fertility',
+      'birth-rate',
+      'death-rate',
+      'net-migration',
       'median-age',
+      'aged-0-to-14',
       'aged-65-and-over',
     ]);
     expect(searchIndicators(EN, 'environment').map(({ id }) => id)).toEqual(['co2-per-person']);
@@ -414,7 +493,7 @@ describe('searchIndicators', () => {
     expect(find(portuguese, 'inflation')).toEqual(inflation);
     expect(find(spanish, 'gdp crecimiento')).toEqual(['gdp-per-capita-growth', 'gdp-growth']);
     expect(find(portuguese, 'homicidios')).toEqual(['homicide-rate']);
-    expect(find(spanish, 'natalidad')).toEqual(['fertility']);
+    expect(find(spanish, 'natalidad')).toEqual(['fertility', 'birth-rate']);
     expect(find(portuguese, 'saude expectativa')).toEqual(['life-expectancy']);
     expect(find(portuguese, 'meio ambiente')).toEqual(['co2-per-person']);
     expect(find(portuguese, 'petroleo')).toEqual(['oil-production']);
@@ -428,7 +507,11 @@ describe('searchIndicators', () => {
       'ict-service-exports',
       'internet-users',
     ]);
-    expect(find(portuguese, 'mulheres')).toEqual(['women-in-labour-force', 'women-in-parliament']);
+    expect(find(portuguese, 'mulheres')).toEqual([
+      'women-in-labour-force',
+      'maternal-mortality',
+      'women-in-parliament',
+    ]);
     expect(find(spanish, 'desempleo juvenil')).toEqual(['youth-unemployment']);
     expect(find(EN, 'inflacao')).toEqual([]);
   });

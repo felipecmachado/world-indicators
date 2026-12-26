@@ -10,6 +10,7 @@ import { toCssBackground, type CountryFill } from '../../theme/fill';
 import { LegendDistribution } from './LegendDistribution';
 import { LegendKey } from './LegendKey';
 import {
+  describeBelowFloor,
   describeEstimates,
   describeNoData,
   describeNoOutput,
@@ -42,7 +43,7 @@ function LegendMark({ fill, text }: LegendMarkProps) {
 export function LegendBody({ view, isExpanded }: LegendBodyProps) {
   const [pickedIndex, setPickedIndex] = useState<number | null>(null);
   const messages = useMessages();
-  const { lens, span, estimateCount, noOutputCount } = view;
+  const { lens, span, estimateCount, noOutputCount, belowFloorCount } = view;
   const worldOutput = describeWorldOutput(messages, view);
   const picked = pickedIndex === null ? null : view.bands[pickedIndex];
 
@@ -69,6 +70,12 @@ export function LegendBody({ view, isExpanded }: LegendBodyProps) {
           <LegendMark
             fill={NO_OUTPUT_FILL}
             text={describeNoOutput(messages, view, isExpanded)}
+          />
+        )}
+        {belowFloorCount > 0 && (
+          <LegendMark
+            fill={NO_OUTPUT_FILL}
+            text={describeBelowFloor(messages, view, isExpanded)}
           />
         )}
         <LegendMark fill={NO_DATA_FILL} text={describeNoData(messages, view, isExpanded)} />

@@ -1,6 +1,7 @@
 import type { Messages } from '../../i18n';
 import {
   describeBandRange,
+  formatFloor,
   formatSource,
   formatWithUnit,
   getOutputKind,
@@ -53,6 +54,17 @@ export function describeNoOutput(
   return isExpanded
     ? messages.countNoOutput(kind, noOutputCount)
     : messages.outputStates[kind].none;
+}
+
+export function describeBelowFloor(
+  messages: Messages,
+  { lens, belowFloorCount }: IndicatorView,
+  isExpanded: boolean,
+): string {
+  const floor = formatFloor(messages, lens.indicator);
+  return isExpanded
+    ? messages.countBelowFloor(floor, belowFloorCount)
+    : messages.belowFloor(floor);
 }
 
 export function describeWorldOutput(

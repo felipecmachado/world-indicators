@@ -276,6 +276,26 @@ describe('totals that are not a production', () => {
     ]);
   });
 
+  it('gives the population, its share of the world and how much it grew', () => {
+    const people = makeSeries([2020, 2025], {
+      BRA: [208_660_842, 212_812_405],
+      ARM: [2_961_500, 2_952_000],
+      GAB: [2_292_000, 2_593_000],
+      JAM: [2_820_000, 2_837_000],
+      WLD: [7.86e9, 8.22e9],
+    });
+    expect(describeInAll(viewLevel('population', people), 'BRA', 'Brazil')).toEqual([
+      'The population was 212.8 million people in 2025, 2.6% of the world population, the largest among 4 countries.',
+      'A população foi de 212,8 milhões de pessoas em 2025, 2,6% da população mundial, a maior entre 4 países.',
+      'La población fue de 212,8 millones de personas en 2025, el 2,6 % de la población mundial, la mayor entre 4 países.',
+    ]);
+    expect(describeInAll(viewChange('population', people), 'BRA', 'Brazil')).toEqual([
+      'The population grew 2.0%, from 208.7 million to 212.8 million people, the 2nd fastest growth among 4 countries.',
+      'A população cresceu 2,0%, de 208,7 milhões para 212,8 milhões de pessoas, o 2º maior crescimento entre 4 países.',
+      'La población creció un 2,0 %, de 208,7 millones a 212,8 millones de personas, el 2.º mayor crecimiento entre 4 países.',
+    ]);
+  });
+
   it('says that a total left zero, fell to zero or stayed there', () => {
     const change = viewChange('air-passengers', passengers);
     expect(describeInAll(change, 'ARM', 'Armenia')).toEqual([
@@ -481,6 +501,13 @@ describe('amounts', () => {
       50_000_000,
       ['million passengers', 'milhões de passageiros', 'millones de pasajeros'],
       ['50', '50', '50'],
+    ],
+    [
+      'people',
+      1_460_000_000,
+      500_000_000,
+      ['billion people', 'bilhões de pessoas', 'millones de personas'],
+      ['0.5', '0,5', '500'],
     ],
     ['coal-tonnes', 0, 0, ['tonnes', 'toneladas', 'toneladas'], ['0', '0', '0']],
   ])('names one unit for an axis of %s up to %d', (style, highest, value, names, texts) => {

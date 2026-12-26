@@ -7,8 +7,10 @@ import {
   findIndicator,
   GINI_SERIES_CODE,
   MEDIAN_AGE_SERIES_CODE,
+  NET_MIGRATION_SERIES_CODE,
   POPULATION_GROWTH_SERIES_CODE,
   QUARTERLY_UNEMPLOYMENT_SERIES_CODE,
+  SUICIDE_RATE_SERIES_CODE,
   UNEMPLOYMENT_SERIES_CODE,
   WOMEN_IN_LABOUR_FORCE_SERIES_CODE,
   YOUTH_UNEMPLOYMENT_SERIES_CODE,
@@ -175,6 +177,20 @@ const SERIES: Readonly<Record<string, Series>> = {
     USA: [-3.8, -3.6],
     DEU: [3.8, 0.02],
     ARG: [-0.6, 1.2],
+  }),
+  [NET_MIGRATION_SERIES_CODE]: makeSeries([2022, 2025], {
+    BRA: [-0.4, -1.02],
+    CHN: [-0.3, 0.02],
+    USA: [6, 3.6],
+    DEU: [2.4, -4],
+    ARG: [0.1, 0.3],
+  }),
+  [SUICIDE_RATE_SERIES_CODE]: makeSeries([2018, 2021, 2025], {
+    BRA: [6.9, 7.6, null],
+    CHN: [8.8, 8.6, null],
+    USA: [15.7, 15.6, null],
+    DEU: [12.7, 12.9, null],
+    ARG: [9, 8.1, null],
   }),
   'IT.NET.USER.ZS': makeSeries([2024], { BRA: [84.5], CHN: [91.6], USA: [94.7], DEU: [93.5], ARG: [89.7] }),
 };
@@ -467,6 +483,45 @@ describe('sheet sentences', () => {
         es: 'La cuenta corriente estuvo equilibrada en 2025.',
       },
     ],
+    [
+      'net-migration',
+      'USA',
+      {
+        en: 'Migration added 3.6 people per 1,000 in 2025, the largest net gain among 5 countries.',
+        'pt-BR':
+          'O saldo migratório foi positivo em 3,6 por mil habitantes em 2025, o maior ganho entre 5 países.',
+        es: 'La migración sumó 3,6 personas por cada 1000 habitantes en 2025, la mayor ganancia entre 5 países.',
+      },
+    ],
+    [
+      'net-migration',
+      'BRA',
+      {
+        en: 'Migration took away 1.0 people per 1,000 in 2025, the 2nd largest net loss among 5 countries.',
+        'pt-BR':
+          'O saldo migratório foi negativo em 1,0 por mil habitantes em 2025, a 2ª maior perda entre 5 países.',
+        es: 'La migración restó 1,0 personas por cada 1000 habitantes en 2025, la 2.ª mayor pérdida entre 5 países.',
+      },
+    ],
+    [
+      'net-migration',
+      'CHN',
+      {
+        en: 'Arrivals and departures were about even in 2025.',
+        'pt-BR': 'As chegadas e as saídas ficaram praticamente iguais em 2025.',
+        es: 'Las llegadas y las salidas quedaron prácticamente igualadas en 2025.',
+      },
+    ],
+    [
+      'suicide-rate',
+      'BRA',
+      {
+        en: 'The suicide rate was 7.6 per 100,000 people in 2021, the lowest among 5 countries.',
+        'pt-BR':
+          'A taxa de suicídio foi de 7,6 por 100 mil habitantes em 2021, a mais baixa entre 5 países.',
+        es: 'La tasa de suicidio fue de 7,6 por cada 100.000 habitantes en 2021, la más baja entre 5 países.',
+      },
+    ],
   ])('describes %s in %s', (id, iso3, sentences) => {
     expect(describeInAll(viewIndicator(id), iso3)).toEqual(sentences);
   });
@@ -590,6 +645,17 @@ describe('sheet sentences', () => {
         'pt-BR':
           'O saldo em conta corrente como proporção do PIB subiu de −0,6% para 1,2%, a maior alta entre 5 países.',
         es: 'El saldo por cuenta corriente como proporción del PIB subió de −0,6 % al 1,2 %, el mayor aumento entre 5 países.',
+      },
+    ],
+    [
+      'suicide-rate',
+      3,
+      'BRA',
+      {
+        en: 'The suicide rate rose from 6.9 in 2018 to 7.6 per 100,000 people in 2021, the largest rise among 5 countries.',
+        'pt-BR':
+          'A taxa de suicídio subiu de 6,9 em 2018 para 7,6 por 100 mil habitantes em 2021, a maior alta entre 5 países.',
+        es: 'La tasa de suicidio subió de 6,9 en 2018 a 7,6 por cada 100.000 habitantes en 2021, el mayor aumento entre 5 países.',
       },
     ],
   ])('describes the change of %s over %i years in %s', (id, windowYears, iso3, sentences) => {

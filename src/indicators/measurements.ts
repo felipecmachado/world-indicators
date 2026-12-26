@@ -1,5 +1,5 @@
 import { getYearEarlier, shiftQuarters, shiftYears, type Period, type PeriodSpan } from './periods';
-import { isOutput } from './lens';
+import { isAtFloor, isOutput } from './lens';
 import {
   findLatestCovered,
   findReferenceYear,
@@ -32,6 +32,7 @@ export interface Measurement {
   basePeriod: Period | null;
   estimatedPeriods: Period[];
   breakPeriods: Period[];
+  flooredPeriods: Period[];
   output: OutputFigure | null;
 }
 
@@ -61,12 +62,30 @@ export function hasStarted({ output }: Measurement): boolean {
   return output?.state === 'started';
 }
 
-export function isRanked(measurement: Measurement): boolean {
-  return !isEstimate(measurement) && !producesNone(measurement) && !hasStarted(measurement);
+export function isBelowFloor({ basePeriod, flooredPeriods }: Measurement): boolean {
+  return basePeriod === null && flooredPeriods.length > 0;
 }
 
-export function getScaleValue({ value, output }: Measurement): number {
-  return output?.worldShare ?? value;
+export function hasFlooredEnd({ basePeriod, flooredPeriods }: Measurement): boolean {
+  return basePeriod !== null && flooredPeriods.length > 0;
+}
+
+export function hidesChange({ flooredPeriods }: Measurement): boolean {
+  return flooredPeriods.length === 2;
+}
+
+export function isRanked(measurement: Measurement): boolean {
+  return (
+    !isEstimate(measurement) &&
+    !producesNone(measurement) &&
+    !hasStarted(measurement) &&
+    !hasFlooredEnd(measurement)
+  );
+}
+
+export function getScaleValue(measurement: Measurement): number {
+  const { value, output } = measurement;
+  return isBelowFloor(measurement) ? -Infinity : (output?.worldShare ?? value);
 }
 
 function compareOutput(latest: number, base: number): Figure {
@@ -107,13 +126,16 @@ function createMeasureIn(series: Series, { indicator, valueStyle }: IndicatorLen
       ? measureOutput(series, latest, base)
       : measureRate(latest, base, valueStyle);
     if (figure === null) return null;
-    const estimated = [base, latest].filter((entry) => entry?.isEstimate);
+    const entries = base === null ? [latest] : [base, latest];
     return {
       ...figure,
       period,
       basePeriod,
-      estimatedPeriods: estimated.flatMap((entry) => (entry ? [entry.period] : [])),
+      estimatedPeriods: entries.filter((entry) => entry.isEstimate).map((entry) => entry.period),
       breakPeriods: basePeriod === null ? [] : getBreaksAfter(series, code, basePeriod, period),
+      flooredPeriods: entries
+        .filter((entry) => isAtFloor(indicator, entry.value))
+        .map((entry) => entry.period),
     };
   };
 }

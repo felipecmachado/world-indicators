@@ -48,6 +48,24 @@ export const PRIVATE_CREDIT_SERIES_CODE = 'FS.AST.PRVT.GD.ZS';
 export const MARKET_CAPITALISATION_SERIES_CODE = 'CM.MKT.LCAP.GD.ZS';
 export const BANK_BRANCHES_SERIES_CODE = 'FB.CBK.BRCH.P5';
 export const ATMS_SERIES_CODE = 'FB.ATM.TOTL.P5';
+export const POPULATION_DENSITY_SERIES_CODE = 'EN.POP.DNST';
+export const URBAN_POPULATION_SERIES_CODE = 'SP.URB.TOTL.IN.ZS';
+export const ADOLESCENT_FERTILITY_SERIES_CODE = 'SP.ADO.TFRT';
+export const BIRTH_RATE_SERIES_CODE = 'SP.DYN.CBRT.IN';
+export const DEATH_RATE_SERIES_CODE = 'SP.DYN.CDRT.IN';
+export const NET_MIGRATION_SERIES_CODE = 'net-migration';
+export const AGED_0_TO_14_SERIES_CODE = 'SP.POP.0014.TO.ZS';
+export const OUT_OF_POCKET_HEALTH_SPENDING_SERIES_CODE = 'SH.XPD.OOPC.CH.ZS';
+export const DRINKING_WATER_SERIES_CODE = 'SH.H2O.BASW.ZS';
+export const SANITATION_SERIES_CODE = 'SH.STA.BASS.ZS';
+export const SUICIDE_RATE_SERIES_CODE = 'SH.STA.SUIC.P5';
+export const ALCOHOL_CONSUMPTION_SERIES_CODE = 'SH.ALC.PCAP.LI';
+export const CHILD_MORTALITY_SERIES_CODE = 'SH.DYN.MORT';
+export const MATERNAL_MORTALITY_SERIES_CODE = 'SH.STA.MMRT';
+export const MEASLES_IMMUNISATION_SERIES_CODE = 'SH.IMM.MEAS';
+export const TUBERCULOSIS_SERIES_CODE = 'SH.TBS.INCD';
+export const UNDERNOURISHMENT_SERIES_CODE = 'SN.ITK.DEFC.ZS';
+export const OVERWEIGHT_SERIES_CODE = 'SH.STA.OWAD.ZS';
 
 const UNEMPLOYMENT_THRESHOLDS: readonly number[] = [3, 5, 8, 12, 20];
 const WORLD_SHARE_THRESHOLDS: readonly number[] = [0.01, 0.1, 1, 5, 10];
@@ -609,6 +627,114 @@ export const INDICATORS: readonly Indicator[] = [
     },
   },
   {
+    id: 'child-mortality',
+    category: 'health',
+    seriesCode: CHILD_MORTALITY_SERIES_CODE,
+    timing: { type: 'yearly' },
+    valueStyle: 'per-1000-births',
+    scale: { type: 'sequential', thresholds: [5, 10, 20, 40, 80] },
+    change: {
+      valueStyle: 'per-1000-births',
+      goodDirection: 'down',
+      thresholds: {
+        1: mirror(0.1, 0.5, 1.5),
+        3: mirror(0.3, 1, 3),
+        5: mirror(0.5, 2, 5),
+        10: mirror(1, 5, 12),
+      },
+    },
+  },
+  {
+    id: 'maternal-mortality',
+    category: 'health',
+    seriesCode: MATERNAL_MORTALITY_SERIES_CODE,
+    timing: { type: 'yearly' },
+    valueStyle: 'per-100k-births',
+    scale: { type: 'sequential', thresholds: [5, 15, 50, 150, 400] },
+    change: {
+      valueStyle: 'per-100k-births',
+      goodDirection: 'down',
+      thresholds: {
+        1: mirror(1, 5, 15),
+        3: mirror(2, 10, 30),
+        5: mirror(1, 5, 25),
+        10: mirror(2, 10, 50),
+      },
+    },
+  },
+  {
+    id: 'measles-immunisation',
+    category: 'health',
+    seriesCode: MEASLES_IMMUNISATION_SERIES_CODE,
+    timing: { type: 'yearly' },
+    valueStyle: 'percent',
+    scale: { type: 'sequential', thresholds: [60, 75, 85, 92, 97] },
+    change: {
+      valueStyle: 'percent',
+      goodDirection: 'up',
+      thresholds: {
+        3: mirror(0.5, 2.5, 8),
+        5: mirror(1, 4, 10),
+        10: mirror(1, 5, 12),
+      },
+    },
+  },
+  {
+    id: 'tuberculosis',
+    category: 'health',
+    seriesCode: TUBERCULOSIS_SERIES_CODE,
+    timing: { type: 'yearly' },
+    valueStyle: 'per-100k',
+    scale: { type: 'sequential', thresholds: [5, 15, 50, 100, 250] },
+    change: {
+      valueStyle: 'per-100k',
+      goodDirection: 'down',
+      thresholds: {
+        1: mirror(0.5, 2, 8),
+        3: mirror(1, 5, 20),
+        5: mirror(2, 10, 30),
+        10: mirror(3, 20, 60),
+      },
+    },
+  },
+  {
+    id: 'undernourishment',
+    category: 'health',
+    seriesCode: UNDERNOURISHMENT_SERIES_CODE,
+    timing: { type: 'yearly' },
+    valueStyle: 'percent',
+    scale: { type: 'sequential', thresholds: [2.5, 5, 10, 20, 30] },
+    reportingFloor: 2.5,
+    change: {
+      valueStyle: 'percent',
+      goodDirection: 'down',
+      thresholds: {
+        1: mirror(0.15, 0.5, 1),
+        3: mirror(0.25, 1, 3),
+        5: mirror(0.5, 2, 4),
+        10: mirror(0.5, 2.5, 6),
+      },
+    },
+  },
+  {
+    id: 'overweight',
+    category: 'health',
+    seriesCode: OVERWEIGHT_SERIES_CODE,
+    timing: { type: 'yearly' },
+    valueStyle: 'percent',
+    scale: { type: 'sequential', thresholds: [30, 40, 50, 60, 70] },
+    change: {
+      valueStyle: 'percent',
+      goodDirection: 'down',
+      thresholds: {
+        1: mirror(0.1, 0.4, 0.7),
+        3: mirror(0.25, 1.5, 2.5),
+        5: mirror(0.5, 2.5, 4),
+        10: mirror(1, 5, 8),
+      },
+    },
+  },
+  {
     id: 'health-spending',
     category: 'health',
     seriesCode: HEALTH_SPENDING_SERIES_CODE,
@@ -623,6 +749,94 @@ export const INDICATORS: readonly Indicator[] = [
         3: mirror(0.25, 0.75, 1.5),
         5: mirror(0.25, 0.75, 1.5),
         10: mirror(0.25, 1, 2),
+      },
+    },
+  },
+  {
+    id: 'out-of-pocket-health-spending',
+    category: 'health',
+    seriesCode: OUT_OF_POCKET_HEALTH_SPENDING_SERIES_CODE,
+    timing: { type: 'yearly' },
+    valueStyle: 'percent',
+    scale: { type: 'sequential', thresholds: [10, 20, 30, 45, 60] },
+    change: {
+      valueStyle: 'percent',
+      goodDirection: 'down',
+      thresholds: {
+        1: mirror(0.5, 1.5, 3),
+        3: mirror(0.5, 2, 5),
+        5: mirror(1, 4, 8),
+        10: mirror(1, 5, 10),
+      },
+    },
+  },
+  {
+    id: 'drinking-water',
+    category: 'health',
+    seriesCode: DRINKING_WATER_SERIES_CODE,
+    timing: { type: 'yearly' },
+    valueStyle: 'percent',
+    scale: { type: 'sequential', thresholds: [50, 75, 90, 95, 99] },
+    change: {
+      valueStyle: 'percent',
+      goodDirection: 'up',
+      thresholds: {
+        3: mirror(0.05, 1, 3),
+        5: mirror(0.1, 1, 4),
+        10: mirror(0.25, 2.5, 8),
+      },
+    },
+  },
+  {
+    id: 'sanitation',
+    category: 'health',
+    seriesCode: SANITATION_SERIES_CODE,
+    timing: { type: 'yearly' },
+    valueStyle: 'percent',
+    scale: { type: 'sequential', thresholds: [25, 50, 75, 90, 98] },
+    change: {
+      valueStyle: 'percent',
+      goodDirection: 'up',
+      thresholds: {
+        3: mirror(0.05, 1, 3),
+        5: mirror(0.1, 1.5, 5),
+        10: mirror(0.25, 3, 10),
+      },
+    },
+  },
+  {
+    id: 'suicide-rate',
+    category: 'health',
+    seriesCode: SUICIDE_RATE_SERIES_CODE,
+    timing: { type: 'yearly' },
+    valueStyle: 'per-100k',
+    scale: { type: 'sequential', thresholds: [2, 5, 8, 12, 18] },
+    change: {
+      valueStyle: 'per-100k',
+      goodDirection: 'down',
+      thresholds: {
+        1: mirror(0.15, 0.5, 1),
+        3: mirror(0.2, 0.75, 1.5),
+        5: mirror(0.2, 0.75, 2),
+        10: mirror(0.3, 1.5, 3),
+      },
+    },
+  },
+  {
+    id: 'alcohol-consumption',
+    category: 'health',
+    seriesCode: ALCOHOL_CONSUMPTION_SERIES_CODE,
+    timing: { type: 'yearly' },
+    valueStyle: 'litres',
+    scale: { type: 'sequential', thresholds: [0.5, 2, 5, 8, 11] },
+    change: {
+      valueStyle: 'litres',
+      goodDirection: 'down',
+      thresholds: {
+        1: mirror(0.05, 0.25, 0.75),
+        3: mirror(0.05, 0.25, 0.75),
+        5: mirror(0.1, 0.5, 1),
+        10: mirror(0.1, 0.5, 1.5),
       },
     },
   },
@@ -698,6 +912,24 @@ export const INDICATORS: readonly Indicator[] = [
     },
   },
   {
+    id: 'population',
+    category: 'population',
+    seriesCode: POPULATION_SERIES_CODE,
+    timing: { type: 'yearly' },
+    valueStyle: 'people',
+    scale: { type: 'sequential', thresholds: COMMON_SHARE_THRESHOLDS },
+    change: {
+      valueStyle: 'percent-change',
+      goodDirection: null,
+      thresholds: {
+        1: mirror(0.25, 1, 2),
+        3: mirror(1, 3, 6),
+        5: mirror(1, 5, 10),
+        10: mirror(2.5, 10, 25),
+      },
+    },
+  },
+  {
     id: 'population-growth',
     category: 'population',
     seriesCode: POPULATION_GROWTH_SERIES_CODE,
@@ -711,6 +943,42 @@ export const INDICATORS: readonly Indicator[] = [
         3: mirror(0.1, 0.25, 0.5),
         5: mirror(0.1, 0.25, 0.5),
         10: mirror(0.25, 0.5, 1),
+      },
+    },
+  },
+  {
+    id: 'population-density',
+    category: 'population',
+    seriesCode: POPULATION_DENSITY_SERIES_CODE,
+    timing: { type: 'yearly' },
+    valueStyle: 'per-km2',
+    scale: { type: 'sequential', thresholds: [10, 30, 75, 150, 400] },
+    change: {
+      valueStyle: 'per-km2',
+      goodDirection: null,
+      thresholds: {
+        1: mirror(0.2, 1, 4),
+        3: mirror(0.5, 2.5, 10),
+        5: mirror(1, 5, 20),
+        10: mirror(2, 10, 40),
+      },
+    },
+  },
+  {
+    id: 'urban-population',
+    category: 'population',
+    seriesCode: URBAN_POPULATION_SERIES_CODE,
+    timing: { type: 'yearly' },
+    valueStyle: 'percent',
+    scale: { type: 'sequential', thresholds: [30, 45, 60, 75, 90] },
+    change: {
+      valueStyle: 'percent',
+      goodDirection: null,
+      thresholds: {
+        1: mirror(0.1, 0.3, 0.6),
+        3: mirror(0.25, 1, 2),
+        5: mirror(0.25, 1.5, 3),
+        10: mirror(0.5, 3, 6),
       },
     },
   },
@@ -733,6 +1001,78 @@ export const INDICATORS: readonly Indicator[] = [
     },
   },
   {
+    id: 'adolescent-fertility',
+    category: 'population',
+    seriesCode: ADOLESCENT_FERTILITY_SERIES_CODE,
+    timing: { type: 'yearly' },
+    valueStyle: 'per-1000-women',
+    scale: { type: 'sequential', thresholds: [5, 15, 30, 50, 90] },
+    change: {
+      valueStyle: 'per-1000-women',
+      goodDirection: 'down',
+      thresholds: {
+        1: mirror(0.15, 0.5, 1.25),
+        3: mirror(0.5, 1.5, 3.5),
+        5: mirror(1, 3, 7),
+        10: mirror(2, 8, 18),
+      },
+    },
+  },
+  {
+    id: 'birth-rate',
+    category: 'population',
+    seriesCode: BIRTH_RATE_SERIES_CODE,
+    timing: { type: 'yearly' },
+    valueStyle: 'per-1000',
+    scale: { type: 'sequential', thresholds: [8, 10, 15, 20, 30] },
+    change: {
+      valueStyle: 'per-1000',
+      goodDirection: null,
+      thresholds: {
+        1: mirror(0.1, 0.25, 0.5),
+        3: mirror(0.25, 0.75, 1.5),
+        5: mirror(0.5, 1.5, 2.5),
+        10: mirror(1, 3, 5),
+      },
+    },
+  },
+  {
+    id: 'death-rate',
+    category: 'population',
+    seriesCode: DEATH_RATE_SERIES_CODE,
+    timing: { type: 'yearly' },
+    valueStyle: 'per-1000',
+    scale: { type: 'sequential', thresholds: [5, 6, 7, 9, 12] },
+    change: {
+      valueStyle: 'per-1000',
+      goodDirection: null,
+      thresholds: {
+        1: mirror(0.05, 0.1, 0.2),
+        3: mirror(0.25, 1, 2.5),
+        5: mirror(0.2, 0.5, 1),
+        10: mirror(0.25, 1, 2),
+      },
+    },
+  },
+  {
+    id: 'net-migration',
+    category: 'population',
+    seriesCode: NET_MIGRATION_SERIES_CODE,
+    timing: { type: 'yearly' },
+    valueStyle: 'per-1000',
+    scale: { type: 'diverging', thresholds: mirror(1, 3, 10), goodDirection: null },
+    change: {
+      valueStyle: 'per-1000',
+      goodDirection: null,
+      thresholds: {
+        1: mirror(0.05, 0.25, 1),
+        3: mirror(0.25, 1, 5),
+        5: mirror(0.5, 2, 5),
+        10: mirror(0.5, 2.5, 8),
+      },
+    },
+  },
+  {
     id: 'median-age',
     category: 'population',
     seriesCode: MEDIAN_AGE_SERIES_CODE,
@@ -747,6 +1087,24 @@ export const INDICATORS: readonly Indicator[] = [
         3: mirror(0.25, 0.75, 1.25),
         5: mirror(0.75, 1.5, 2.5),
         10: mirror(1, 2.5, 4),
+      },
+    },
+  },
+  {
+    id: 'aged-0-to-14',
+    category: 'population',
+    seriesCode: AGED_0_TO_14_SERIES_CODE,
+    timing: { type: 'yearly' },
+    valueStyle: 'percent',
+    scale: { type: 'sequential', thresholds: [15, 20, 25, 30, 40] },
+    change: {
+      valueStyle: 'percent',
+      goodDirection: null,
+      thresholds: {
+        1: mirror(0.1, 0.3, 0.45),
+        3: mirror(0.25, 0.8, 1.2),
+        5: mirror(0.5, 1.25, 2),
+        10: mirror(0.5, 2.5, 4),
       },
     },
   },

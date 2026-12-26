@@ -10,13 +10,13 @@ export type ProductId =
   | 'coffee-production'
   | 'beef-production';
 
-export type TotalId = 'gdp' | 'air-passengers';
+export type TotalId = 'gdp' | 'air-passengers' | 'population';
 
 export type OutputId = ProductId | TotalId;
 
 export type OutputKind = 'production' | 'total';
 
-export type BalanceId = 'current-account';
+export type BalanceId = 'current-account' | 'net-migration';
 
 export type IndicatorId =
   | OutputId
@@ -60,6 +60,23 @@ export type IndicatorId =
   | 'market-capitalisation'
   | 'bank-branches'
   | 'atms'
+  | 'child-mortality'
+  | 'maternal-mortality'
+  | 'measles-immunisation'
+  | 'tuberculosis'
+  | 'undernourishment'
+  | 'overweight'
+  | 'out-of-pocket-health-spending'
+  | 'drinking-water'
+  | 'sanitation'
+  | 'suicide-rate'
+  | 'alcohol-consumption'
+  | 'population-density'
+  | 'urban-population'
+  | 'adolescent-fertility'
+  | 'birth-rate'
+  | 'death-rate'
+  | 'aged-0-to-14'
   | 'internet-users';
 
 export type IndicatorCategory =
@@ -85,7 +102,8 @@ export type OutputStyle =
   | 'coal-tonnes'
   | 'farm-tonnes'
   | 'us-dollars'
-  | 'passengers';
+  | 'passengers'
+  | 'people';
 
 export type ValueStyle =
   | 'percent'
@@ -97,6 +115,11 @@ export type ValueStyle =
   | 'per-100k'
   | 'per-100k-adults'
   | 'per-1000-births'
+  | 'per-100k-births'
+  | 'per-1000'
+  | 'per-1000-women'
+  | 'per-km2'
+  | 'litres'
   | 'births'
   | 'tonnes'
   | 'kwh'
@@ -147,6 +170,7 @@ export interface Indicator {
   timing: IndicatorTiming;
   valueStyle: ValueStyle;
   scale: IndicatorScale;
+  reportingFloor?: number;
   change: IndicatorChange;
 }
 
@@ -179,6 +203,14 @@ export type SeriesSource =
   | 'world-bank-imf-credit'
   | 'world-bank-wfe'
   | 'world-bank-imf-access'
+  | 'world-bank-maternal-mortality'
+  | 'world-bank-who-unicef'
+  | 'world-bank-who-tuberculosis'
+  | 'world-bank-fao'
+  | 'world-bank-who-observatory'
+  | 'world-bank-jmp'
+  | 'world-bank-fao-population'
+  | 'world-bank-un-urbanisation'
   | 'eia'
   | 'eia-per-person'
   | 'fao';

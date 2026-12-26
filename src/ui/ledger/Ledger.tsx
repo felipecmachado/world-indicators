@@ -13,15 +13,16 @@ import { useMessages, type Messages } from '../../i18n';
 import {
   buildLedger,
   describeLedgerPeriod,
+  formatFloor,
   getHistory,
   hasOwnPeriods,
   hasProduced,
   getOutputKind,
   isOutput,
   LEDGER_GROUPS,
+  type Indicator,
   type IndicatorView,
   type LedgerGroup,
-  type OutputKind,
   type Series,
 } from '../../indicators';
 import { BottomPanel } from '../bottom-panel/BottomPanel';
@@ -119,12 +120,14 @@ function buildSparklines(
 
 function groupRows(
   messages: Messages,
-  kind: OutputKind,
+  indicator: Indicator,
   rows: readonly LedgerRow[],
 ): LedgerRowGroup[] {
+  const kind = getOutputKind(indicator);
   const titles: Record<LedgerGroup, string | null> = {
     ranked: null,
     estimate: messages.unrankedEstimates,
+    floored: messages.unrankedFloored(formatFloor(messages, indicator)),
     started: messages.unrankedStarted[kind],
     none: messages.unrankedNoOutput[kind],
   };
@@ -243,7 +246,7 @@ export function Ledger(props: LedgerProps) {
             hasWorldShare={hasWorldShare}
             onSort={setSort}
           />
-          {groupRows(messages, getOutputKind(indicator), rows).map(({ group, title, rows: groupedRows }) => (
+          {groupRows(messages, indicator, rows).map(({ group, title, rows: groupedRows }) => (
             <tbody key={group} onClick={selectRow}>
               {title !== null && (
                 <tr className="ledger-group">

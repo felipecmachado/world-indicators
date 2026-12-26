@@ -4,11 +4,17 @@ import { getChangeEnds, type DatedText } from './countryView';
 import { formatMeasurement, formatShare } from './format';
 import type { IndicatorView } from './indicatorView';
 import { isQuarterly, isSparse } from './lens';
-import { hasStarted, isEstimate, producesNone, type Measurement } from './measurements';
+import {
+  hasFlooredEnd,
+  hasStarted,
+  isEstimate,
+  producesNone,
+  type Measurement,
+} from './measurements';
 import type { Period } from './periods';
 import type { Indicator } from './types';
 
-export type LedgerGroup = 'ranked' | 'estimate' | 'started' | 'none';
+export type LedgerGroup = 'ranked' | 'estimate' | 'floored' | 'started' | 'none';
 
 export interface LedgerEntry {
   iso3: string;
@@ -23,7 +29,13 @@ export interface LedgerEntry {
   group: LedgerGroup;
 }
 
-export const LEDGER_GROUPS: readonly LedgerGroup[] = ['ranked', 'estimate', 'started', 'none'];
+export const LEDGER_GROUPS: readonly LedgerGroup[] = [
+  'ranked',
+  'estimate',
+  'floored',
+  'started',
+  'none',
+];
 
 export function getFirstRank({ lens }: IndicatorView): RankEnd {
   return lens.indicator.change.goodDirection === 'down' ? 'lowest' : 'highest';
@@ -56,6 +68,7 @@ function placeEntries(entries: LedgerEntry[]): LedgerEntry[] {
 
 function getGroup(measurement: Measurement): LedgerGroup {
   if (isEstimate(measurement)) return 'estimate';
+  if (hasFlooredEnd(measurement)) return 'floored';
   if (hasStarted(measurement)) return 'started';
   return producesNone(measurement) ? 'none' : 'ranked';
 }

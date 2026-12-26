@@ -2,13 +2,20 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
+  ADOLESCENT_FERTILITY_SERIES_CODE,
+  AGED_0_TO_14_SERIES_CODE,
   AGED_65_SERIES_CODE,
   AGRICULTURE_SHARE_SERIES_CODE,
   AIR_PASSENGERS_SERIES_CODE,
+  ALCOHOL_CONSUMPTION_SERIES_CODE,
   ATMS_SERIES_CODE,
   BANK_BRANCHES_SERIES_CODE,
+  BIRTH_RATE_SERIES_CODE,
+  CHILD_MORTALITY_SERIES_CODE,
   CO2_SERIES_CODE,
   CURRENT_ACCOUNT_SERIES_CODE,
+  DEATH_RATE_SERIES_CODE,
+  DRINKING_WATER_SERIES_CODE,
   EXPORTS_SERIES_CODE,
   FOREIGN_INVESTMENT_SERIES_CODE,
   GDP_PER_CAPITA_PPP_SERIES_CODE,
@@ -23,13 +30,24 @@ import {
   INVESTMENT_SERIES_CODE,
   MANUFACTURING_SHARE_SERIES_CODE,
   MARKET_CAPITALISATION_SERIES_CODE,
+  MATERNAL_MORTALITY_SERIES_CODE,
+  MEASLES_IMMUNISATION_SERIES_CODE,
+  NET_MIGRATION_SERIES_CODE,
+  OUT_OF_POCKET_HEALTH_SPENDING_SERIES_CODE,
+  OVERWEIGHT_SERIES_CODE,
+  POPULATION_DENSITY_SERIES_CODE,
   POPULATION_GROWTH_SERIES_CODE,
   POPULATION_SERIES_CODE,
   PRIVATE_CREDIT_SERIES_CODE,
   REMITTANCES_SERIES_CODE,
+  SANITATION_SERIES_CODE,
   SERIES_CODES,
   SERVICES_SHARE_SERIES_CODE,
+  SUICIDE_RATE_SERIES_CODE,
   TRADE_SERIES_CODE,
+  TUBERCULOSIS_SERIES_CODE,
+  UNDERNOURISHMENT_SERIES_CODE,
+  URBAN_POPULATION_SERIES_CODE,
   WOMEN_IN_PARLIAMENT_SERIES_CODE,
 } from '../src/indicators/catalogue.ts';
 import { listYears } from '../src/indicators/periods.ts';
@@ -63,6 +81,25 @@ const ORIGINAL_SOURCES = new Map([
   [INVESTMENT_SERIES_CODE, 'world-bank-oecd'],
   [AGRICULTURE_SHARE_SERIES_CODE, 'world-bank-oecd'],
   [AIR_PASSENGERS_SERIES_CODE, 'world-bank-icao'],
+  [CHILD_MORTALITY_SERIES_CODE, 'world-bank-child-mortality'],
+  [MATERNAL_MORTALITY_SERIES_CODE, 'world-bank-maternal-mortality'],
+  [MEASLES_IMMUNISATION_SERIES_CODE, 'world-bank-who-unicef'],
+  [TUBERCULOSIS_SERIES_CODE, 'world-bank-who-tuberculosis'],
+  [UNDERNOURISHMENT_SERIES_CODE, 'world-bank-fao'],
+  [OVERWEIGHT_SERIES_CODE, 'world-bank-who-observatory'],
+  [OUT_OF_POCKET_HEALTH_SPENDING_SERIES_CODE, 'world-bank-who'],
+  [DRINKING_WATER_SERIES_CODE, 'world-bank-jmp'],
+  [SANITATION_SERIES_CODE, 'world-bank-jmp'],
+  [SUICIDE_RATE_SERIES_CODE, 'world-bank-who-observatory'],
+  [ALCOHOL_CONSUMPTION_SERIES_CODE, 'world-bank-who-observatory'],
+  [POPULATION_SERIES_CODE, 'world-bank-un-population'],
+  [POPULATION_DENSITY_SERIES_CODE, 'world-bank-fao-population'],
+  [URBAN_POPULATION_SERIES_CODE, 'world-bank-un-urbanisation'],
+  [ADOLESCENT_FERTILITY_SERIES_CODE, 'world-bank-un-population'],
+  [BIRTH_RATE_SERIES_CODE, 'world-bank-un-population'],
+  [DEATH_RATE_SERIES_CODE, 'world-bank-un-population'],
+  [NET_MIGRATION_SERIES_CODE, 'world-bank-un-population'],
+  [AGED_0_TO_14_SERIES_CODE, 'world-bank-un-population'],
 ]);
 const CO2_FIGURES_TOO_LOW_TO_BE_REAL = [
   'ASM',
@@ -97,8 +134,11 @@ const FIRST_YEAR = 2000;
 const LAST_YEAR = 2025;
 const YEARS = listYears(FIRST_YEAR, LAST_YEAR);
 const WORLD_CODE = 'WLD';
-const CODES_WITHOUT_WORLD = [GINI_SERIES_CODE, CURRENT_ACCOUNT_SERIES_CODE];
+const NET_MIGRANTS_CODE = 'SM.POP.NETM';
+const NET_MIGRATION_DECIMALS = 4;
+const CODES_WITHOUT_WORLD = [GINI_SERIES_CODE, CURRENT_ACCOUNT_SERIES_CODE, NET_MIGRANTS_CODE];
 const OTHER_SOURCE_CODES = [...ILOSTAT_CODES, ...OUR_WORLD_IN_DATA_CODES, ...EIA_CODES];
+const DERIVED_CODES = [NET_MIGRATION_SERIES_CODE];
 const TIMEOUT_MS = 90_000;
 
 async function readMapCodes() {
@@ -159,15 +199,38 @@ async function buildSeries(code, mapCodes) {
   };
 }
 
+function dividePerThousandPeople(count, people) {
+  if (count === null || !people) return null;
+  return Number(((count * 1000) / people).toFixed(NET_MIGRATION_DECIMALS));
+}
+
+async function buildNetMigration(mapCodes, population) {
+  const migrants = await buildSeries(NET_MIGRANTS_CODE, mapCodes);
+  const countries = Object.entries(migrants.values).filter(([iso3]) => iso3 !== WORLD_CODE);
+  const rates = countries.map(([iso3, counts]) => {
+    const people = population.values[iso3] ?? [];
+    return [iso3, counts.map((count, index) => dividePerThousandPeople(count, people[index]))];
+  });
+  return {
+    ...migrants,
+    code: NET_MIGRATION_SERIES_CODE,
+    name: `${migrants.name}, per 1,000 people`,
+    source: ORIGINAL_SOURCES.get(NET_MIGRATION_SERIES_CODE),
+    values: Object.fromEntries(rates),
+  };
+}
+
 const mapCodes = await readMapCodes();
 const allSeries = [
   ...(await buildIlostatSeries(YEARS, mapCodes)),
   ...(await buildOurWorldInDataSeries(YEARS, mapCodes)),
 ];
 for (const code of SERIES_CODES) {
-  if (!OTHER_SOURCE_CODES.includes(code)) allSeries.push(await buildSeries(code, mapCodes));
+  if (OTHER_SOURCE_CODES.includes(code) || DERIVED_CODES.includes(code)) continue;
+  allSeries.push(await buildSeries(code, mapCodes));
 }
 const population = allSeries.find(({ code }) => code === POPULATION_SERIES_CODE);
+allSeries.push(await buildNetMigration(mapCodes, population));
 allSeries.push(...(await buildEiaSeries(YEARS, mapCodes, population)));
 
 await mkdir(OUTPUT_DIR, { recursive: true });

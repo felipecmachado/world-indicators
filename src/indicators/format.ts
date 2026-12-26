@@ -1,7 +1,7 @@
 import type { Messages } from '../i18n/messages';
 import { findScale, type AmountScale } from '../i18n/phrases';
-import { getOutputKind, isGrowth, isOutput, isOutputStyle } from './lens';
-import type { Measurement } from './measurements';
+import { getOutputKind, isAtFloor, isGrowth, isOutput, isOutputStyle } from './lens';
+import { hasFlooredEnd, hidesChange, type Measurement } from './measurements';
 import type { Period } from './periods';
 import type { Indicator, IndicatorLens, OutputStyle, Series, ValueStyle } from './types';
 
@@ -19,6 +19,11 @@ const DECIMALS: Record<Exclude<ValueStyle, OutputStyle>, number> = {
   'per-100k': 1,
   'per-100k-adults': 1,
   'per-1000-births': 1,
+  'per-100k-births': 0,
+  'per-1000': 1,
+  'per-1000-women': 1,
+  'per-km2': 1,
+  litres: 1,
   births: 2,
   tonnes: 2,
   kwh: 0,
@@ -117,11 +122,28 @@ export function formatChange(messages: Messages, value: number, style: ValueStyl
   return `${getSign(value, text, true)}${text}${suffix}`;
 }
 
+export function formatFloor(
+  messages: Messages,
+  { reportingFloor = 0, valueStyle }: Indicator,
+): string {
+  return formatValue(messages, reportingFloor, valueStyle);
+}
+
+export function formatUnsignedLevel(
+  messages: Messages,
+  indicator: Indicator,
+  value: number,
+): string {
+  return isAtFloor(indicator, value)
+    ? `<${formatFloor(messages, indicator)}`
+    : formatValue(messages, value, indicator.valueStyle);
+}
+
 export function formatLevel(messages: Messages, indicator: Indicator, value: number): string {
   const { valueStyle } = indicator;
   return isGrowth(indicator)
     ? `${formatChange(messages, value, valueStyle)}${getSuffix(messages, valueStyle)}`
-    : formatValue(messages, value, valueStyle);
+    : formatUnsignedLevel(messages, indicator, value);
 }
 
 export function formatShownValue(messages: Messages, lens: IndicatorLens, value: number): string {
@@ -133,8 +155,13 @@ export function formatShownValue(messages: Messages, lens: IndicatorLens, value:
 export function formatMeasurement(
   messages: Messages,
   lens: IndicatorLens,
-  { value, output }: Measurement,
+  measurement: Measurement,
 ): string {
+  const { value, output } = measurement;
+  if (hidesChange(measurement)) return `<${formatFloor(messages, lens.indicator)}`;
+  if (hasFlooredEnd(measurement)) {
+    return `${value < 0 ? '<' : '>'}${formatShownValue(messages, lens, value)}`;
+  }
   return output?.state === 'none' || output?.state === 'started'
     ? messages.outputStates[getOutputKind(lens.indicator)][output.state]
     : formatShownValue(messages, lens, value);

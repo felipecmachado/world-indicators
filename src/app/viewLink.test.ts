@@ -169,6 +169,12 @@ describe('parseViewLink', () => {
     ['soybean-production-bra', 'soybean-production', 'BRA'],
     ['coffee-production-ledger', 'coffee-production', null],
     ['beef-production-change-10y-2015-ury', 'beef-production', 'URY'],
+    ['population-bra', 'population', 'BRA'],
+    ['population-density-change-5y-sgp', 'population-density', 'SGP'],
+    ['aged-0-to-14-ner', 'aged-0-to-14', 'NER'],
+    ['aged-0-to-14-change-10y-2015-ner', 'aged-0-to-14', 'NER'],
+    ['out-of-pocket-health-spending-2019-per', 'out-of-pocket-health-spending', 'PER'],
+    ['net-migration-change-1y-ukr', 'net-migration', 'UKR'],
   ])('tells the name of the indicator from the country in %s', (link, id, iso3) => {
     expect(parseViewLink(link)).toMatchObject({ indicator: { id }, iso3 });
   });

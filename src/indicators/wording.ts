@@ -10,6 +10,7 @@ import {
   type Headline,
 } from './countryView';
 import {
+  formatFloor,
   formatMagnitude,
   formatRangeStart,
   formatThreshold,
@@ -21,8 +22,8 @@ import {
   withUnit,
 } from './format';
 import type { IndicatorView } from './indicatorView';
-import type { Measurement } from './measurements';
-import { isBalanceId, isGrowth, isOutputId, isProductId, isQuarterly, isSparse } from './lens';
+import { hasFlooredEnd, hidesChange, isBelowFloor, type Measurement } from './measurements';
+import { isAtFloor, isBalanceId, isGrowth, isOutputId, isProductId, isQuarterly, isSparse } from './lens';
 import type { Period, PeriodSpan } from './periods';
 import type { Indicator, IndicatorLens, OutputId } from './types';
 
@@ -263,6 +264,34 @@ function describeEstimate(
   });
 }
 
+function describeFlooredChange(
+  messages: Messages,
+  view: IndicatorView,
+  change: ChangeEnds,
+  measurement: Measurement,
+): string {
+  const { indicator } = view.lens;
+  const floor = formatFloor(messages, indicator);
+  const ends = describeEnds(messages, view, change);
+  const describeFlooredEnd = (end: DatedText, phrase: ChangeEndPhrase): ChangeEndPhrase =>
+    isAtFloor(indicator, end.value) ? { ...phrase, value: messages.describeBelow(floor) } : phrase;
+  if (hidesChange(measurement)) {
+    return messages.describeHiddenChange({
+      indicatorId: indicator.id,
+      floor,
+      from: change.from.period,
+      to: change.to.period,
+    });
+  }
+  return messages.describeFlooredChange({
+    indicatorId: indicator.id,
+    direction: getDirection(measurement.value),
+    floor,
+    from: describeFlooredEnd(change.from, ends.from),
+    to: describeFlooredEnd(change.to, ends.to),
+  });
+}
+
 function describeMeasurement(
   messages: Messages,
   view: IndicatorView,
@@ -275,8 +304,20 @@ function describeMeasurement(
   const { period } = measurement;
   const outputSentence = describeOutput(messages, view, name, country);
   if (outputSentence !== null) return outputSentence;
+  if (change && hasFlooredEnd(measurement)) {
+    return describeFlooredChange(messages, view, change, measurement);
+  }
   if (!rank) return describeEstimate(messages, view, headline, change, measurement);
   if (change) return describeChange(messages, view, headline.value, change, rank);
+  if (isBelowFloor(measurement)) {
+    return messages.describeFlooredLevel({
+      indicatorId: view.lens.indicator.id,
+      floor: formatFloor(messages, view.lens.indicator),
+      period,
+      countryCount: rank.tiedWith + 1,
+      total: rank.total,
+    });
+  }
   return isGrowth(view.lens.indicator)
     ? describeGrowth(messages, view, headline.value, period, rank)
     : describeLevel(messages, view, headline.value, period, rank);

@@ -59,6 +59,32 @@ describe('format', () => {
       '12,3 por 100 mil adultos',
       '12,3 por cada 100.000 adultos',
     ]);
+    expect(format(makeLevel({ valueStyle: 'per-100k-births' }), 66.7)).toEqual([
+      '67 per 100,000 live births',
+      '67 por 100 mil nascidos vivos',
+      '67 por cada 100.000 nacidos vivos',
+    ]);
+    expect(format(makeLevel({ valueStyle: 'per-1000' }), 12.14)).toEqual([
+      '12.1 per 1,000 people',
+      '12,1 por mil habitantes',
+      '12,1 por cada 1000 habitantes',
+    ]);
+    expect(format(makeLevel({ valueStyle: 'per-1000-women' }), 41.5)).toEqual([
+      '41.5 per 1,000 women',
+      '41,5 por mil mulheres',
+      '41,5 por cada 1000 mujeres',
+    ]);
+    expect(format(makeLevel({ valueStyle: 'per-km2' }), 25.4)).toEqual([
+      '25.4 people per km²',
+      '25,4 pessoas por km²',
+      '25,4 personas por km²',
+    ]);
+    expect(format(makeLevel({ valueStyle: 'litres' }), 7.7)).toEqual([
+      '7.7 litres',
+      '7,7 litros',
+      '7,7 litros',
+    ]);
+    expect(format(makeLevel({ valueStyle: 'litres' }), 1.5)[1]).toBe('1,5 litro');
     expect(format(emissions, 1.99)).toEqual(['1.99 tonnes', '1,99 tonelada', '1,99 toneladas']);
     expect(format(emissions, 1.996)[1]).toBe('2,00 toneladas');
     expect(format(makeLevel({ valueStyle: 'index' }), 50.3)).toEqual(['50.3', '50,3', '50,3']);

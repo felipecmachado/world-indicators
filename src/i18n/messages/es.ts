@@ -31,8 +31,10 @@ interface MoveWords extends NounWords {
 }
 
 interface BalanceWords {
-  account: string;
-  sides: Record<Direction, NounWords>;
+  subject: string;
+  measure: string;
+  evenly: string;
+  sides: Record<Direction, MoveWords>;
 }
 
 interface Grammar {
@@ -226,6 +228,84 @@ const ATMS: Grammar = {
   subject: 'número de cajeros automáticos',
   moves: RISE_AND_FALL,
 };
+const CHILD_MORTALITY: Grammar = {
+  article: 'la',
+  subject: 'tasa de mortalidad de menores de 5 años',
+  moves: RISE_AND_FALL,
+};
+const MATERNAL_MORTALITY: Grammar = {
+  article: 'la',
+  subject: 'razón de mortalidad materna',
+  moves: RISE_AND_FALL,
+};
+const MEASLES_IMMUNISATION: Grammar = {
+  article: 'la',
+  subject: 'cobertura de vacunación contra el sarampión',
+  moves: RISE_AND_FALL,
+};
+const TUBERCULOSIS: Grammar = {
+  article: 'la',
+  subject: 'incidencia de la tuberculosis',
+  moves: RISE_AND_FALL,
+};
+const UNDERNOURISHMENT: Grammar = {
+  article: 'la',
+  subject: 'subalimentación',
+  moves: RISE_AND_FALL,
+};
+const OVERWEIGHT: Grammar = {
+  article: 'la',
+  subject: 'proporción de adultos con sobrepeso',
+  moves: RISE_AND_FALL,
+};
+const OUT_OF_POCKET_HEALTH_SPENDING: Grammar = {
+  article: 'el',
+  subject: 'gasto de bolsillo como proporción del gasto en salud',
+  moves: RISE_AND_FALL,
+};
+const DRINKING_WATER: Grammar = {
+  article: 'la',
+  subject: 'proporción de personas con agua potable básica',
+  moves: RISE_AND_FALL,
+};
+const SANITATION: Grammar = {
+  article: 'la',
+  subject: 'proporción de personas con saneamiento básico',
+  moves: RISE_AND_FALL,
+};
+const SUICIDE_RATE: Grammar = { article: 'la', subject: 'tasa de suicidio', moves: RISE_AND_FALL };
+const ALCOHOL_CONSUMPTION: Grammar = {
+  article: 'el',
+  subject: 'consumo de alcohol por persona',
+  moves: RISE_AND_FALL,
+};
+const POPULATION_DENSITY: Grammar = {
+  article: 'la',
+  subject: 'densidad de población',
+  moves: RISE_AND_FALL,
+};
+const URBAN_POPULATION: Grammar = {
+  article: 'la',
+  subject: 'proporción de personas en zonas urbanas',
+  moves: RISE_AND_FALL,
+};
+const ADOLESCENT_FERTILITY: Grammar = {
+  article: 'la',
+  subject: 'tasa de fecundidad adolescente',
+  moves: RISE_AND_FALL,
+};
+const BIRTH_RATE: Grammar = { article: 'la', subject: 'tasa de natalidad', moves: RISE_AND_FALL };
+const DEATH_RATE: Grammar = { article: 'la', subject: 'tasa de mortalidad', moves: RISE_AND_FALL };
+const NET_MIGRATION: Grammar = {
+  article: 'el',
+  subject: 'saldo migratorio',
+  moves: RISE_AND_FALL,
+};
+const AGED_0_TO_14: Grammar = {
+  article: 'la',
+  subject: 'proporción de personas de 0 a 14 años',
+  moves: RISE_AND_FALL,
+};
 
 const GRAMMAR: Record<IndicatorId, Grammar> = {
   unemployment: UNEMPLOYMENT,
@@ -259,14 +339,33 @@ const GRAMMAR: Record<IndicatorId, Grammar> = {
   atms: ATMS,
   'life-expectancy': LIFE_EXPECTANCY,
   'infant-mortality': INFANT_MORTALITY,
+  'child-mortality': CHILD_MORTALITY,
+  'maternal-mortality': MATERNAL_MORTALITY,
+  'measles-immunisation': MEASLES_IMMUNISATION,
+  tuberculosis: TUBERCULOSIS,
+  undernourishment: UNDERNOURISHMENT,
+  overweight: OVERWEIGHT,
   'health-spending': HEALTH_SPENDING,
+  'out-of-pocket-health-spending': OUT_OF_POCKET_HEALTH_SPENDING,
+  'drinking-water': DRINKING_WATER,
+  sanitation: SANITATION,
+  'suicide-rate': SUICIDE_RATE,
+  'alcohol-consumption': ALCOHOL_CONSUMPTION,
   poverty: POVERTY,
   inequality: INEQUALITY,
   'homicide-rate': HOMICIDE_RATE,
   'women-in-parliament': WOMEN_IN_PARLIAMENT,
+  population: POPULATION,
   'population-growth': POPULATION,
+  'population-density': POPULATION_DENSITY,
+  'urban-population': URBAN_POPULATION,
   fertility: FERTILITY,
+  'adolescent-fertility': ADOLESCENT_FERTILITY,
+  'birth-rate': BIRTH_RATE,
+  'death-rate': DEATH_RATE,
+  'net-migration': NET_MIGRATION,
   'median-age': MEDIAN_AGE,
+  'aged-0-to-14': AGED_0_TO_14,
   'aged-65-and-over': AGED_65,
   'co2-per-person': CO2,
   'oil-production': OIL,
@@ -303,7 +402,13 @@ const OUTPUT_UNITS: Record<OutputStyle, string> = {
   'farm-tonnes': 'toneladas',
   'us-dollars': '',
   passengers: 'pasajeros',
+  people: 'personas',
 };
+const PEOPLE_SCALES: readonly AmountScale[] = [
+  { from: 1e9, divisor: 1e6, minDecimals: 0, maxDecimals: 0, unit: ' millones' },
+  { from: 1e6, divisor: 1e6, minDecimals: 1, maxDecimals: 1, unit: ' millones' },
+  { from: 0, divisor: 1, minDecimals: 0, maxDecimals: 0, unit: '' },
+];
 const OUTPUT_SCALES: Record<OutputStyle, readonly AmountScale[]> = {
   'barrels-a-day': [
     { from: 999.5, divisor: 1e3, minDecimals: 1, maxDecimals: 1, unit: ' millones' },
@@ -345,20 +450,33 @@ const OUTPUT_SCALES: Record<OutputStyle, readonly AmountScale[]> = {
     { from: 1e4, divisor: 1e3, minDecimals: 0, maxDecimals: 0, unit: ' mil' },
     { from: 0, divisor: 1, minDecimals: 0, maxDecimals: 0, unit: '' },
   ],
+  people: PEOPLE_SCALES,
 };
 const TAKES_DE = /mill(ón|ones)$/;
 const BALANCE_WORDS: Record<BalanceId, BalanceWords> = {
   'current-account': {
-    account: 'La cuenta corriente',
+    subject: 'La cuenta corriente',
+    measure: 'del PIB',
+    evenly: 'La cuenta corriente estuvo equilibrada',
     sides: {
-      rise: { noun: 'superávit', article: 'el' },
-      fall: { noun: 'déficit', article: 'el' },
+      rise: { verb: 'tuvo un superávit del', noun: 'superávit', article: 'el' },
+      fall: { verb: 'tuvo un déficit del', noun: 'déficit', article: 'el' },
+    },
+  },
+  'net-migration': {
+    subject: 'La migración',
+    measure: 'personas por cada 1000 habitantes',
+    evenly: 'Las llegadas y las salidas quedaron prácticamente igualadas',
+    sides: {
+      rise: { verb: 'sumó', noun: 'ganancia', article: 'la' },
+      fall: { verb: 'restó', noun: 'pérdida', article: 'la' },
     },
   },
 };
 const WORLD_TOTALS: Record<TotalId, string> = {
   gdp: 'del PIB mundial',
   'air-passengers': 'del total mundial',
+  population: 'de la población mundial',
 };
 const TURN_WORDS: Record<OutputTurn, string> = {
   started: 'a producir',
@@ -382,6 +500,11 @@ const VALUE_UNITS: Record<ValueStyle, string> = {
   'per-100k': 'por cada 100.000 habitantes',
   'per-100k-adults': 'por cada 100.000 adultos',
   'per-1000-births': 'por cada 1000 nacidos vivos',
+  'per-100k-births': 'por cada 100.000 nacidos vivos',
+  'per-1000': 'por cada 1000 habitantes',
+  'per-1000-women': 'por cada 1000 mujeres',
+  'per-km2': 'personas por km²',
+  litres: 'litros',
   births: 'hijos por mujer',
   tonnes: 'toneladas',
   kwh: 'kWh',
@@ -470,10 +593,7 @@ export const es: Messages = {
     isOutputStyle(style) ? nameOutputUnit(style, value) : VALUE_UNITS[style],
   getChangeUnit: (style) => CHANGE_UNITS[style],
   outputScales: OUTPUT_SCALES,
-  populationScales: [
-    { from: 1e9, divisor: 1e6, minDecimals: 0, maxDecimals: 0, unit: ' millones' },
-    { from: 1e6, divisor: 1e6, minDecimals: 1, maxDecimals: 1, unit: ' millones' },
-  ],
+  populationScales: PEOPLE_SCALES,
 
   indicators: {
     unemployment: {
@@ -688,10 +808,52 @@ export const es: Messages = {
     },
     'infant-mortality': {
       name: 'Mortalidad infantil',
-      unit: 'muertes antes del primer año por cada 1000 nacidos vivos',
+      unit: 'muertes antes del primer año por cada 1000 nacidos vivos, estimaciones de la ONU',
       low: 'Menor',
       high: 'Mayor',
       keywords: 'tasa bebés niños fallecimientos',
+    },
+    'child-mortality': {
+      name: 'Mortalidad de menores de 5 años',
+      unit: 'muertes antes de los 5 años por cada 1000 nacidos vivos, estimaciones de la ONU',
+      low: 'Menor',
+      high: 'Mayor',
+      keywords: 'tasa infantil en la niñez niños fallecimientos',
+    },
+    'maternal-mortality': {
+      name: 'Mortalidad materna',
+      unit: 'muertes por cada 100.000 nacidos vivos, estimaciones de la ONU',
+      low: 'Menor',
+      high: 'Mayor',
+      keywords: 'razón madres mujeres embarazo parto fallecimientos',
+    },
+    'measles-immunisation': {
+      name: 'Vacunación contra el sarampión',
+      unit: '% de los niños de 12 a 23 meses',
+      low: 'Menor',
+      high: 'Mayor',
+      keywords: 'inmunización vacuna cobertura',
+    },
+    tuberculosis: {
+      name: 'Tuberculosis',
+      unit: 'casos nuevos y recaídas al año por cada 100.000 habitantes, estimaciones de la OMS',
+      low: 'Menor',
+      high: 'Mayor',
+      keywords: 'TB incidencia enfermedad infección',
+    },
+    undernourishment: {
+      name: 'Subalimentación',
+      unit: '% de la población, estimaciones de la FAO',
+      low: 'Menor',
+      high: 'Mayor',
+      keywords: 'hambre desnutrición alimentos comida prevalencia',
+    },
+    overweight: {
+      name: 'Adultos con sobrepeso',
+      unit: '% de los adultos con un índice de masa corporal superior a 25, estimaciones de la OMS',
+      low: 'Menor',
+      high: 'Mayor',
+      keywords: 'obesidad exceso de peso IMC prevalencia',
     },
     'health-spending': {
       name: 'Gasto en salud',
@@ -699,6 +861,41 @@ export const es: Messages = {
       low: 'Menor',
       high: 'Mayor',
       keywords: 'sanidad sanitario médicos hospitales',
+    },
+    'out-of-pocket-health-spending': {
+      name: 'Gasto de bolsillo en salud',
+      unit: 'pagado directamente por los hogares, % del gasto corriente en salud',
+      low: 'Menor',
+      high: 'Mayor',
+      keywords: 'sanidad sanitario familias desembolso directo médicos',
+    },
+    'drinking-water': {
+      name: 'Agua potable',
+      unit: '% de la población que usa al menos servicios básicos',
+      low: 'Menor',
+      high: 'Mayor',
+      keywords: 'acceso abastecimiento suministro',
+    },
+    sanitation: {
+      name: 'Saneamiento',
+      unit: '% de la población que usa al menos servicios básicos',
+      low: 'Menor',
+      high: 'Mayor',
+      keywords: 'acceso alcantarillado baño higiene',
+    },
+    'suicide-rate': {
+      name: 'Tasa de suicidio',
+      unit: 'suicidios por cada 100.000 habitantes, estimaciones de la OMS',
+      low: 'Menor',
+      high: 'Mayor',
+      keywords: 'salud mental muertes mortalidad',
+    },
+    'alcohol-consumption': {
+      name: 'Consumo de alcohol',
+      unit: 'litros de alcohol puro al año por persona de 15 años o más, estimaciones de la OMS',
+      low: 'Menor',
+      high: 'Mayor',
+      keywords: 'bebidas alcohólicas per cápita',
     },
     poverty: {
       name: 'Pobreza',
@@ -728,12 +925,33 @@ export const es: Messages = {
       high: 'Mayor',
       keywords: 'política género congreso diputadas',
     },
+    population: {
+      name: 'Población',
+      unit: 'cuota de la población mundial',
+      low: 'Menor',
+      high: 'Mayor',
+      keywords: 'habitantes personas total tamaño demografía',
+    },
     'population-growth': {
       name: 'Crecimiento de la población',
       unit: 'variación anual en %',
       low: 'En descenso',
       high: 'En crecimiento',
       keywords: 'demográfico poblacional tasa aumento disminución',
+    },
+    'population-density': {
+      name: 'Densidad de población',
+      unit: 'personas por km² de tierra',
+      low: 'Menor',
+      high: 'Mayor',
+      keywords: 'habitantes kilómetro cuadrado superficie',
+    },
+    'urban-population': {
+      name: 'Población urbana',
+      unit: '% de la población',
+      low: 'Menor',
+      high: 'Mayor',
+      keywords: 'ciudades urbanización rural',
     },
     fertility: {
       name: 'Fecundidad',
@@ -742,12 +960,47 @@ export const es: Messages = {
       high: 'Mayor',
       keywords: 'tasa fertilidad natalidad nacimientos',
     },
+    'adolescent-fertility': {
+      name: 'Fecundidad adolescente',
+      unit: 'nacimientos por cada 1000 mujeres de 15 a 19 años',
+      low: 'Menor',
+      high: 'Mayor',
+      keywords: 'tasa embarazo adolescencia niñas madres jóvenes',
+    },
+    'birth-rate': {
+      name: 'Tasa de natalidad',
+      unit: 'nacimientos por cada 1000 habitantes',
+      low: 'Menor',
+      high: 'Mayor',
+      keywords: 'bruta bebés',
+    },
+    'death-rate': {
+      name: 'Tasa de mortalidad',
+      unit: 'muertes por cada 1000 habitantes, sin ajuste por edad',
+      low: 'Menor',
+      high: 'Mayor',
+      keywords: 'bruta fallecimientos defunciones',
+    },
+    'net-migration': {
+      name: 'Saldo migratorio',
+      unit: 'llegadas menos salidas, por cada 1000 habitantes, estimaciones y proyecciones de la ONU',
+      low: 'Más salidas',
+      high: 'Más llegadas',
+      keywords: 'migración inmigración emigración migrantes tasa neta',
+    },
     'median-age': {
       name: 'Edad mediana',
       unit: 'años',
       low: 'Menor',
       high: 'Mayor',
       keywords: 'media envejecimiento jóvenes',
+    },
+    'aged-0-to-14': {
+      name: 'Población de 0 a 14 años',
+      unit: '% de la población',
+      low: 'Menor',
+      high: 'Mayor',
+      keywords: 'jóvenes niños',
     },
     'aged-65-and-over': {
       name: 'Población de 65 años o más',
@@ -854,9 +1107,14 @@ export const es: Messages = {
     'international-dollars': 'dólares internacionales corrientes',
     years: 'años',
     index: 'puntos',
-    'per-100k': 'homicidios por cada 100.000 habitantes',
+    'per-100k': 'por cada 100.000 habitantes',
     'per-100k-adults': 'por cada 100.000 adultos',
     'per-1000-births': 'muertes por cada 1000 nacidos vivos',
+    'per-100k-births': 'muertes por cada 100.000 nacidos vivos',
+    'per-1000': 'por cada 1000 habitantes',
+    'per-1000-women': 'nacimientos por cada 1000 mujeres de 15 a 19 años',
+    'per-km2': 'personas por km²',
+    litres: 'litros por persona',
     births: 'hijos por mujer',
     tonnes: 'toneladas por persona',
     kwh: 'kWh por persona',
@@ -947,13 +1205,29 @@ export const es: Messages = {
   describeStandstill: (indicatorId, period) =>
     `${openSentence(GRAMMAR[indicatorId])} se mantuvo prácticamente estable en ${period}.`,
   describeBalance: ({ indicatorId, direction, value, period, rank }) => {
-    const { account, sides } = BALANCE_WORDS[indicatorId];
+    const { subject, measure, sides } = BALANCE_WORDS[indicatorId];
     const side = sides[direction];
-    const amount = `${INDEFINITE_ARTICLES[side.article]} ${side.noun} ${withArticle('de', value)}`;
-    return `${account} tuvo ${amount} del PIB en ${period}, ${describeMoveRank(rank, side)}.`;
+    const balance = `${subject} ${side.verb} ${value} ${measure} en ${period}`;
+    return `${balance}, ${describeMoveRank(rank, side)}.`;
   },
   describeEvenBalance: (indicatorId, period) =>
-    `${BALANCE_WORDS[indicatorId].account} estuvo equilibrada en ${period}.`,
+    `${BALANCE_WORDS[indicatorId].evenly} en ${period}.`,
+  describeBelow: (value) => `menos ${withArticle('de', value)}`,
+  describeFlooredLevel: ({ indicatorId, floor, period, countryCount, total }) => {
+    const subject = openSentence(GRAMMAR[indicatorId]);
+    const level = `${subject} estuvo por debajo ${withArticle('de', floor)} en ${period}`;
+    return `${level}. La fuente no da la cifra exacta por debajo de ese nivel, donde están ${countryCount} de ${total} países.`;
+  },
+  describeFlooredChange: ({ indicatorId, direction, floor, from, to }) => {
+    const grammar = CHANGE_GRAMMAR[indicatorId];
+    const change = `${openSentence(grammar)} ${grammar.moves[direction].verb} ${describeEnds(from, to)}`;
+    return `${change}. La fuente no da la cifra exacta por debajo ${withArticle('de', floor)}, por lo que no se conoce el tamaño total de la variación.`;
+  },
+  describeHiddenChange: ({ indicatorId, floor, from, to }) => {
+    const subject = openSentence(CHANGE_GRAMMAR[indicatorId]);
+    const level = `${subject} estuvo por debajo ${withArticle('de', floor)} en ${from} y en ${to}`;
+    return `${level}. La fuente no da la cifra exacta por debajo de ese nivel, por lo que una variación no se vería.`;
+  },
   describeEstimatedLevel: ({ indicatorId, value, period, estimatedPeriods }) => {
     const subject = openSentence(GRAMMAR[indicatorId]);
     const level = `${subject} fue ${withArticle('de', value)} en ${period}`;
@@ -1008,6 +1282,9 @@ export const es: Messages = {
     kind === 'production'
       ? `Sin producción: ${noOutputCount} países`
       : `Cero: ${noOutputCount} ${noOutputCount === 1 ? 'país' : 'países'}`,
+  belowFloor: (floor) => `Menos ${withArticle('de', floor)} en ambos años`,
+  countBelowFloor: (floor, countryCount) =>
+    `Menos ${withArticle('de', floor)} en ambos años: ${countryCount} ${countryCount === 1 ? 'país' : 'países'}`,
   describeWorldOutput: (value, period) => `Total mundial: ${value} en ${period}`,
   countEstimates: (estimateCount, withData) =>
     `Estimación: ${estimateCount} de los ${withData} países`,
@@ -1035,6 +1312,15 @@ export const es: Messages = {
     'world-bank-imf-credit': 'FMI (International Financial Statistics), OCDE y Banco Mundial',
     'world-bank-wfe': 'World Federation of Exchanges, vía Banco Mundial',
     'world-bank-imf-access': 'Financial Access Survey del FMI, vía Banco Mundial',
+    'world-bank-maternal-mortality':
+      'OMS, UNICEF, UNFPA y Banco Mundial, Trends in Maternal Mortality',
+    'world-bank-who-unicef': 'OMS y UNICEF, vía Banco Mundial',
+    'world-bank-who-tuberculosis': 'Global Tuberculosis Report de la OMS, vía Banco Mundial',
+    'world-bank-fao': 'FAO, FAOSTAT, vía Banco Mundial',
+    'world-bank-who-observatory': 'Global Health Observatory de la OMS, vía Banco Mundial',
+    'world-bank-jmp': 'Joint Monitoring Programme de la OMS y UNICEF, vía Banco Mundial',
+    'world-bank-fao-population': 'FAO y Banco Mundial',
+    'world-bank-un-urbanisation': 'World Urbanization Prospects de la ONU, vía Banco Mundial',
     eia: 'U.S. Energy Information Administration',
     'eia-per-person': 'Banco Mundial (población); U.S. Energy Information Administration',
     fao: 'FAO, FAOSTAT (Crops and livestock products), vía Our World in Data',
@@ -1079,6 +1365,8 @@ export const es: Messages = {
   figures: 'Datos',
   survey: 'Encuesta',
   unrankedEstimates: 'Estimaciones de la OIT, sin posición',
+  unrankedFloored: (floor) =>
+    `Menos ${withArticle('de', floor)} en uno o en ambos años, sin posición`,
   unrankedStarted: {
     production: 'Empezaron a producir, sin posición',
     total: 'Salieron de cero, sin posición',
