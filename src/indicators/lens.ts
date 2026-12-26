@@ -16,6 +16,8 @@ import type {
 
 export const CHANGE_WINDOWS: readonly ChangeWindow[] = [1, 3, 5, 10];
 
+const FULL_SHARE = 100;
+
 const OUTPUT_STYLES: readonly ValueStyle[] = [
   'barrels-a-day',
   'cubic-metres',
@@ -24,6 +26,8 @@ const OUTPUT_STYLES: readonly ValueStyle[] = [
   'us-dollars',
   'passengers',
   'people',
+  'co2-tonnes',
+  'articles',
 ] satisfies OutputStyle[];
 
 const PRODUCT_IDS: readonly IndicatorId[] = [
@@ -41,6 +45,8 @@ const TOTAL_IDS: readonly IndicatorId[] = [
   'gdp',
   'air-passengers',
   'population',
+  'co2-emissions',
+  'scientific-articles',
 ] satisfies TotalId[];
 
 const BALANCE_IDS: readonly IndicatorId[] = [
@@ -78,6 +84,10 @@ export function isGrowth({ scale }: Indicator): boolean {
 
 export function isAtFloor({ reportingFloor }: Indicator, value: SeriesValue): boolean {
   return reportingFloor !== undefined && value !== null && value <= reportingFloor;
+}
+
+export function roundUpToFull({ fullFrom }: Indicator, value: SeriesValue): SeriesValue {
+  return fullFrom !== undefined && value !== null && value >= fullFrom ? FULL_SHARE : value;
 }
 
 export function isQuarterly({ timing }: Indicator): boolean {

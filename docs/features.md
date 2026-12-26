@@ -16,7 +16,7 @@ What you can do in the app, part by part. The [README](../README.md) has the sho
 
 ## Choose an indicator
 
-Press the button at the top, or the `/` key, and type a few letters. The list shows the seventy indicators with the theme, the unit and the latest year of each one. Enter picks the highlighted indicator and Esc closes the list.
+Press the button at the top, or the `/` key, and type a few letters. The list shows the eighty-six indicators with the theme, the unit and the latest year of each one. Enter picks the highlighted indicator and Esc closes the list.
 
 ![Search list of indicators](screenshots/search.jpg)
 
@@ -29,7 +29,7 @@ Every indicator has two views, chosen in the legend:
 
 The app opens on the change in unemployment over three years, and your choice stays when you move to another indicator.
 
-A few indicators do not offer every span. The quarterly figures always compare with the same quarter a year earlier. Women in parliament has no one-year change, because most parliaments hold no election in a given year. Population growth, measles immunisation, drinking water and sanitation have none either, because most countries hardly move from one year to the next.
+A few indicators do not offer every span. The quarterly figures always compare with the same quarter a year earlier. Women in parliament has no one-year change, because most parliaments hold no election in a given year. Population growth, measles immunisation, drinking water, sanitation, forest area, protected areas and agricultural land have none either, because many countries hardly move from one year to the next. Access to electricity, freshwater withdrawals and arable land offer ten years only, for the same reason.
 
 ## The legend
 
@@ -39,7 +39,7 @@ Expand the legend to see how many countries fall in each band, where the world a
 
 ![Legend expanded, with the number of countries in each band](screenshots/legend.jpg)
 
-Production indicators (oil, gas, coal, wheat, rice, soybeans, coffee and beef) are painted by each country's share of world output. A country that produces none has its own pale colour, *None*, so it is never confused with a country without data.
+Production indicators (oil, gas, coal, wheat, rice, soybeans, coffee and beef) are painted by each country's share of world output. A country that produces none has its own pale colour, *None*, so it is never confused with a country without data. GDP, population, air passengers, CO2 emissions and scientific articles are painted by share of the world too.
 
 The source of undernourishment gives no exact figure below 2.5%. On its change map, a country below that level in both years has a pale colour of its own, *Below 2.5% in both years*, because a change there would not show.
 

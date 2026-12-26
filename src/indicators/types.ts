@@ -10,7 +10,7 @@ export type ProductId =
   | 'coffee-production'
   | 'beef-production';
 
-export type TotalId = 'gdp' | 'air-passengers' | 'population';
+export type TotalId = 'gdp' | 'air-passengers' | 'population' | 'co2-emissions' | 'scientific-articles';
 
 export type OutputId = ProductId | TotalId;
 
@@ -77,6 +77,20 @@ export type IndicatorId =
   | 'birth-rate'
   | 'death-rate'
   | 'aged-0-to-14'
+  | 'electricity-access'
+  | 'greenhouse-gases-per-person'
+  | 'air-pollution'
+  | 'freshwater-withdrawals'
+  | 'forest-area'
+  | 'protected-areas'
+  | 'agricultural-land'
+  | 'arable-land'
+  | 'cereal-yield'
+  | 'mobile-subscriptions'
+  | 'broadband-subscriptions'
+  | 'secure-servers'
+  | 'working-age-population'
+  | 'old-age-dependency'
   | 'internet-users';
 
 export type IndicatorCategory =
@@ -103,7 +117,9 @@ export type OutputStyle =
   | 'farm-tonnes'
   | 'us-dollars'
   | 'passengers'
-  | 'people';
+  | 'people'
+  | 'co2-tonnes'
+  | 'articles';
 
 export type ValueStyle =
   | 'percent'
@@ -118,10 +134,15 @@ export type ValueStyle =
   | 'per-100k-births'
   | 'per-1000'
   | 'per-1000-women'
+  | 'per-100'
+  | 'per-100-working-age'
+  | 'per-million'
   | 'per-km2'
   | 'litres'
   | 'births'
   | 'tonnes'
+  | 'micrograms'
+  | 'kg-per-hectare'
   | 'kwh'
   | OutputStyle;
 
@@ -171,6 +192,7 @@ export interface Indicator {
   valueStyle: ValueStyle;
   scale: IndicatorScale;
   reportingFloor?: number;
+  fullFrom?: number;
   change: IndicatorChange;
 }
 
@@ -211,6 +233,11 @@ export type SeriesSource =
   | 'world-bank-jmp'
   | 'world-bank-fao-population'
   | 'world-bank-un-urbanisation'
+  | 'world-bank-ihme'
+  | 'world-bank-aquastat'
+  | 'world-bank-protected-planet'
+  | 'world-bank-netcraft'
+  | 'world-bank-nsf'
   | 'eia'
   | 'eia-per-person'
   | 'fao';

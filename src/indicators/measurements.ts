@@ -1,5 +1,5 @@
 import { getYearEarlier, shiftQuarters, shiftYears, type Period, type PeriodSpan } from './periods';
-import { isAtFloor, isOutput } from './lens';
+import { isAtFloor, isOutput, roundUpToFull } from './lens';
 import {
   findLatestCovered,
   findReferenceYear,
@@ -113,18 +113,25 @@ function compare(latest: PeriodValue, base: PeriodValue, style: ValueStyle): Ser
   return base.value ? (difference / base.value) * 100 : null;
 }
 
-function measureRate(latest: PeriodValue, base: PeriodValue | null, style: ValueStyle): Figure | null {
-  const value = base ? compare(latest, base, style) : latest.value;
+function measureRate(
+  { indicator, valueStyle }: IndicatorLens,
+  latest: PeriodValue,
+  base: PeriodValue | null,
+): Figure | null {
+  const value = base
+    ? compare(latest, base, valueStyle)
+    : roundUpToFull(indicator, latest.value);
   return value === null ? null : { value, output: null };
 }
 
-function createMeasureIn(series: Series, { indicator, valueStyle }: IndicatorLens): MeasureIn {
+function createMeasureIn(series: Series, lens: IndicatorLens): MeasureIn {
+  const { indicator } = lens;
   return (code, period, basePeriod) => {
     const latest = getValueIn(series, code, period);
     const base = basePeriod === null ? null : getValueIn(series, code, basePeriod);
     const figure = isOutput(indicator)
       ? measureOutput(series, latest, base)
-      : measureRate(latest, base, valueStyle);
+      : measureRate(lens, latest, base);
     if (figure === null) return null;
     const entries = base === null ? [latest] : [base, latest];
     return {

@@ -6,7 +6,7 @@ A world map, drawn like a 19th-century engraved atlas, that paints every country
 
 ## Main features
 
-- **Seventy indicators on one map.** Labour, economy, trade, finance, health, society, population, environment, energy, agriculture and technology. Press `/` and type a few letters to change what the map shows.
+- **Eighty-six indicators on one map.** Labour, economy, trade, finance, health, society, population, environment, energy, agriculture and technology. Press `/` and type a few letters to change what the map shows.
 - **Level or change.** See the figure itself, or how far it moved over 1, 3, 5 or 10 years. Green means improving and red means getting worse.
 - **A sheet for every country.** Click a country for its figure in one sentence, its rank, its history since 2000, its neighbours and its other main indicators.
 - **A timeline.** Drag it or press play to watch the map change year by year.
@@ -24,7 +24,7 @@ A world map, drawn like a 19th-century engraved atlas, that paints every country
 ## Read more
 
 - [Features](docs/features.md): how each part of the app works, with screenshots.
-- [Indicators and sources](docs/indicators.md): the seventy indicators, what each one measures, and where the figures come from. The data comes from the International Labour Organization, the World Bank, the U.S. Energy Information Administration, the World Health Organization, FAO and the United Nations, among others.
+- [Indicators and sources](docs/indicators.md): the eighty-six indicators, what each one measures, and where the figures come from. The data comes from the International Labour Organization, the World Bank, the U.S. Energy Information Administration, the World Health Organization, FAO and the United Nations, among others.
 - [Development notes](docs/development.md): how the app is built, how to refresh the data, and how to add an indicator or a language.
 
 ## Run it on your computer

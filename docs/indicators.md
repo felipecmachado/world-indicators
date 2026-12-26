@@ -1,6 +1,6 @@
 # Indicators and sources
 
-The seventy indicators of the app, what each one measures, and where the figures come from. Every indicator can be seen as a level or as a change over time: see [Features](features.md#level-or-change).
+The eighty-six indicators of the app, what each one measures, and where the figures come from. Every indicator can be seen as a level or as a change over time: see [Features](features.md#level-or-change).
 
 - [The indicators](#the-indicators)
 - [How to read some of them](#how-to-read-some-of-them)
@@ -102,13 +102,21 @@ Figures are yearly and start in 2000, unless the table says otherwise.
 | Net migration | Arrivals minus departures, per 1,000 people, UN estimates and projections | UN World Population Prospects, via the World Bank |
 | Median age | Years, up to 2023 | UN World Population Prospects, via Our World in Data |
 | Population aged 0 to 14 | % of the population | UN World Population Prospects, via the World Bank |
+| Population aged 15 to 64 | % of the population | UN World Population Prospects, via the World Bank |
 | Population aged 65 and over | % of the population | UN World Population Prospects, via the World Bank |
+| Old-age dependency | People aged 65 and over per 100 people aged 15 to 64 | UN World Population Prospects, via the World Bank |
 
 ### Environment
 
 | Indicator | What it measures | Source |
 | --- | --- | --- |
+| CO2 emissions | Tonnes a year, excluding land use, painted as a share of world emissions, up to 2024 | EDGAR, via the World Bank |
 | CO2 emissions per person | Tonnes a year, excluding land use | EDGAR, via the World Bank |
+| Greenhouse gas emissions per person | Tonnes of CO2 equivalent a year, excluding land use, up to 2024 | EDGAR, via the World Bank |
+| Air pollution (PM2.5) | Micrograms per cubic metre, yearly average, IHME estimates, up to 2023 | Institute for Health Metrics and Evaluation, via the World Bank |
+| Freshwater withdrawals | % of the country's own renewable water, up to 2022 | FAO, via the World Bank |
+| Forest area | % of land area, up to 2024 | FAO, via the World Bank |
+| Protected areas | % of land and territorial waters, from 2013 | UNEP-WCMC and IUCN, via the World Bank |
 
 ### Energy
 
@@ -118,6 +126,7 @@ Figures are yearly and start in 2000, unless the table says otherwise.
 | Natural gas production | Cubic metres a year | U.S. Energy Information Administration |
 | Coal production | Tonnes a year | U.S. Energy Information Administration |
 | Electricity generation per person | kWh per person a year | U.S. Energy Information Administration and World Bank |
+| Access to electricity | % of the population, up to 2024 | World Bank |
 
 ### Agriculture
 
@@ -128,12 +137,19 @@ Figures are yearly and start in 2000, unless the table says otherwise.
 | Soybean production | Tonnes a year, up to 2024 | FAO, via Our World in Data |
 | Coffee production | Tonnes of green beans a year, up to 2024 | FAO, via Our World in Data |
 | Beef production | Tonnes a year, buffalo meat included, up to 2024 | FAO, via Our World in Data |
+| Agricultural land | Crops and pasture, % of land area, up to 2024 | FAO, via the World Bank |
+| Arable land | Temporary crops, mown meadows and fallow, % of land area, up to 2024 | FAO, via the World Bank |
+| Cereal yield | Kilograms per hectare harvested, up to 2024 | FAO, via the World Bank |
 
 ### Technology
 
 | Indicator | What it measures | Source |
 | --- | --- | --- |
 | Internet users | % of the population | International Telecommunication Union, via the World Bank |
+| Mobile phone subscriptions | Per 100 people | International Telecommunication Union, via the World Bank |
+| Fixed broadband subscriptions | Per 100 people, 2004 to 2024 | International Telecommunication Union, via the World Bank |
+| Secure internet servers | Per million people, 2010 to 2024 | Netcraft, via the World Bank |
+| Scientific articles | Science and engineering articles a year, painted as a share of the world's, up to 2023 | U.S. National Science Foundation, via the World Bank |
 
 ## How to read some of them
 
@@ -164,7 +180,7 @@ Measles immunisation, drinking water and sanitation are also estimates, made by 
 
 **Undernourishment below 2.5%.** FAO gives no exact figure for a country below 2.5%, and the file has 2.5 for all of them. The app shows *<2.5%* and puts these countries in the lowest band. On a change, a country below that level in both years has a colour of its own and no rank, and one that crossed the level shows the least it can have moved, such as *>+1.6*.
 
-**Series that end earlier.** Overweight adults end in 2022, suicide in 2021 and alcohol consumption in 2020. The latest view shows those years, and the sentence about a change names both of its years.
+**Series that end earlier.** Overweight adults and freshwater withdrawals end in 2022, suicide in 2021 and alcohol consumption in 2020. The latest view shows those years, and the sentence about a change names both of its years.
 
 **Labour estimates.** For unemployment, youth unemployment and women in the labour force, the International Labour Organization fills the years without a national survey with a model. Those figures are hatched on the map, labelled in the country sheet, and never ranked.
 
@@ -174,9 +190,25 @@ Measles immunisation, drinking water and sanitation are also estimates, made by 
 
 **Stock market capitalisation.** Only about 75 countries have a figure from the latest four years. Some large markets are missing, France, Italy and the Netherlands among them, because their latest figures are older than that. Each country shows its latest figure, as with poverty.
 
-**Zeros that stand for a gap.** In investment, government consumption, trade, exports and the shares of agriculture, manufacturing and services, a few published figures are exactly zero for years with no data. They are shown as no data. Syria is left out of the credit to the private sector, because its published figures are far too high to be real.
+**Zeros that stand for a gap.** In investment, government consumption, trade, exports, fixed broadband and the shares of agriculture, manufacturing and services, a few published figures are exactly zero for years with no data. They are shown as no data. Syria is left out of the credit to the private sector, because its published figures are far too high to be real.
 
-**CO2 emissions.** Land use is not included. Nine small islands and territories are shown without data, because their published figures are far too low to be real.
+**CO2 and greenhouse gases.** Land use, such as cutting down forests, is not included. Nine small islands and territories are shown without data, because their published figures are far too low to be real. The total is painted by each country's share of the world's emissions, and the countries add up to about 96% of them. A change in the total has no better or worse side, as with every total; the figures per person do, and a fall is better.
+
+**Air pollution.** The Institute for Health Metrics and Evaluation estimates the average that people are exposed to, for every country, with a model. The first bands of the scale follow the guideline of the World Health Organization, 5, and its interim targets, 10, 15, 25 and 35.
+
+**Freshwater withdrawals.** The water taken for farms, industry and homes, compared with the renewable water that forms inside the country. Above 100% a country takes more than that: river water from other countries, water from deep underground, or desalinated and reused water. Egypt and the Gulf countries are far above it. FAO repeats the last known figure for many countries, so only the change over ten years is offered, and four in ten countries still show none.
+
+**Land.** Agricultural land includes permanent pasture, so a dry country with grazing can be high. Arable land is only what is sown, mown or left fallow for a short time.
+
+**Protected areas.** Land and territorial waters count together. A jump in one year can be a large new marine reserve, or a change in what the country reports.
+
+**Access to electricity.** More than half of the countries are at 100%, and they share the darkest band.
+
+**Mobile phones and broadband.** They count subscriptions, not people. Many people have two mobile lines, so most countries are above 100 per 100 people. One broadband line serves a whole home or office, so 40 is already very high. In 2025 only 146 countries have a mobile figure.
+
+**Secure internet servers.** The figure counts valid security certificates (TLS) found on public websites. They count for the country that hosts the site, so small places that host far more than their own websites come first, such as the British Virgin Islands and Belize.
+
+**Scientific articles.** An article written in several countries is split between them. Only publications with an English title and abstract count. The map is painted by each country's share of the world's articles.
 
 **Electricity per person.** Generation from the U.S. Energy Information Administration divided by the World Bank population.
 
@@ -209,14 +241,22 @@ Measles immunisation, drinking water and sanitation are also estimates, made by 
 | Population, population growth | UN World Population Prospects, via the World Bank ([population](https://data.worldbank.org/indicator/SP.POP.TOTL), [growth](https://data.worldbank.org/indicator/SP.POP.GROW)), CC BY 4.0 |
 | Population aged 0 to 14, population aged 65 and over | UN World Population Prospects, via the World Bank ([0 to 14](https://data.worldbank.org/indicator/SP.POP.0014.TO.ZS), [65 and over](https://data.worldbank.org/indicator/SP.POP.65UP.TO.ZS)), CC BY 4.0 |
 | Birth rate, death rate, adolescent fertility | UN World Population Prospects, via the World Bank ([births](https://data.worldbank.org/indicator/SP.DYN.CBRT.IN), [deaths](https://data.worldbank.org/indicator/SP.DYN.CDRT.IN), [adolescent fertility](https://data.worldbank.org/indicator/SP.ADO.TFRT)), CC BY 4.0 |
+| Population aged 15 to 64, old-age dependency | UN World Population Prospects, via the World Bank ([15 to 64](https://data.worldbank.org/indicator/SP.POP.1564.TO.ZS), [dependency](https://data.worldbank.org/indicator/SP.POP.DPND.OL)), CC BY 4.0 |
 | Net migration | UN World Population Prospects, via the [World Bank](https://data.worldbank.org/indicator/SM.POP.NETM), divided by the population, CC BY 4.0 |
 | Population density | FAO and World Bank, via the [World Bank](https://data.worldbank.org/indicator/EN.POP.DNST), CC BY 4.0 |
 | Urban population | UN World Urbanization Prospects, via the [World Bank](https://data.worldbank.org/indicator/SP.URB.TOTL.IN.ZS), CC BY 4.0 |
-| CO2 emissions per person | EDGAR, European Commission Joint Research Centre, via the [World Bank](https://data.worldbank.org/indicator/EN.GHG.CO2.PC.CE.AR5), CC BY 4.0 |
+| CO2 emissions, CO2 emissions per person, greenhouse gas emissions per person | EDGAR, European Commission Joint Research Centre, and International Energy Agency, via the World Bank ([CO2](https://data.worldbank.org/indicator/EN.GHG.CO2.MT.CE.AR5), [CO2 per person](https://data.worldbank.org/indicator/EN.GHG.CO2.PC.CE.AR5), [greenhouse gases](https://data.worldbank.org/indicator/EN.GHG.ALL.PC.CE.AR5)), CC BY 4.0 |
+| Air pollution (PM2.5) | Institute for Health Metrics and Evaluation (IHME), Global Burden of Disease Study 2023, via the [World Bank](https://data.worldbank.org/indicator/EN.ATM.PM25.MC.M3), CC BY 4.0 |
+| Freshwater withdrawals | FAO, AQUASTAT, via the [World Bank](https://data.worldbank.org/indicator/ER.H2O.FWTL.ZS), CC BY 4.0 |
+| Forest area, agricultural land, arable land, cereal yield | FAO, FAOSTAT, via the World Bank ([forest](https://data.worldbank.org/indicator/AG.LND.FRST.ZS), [agricultural land](https://data.worldbank.org/indicator/AG.LND.AGRI.ZS), [arable land](https://data.worldbank.org/indicator/AG.LND.ARBL.ZS), [cereal yield](https://data.worldbank.org/indicator/AG.YLD.CREL.KG)), CC BY 4.0 |
+| Protected areas | UNEP-WCMC and IUCN, Protected Planet, via the [World Bank](https://data.worldbank.org/indicator/ER.PTD.TOTL.ZS), CC BY 4.0 |
+| Access to electricity | [World Bank](https://data.worldbank.org/indicator/EG.ELC.ACCS.ZS), CC BY 4.0 |
 | Oil, natural gas and coal production | U.S. Energy Information Administration, [international data](https://www.eia.gov/international/data/world), December 2026, public domain |
 | Electricity generation per person | U.S. Energy Information Administration, international data, December 2026, divided by the World Bank population |
 | Wheat, rice, soybean, coffee and beef production | Food and Agriculture Organization of the United Nations (FAO), FAOSTAT, [Crops and livestock products](https://www.fao.org/faostat/en/#data/QCL), via Our World in Data ([wheat](https://ourworldindata.org/grapher/wheat-production), [rice](https://ourworldindata.org/grapher/rice-production), [soybeans](https://ourworldindata.org/grapher/soybean-production), [coffee](https://ourworldindata.org/grapher/coffee-bean-production), [beef and buffalo meat](https://ourworldindata.org/grapher/beef-and-buffalo-meat-production-tonnes)), CC BY 4.0 |
-| Internet users | International Telecommunication Union (ITU), via the [World Bank](https://data.worldbank.org/indicator/IT.NET.USER.ZS), CC BY 4.0 |
+| Internet users, mobile phone subscriptions, fixed broadband subscriptions | International Telecommunication Union (ITU), via the World Bank ([internet users](https://data.worldbank.org/indicator/IT.NET.USER.ZS), [mobile](https://data.worldbank.org/indicator/IT.CEL.SETS.P2), [broadband](https://data.worldbank.org/indicator/IT.NET.BBND.P2)), CC BY 4.0 |
+| Secure internet servers | Netcraft, Secure Server Survey, via the [World Bank](https://data.worldbank.org/indicator/IT.NET.SECR.P6), CC BY 4.0 |
+| Scientific articles | U.S. National Science Foundation, Science and Engineering Indicators, via the [World Bank](https://data.worldbank.org/indicator/IP.JRN.ARTC.SC), CC BY 4.0 |
 | Median age | UN World Population Prospects 2024, via [Our World in Data](https://ourworldindata.org/grapher/median-age), estimates up to 2023 |
 | Country shapes and names | [Natural Earth](https://www.naturalearthdata.com/), public domain |
 

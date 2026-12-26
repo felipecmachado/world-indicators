@@ -3,14 +3,21 @@ import { describe, expect, it } from 'vitest';
 import type { WorldTopology } from '../data/types';
 import { getMessages, type Messages } from '../i18n/messages';
 import {
+  AGRICULTURAL_LAND_SERIES_CODE,
   AGRICULTURE_SHARE_SERIES_CODE,
+  ARABLE_LAND_SERIES_CODE,
+  BROADBAND_SUBSCRIPTIONS_SERIES_CODE,
+  CEREAL_YIELD_SERIES_CODE,
+  CO2_EMISSIONS_SERIES_CODE,
   CO2_SERIES_CODE,
   CURRENT_ACCOUNT_SERIES_CODE,
   EXPORTS_SERIES_CODE,
   findIndicator,
+  FOREST_AREA_SERIES_CODE,
   INDICATORS,
   GINI_SERIES_CODE,
   GOVERNMENT_CONSUMPTION_SERIES_CODE,
+  GREENHOUSE_GASES_SERIES_CODE,
   HOUSEHOLD_CONSUMPTION_SERIES_CODE,
   INVESTMENT_SERIES_CODE,
   MANUFACTURING_SHARE_SERIES_CODE,
@@ -57,6 +64,10 @@ const CODES_WITH_LATE_WORLD: readonly string[] = [
   SERVICES_SHARE_SERIES_CODE,
   OVERWEIGHT_SERIES_CODE,
   POPULATION_DENSITY_SERIES_CODE,
+  FOREST_AREA_SERIES_CODE,
+  AGRICULTURAL_LAND_SERIES_CODE,
+  ARABLE_LAND_SERIES_CODE,
+  CEREAL_YIELD_SERIES_CODE,
 ];
 const CODES_WHERE_ZERO_IS_MISSING: readonly string[] = [
   INVESTMENT_SERIES_CODE,
@@ -66,6 +77,7 @@ const CODES_WHERE_ZERO_IS_MISSING: readonly string[] = [
   SERVICES_SHARE_SERIES_CODE,
   TRADE_SERIES_CODE,
   EXPORTS_SERIES_CODE,
+  BROADBAND_SUBSCRIPTIONS_SERIES_CODE,
 ];
 
 const EN = getMessages('en');
@@ -84,6 +96,8 @@ const MIN_COUNTRIES_WITHOUT_OUTPUT: Record<OutputId, number> = {
   gdp: 0,
   'air-passengers': 0,
   population: 0,
+  'co2-emissions': 0,
+  'scientific-articles': 0,
 };
 const ENERGY_OUTPUTS: readonly OutputId[] = ['oil-production', 'gas-production', 'coal-production'];
 const FARM_OUTPUTS: readonly OutputId[] = [
@@ -93,10 +107,40 @@ const FARM_OUTPUTS: readonly OutputId[] = [
   'coffee-production',
   'beef-production',
 ];
-const TOTALS: readonly OutputId[] = ['gdp', 'air-passengers', 'population'];
+const TOTALS: readonly OutputId[] = [
+  'gdp',
+  'air-passengers',
+  'population',
+  'co2-emissions',
+  'scientific-articles',
+];
 const OUTPUTS: readonly OutputId[] = [...ENERGY_OUTPUTS, ...FARM_OUTPUTS, ...TOTALS];
+const FARM_LAND: readonly IndicatorId[] = ['agricultural-land', 'arable-land', 'cereal-yield'];
+const ENVIRONMENT: readonly IndicatorId[] = [
+  'co2-emissions',
+  'co2-per-person',
+  'greenhouse-gases-per-person',
+  'air-pollution',
+  'freshwater-withdrawals',
+  'forest-area',
+  'protected-areas',
+];
+const TECHNOLOGY: readonly IndicatorId[] = [
+  'internet-users',
+  'mobile-subscriptions',
+  'broadband-subscriptions',
+  'secure-servers',
+  'scientific-articles',
+];
 const MAX_BAND_SHARE = 0.4;
-const MAX_LEVEL_BAND_SHARES: Partial<Record<IndicatorId, number>> = { 'soybean-production': 0.5 };
+const MAX_LEVEL_BAND_SHARES: Partial<Record<IndicatorId, number>> = {
+  'soybean-production': 0.5,
+  'electricity-access': 0.6,
+};
+const MAX_CHANGE_BAND_SHARES: Partial<Record<IndicatorId, number>> = {
+  'freshwater-withdrawals': 0.5,
+};
+const MIN_SUM_OF_SHARES: Partial<Record<OutputId, number>> = { 'co2-emissions': 95 };
 const FEWER_WINDOWS: Partial<Record<IndicatorId, readonly ChangeWindow[]>> = {
   'unemployment-quarterly': [1],
   'women-in-parliament': [3, 5, 10],
@@ -104,12 +148,19 @@ const FEWER_WINDOWS: Partial<Record<IndicatorId, readonly ChangeWindow[]>> = {
   'measles-immunisation': [3, 5, 10],
   'drinking-water': [3, 5, 10],
   sanitation: [3, 5, 10],
+  'electricity-access': [10],
+  'freshwater-withdrawals': [10],
+  'forest-area': [3, 5, 10],
+  'protected-areas': [3, 5, 10],
+  'agricultural-land': [3, 5, 10],
+  'arable-land': [10],
 };
 const RECENT_YEAR = 2023;
 const EARLIER_LATEST_YEARS: Partial<Record<IndicatorId, number>> = {
   overweight: 2022,
   'suicide-rate': 2021,
   'alcohol-consumption': 2020,
+  'freshwater-withdrawals': 2022,
 };
 
 function listChanges(): [IndicatorId, ChangeWindow][] {
@@ -168,7 +219,8 @@ describe('generated snapshot', () => {
   it.each(listChanges())('spreads the change of %s over %i years across the bands', (id, windowYears) => {
     const view = viewChange(id, windowYears);
     expect(view.withData).toBeGreaterThan(50);
-    expect(getLargestBandShare(view)).toBeLessThanOrEqual(MAX_BAND_SHARE);
+    const maxShare = MAX_CHANGE_BAND_SHARES[id] ?? MAX_BAND_SHARE;
+    expect(getLargestBandShare(view)).toBeLessThanOrEqual(maxShare);
   });
 
   it.each<IndicatorId>([
@@ -213,6 +265,20 @@ describe('generated snapshot', () => {
     'death-rate',
     'net-migration',
     'aged-0-to-14',
+    'electricity-access',
+    'greenhouse-gases-per-person',
+    'air-pollution',
+    'freshwater-withdrawals',
+    'forest-area',
+    'protected-areas',
+    'agricultural-land',
+    'arable-land',
+    'cereal-yield',
+    'mobile-subscriptions',
+    'broadband-subscriptions',
+    'secure-servers',
+    'working-age-population',
+    'old-age-dependency',
   ])('spreads the level of %s across the bands', (id) => {
     const maxShare = MAX_LEVEL_BAND_SHARES[id] ?? MAX_BAND_SHARE;
     expect(getLargestBandShare(viewLevel(id))).toBeLessThanOrEqual(maxShare);
@@ -225,7 +291,7 @@ describe('generated snapshot', () => {
     expect(withData - noOutputCount).toBeGreaterThan(50);
     expect(noOutputCount).toBeGreaterThanOrEqual(MIN_COUNTRIES_WITHOUT_OUTPUT[id]);
     expect(worldOutput).toBeGreaterThan(0);
-    expect(total).toBeGreaterThan(98);
+    expect(total).toBeGreaterThan(MIN_SUM_OF_SHARES[id] ?? 98);
     expect(total).toBeLessThan(100.5);
   });
 
@@ -270,10 +336,34 @@ describe('generated snapshot', () => {
     expect(Object.values(readSeries(code).values).flat()).not.toContain(0);
   });
 
-  it('leaves out the CO2 figures too low to be real', () => {
-    const { values } = readSeries(CO2_SERIES_CODE);
+  it.each<[string, number]>([
+    [CO2_SERIES_CODE, 0.02],
+    [GREENHOUSE_GASES_SERIES_CODE, 0.4],
+    [CO2_EMISSIONS_SERIES_CODE, 0.001],
+  ])('leaves out the emissions of %s too low to be real', (code, lowest) => {
+    const { values } = readSeries(code);
     const figures = Object.values(values).flat().filter((value) => value !== null);
-    expect(Math.min(...figures)).toBeGreaterThanOrEqual(0.02);
+    expect(Math.min(...figures)).toBeGreaterThanOrEqual(lowest);
+  });
+
+  it('leaves the same territories out of every emissions series', () => {
+    const [codes, ...others] = [
+      CO2_SERIES_CODE,
+      GREENHOUSE_GASES_SERIES_CODE,
+      CO2_EMISSIONS_SERIES_CODE,
+    ].map((code) => Object.keys(readSeries(code).values));
+    for (const other of others) expect(other).toEqual(codes);
+  });
+
+  it.each<[IndicatorId, number]>([
+    ['electricity-access', 120],
+    ['drinking-water', 30],
+    ['sanitation', 15],
+  ])('shares the first place of %s among the countries that show 100%%', (id, minCountries) => {
+    const values = [...viewLevel(id).measurements.values()].map(({ value }) => value);
+    const shownAsFull = values.filter((value) => value.toFixed(1) === '100.0');
+    expect(shownAsFull.length).toBeGreaterThanOrEqual(minCountries);
+    expect(shownAsFull.every((value) => value === 100)).toBe(true);
   });
 
   it('leaves out the private credit too high to be real', () => {
@@ -395,6 +485,22 @@ describe('generated snapshot', () => {
     ['death-rate', '2024', 210],
     ['net-migration', '2025', 210],
     ['aged-0-to-14', '2025', 210],
+    ['electricity-access', '2024', 210],
+    ['co2-emissions', '2024', 190],
+    ['greenhouse-gases-per-person', '2024', 190],
+    ['air-pollution', '2023', 195],
+    ['freshwater-withdrawals', '2022', 170],
+    ['forest-area', '2024', 205],
+    ['protected-areas', '2025', 205],
+    ['agricultural-land', '2024', 205],
+    ['arable-land', '2024', 200],
+    ['cereal-yield', '2024', 170],
+    ['mobile-subscriptions', '2025', 144],
+    ['broadband-subscriptions', '2024', 155],
+    ['secure-servers', '2024', 210],
+    ['scientific-articles', '2023', 190],
+    ['working-age-population', '2025', 210],
+    ['old-age-dependency', '2025', 210],
   ])('shows %s in its latest well-covered year', (id, year, minCountries) => {
     const { span, withData } = viewLevel(id);
     expect(getYear(span.to)).toBeGreaterThanOrEqual(Number(year));
@@ -462,21 +568,25 @@ describe('searchIndicators', () => {
       'net-migration',
       'median-age',
       'aged-0-to-14',
+      'working-age-population',
       'aged-65-and-over',
+      'old-age-dependency',
     ]);
-    expect(searchIndicators(EN, 'environment').map(({ id }) => id)).toEqual(['co2-per-person']);
+    expect(searchIndicators(EN, 'environment').map(({ id }) => id)).toEqual(ENVIRONMENT);
     expect(searchIndicators(EN, 'energy').map(({ id }) => id)).toEqual([
       ...ENERGY_OUTPUTS,
       'electricity-per-person',
+      'electricity-access',
     ]);
     expect(searchIndicators(EN, 'agriculture').map(({ id }) => id)).toEqual([
       'agriculture-share',
       ...FARM_OUTPUTS,
+      ...FARM_LAND,
     ]);
     expect(searchIndicators(EN, 'technology').map(({ id }) => id)).toEqual([
       'high-tech-exports',
       'ict-service-exports',
-      'internet-users',
+      ...TECHNOLOGY,
     ]);
     expect(searchIndicators(EN, '')).toHaveLength(INDICATORS.length);
     expect(searchIndicators(EN, 'xyz')).toEqual([]);
@@ -495,17 +605,18 @@ describe('searchIndicators', () => {
     expect(find(portuguese, 'homicidios')).toEqual(['homicide-rate']);
     expect(find(spanish, 'natalidad')).toEqual(['fertility', 'birth-rate']);
     expect(find(portuguese, 'saude expectativa')).toEqual(['life-expectancy']);
-    expect(find(portuguese, 'meio ambiente')).toEqual(['co2-per-person']);
+    expect(find(portuguese, 'meio ambiente')).toEqual(ENVIRONMENT);
     expect(find(portuguese, 'petroleo')).toEqual(['oil-production']);
     expect(find(spanish, 'carbon mineria')).toEqual(['coal-production']);
-    expect(find(portuguese, 'agropecuaria')).toEqual(['agriculture-share', ...FARM_OUTPUTS]);
-    expect(find(spanish, 'ganaderia')).toEqual(['agriculture-share', ...FARM_OUTPUTS]);
+    const farming = ['agriculture-share', ...FARM_OUTPUTS, ...FARM_LAND];
+    expect(find(portuguese, 'agropecuaria')).toEqual(farming);
+    expect(find(spanish, 'ganaderia')).toEqual(farming);
     expect(find(portuguese, 'cafe')).toEqual(['coffee-production']);
     expect(find(spanish, 'vacuno')).toEqual(['beef-production']);
     expect(find(spanish, 'tecnologia')).toEqual([
       'high-tech-exports',
       'ict-service-exports',
-      'internet-users',
+      ...TECHNOLOGY,
     ]);
     expect(find(portuguese, 'mulheres')).toEqual([
       'women-in-labour-force',

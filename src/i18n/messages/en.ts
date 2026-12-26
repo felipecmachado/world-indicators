@@ -246,6 +246,61 @@ const AGED_0_TO_14: Grammar = {
   subject: 'The share of people aged 0 to 14',
   moves: RISE_AND_FALL,
 };
+const ELECTRICITY_ACCESS: Grammar = {
+  subject: 'The share of people with access to electricity',
+  moves: RISE_AND_FALL,
+};
+const CO2_EMISSIONS: Grammar = { subject: 'The amount of CO2 emitted', moves: RISE_AND_FALL };
+const GREENHOUSE_GASES: Grammar = {
+  subject: 'The amount of greenhouse gases emitted per person, in CO2 equivalent,',
+  moves: RISE_AND_FALL,
+};
+const AIR_POLLUTION: Grammar = {
+  subject: 'Exposure to PM2.5 air pollution',
+  moves: RISE_AND_FALL,
+};
+const FRESHWATER_WITHDRAWALS: Grammar = {
+  subject: "Freshwater withdrawal as a share of the country's own renewable water",
+  moves: RISE_AND_FALL,
+};
+const FOREST_AREA: Grammar = {
+  subject: 'The share of land covered by forest',
+  moves: RISE_AND_FALL,
+};
+const PROTECTED_AREAS: Grammar = {
+  subject: 'The share of land and sea under protection',
+  moves: RISE_AND_FALL,
+};
+const AGRICULTURAL_LAND: Grammar = {
+  subject: 'The share of land used for farming',
+  moves: RISE_AND_FALL,
+};
+const ARABLE_LAND: Grammar = { subject: 'The share of arable land', moves: RISE_AND_FALL };
+const CEREAL_YIELD: Grammar = { subject: 'Cereal yield', moves: RISE_AND_FALL };
+const MOBILE_SUBSCRIPTIONS: Grammar = {
+  subject: 'The number of mobile phone subscriptions',
+  moves: RISE_AND_FALL,
+};
+const BROADBAND_SUBSCRIPTIONS: Grammar = {
+  subject: 'The number of fixed broadband subscriptions',
+  moves: RISE_AND_FALL,
+};
+const SECURE_SERVERS: Grammar = {
+  subject: 'The number of secure internet servers',
+  moves: RISE_AND_FALL,
+};
+const SCIENTIFIC_ARTICLES: Grammar = {
+  subject: 'The output of scientific articles',
+  moves: RISE_AND_FALL,
+};
+const WORKING_AGE_POPULATION: Grammar = {
+  subject: 'The share of people aged 15 to 64',
+  moves: RISE_AND_FALL,
+};
+const OLD_AGE_DEPENDENCY: Grammar = {
+  subject: 'The old-age dependency ratio',
+  moves: RISE_AND_FALL,
+};
 
 const GRAMMAR: Record<IndicatorId, Grammar> = {
   unemployment: UNEMPLOYMENT,
@@ -306,18 +361,34 @@ const GRAMMAR: Record<IndicatorId, Grammar> = {
   'net-migration': NET_MIGRATION,
   'median-age': MEDIAN_AGE,
   'aged-0-to-14': AGED_0_TO_14,
+  'working-age-population': WORKING_AGE_POPULATION,
   'aged-65-and-over': AGED_65,
+  'old-age-dependency': OLD_AGE_DEPENDENCY,
+  'co2-emissions': CO2_EMISSIONS,
   'co2-per-person': CO2,
+  'greenhouse-gases-per-person': GREENHOUSE_GASES,
+  'air-pollution': AIR_POLLUTION,
+  'freshwater-withdrawals': FRESHWATER_WITHDRAWALS,
+  'forest-area': FOREST_AREA,
+  'protected-areas': PROTECTED_AREAS,
   'oil-production': OIL,
   'gas-production': GAS,
   'coal-production': COAL,
   'electricity-per-person': ELECTRICITY,
+  'electricity-access': ELECTRICITY_ACCESS,
   'wheat-production': WHEAT,
   'rice-production': RICE,
   'soybean-production': SOYBEAN,
   'coffee-production': COFFEE,
   'beef-production': BEEF,
+  'agricultural-land': AGRICULTURAL_LAND,
+  'arable-land': ARABLE_LAND,
+  'cereal-yield': CEREAL_YIELD,
   'internet-users': INTERNET_USERS,
+  'mobile-subscriptions': MOBILE_SUBSCRIPTIONS,
+  'broadband-subscriptions': BROADBAND_SUBSCRIPTIONS,
+  'secure-servers': SECURE_SERVERS,
+  'scientific-articles': SCIENTIFIC_ARTICLES,
 };
 const CHANGE_GRAMMAR: Record<IndicatorId, Grammar> = {
   ...GRAMMAR,
@@ -372,6 +443,8 @@ const WORLD_TOTALS: Record<TotalId, string> = {
   gdp: 'world GDP',
   'air-passengers': 'the world total',
   population: 'the world population',
+  'co2-emissions': 'world emissions',
+  'scientific-articles': 'the world total',
 };
 const TAKES_ARTICLE =
   /^(United|Isle|Dominican|Central African|Democratic|Republic|French Southern|Netherlands|Philippines|Bahamas|Gambia|Maldives|Comoros)\b| (Islands|Territory|States)$/;
@@ -400,10 +473,15 @@ const VALUE_UNITS: Record<ValueStyle, string> = {
   'per-100k-births': 'per 100,000 live births',
   'per-1000': 'per 1,000 people',
   'per-1000-women': 'per 1,000 women',
+  'per-100': 'per 100 people',
+  'per-100-working-age': 'per 100 people aged 15 to 64',
+  'per-million': 'per million people',
   'per-km2': 'people per km²',
   litres: 'litres',
   births: 'births per woman',
   tonnes: 'tonnes',
+  micrograms: 'µg/m³',
+  'kg-per-hectare': 'kg per hectare',
   kwh: 'kWh',
   'barrels-a-day': 'barrels a day',
   'cubic-metres': 'm³',
@@ -412,6 +490,8 @@ const VALUE_UNITS: Record<ValueStyle, string> = {
   'us-dollars': '',
   passengers: 'passengers',
   people: 'people',
+  'co2-tonnes': 'tonnes',
+  articles: 'articles',
 };
 const CHANGE_UNITS: Record<ValueStyle, string> = {
   ...VALUE_UNITS,
@@ -520,6 +600,19 @@ export const en = {
       { from: 0, divisor: 1, minDecimals: 0, maxDecimals: 0, unit: '' },
     ],
     people: PEOPLE_SCALES,
+    'co2-tonnes': [
+      { from: 999.5, divisor: 1e3, minDecimals: 1, maxDecimals: 1, unit: ' billion' },
+      { from: 99.95, divisor: 1, minDecimals: 0, maxDecimals: 0, unit: ' million' },
+      { from: 0.9995, divisor: 1, minDecimals: 1, maxDecimals: 1, unit: ' million' },
+      { from: 0.01, divisor: 1e-3, minDecimals: 0, maxDecimals: 0, unit: ' thousand' },
+      { from: 0, divisor: 1e-6, minDecimals: 0, maxDecimals: 0, unit: '' },
+    ],
+    articles: [
+      { from: 0.9995e6, divisor: 1e6, minDecimals: 1, maxDecimals: 1, unit: ' million' },
+      { from: 1e4, divisor: 1e3, minDecimals: 0, maxDecimals: 0, unit: ' thousand' },
+      { from: 9.95, divisor: 1, minDecimals: 0, maxDecimals: 0, unit: '' },
+      { from: 0, divisor: 1, minDecimals: 1, maxDecimals: 1, unit: '' },
+    ],
   } as Record<OutputStyle, readonly AmountScale[]>,
 
   indicators: {
@@ -929,6 +1022,13 @@ export const en = {
       high: 'Higher',
       keywords: 'young children youth',
     },
+    'working-age-population': {
+      name: 'Population aged 15 to 64',
+      unit: '% of population',
+      low: 'Lower',
+      high: 'Higher',
+      keywords: 'working age adults ageing aging',
+    },
     'aged-65-and-over': {
       name: 'Population aged 65 and over',
       unit: '% of population',
@@ -936,12 +1036,61 @@ export const en = {
       high: 'Higher',
       keywords: 'old elderly seniors ageing aging',
     },
+    'old-age-dependency': {
+      name: 'Old-age dependency',
+      unit: 'people aged 65 and over per 100 people aged 15 to 64',
+      low: 'Lower',
+      high: 'Higher',
+      keywords: 'ratio elderly seniors ageing aging pensions',
+    },
+    'co2-emissions': {
+      name: 'CO2 emissions',
+      unit: 'share of world emissions, excluding land use',
+      low: 'Smaller',
+      high: 'Larger',
+      keywords: 'carbon dioxide climate greenhouse total',
+    },
     'co2-per-person': {
       name: 'CO2 emissions per person',
       unit: 'tonnes a year, excluding land use',
       low: 'Lower',
       high: 'Higher',
       keywords: 'carbon dioxide climate greenhouse capita',
+    },
+    'greenhouse-gases-per-person': {
+      name: 'Greenhouse gas emissions per person',
+      unit: 'tonnes of CO2 equivalent a year, excluding land use',
+      low: 'Lower',
+      high: 'Higher',
+      keywords: 'carbon dioxide methane nitrous oxide climate GHG capita',
+    },
+    'air-pollution': {
+      name: 'Air pollution (PM2.5)',
+      unit: 'micrograms per cubic metre, yearly average, IHME estimates',
+      low: 'Lower',
+      high: 'Higher',
+      keywords: 'fine particles particulate matter smog exposure quality',
+    },
+    'freshwater-withdrawals': {
+      name: 'Freshwater withdrawals',
+      unit: "% of the country's own renewable water (above 100%, it takes more than that)",
+      low: 'Lower',
+      high: 'Higher',
+      keywords: 'use consumption stress scarcity resources irrigation',
+    },
+    'forest-area': {
+      name: 'Forest area',
+      unit: '% of land area',
+      low: 'Lower',
+      high: 'Higher',
+      keywords: 'forests woods trees deforestation cover',
+    },
+    'protected-areas': {
+      name: 'Protected areas',
+      unit: '% of land and territorial waters',
+      low: 'Lower',
+      high: 'Higher',
+      keywords: 'nature reserves national parks marine conservation biodiversity',
     },
     'oil-production': {
       name: 'Oil production',
@@ -970,6 +1119,13 @@ export const en = {
       low: 'Lower',
       high: 'Higher',
       keywords: 'power energy capita',
+    },
+    'electricity-access': {
+      name: 'Access to electricity',
+      unit: '% of population',
+      low: 'Lower',
+      high: 'Higher',
+      keywords: 'power energy grid electrification supply',
     },
     'wheat-production': {
       name: 'Wheat production',
@@ -1006,12 +1162,61 @@ export const en = {
       high: 'Larger',
       keywords: 'farming livestock cattle buffalo meat food',
     },
+    'agricultural-land': {
+      name: 'Agricultural land',
+      unit: 'crops and pasture, % of land area',
+      low: 'Lower',
+      high: 'Higher',
+      keywords: 'farming farmland fields grazing',
+    },
+    'arable-land': {
+      name: 'Arable land',
+      unit: 'temporary crops, mown meadows and fallow, % of land area',
+      low: 'Lower',
+      high: 'Higher',
+      keywords: 'farming farmland fields cropland',
+    },
+    'cereal-yield': {
+      name: 'Cereal yield',
+      unit: 'kg per hectare harvested',
+      low: 'Lower',
+      high: 'Higher',
+      keywords: 'farming productivity grain crops wheat rice maize corn food',
+    },
     'internet-users': {
       name: 'Internet users',
       unit: '% of population',
       low: 'Lower',
       high: 'Higher',
       keywords: 'online web access digital',
+    },
+    'mobile-subscriptions': {
+      name: 'Mobile phone subscriptions',
+      unit: 'per 100 people, above 100 when people have more than one',
+      low: 'Lower',
+      high: 'Higher',
+      keywords: 'cellular cell phones lines SIM telephone',
+    },
+    'broadband-subscriptions': {
+      name: 'Fixed broadband subscriptions',
+      unit: 'per 100 people',
+      low: 'Lower',
+      high: 'Higher',
+      keywords: 'internet fibre fiber cable DSL connection',
+    },
+    'secure-servers': {
+      name: 'Secure internet servers',
+      unit: 'per million people, by the country that hosts them',
+      low: 'Lower',
+      high: 'Higher',
+      keywords: 'web hosting TLS SSL certificates encryption',
+    },
+    'scientific-articles': {
+      name: 'Scientific articles',
+      unit: "share of the world's science and engineering articles",
+      low: 'Smaller',
+      high: 'Larger',
+      keywords: 'journal papers publications research technical',
     },
   } as Record<IndicatorId, IndicatorWords>,
   categories: {
@@ -1040,10 +1245,15 @@ export const en = {
     'per-100k-births': 'deaths per 100,000 live births',
     'per-1000': 'per 1,000 people',
     'per-1000-women': 'births per 1,000 women aged 15 to 19',
+    'per-100': 'per 100 people',
+    'per-100-working-age': 'per 100 people aged 15 to 64',
+    'per-million': 'per million people',
     'per-km2': 'people per km²',
     litres: 'litres per person',
     births: 'births per woman',
     tonnes: 'tonnes per person',
+    micrograms: 'micrograms per cubic metre',
+    'kg-per-hectare': 'kg per hectare',
     kwh: 'kWh per person',
     'barrels-a-day': 'barrels a day',
     'cubic-metres': 'm³',
@@ -1052,6 +1262,8 @@ export const en = {
     'us-dollars': 'current US$',
     passengers: 'passengers',
     people: 'people',
+    'co2-tonnes': 'tonnes',
+    articles: 'articles',
   } as Record<ValueStyle, string>,
   population: 'Population',
   continents: {
@@ -1258,6 +1470,12 @@ export const en = {
     'world-bank-jmp': 'WHO/UNICEF Joint Monitoring Programme, via World Bank',
     'world-bank-fao-population': 'FAO and World Bank',
     'world-bank-un-urbanisation': 'UN World Urbanization Prospects, via World Bank',
+    'world-bank-ihme': 'Global Burden of Disease Study 2023, IHME, via World Bank',
+    'world-bank-aquastat': 'FAO, AQUASTAT, via World Bank',
+    'world-bank-protected-planet': 'UNEP-WCMC and IUCN, Protected Planet, via World Bank',
+    'world-bank-netcraft': 'Netcraft, Secure Server Survey, via World Bank',
+    'world-bank-nsf':
+      'U.S. National Science Foundation, Science and Engineering Indicators, via World Bank',
     eia: 'U.S. Energy Information Administration',
     'eia-per-person':
       'World Bank (population); U.S. Energy Information Administration',

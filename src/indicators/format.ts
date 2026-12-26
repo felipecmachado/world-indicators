@@ -8,6 +8,7 @@ import type { Indicator, IndicatorLens, OutputStyle, Series, ValueStyle } from '
 const MINUS = '\u2212';
 const WORD_JOINER = '\u2060';
 const THOUSAND = 1e3;
+const THRESHOLD_DECIMALS = 3;
 export const SMALLEST_SHOWN_SHARE = 0.1;
 const DECIMALS: Record<Exclude<ValueStyle, OutputStyle>, number> = {
   percent: 1,
@@ -22,10 +23,15 @@ const DECIMALS: Record<Exclude<ValueStyle, OutputStyle>, number> = {
   'per-100k-births': 0,
   'per-1000': 1,
   'per-1000-women': 1,
+  'per-100': 1,
+  'per-100-working-age': 1,
+  'per-million': 0,
   'per-km2': 1,
   litres: 1,
   births: 2,
   tonnes: 2,
+  micrograms: 1,
+  'kg-per-hectare': 0,
   kwh: 0,
 };
 
@@ -197,7 +203,8 @@ function getScaleSuffix({ units }: Messages, { indicator, windowYears }: Indicat
 
 export function formatTick(messages: Messages, lens: IndicatorLens, threshold: number): string {
   const isCompact = Math.abs(threshold) >= THOUSAND;
-  const text = formatAbsolute(messages, isCompact ? threshold / THOUSAND : threshold, 0, 2);
+  const shown = isCompact ? threshold / THOUSAND : threshold;
+  const text = formatAbsolute(messages, shown, 0, THRESHOLD_DECIMALS);
   const sign = getSign(threshold, text, lens.scale.type === 'diverging');
   const suffix = isCompact ? messages.units.thousand : getScaleSuffix(messages, lens);
   return `${sign}${text}${suffix}`;
@@ -234,7 +241,7 @@ export function formatThreshold(
   lens: IndicatorLens,
   threshold: number,
 ): string {
-  const text = formatAbsolute(messages, threshold, 0, 2);
+  const text = formatAbsolute(messages, threshold, 0, THRESHOLD_DECIMALS);
   const sign = getSign(threshold, text, lens.scale.type === 'diverging');
   const currency = isOutputStyle(lens.valueStyle) ? '' : getCurrency(messages, lens.valueStyle);
   return `${sign}${currency}${text}${getScaleSuffix(messages, lens)}`;

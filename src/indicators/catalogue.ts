@@ -66,6 +66,22 @@ export const MEASLES_IMMUNISATION_SERIES_CODE = 'SH.IMM.MEAS';
 export const TUBERCULOSIS_SERIES_CODE = 'SH.TBS.INCD';
 export const UNDERNOURISHMENT_SERIES_CODE = 'SN.ITK.DEFC.ZS';
 export const OVERWEIGHT_SERIES_CODE = 'SH.STA.OWAD.ZS';
+export const ELECTRICITY_ACCESS_SERIES_CODE = 'EG.ELC.ACCS.ZS';
+export const CO2_EMISSIONS_SERIES_CODE = 'EN.GHG.CO2.MT.CE.AR5';
+export const GREENHOUSE_GASES_SERIES_CODE = 'EN.GHG.ALL.PC.CE.AR5';
+export const AIR_POLLUTION_SERIES_CODE = 'EN.ATM.PM25.MC.M3';
+export const FRESHWATER_WITHDRAWALS_SERIES_CODE = 'ER.H2O.FWTL.ZS';
+export const FOREST_AREA_SERIES_CODE = 'AG.LND.FRST.ZS';
+export const PROTECTED_AREAS_SERIES_CODE = 'ER.PTD.TOTL.ZS';
+export const AGRICULTURAL_LAND_SERIES_CODE = 'AG.LND.AGRI.ZS';
+export const ARABLE_LAND_SERIES_CODE = 'AG.LND.ARBL.ZS';
+export const CEREAL_YIELD_SERIES_CODE = 'AG.YLD.CREL.KG';
+export const MOBILE_SUBSCRIPTIONS_SERIES_CODE = 'IT.CEL.SETS.P2';
+export const BROADBAND_SUBSCRIPTIONS_SERIES_CODE = 'IT.NET.BBND.P2';
+export const SECURE_SERVERS_SERIES_CODE = 'IT.NET.SECR.P6';
+export const SCIENTIFIC_ARTICLES_SERIES_CODE = 'IP.JRN.ARTC.SC';
+export const WORKING_AGE_POPULATION_SERIES_CODE = 'SP.POP.1564.TO.ZS';
+export const OLD_AGE_DEPENDENCY_SERIES_CODE = 'SP.POP.DPND.OL';
 
 const UNEMPLOYMENT_THRESHOLDS: readonly number[] = [3, 5, 8, 12, 20];
 const WORLD_SHARE_THRESHOLDS: readonly number[] = [0.01, 0.1, 1, 5, 10];
@@ -777,6 +793,7 @@ export const INDICATORS: readonly Indicator[] = [
     timing: { type: 'yearly' },
     valueStyle: 'percent',
     scale: { type: 'sequential', thresholds: [50, 75, 90, 95, 99] },
+    fullFrom: 99.95,
     change: {
       valueStyle: 'percent',
       goodDirection: 'up',
@@ -794,6 +811,7 @@ export const INDICATORS: readonly Indicator[] = [
     timing: { type: 'yearly' },
     valueStyle: 'percent',
     scale: { type: 'sequential', thresholds: [25, 50, 75, 90, 98] },
+    fullFrom: 99.95,
     change: {
       valueStyle: 'percent',
       goodDirection: 'up',
@@ -1109,6 +1127,24 @@ export const INDICATORS: readonly Indicator[] = [
     },
   },
   {
+    id: 'working-age-population',
+    category: 'population',
+    seriesCode: WORKING_AGE_POPULATION_SERIES_CODE,
+    timing: { type: 'yearly' },
+    valueStyle: 'percent',
+    scale: { type: 'sequential', thresholds: [55, 60, 63, 66, 70] },
+    change: {
+      valueStyle: 'percent',
+      goodDirection: null,
+      thresholds: {
+        1: mirror(0.05, 0.2, 0.4),
+        3: mirror(0.25, 0.75, 1.25),
+        5: mirror(0.25, 1, 2),
+        10: mirror(0.5, 2, 4),
+      },
+    },
+  },
+  {
     id: 'aged-65-and-over',
     category: 'population',
     seriesCode: AGED_65_SERIES_CODE,
@@ -1127,6 +1163,42 @@ export const INDICATORS: readonly Indicator[] = [
     },
   },
   {
+    id: 'old-age-dependency',
+    category: 'population',
+    seriesCode: OLD_AGE_DEPENDENCY_SERIES_CODE,
+    timing: { type: 'yearly' },
+    valueStyle: 'per-100-working-age',
+    scale: { type: 'sequential', thresholds: [5, 10, 15, 25, 35] },
+    change: {
+      valueStyle: 'per-100-working-age',
+      goodDirection: null,
+      thresholds: {
+        1: mirror(0.1, 0.5, 0.9),
+        3: mirror(0.25, 1.25, 2.5),
+        5: mirror(0.5, 2, 4),
+        10: mirror(1, 4, 8),
+      },
+    },
+  },
+  {
+    id: 'co2-emissions',
+    category: 'environment',
+    seriesCode: CO2_EMISSIONS_SERIES_CODE,
+    timing: { type: 'yearly' },
+    valueStyle: 'co2-tonnes',
+    scale: { type: 'sequential', thresholds: COMMON_SHARE_THRESHOLDS },
+    change: {
+      valueStyle: 'percent-change',
+      goodDirection: null,
+      thresholds: {
+        1: mirror(1, 3, 5),
+        3: mirror(2.5, 10, 20),
+        5: mirror(5, 15, 30),
+        10: mirror(5, 25, 60),
+      },
+    },
+  },
+  {
     id: 'co2-per-person',
     category: 'environment',
     seriesCode: CO2_SERIES_CODE,
@@ -1141,6 +1213,91 @@ export const INDICATORS: readonly Indicator[] = [
         3: mirror(0.05, 0.25, 1),
         5: mirror(0.05, 0.25, 1),
         10: mirror(0.1, 0.5, 2),
+      },
+    },
+  },
+  {
+    id: 'greenhouse-gases-per-person',
+    category: 'environment',
+    seriesCode: GREENHOUSE_GASES_SERIES_CODE,
+    timing: { type: 'yearly' },
+    valueStyle: 'tonnes',
+    scale: { type: 'sequential', thresholds: [1, 2, 4, 7, 12] },
+    change: {
+      valueStyle: 'tonnes',
+      goodDirection: 'down',
+      thresholds: {
+        1: mirror(0.02, 0.1, 0.25),
+        3: mirror(0.05, 0.25, 1),
+        5: mirror(0.1, 0.5, 1.5),
+        10: mirror(0.1, 0.5, 2),
+      },
+    },
+  },
+  {
+    id: 'air-pollution',
+    category: 'environment',
+    seriesCode: AIR_POLLUTION_SERIES_CODE,
+    timing: { type: 'yearly' },
+    valueStyle: 'micrograms',
+    scale: { type: 'sequential', thresholds: [5, 10, 15, 25, 35] },
+    change: {
+      valueStyle: 'micrograms',
+      goodDirection: 'down',
+      thresholds: {
+        1: mirror(0.25, 1, 2),
+        3: mirror(0.25, 1, 2.5),
+        5: mirror(0.5, 1.5, 3),
+        10: mirror(0.5, 2, 5),
+      },
+    },
+  },
+  {
+    id: 'freshwater-withdrawals',
+    category: 'environment',
+    seriesCode: FRESHWATER_WITHDRAWALS_SERIES_CODE,
+    timing: { type: 'yearly' },
+    valueStyle: 'percent',
+    scale: { type: 'sequential', thresholds: [1, 5, 20, 50, 100] },
+    change: {
+      valueStyle: 'percent',
+      goodDirection: 'down',
+      thresholds: {
+        10: mirror(0.05, 1, 5),
+      },
+    },
+  },
+  {
+    id: 'forest-area',
+    category: 'environment',
+    seriesCode: FOREST_AREA_SERIES_CODE,
+    timing: { type: 'yearly' },
+    valueStyle: 'percent',
+    scale: { type: 'sequential', thresholds: [5, 15, 30, 45, 60] },
+    change: {
+      valueStyle: 'percent',
+      goodDirection: 'up',
+      thresholds: {
+        3: mirror(0.05, 0.25, 0.75),
+        5: mirror(0.05, 0.5, 1.5),
+        10: mirror(0.1, 1, 2.5),
+      },
+    },
+  },
+  {
+    id: 'protected-areas',
+    category: 'environment',
+    seriesCode: PROTECTED_AREAS_SERIES_CODE,
+    timing: { type: 'yearly' },
+    valueStyle: 'percent',
+    scale: { type: 'sequential', thresholds: [1, 5, 10, 20, 30] },
+    change: {
+      valueStyle: 'percent',
+      goodDirection: 'up',
+      thresholds: {
+        3: mirror(0.05, 0.5, 3),
+        5: mirror(0.1, 1, 5),
+        10: mirror(0.25, 2.5, 10),
       },
     },
   },
@@ -1213,6 +1370,21 @@ export const INDICATORS: readonly Indicator[] = [
         3: mirror(2.5, 10, 20),
         5: mirror(2.5, 10, 25),
         10: mirror(5, 20, 50),
+      },
+    },
+  },
+  {
+    id: 'electricity-access',
+    category: 'energy',
+    seriesCode: ELECTRICITY_ACCESS_SERIES_CODE,
+    timing: { type: 'yearly' },
+    valueStyle: 'percent',
+    scale: { type: 'sequential', thresholds: [50, 75, 90, 99, 100] },
+    change: {
+      valueStyle: 'percent',
+      goodDirection: 'up',
+      thresholds: {
+        10: mirror(0.05, 5, 15),
       },
     },
   },
@@ -1307,6 +1479,56 @@ export const INDICATORS: readonly Indicator[] = [
     },
   },
   {
+    id: 'agricultural-land',
+    category: 'agriculture',
+    seriesCode: AGRICULTURAL_LAND_SERIES_CODE,
+    timing: { type: 'yearly' },
+    valueStyle: 'percent',
+    scale: { type: 'sequential', thresholds: [10, 20, 35, 50, 70] },
+    change: {
+      valueStyle: 'percent',
+      goodDirection: null,
+      thresholds: {
+        3: mirror(0.05, 0.5, 1.5),
+        5: mirror(0.05, 0.5, 2),
+        10: mirror(0.25, 1.5, 4),
+      },
+    },
+  },
+  {
+    id: 'arable-land',
+    category: 'agriculture',
+    seriesCode: ARABLE_LAND_SERIES_CODE,
+    timing: { type: 'yearly' },
+    valueStyle: 'percent',
+    scale: { type: 'sequential', thresholds: [1, 5, 10, 20, 35] },
+    change: {
+      valueStyle: 'percent',
+      goodDirection: null,
+      thresholds: {
+        10: mirror(0.05, 0.5, 2),
+      },
+    },
+  },
+  {
+    id: 'cereal-yield',
+    category: 'agriculture',
+    seriesCode: CEREAL_YIELD_SERIES_CODE,
+    timing: { type: 'yearly' },
+    valueStyle: 'kg-per-hectare',
+    scale: { type: 'sequential', thresholds: [1000, 2000, 3000, 4500, 6500] },
+    change: {
+      valueStyle: 'percent-change',
+      goodDirection: 'up',
+      thresholds: {
+        1: mirror(2, 10, 20),
+        3: mirror(4, 15, 30),
+        5: mirror(5, 15, 30),
+        10: mirror(5, 20, 40),
+      },
+    },
+  },
+  {
     id: 'internet-users',
     category: 'technology',
     seriesCode: INTERNET_USERS_SERIES_CODE,
@@ -1321,6 +1543,78 @@ export const INDICATORS: readonly Indicator[] = [
         3: mirror(1, 3, 6),
         5: mirror(2, 8, 15),
         10: mirror(5, 20, 35),
+      },
+    },
+  },
+  {
+    id: 'mobile-subscriptions',
+    category: 'technology',
+    seriesCode: MOBILE_SUBSCRIPTIONS_SERIES_CODE,
+    timing: { type: 'yearly' },
+    valueStyle: 'per-100',
+    scale: { type: 'sequential', thresholds: [75, 100, 115, 130, 150] },
+    change: {
+      valueStyle: 'per-100',
+      goodDirection: 'up',
+      thresholds: {
+        1: mirror(1, 3, 8),
+        3: mirror(2.5, 10, 20),
+        5: mirror(5, 15, 30),
+        10: mirror(5, 20, 40),
+      },
+    },
+  },
+  {
+    id: 'broadband-subscriptions',
+    category: 'technology',
+    seriesCode: BROADBAND_SUBSCRIPTIONS_SERIES_CODE,
+    timing: { type: 'yearly' },
+    valueStyle: 'per-100',
+    scale: { type: 'sequential', thresholds: [1, 5, 15, 30, 40] },
+    change: {
+      valueStyle: 'per-100',
+      goodDirection: 'up',
+      thresholds: {
+        1: mirror(0.1, 0.5, 1.5),
+        3: mirror(0.5, 2, 4),
+        5: mirror(1, 4, 8),
+        10: mirror(1, 6, 12),
+      },
+    },
+  },
+  {
+    id: 'secure-servers',
+    category: 'technology',
+    seriesCode: SECURE_SERVERS_SERIES_CODE,
+    timing: { type: 'yearly' },
+    valueStyle: 'per-million',
+    scale: { type: 'sequential', thresholds: [10, 100, 1000, 10000, 100000] },
+    change: {
+      valueStyle: 'percent-change',
+      goodDirection: 'up',
+      thresholds: {
+        1: mirror(5, 20, 50),
+        3: mirror(10, 40, 100),
+        5: mirror(25, 100, 250),
+        10: mirror(500, 1500, 5000),
+      },
+    },
+  },
+  {
+    id: 'scientific-articles',
+    category: 'technology',
+    seriesCode: SCIENTIFIC_ARTICLES_SERIES_CODE,
+    timing: { type: 'yearly' },
+    valueStyle: 'articles',
+    scale: { type: 'sequential', thresholds: [0.001, 0.01, 0.1, 1, 3] },
+    change: {
+      valueStyle: 'percent-change',
+      goodDirection: null,
+      thresholds: {
+        1: mirror(2.5, 7.5, 20),
+        3: mirror(5, 20, 50),
+        5: mirror(10, 50, 125),
+        10: mirror(25, 100, 250),
       },
     },
   },

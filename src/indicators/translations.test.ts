@@ -2,14 +2,21 @@ import { describe, expect, it } from 'vitest';
 import type { Language } from '../i18n/languages';
 import { getMessages } from '../i18n/messages';
 import {
+  CO2_EMISSIONS_SERIES_CODE,
   CURRENT_ACCOUNT_SERIES_CODE,
+  DRINKING_WATER_SERIES_CODE,
   ELECTRICITY_SERIES_CODE,
   findIndicator,
+  FRESHWATER_WITHDRAWALS_SERIES_CODE,
   GINI_SERIES_CODE,
+  GREENHOUSE_GASES_SERIES_CODE,
   MEDIAN_AGE_SERIES_CODE,
+  MOBILE_SUBSCRIPTIONS_SERIES_CODE,
   NET_MIGRATION_SERIES_CODE,
+  OLD_AGE_DEPENDENCY_SERIES_CODE,
   POPULATION_GROWTH_SERIES_CODE,
   QUARTERLY_UNEMPLOYMENT_SERIES_CODE,
+  SCIENTIFIC_ARTICLES_SERIES_CODE,
   SUICIDE_RATE_SERIES_CODE,
   UNEMPLOYMENT_SERIES_CODE,
   WOMEN_IN_LABOUR_FORCE_SERIES_CODE,
@@ -191,6 +198,57 @@ const SERIES: Readonly<Record<string, Series>> = {
     USA: [15.7, 15.6, null],
     DEU: [12.7, 12.9, null],
     ARG: [9, 8.1, null],
+  }),
+  [CO2_EMISSIONS_SERIES_CODE]: makeSeries([2024], {
+    BRA: [478.2],
+    CHN: [13124.7],
+    USA: [4633.1],
+    DEU: [572.3],
+    ARG: [179.4],
+    WLD: [39632.6],
+  }),
+  [GREENHOUSE_GASES_SERIES_CODE]: makeSeries([2024], {
+    BRA: [6.13],
+    CHN: [11.02],
+    USA: [17.3],
+    DEU: [7.87],
+    ARG: [8.12],
+  }),
+  [SCIENTIFIC_ARTICLES_SERIES_CODE]: makeSeries([2020, 2023], {
+    BRA: [70292.9, 60000],
+    CHN: [669744.3, 932711.93],
+    USA: [455856, 430000],
+    DEU: [109379, 109000],
+    ARG: [0.2, 0.33],
+    WLD: [2868000, 3271296],
+  }),
+  [FRESHWATER_WITHDRAWALS_SERIES_CODE]: makeSeries([2022], {
+    BRA: [1.2],
+    CHN: [20.2],
+    USA: [15.8],
+    DEU: [326],
+    ARG: [12.9],
+  }),
+  [MOBILE_SUBSCRIPTIONS_SERIES_CODE]: makeSeries([2025], {
+    BRA: [101.7],
+    CHN: [132],
+    USA: [114.3],
+    DEU: [126.6],
+    ARG: [131],
+  }),
+  [OLD_AGE_DEPENDENCY_SERIES_CODE]: makeSeries([2022, 2025], {
+    BRA: [14.74, 16.61],
+    CHN: [20, 21.5],
+    USA: [26.6, 28.5],
+    DEU: [35.1, 37.4],
+    ARG: [18.6, 19.1],
+  }),
+  [DRINKING_WATER_SERIES_CODE]: makeSeries([2024], {
+    BRA: [99.97],
+    CHN: [97.6],
+    USA: [99.99],
+    DEU: [100],
+    ARG: [99.9],
   }),
   'IT.NET.USER.ZS': makeSeries([2024], { BRA: [84.5], CHN: [91.6], USA: [94.7], DEU: [93.5], ARG: [89.7] }),
 };
@@ -522,6 +580,76 @@ describe('sheet sentences', () => {
         es: 'La tasa de suicidio fue de 7,6 por cada 100.000 habitantes en 2021, la más baja entre 5 países.',
       },
     ],
+    [
+      'co2-emissions',
+      'BRA',
+      {
+        en: 'The amount of CO2 emitted was 478 million tonnes in 2024, 1.2% of world emissions, the 4th largest among 5 countries.',
+        'pt-BR':
+          'A emissão de CO2 foi de 478 milhões de toneladas em 2024, 1,2% das emissões mundiais, a 4ª maior entre 5 países.',
+        es: 'La emisión de CO2 fue de 478 millones de toneladas en 2024, el 1,2 % de las emisiones mundiales, la 4.ª mayor entre 5 países.',
+      },
+    ],
+    [
+      'greenhouse-gases-per-person',
+      'BRA',
+      {
+        en: 'The amount of greenhouse gases emitted per person, in CO2 equivalent, was 6.13 tonnes in 2024, the lowest among 5 countries.',
+        'pt-BR':
+          'A emissão de gases de efeito estufa por pessoa, em CO2 equivalente, foi de 6,13 toneladas em 2024, a mais baixa entre 5 países.',
+        es: 'La emisión de gases de efecto invernadero por persona, en CO2 equivalente, fue de 6,13 toneladas en 2024, la más baja entre 5 países.',
+      },
+    ],
+    [
+      'scientific-articles',
+      'CHN',
+      {
+        en: 'The output of scientific articles was 933 thousand articles in 2023, 28.5% of the world total, the largest among 5 countries.',
+        'pt-BR':
+          'A produção de artigos científicos foi de 933 mil artigos em 2023, 28,5% do total mundial, a maior entre 5 países.',
+        es: 'La producción de artículos científicos fue de 933 mil artículos en 2023, el 28,5 % del total mundial, la mayor entre 5 países.',
+      },
+    ],
+    [
+      'freshwater-withdrawals',
+      'DEU',
+      {
+        en: "Freshwater withdrawal as a share of the country's own renewable water was 326.0% in 2022, the highest among 5 countries.",
+        'pt-BR':
+          'A retirada de água doce como proporção da água renovável do próprio país foi de 326,0% em 2022, a mais alta entre 5 países.',
+        es: 'La extracción de agua dulce como proporción del agua renovable del propio país fue del 326,0 % en 2022, la más alta entre 5 países.',
+      },
+    ],
+    [
+      'mobile-subscriptions',
+      'BRA',
+      {
+        en: 'The number of mobile phone subscriptions was 101.7 per 100 people in 2025, the lowest among 5 countries.',
+        'pt-BR':
+          'O número de linhas de celular foi de 101,7 por 100 habitantes em 2025, o mais baixo entre 5 países.',
+        es: 'El número de líneas de telefonía móvil fue de 101,7 por cada 100 habitantes en 2025, el más bajo entre 5 países.',
+      },
+    ],
+    [
+      'old-age-dependency',
+      'DEU',
+      {
+        en: 'The old-age dependency ratio was 37.4 per 100 people aged 15 to 64 in 2025, the highest among 5 countries.',
+        'pt-BR':
+          'A razão de dependência de idosos foi de 37,4 por 100 pessoas de 15 a 64 anos em 2025, a mais alta entre 5 países.',
+        es: 'La tasa de dependencia de personas mayores fue de 37,4 por cada 100 personas de 15 a 64 años en 2025, la más alta entre 5 países.',
+      },
+    ],
+    [
+      'drinking-water',
+      'BRA',
+      {
+        en: 'The share of people with basic drinking water was 100.0% in 2024, the joint highest among 5 countries.',
+        'pt-BR':
+          'A proporção de pessoas com água potável básica foi de 100,0% em 2024, a mais alta entre 5 países, em empate com outros 2.',
+        es: 'La proporción de personas con agua potable básica fue del 100,0 % en 2024, la más alta entre 5 países, en empate con otros 2.',
+      },
+    ],
   ])('describes %s in %s', (id, iso3, sentences) => {
     expect(describeInAll(viewIndicator(id), iso3)).toEqual(sentences);
   });
@@ -656,6 +784,28 @@ describe('sheet sentences', () => {
         'pt-BR':
           'A taxa de suicídio subiu de 6,9 em 2018 para 7,6 por 100 mil habitantes em 2021, a maior alta entre 5 países.',
         es: 'La tasa de suicidio subió de 6,9 en 2018 a 7,6 por cada 100.000 habitantes en 2021, el mayor aumento entre 5 países.',
+      },
+    ],
+    [
+      'scientific-articles',
+      3,
+      'ARG',
+      {
+        en: 'The output of scientific articles rose 65.0%, from 0.2 to 0.3 articles, the largest rise among 5 countries.',
+        'pt-BR':
+          'A produção de artigos científicos subiu 65,0%, de 0,2 para 0,3 artigos, a maior alta entre 5 países.',
+        es: 'La producción de artículos científicos subió un 65,0 %, de 0,2 a 0,3 artículos, el mayor aumento entre 5 países.',
+      },
+    ],
+    [
+      'old-age-dependency',
+      3,
+      'BRA',
+      {
+        en: 'The old-age dependency ratio rose from 14.7 to 16.6 per 100 people aged 15 to 64, a smaller rise than in 2 of 5 countries.',
+        'pt-BR':
+          'A razão de dependência de idosos subiu de 14,7 para 16,6 por 100 pessoas de 15 a 64 anos, alta menor que a de 2 dos 5 países.',
+        es: 'La tasa de dependencia de personas mayores subió de 14,7 a 16,6 por cada 100 personas de 15 a 64 años, un aumento menor que el de 2 de los 5 países.',
       },
     ],
   ])('describes the change of %s over %i years in %s', (id, windowYears, iso3, sentences) => {

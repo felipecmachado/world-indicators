@@ -175,6 +175,14 @@ describe('parseViewLink', () => {
     ['aged-0-to-14-change-10y-2015-ner', 'aged-0-to-14', 'NER'],
     ['out-of-pocket-health-spending-2019-per', 'out-of-pocket-health-spending', 'PER'],
     ['net-migration-change-1y-ukr', 'net-migration', 'UKR'],
+    ['co2-emissions-change-5y-chn', 'co2-emissions', 'CHN'],
+    ['co2-emissions-per', 'co2-emissions', 'PER'],
+    ['greenhouse-gases-per-person-per', 'greenhouse-gases-per-person', 'PER'],
+    ['electricity-access-change-10y-ken', 'electricity-access', 'KEN'],
+    ['agricultural-land-and', 'agricultural-land', 'AND'],
+    ['working-age-population-2010-jpn', 'working-age-population', 'JPN'],
+    ['old-age-dependency-change-10y-2015-jpn', 'old-age-dependency', 'JPN'],
+    ['mobile-subscriptions-vs-bra', 'mobile-subscriptions', null],
   ])('tells the name of the indicator from the country in %s', (link, id, iso3) => {
     expect(parseViewLink(link)).toMatchObject({ indicator: { id }, iso3 });
   });
