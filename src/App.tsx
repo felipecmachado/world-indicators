@@ -35,7 +35,7 @@ export function App() {
   const { world, hasFailed } = useWorld();
   const atlas = useAtlas(world);
   const { indicator, view, selected, chosenYear, playback, panels, changeView, closeSheet } = atlas;
-  const { places, isPlaceShown, report } = atlas;
+  const { places, isPlaceShown, report, bands } = atlas;
   const shownYear = atlas.isTimelineOn ? chosenYear : null;
   const { panel, isFullPage, togglePanel, pickCountry } = panels;
   const isReportOpen = report !== null;
@@ -49,6 +49,7 @@ export function App() {
   const isSheetOpen = selected !== null || isPlaceShown;
   useEscape(isFullPage && !isSheetOpen && !isReportOpen, panels.collapse);
   useEscape(isReportOpen, atlas.closeReport);
+  useEscape(bands.indexes.length > 0 && !isSheetOpen && !isPageOpen, bands.clear);
   const selectedIso3 = selected?.country.iso3 ?? null;
   const { name } = messages.indicators[indicator.id];
   const category = messages.categories[atlas.picked.category];
@@ -175,6 +176,8 @@ export function App() {
               facts={atlas.facts.get(indicator.id) ?? null}
               windows={atlas.windows}
               group={places.group}
+              members={places.members}
+              bands={bands}
               isOpen={legend.isOpen}
               toggleRef={legend.toggleRef}
               onToggle={legend.toggle}
@@ -231,6 +234,7 @@ export function App() {
           selectedIso3={selectedIso3}
           group={places.group}
           members={places.members}
+          bands={bands}
           onLeaveGroup={atlas.leaveGroup}
           onSelect={(country) => pickCountry(country, false)}
           onExpand={expandPanel}

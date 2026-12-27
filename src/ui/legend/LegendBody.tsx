@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { countHighlighted } from '../../app/bandSelection';
+import type { BandSelection } from '../../app/useBandSelection';
 import { useMessages, type Messages } from '../../i18n';
 import {
   countStatuses,
@@ -12,9 +13,10 @@ import {
   type IndicatorView,
 } from '../../indicators';
 import { dimFill, toCssBackground, type CountryFill } from '../../theme/fill';
-import { StatusCounts } from '../status/StatusCounts';
+import { CloseIcon } from '../icons';
 import { LegendDistribution } from './LegendDistribution';
 import { LegendKey } from './LegendKey';
+import { StatusKey } from './StatusKey';
 import {
   describeBelowFloor,
   describeEstimates,
@@ -29,11 +31,14 @@ import {
 export interface LegendBodyProps {
   view: IndicatorView;
   group: GroupId | null;
+  members: readonly string[];
+  bands: BandSelection;
   isExpanded: boolean;
 }
 
 interface StatusLegendProps {
   view: IndicatorView;
+  bands: BandSelection;
 }
 
 interface GroupMarksProps {
@@ -57,12 +62,14 @@ function LegendMark({ fill, text }: LegendMarkProps) {
   );
 }
 
-function StatusLegend({ view }: StatusLegendProps) {
+function StatusLegend({ view, bands }: StatusLegendProps) {
   const positions = [...view.measurements.values()].map(({ value }) => value);
   return (
-    <div className="legend-key">
-      <StatusCounts counts={countStatuses(view.lens.indicator, positions)} />
-    </div>
+    <StatusKey
+      counts={countStatuses(view.lens.indicator, positions)}
+      pressed={bands.indexes}
+      onToggle={bands.toggle}
+    />
   );
 }
 
@@ -86,48 +93,74 @@ function GroupMarks({ view, group }: GroupMarksProps) {
   );
 }
 
-export function LegendBody({ view, group, isExpanded }: LegendBodyProps) {
-  const [pickedIndex, setPickedIndex] = useState<number | null>(null);
+export function LegendBody({ view, group, members, bands, isExpanded }: LegendBodyProps) {
+  const { indexes: pressed, toggle, clear } = bands;
   const messages = useMessages();
   const { lens, span, estimateCount, noOutputCount, belowFloorCount } = view;
   const worldOutput = describeWorldOutput(messages, view);
   const euroArea = describeEuroArea(messages, view);
   const isScale = !hasStatuses(lens.indicator);
-  const picked = pickedIndex === null ? null : view.bands[pickedIndex];
+  const hasDistribution = isExpanded && isScale;
+  const picked = pressed.length === 1 && group === null ? view.bands[pressed[0]] : null;
+  const isHighlighting = pressed.length > 0;
+  const showsCount = isHighlighting && (picked === null || !hasDistribution);
+
+  const readout = (
+    <div className="legend-readout">
+      <p aria-live="polite">
+        {showsCount
+          ? messages.countHighlighted(countHighlighted(view, pressed, members))
+          : describeReadout(messages, view, picked)}
+      </p>
+      {isHighlighting && (
+        <button
+          type="button"
+          aria-label={messages.clearHighlight}
+          title={messages.clearHighlight}
+          onClick={clear}
+        >
+          <CloseIcon />
+        </button>
+      )}
+    </div>
+  );
 
   return (
     <>
       <p className="legend-unit">{describeUnit(messages, lens, span)}</p>
-      {isExpanded && isScale && (
-        <LegendDistribution view={view} pickedIndex={pickedIndex} onPick={setPickedIndex} />
+      {hasDistribution && (
+        <LegendDistribution view={view} pressed={pressed} onToggle={toggle} />
       )}
-      {isScale ? <LegendKey view={view} /> : <StatusLegend view={view} />}
+      {isScale ? (
+        <LegendKey view={view} pressed={pressed} onToggle={toggle} />
+      ) : (
+        <StatusLegend view={view} bands={bands} />
+      )}
       {group && <GroupMarks view={view} group={group} />}
-      {isExpanded && isScale && (
-        <p className="legend-readout" aria-live="polite">
-          {describeReadout(messages, view, picked)}
-        </p>
-      )}
-      <div className="legend-marks">
-        {estimateCount > 0 && (
-          <LegendMark
-            fill={{ color: view.bands[ESTIMATE_SAMPLE_BAND].color, pattern: 'estimate' }}
-            text={describeEstimates(messages, view, isExpanded)}
-          />
-        )}
-        {noOutputCount > 0 && (
-          <LegendMark
-            fill={NO_OUTPUT_FILL}
-            text={describeNoOutput(messages, view, isExpanded)}
-          />
-        )}
-        {belowFloorCount > 0 && (
-          <LegendMark
-            fill={NO_OUTPUT_FILL}
-            text={describeBelowFloor(messages, view, isExpanded)}
-          />
-        )}
-        <LegendMark fill={NO_DATA_FILL} text={describeNoData(messages, view, isExpanded)} />
+      {hasDistribution && readout}
+      <div className="legend-foot" data-covered={isHighlighting && !hasDistribution}>
+        <div className="legend-marks">
+          {estimateCount > 0 && (
+            <LegendMark
+              fill={{ color: view.bands[ESTIMATE_SAMPLE_BAND].color, pattern: 'estimate' }}
+              text={describeEstimates(messages, view, isExpanded)}
+            />
+          )}
+          {noOutputCount > 0 && (
+            <LegendMark
+              fill={NO_OUTPUT_FILL}
+              text={describeNoOutput(messages, view, isExpanded)}
+            />
+          )}
+          {belowFloorCount > 0 && (
+            <LegendMark
+              fill={NO_OUTPUT_FILL}
+              text={describeBelowFloor(messages, view, isExpanded)}
+            />
+          )}
+          <LegendMark fill={NO_DATA_FILL} text={describeNoData(messages, view, isExpanded)} />
+        </div>
+        {isHighlighting && !hasDistribution && readout}
       </div>
       {isExpanded && euroArea !== null && <p className="legend-source">{euroArea}</p>}
       {isExpanded && worldOutput !== null && <p className="legend-source">{worldOutput}</p>}

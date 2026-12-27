@@ -9,8 +9,8 @@ import { describeBand } from './describeLegend';
 
 export interface LegendDistributionProps {
   view: IndicatorView;
-  pickedIndex: number | null;
-  onPick: (index: number | null) => void;
+  pressed: readonly number[];
+  onToggle: (index: number) => void;
 }
 
 interface WorldLineProps {
@@ -37,7 +37,7 @@ function WorldLine({ lens, world }: WorldLineProps) {
   );
 }
 
-export function LegendDistribution({ view, pickedIndex, onPick }: LegendDistributionProps) {
+export function LegendDistribution({ view, pressed, onToggle }: LegendDistributionProps) {
   const messages = useMessages();
   const { lens, bands, world } = view;
   const largestCount = Math.max(...bands.map(({ countryCount }) => countryCount));
@@ -45,15 +45,15 @@ export function LegendDistribution({ view, pickedIndex, onPick }: LegendDistribu
     Math.max(SHORTEST_BAR, Math.round((count / largestCount) * TALLEST_BAR));
 
   return (
-    <div className="legend-distribution">
+    <div className="legend-distribution" role="group" aria-label={messages.highlightOnMap}>
       {bands.map((band, index) => (
         <button
           key={band.color}
           type="button"
           className="legend-bar"
           aria-label={describeBand(messages, lens, band)}
-          aria-pressed={index === pickedIndex}
-          onClick={() => onPick(index === pickedIndex ? null : index)}
+          aria-pressed={pressed.includes(index)}
+          onClick={() => onToggle(index)}
         >
           <span className="legend-bar-count">{band.countryCount}</span>
           <span

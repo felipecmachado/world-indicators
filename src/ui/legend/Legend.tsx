@@ -1,5 +1,6 @@
-import { useState, type Ref } from 'react';
+import { useState, type KeyboardEvent, type Ref } from 'react';
 import type { ChangeView } from '../../app/useAtlas';
+import type { BandSelection } from '../../app/useBandSelection';
 import { useMessages } from '../../i18n';
 import {
   getMode,
@@ -24,6 +25,8 @@ export interface LegendProps {
   facts: SeriesFacts | null;
   windows: readonly ChangeWindow[];
   group: GroupId | null;
+  members: readonly string[];
+  bands: BandSelection;
   isOpen: boolean;
   toggleRef: Ref<HTMLButtonElement>;
   onToggle: () => void;
@@ -32,11 +35,18 @@ export interface LegendProps {
 
 export function Legend(props: LegendProps) {
   const { view, facts, windows, group, isOpen, toggleRef, onToggle, onChangeView } = props;
+  const { members, bands } = props;
   const messages = useMessages();
   const [isExpanded, setIsExpanded] = useState(false);
   const { indicator, windowYears } = view.lens;
   const isStatus = hasStatuses(indicator);
   const showDetails = isStatus ? messages.statuses.showSource : messages.showDetails;
+
+  const clearOnEscape = (event: KeyboardEvent) => {
+    if (event.key !== 'Escape' || bands.indexes.length === 0) return;
+    event.stopPropagation();
+    bands.clear();
+  };
 
   if (!isOpen) return <LegendButton ref={toggleRef} onOpen={onToggle} />;
   return (
@@ -44,6 +54,7 @@ export function Legend(props: LegendProps) {
       className="legend panel"
       aria-label={messages.legend}
       data-expanded={isExpanded}
+      onKeyDown={clearOnEscape}
     >
       <div className="legend-body">
         <div className="legend-header">
@@ -78,6 +89,8 @@ export function Legend(props: LegendProps) {
           key={`${indicator.id}-${windowYears}-${isExpanded}`}
           view={view}
           group={group}
+          members={members}
+          bands={bands}
           isExpanded={isExpanded}
         />
       </div>

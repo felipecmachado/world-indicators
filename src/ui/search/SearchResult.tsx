@@ -11,6 +11,7 @@ export interface SearchResultProps {
   isActive: boolean;
   isCurrent: boolean;
   onPoint: () => void;
+  onLeave: () => void;
   onPick: () => void;
   onExplain: (button: HTMLElement) => void;
 }
@@ -40,7 +41,7 @@ function describeRow(
 
 export function SearchResult(props: SearchResultProps) {
   const { indicator, facts, hasTheme, isActive, isCurrent } = props;
-  const { onPoint, onPick, onExplain } = props;
+  const { onPoint, onLeave, onPick, onExplain } = props;
   const messages = useMessages();
   const { name } = messages.indicators[indicator.id];
   const row = useRef<HTMLDivElement>(null);
@@ -55,7 +56,8 @@ export function SearchResult(props: SearchResultProps) {
       className="search-result"
       data-active={isActive}
       data-current={isCurrent}
-      onPointerMove={isActive ? undefined : onPoint}
+      onPointerMove={onPoint}
+      onPointerLeave={onLeave}
     >
       <div
         id={getResultId(indicator)}

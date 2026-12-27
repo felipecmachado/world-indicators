@@ -42,7 +42,9 @@ import {
   type ReportCountry,
   type ReportView,
 } from './reportChoice';
+import { createIsHighlighted } from './bandSelection';
 import { leaveTimeline } from './timelineChoice';
+import { useBandSelection, type BandSelection } from './useBandSelection';
 import { usePanels, type Panels } from './usePanels';
 import { usePlaces, type PlacesState } from './usePlaces';
 import { usePlayback, type Playback } from './usePlayback';
@@ -83,6 +85,7 @@ export interface Atlas {
   panels: Panels;
   places: PlacesState;
   isPlaceShown: boolean;
+  bands: BandSelection;
   comparison: readonly ComparisonRow[];
   annualSeries: Series | null;
   focusIso3: string | null;
@@ -121,11 +124,15 @@ const NO_ROWS: readonly ComparisonRow[] = [];
 const NO_FACTS: FactsById = new Map();
 const MAP_WAIT_MS = 5000;
 
-function createGetFill(view: IndicatorView | null, members: readonly string[]): GetFill {
+function createGetFill(
+  view: IndicatorView | null,
+  bandIndexes: readonly number[],
+  members: readonly string[],
+): GetFill {
   const getFill: GetFill = view ? ({ iso3 }) => view.getFill(iso3) : politicalFill;
-  if (members.length === 0) return getFill;
-  const inside = new Set(members);
-  return (country) => (inside.has(country.iso3) ? getFill(country) : dimFill(getFill(country)));
+  const isHighlighted = createIsHighlighted(view, bandIndexes, members);
+  if (isHighlighted === null) return getFill;
+  return (country) => (isHighlighted(country.iso3) ? getFill(country) : dimFill(getFill(country)));
 }
 
 function createGetDetail(messages: Messages, view: IndicatorView | null): GetDetail {
@@ -193,7 +200,12 @@ export function useAtlas(world: World | null): Atlas {
         : chosenReport,
     [chosenReport, reportWindows],
   );
-  const getFill = useMemo(() => createGetFill(view, members), [view, members]);
+  const bands = useBandSelection(resolved?.lens ?? null);
+  const { indexes: bandIndexes } = bands;
+  const getFill = useMemo(
+    () => createGetFill(view, bandIndexes, members),
+    [view, bandIndexes, members],
+  );
   const getDetail = useMemo(() => createGetDetail(messages, view), [messages, view]);
   const selected = useMemo<SelectedCountry | null>(() => {
     const country = iso3 === null ? undefined : countries.get(iso3);
@@ -345,6 +357,7 @@ export function useAtlas(world: World | null): Atlas {
     panels,
     places,
     isPlaceShown: places.isOpen && !isCountryOpen,
+    bands,
     comparison,
     annualSeries: allSeries.get(getHistoryCodes(indicator).annual) ?? null,
     focusIso3: panel === 'compare' ? panels.lastAdded : selectedIso3,

@@ -23,10 +23,13 @@ Press the button at the top, or the `/` key. Groups are on the left and the indi
 
 - **Themes** hold every indicator once, in twelve groups. Economy, health and population have sub-headings, because they are long.
   A star marks the main indicators, such as GDP, inflation and life expectancy. They come first in each theme, before the sub-headings.
+- **Main** has the starred ones only.
 - **Recent** has the last five indicators you opened from the list. The app remembers them in your browser and never puts them in a link.
 - **All** has the ninety-eight.
 
 Type a few letters to search all of them, by name, theme, unit, description or related words. Each group then shows how many hits it has. Press a group to keep only its hits.
+
+The row under the mouse is highlighted, and a wide window explains its indicator at the right. With no row highlighted, it explains the one on the map.
 
 Small marks at the end of a row say what kind of indicator it is: higher is better, lower is better, painted by share of the world, estimates, not measured every year, or quarterly. The key is at the bottom of the list, and pointing at a mark says it in words.
 
@@ -70,9 +73,11 @@ Expand the legend to see how many countries fall in each band, where the world a
 
 ![Legend expanded, with the number of countries in each band](screenshots/legend.jpg)
 
+Click a colour of the legend, a status or a bar to keep its countries in colour on the map and dim the others. Click a second one to add it, and click it again to release it. The × in the legend, or the Esc key, releases all of them. The bands stay when you change the year, so the countries follow, and go when you change the indicator, Level or Change, or the years of the change. With a group chosen, only its members in those bands keep their colours. The ledger lists only the highlighted countries. A dimmed country still opens with a click, and the link does not hold the bands.
+
 Production indicators (oil, gas, coal, wheat, rice, soybeans, coffee and beef) are painted by each country's share of world output. A country that produces none has its own pale colour, *None*, so it is never confused with a country without data. GDP, population, air passengers, CO2 emissions and scientific articles are painted by share of the world too.
 
-For the two indicators about laws, the legend lists the statuses, the most permissive one darkest, with the number of countries in each. A darker colour is not a better one.
+For the two indicators about laws, the legend lists the statuses, the most permissive one darkest, with the number of countries in each. A darker colour is not a better one. Same-sex marriage is brown. Cannabis is green, a cooler green than the one that means improving, and *not legal* is a sand colour.
 
 The source of undernourishment gives no exact figure below 2.5%. On its change map, a country below that level in both years has a pale colour of its own, *Below 2.5% in both years*, because a change there would not show.
 

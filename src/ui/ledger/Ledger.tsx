@@ -5,9 +5,11 @@ import {
   useState,
   type KeyboardEvent,
   type MouseEvent,
+  type ReactNode,
   type Ref,
 } from 'react';
 import type { CountriesByCode } from '../../app/atlasData';
+import type { BandSelection } from '../../app/useBandSelection';
 import type { Continent, Country } from '../../data/types';
 import { useMessages, type Messages } from '../../i18n';
 import {
@@ -32,11 +34,13 @@ import { BottomPanel } from '../bottom-panel/BottomPanel';
 import type { PanelButtons } from '../bottom-panel/usePanelFocus';
 import { BridgeKey } from '../chart/BridgeKey';
 import { createBarScale } from '../country/barScale';
+import { CloseIcon } from '../icons';
 import { FullPage } from '../full-page/FullPage';
 import { LedgerHead } from './LedgerHead';
 import {
   buildRows,
   filterRows,
+  keepBands,
   keepMembers,
   RANK_SORT,
   REGIONS,
@@ -59,6 +63,7 @@ export interface LedgerProps {
   selectedIso3: string | null;
   group: GroupId | null;
   members: readonly string[];
+  bands: BandSelection;
   onLeaveGroup: () => void;
   onSelect: (country: Country) => void;
   onExpand: () => void;
@@ -73,11 +78,13 @@ interface LedgerRowGroup {
 }
 
 interface GroupNoteProps {
+  highlight: ReactNode;
   group: GroupId;
   onLeaveGroup: () => void;
 }
 
 interface LedgerFiltersProps {
+  highlight: ReactNode;
   group: GroupId | null;
   onLeaveGroup: () => void;
   continent: Continent | null;
@@ -88,10 +95,11 @@ interface LedgerFiltersProps {
 
 const ALL_REGIONS: readonly (Continent | null)[] = [null, ...REGIONS];
 
-function GroupNote({ group, onLeaveGroup }: GroupNoteProps) {
+function GroupNote({ highlight, group, onLeaveGroup }: GroupNoteProps) {
   const { places } = useMessages();
   return (
     <div className="ledger-regions ledger-group-note">
+      {highlight}
       <span>{places.onlyLabels[group]}</span>
       <button type="button" className="ledger-chip" onClick={onLeaveGroup}>
         {places.showAllCountries}
@@ -101,14 +109,15 @@ function GroupNote({ group, onLeaveGroup }: GroupNoteProps) {
 }
 
 function LedgerFilters(props: LedgerFiltersProps) {
-  const { group, continent, query, onChangeContinent, onChangeQuery, onLeaveGroup } = props;
+  const { highlight, group, continent, query, onChangeContinent, onChangeQuery, onLeaveGroup } = props;
   const messages = useMessages();
   return (
     <>
       {group ? (
-        <GroupNote group={group} onLeaveGroup={onLeaveGroup} />
+        <GroupNote highlight={highlight} group={group} onLeaveGroup={onLeaveGroup} />
       ) : (
         <div className="ledger-regions" role="group" aria-label={messages.chooseRegion}>
+          {highlight}
           {ALL_REGIONS.map((option) => (
             <button
               key={option}
@@ -187,7 +196,7 @@ function moveFocus(event: KeyboardEvent<HTMLTableElement>): void {
 
 export function Ledger(props: LedgerProps) {
   const { ref, buttons, isFullPage, view, annualSeries, countries, selectedIso3 } = props;
-  const { group, members, onLeaveGroup, onSelect, onExpand, onBack, onClose } = props;
+  const { group, members, bands, onLeaveGroup, onSelect, onExpand, onBack, onClose } = props;
   const messages = useMessages();
   const [sort, setSort] = useState<LedgerSort>(RANK_SORT);
   const [continent, setContinent] = useState<Continent | null>(null);
@@ -205,6 +214,10 @@ export function Ledger(props: LedgerProps) {
     () => keepMembers(buildRows(messages, buildLedger(messages, view), countries), group, members),
     [messages, view, countries, group, members],
   );
+  const shownRows = useMemo(
+    () => keepBands(allRows, bands.indexes, view.getBandIndex),
+    [allRows, view, bands.indexes],
+  );
   const scale = useMemo(() => createBarScale(allRows.map(({ value }) => value)), [allRows]);
   const sparklines = useMemo(
     () => buildSparklines(isStatus ? null : annualSeries, hasOutput),
@@ -215,8 +228,8 @@ export function Ledger(props: LedgerProps) {
   const openingSort = isStatus ? STATUS_SORT : RANK_SORT;
   const shownSort = isSortShown && sort.key !== 'rank' ? sort : openingSort;
   const rows = useMemo(
-    () => sortRows(filterRows(language, allRows, { continent: shownContinent, query }), shownSort, locale),
-    [language, locale, allRows, shownContinent, query, shownSort],
+    () => sortRows(filterRows(language, shownRows, { continent: shownContinent, query }), shownSort, locale),
+    [language, locale, shownRows, shownContinent, query, shownSort],
   );
   const hasSelectedRow = rows.some(({ iso3 }) => iso3 === selectedIso3);
   const tabStop = hasSelectedRow ? selectedIso3 : rows.at(0)?.iso3;
@@ -255,6 +268,20 @@ export function Ledger(props: LedgerProps) {
         {name}, {describeLedgerPeriod(messages, view)}
       </h2>
       <LedgerFilters
+        highlight={
+          bands.indexes.length > 0 && (
+            <button
+              type="button"
+              className="ledger-chip ledger-highlight"
+              aria-pressed="true"
+              title={messages.clearHighlight}
+              onClick={bands.clear}
+            >
+              {messages.onlyHighlighted}
+              <CloseIcon />
+            </button>
+          )
+        }
         continent={shownContinent}
         group={group}
         query={query}

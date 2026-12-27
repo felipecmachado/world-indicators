@@ -1674,6 +1674,10 @@ export const en = {
   dataFailed: 'The indicator data could not be loaded.',
   mapFailed: 'The map could not be loaded. Reload the page to try again.',
   tryAgain: 'Try again',
+  highlightOnMap: 'Highlight countries on the map',
+  countHighlighted: (count: number) => `${count} ${count === 1 ? 'country' : 'countries'} highlighted`,
+  clearHighlight: 'Clear the highlight',
+  onlyHighlighted: 'Only the highlighted',
   describeBand: (countryCount: number, range: string) =>
     `${countryCount} ${countryCount === 1 ? 'country' : 'countries'}: ${range}`,
   describeCoverage: (withData: number) =>
@@ -1857,6 +1861,7 @@ export const en = {
     return `${indicators} in ${themeCount === 1 ? '1 theme' : `${themeCount} themes`}.`;
   },
   keepGroupHint: 'Press a theme to keep only its hits.',
+  mainIndicators: 'Main',
   mainIndicator: 'Main indicator',
   onTheMap: 'on the map now',
   clearSearch: 'Clear the search',

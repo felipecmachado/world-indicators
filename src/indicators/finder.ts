@@ -8,6 +8,12 @@ export interface AllGroup {
   indicators: readonly Indicator[];
 }
 
+export interface MainGroup {
+  type: 'main';
+  id: 'main';
+  indicators: readonly Indicator[];
+}
+
 export interface RecentGroup {
   type: 'recent';
   id: 'recent';
@@ -20,7 +26,7 @@ export interface ThemeGroup {
   indicators: readonly Indicator[];
 }
 
-export type FinderGroup = AllGroup | RecentGroup | ThemeGroup;
+export type FinderGroup = AllGroup | MainGroup | RecentGroup | ThemeGroup;
 
 export type FinderGroupId = FinderGroup['id'];
 
@@ -61,7 +67,12 @@ export function listGroups(
     recentIds.length > 0
       ? [{ type: 'recent', id: 'recent', indicators: pickIndicators(hits, recentIds) }]
       : [];
-  return [{ type: 'all', id: 'all', indicators: hits }, ...recent, ...listThemeGroups(hits)];
+  return [
+    { type: 'all', id: 'all', indicators: hits },
+    { type: 'main', id: 'main', indicators: hits.filter(isMainIndicator) },
+    ...recent,
+    ...listThemeGroups(hits),
+  ];
 }
 
 function splitMain(indicators: readonly Indicator[]): MainSplit {

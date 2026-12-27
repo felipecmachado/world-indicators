@@ -211,8 +211,11 @@ export interface DivergingScale {
   goodDirection: GoodDirection | null;
 }
 
+export type StatusRamp = 'brown' | 'green';
+
 export interface StatusScale {
   type: 'status';
+  ramp: StatusRamp;
   thresholds: readonly number[];
 }
 

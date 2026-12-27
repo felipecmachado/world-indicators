@@ -47,6 +47,8 @@ An indicator seen as a level or as a change is an `IndicatorLens` (`src/indicato
 
 **Years.** The timeline is off until the person turns it on in the Tools menu (`src/app/useTimelineSwitch.ts`). A link with a year turns it on for that visit without saving the choice, and turning it off goes back to the latest year. It covers the years that at least 60% of the map's countries have data for; in Change it starts one window later. A sparse indicator starts when its first full span ends.
 
+**Bands picked in the legend.** `useBandSelection` holds the pressed bands of the scale on the map, and drops them when `getScaleId` changes: another indicator, view or span of years. `createIsHighlighted` in `bandSelection.ts` joins them with the members of the group, and `getFill` dims the rest. They are not in the link.
+
 **No change map.** `isLevelOnly` in the catalogue takes the Change view off the map, as for temperature against 1991–2020, whose change is the same as that of temperature. `hasChangeMap` in `lens.ts` is false for these and for the statuses: the legend has no switch, and a link that asks for a change opens the level. The thresholds in `change` stay, because the places, the comparison and the World report use them.
 
 **No change at all.** An entry whose `change.thresholds` is empty has no window, so `hasChange` in `lens.ts` is false: older people with a pension, public employees, and government or compulsory health cover. Their figures come from rounds or surveys that cannot be compared, or hardly move. The country sheet, the ledger and the comparison follow by themselves, because `getCoverage` finds no window. The other places ask `hasChange`:
@@ -58,7 +60,7 @@ An indicator seen as a level or as a change is an `IndicatorLens` (`src/indicato
 
 **Statuses.** Same-sex marriage and cannabis for adult use give each country a named status, not a figure. An entry with `statuses`, an ordered list from the most to the least permissive, is of this kind (`hasStatuses` in `lens.ts`). The series holds the position in that list, 0 for the first, so the file, the loader, the timeline and the map work as they do for numbers. These rules follow:
 
-- `pickLens` in `viewChoice.ts` always gives the level, so a link that asks for a change opens the statuses. The scale has one band per status, and `getStatusColor` takes the colours from the ramp of the levels.
+- `pickLens` in `viewChoice.ts` always gives the level, so a link that asks for a change opens the statuses. The scale has one band per status, and `getStatusColor` gives their colours. The `ramp` of the scale chooses them from `STATUS_COLORS` in `colors.ts`: `brown` has the colours of the levels, for four or five statuses, and `green` has five, the last one a neutral for the status where nothing is allowed. Another number of statuses needs a row there, with even steps of lightness.
 - `statuses.ts` has what the parts of the app ask: the status of a year, the runs of equal years, the counts and the latest changes. `statusWording.ts` has its sentences and `src/i18n/statuses/` the words. A run that starts in the first year of the file reads *2000 or earlier*.
 - The figure of a place is the share of its people who live where the first status holds (`status-share` in `placeFigures.ts`), with the usual 85% of the population. `valueStyle` and `change` in the catalogue describe that share, never a country.
 - Counts by status include the countries of the map without a population figure, such as Taiwan. The share cannot.
@@ -72,6 +74,7 @@ An indicator seen as a level or as a change is an `IndicatorLens` (`src/indicato
 - **Sub-headings** are `SECTIONS` in `src/indicators/collections.ts`, for the themes with more than `MAX_WITHOUT_SECTIONS` indicators. Each indicator of the theme is in one section; the names are `sections` in each language file.
 - **Main indicators** are `MAIN_INDICATOR_IDS` in the same file. They have a star, and `listSections` puts them first in each theme, before the sub-headings. A search keeps its own ranking.
 - **Recent** is `src/app/recentIndicators.ts`. Only what is opened from the finder counts.
+- **Highlight.** `useFinder` keeps the highlighted row and what highlighted it: the keys, the mouse or a search, which highlights the first hit. The mouse's ends when it leaves the row, and a search then highlights its first hit again. With none, the preview shows the indicator on the map.
 - **Marks** come from the catalogue through `listKinds` in `src/indicators/kinds.ts`: the good direction, `isOutput`, the timing and `estimates`. That last field is `all` when the source estimates the figure for every country and `some` when a model fills in for the countries without a survey. It is not the `estimates` of the data files, which marks single figures.
 - **Widths.** From 1240 px there are three panes, with the explanation of the highlighted indicator in the third. Below that each row has an *i* button instead, below 1001 px a row takes two lines, and below 785 px there is one column with the groups as a row to swipe.
 

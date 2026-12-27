@@ -1,5 +1,7 @@
+import { lab } from 'd3-color';
 import { describe, expect, it } from 'vitest';
 import { getMessages, type Messages } from '../i18n/messages';
+import { getContrast, LABEL_INK, pickReadable } from '../theme/fill';
 import { getBandIndex, getBands, getScalePosition, getTicks } from './bands';
 import { getBandColors } from './colors';
 import { makeLevel, makeTrend, TREND_SCALE } from './fixtures';
@@ -38,6 +40,38 @@ describe('getBandIndex', () => {
   it('starts the band above on a negative threshold', () => {
     expect(getBandIndex(-2, TREND_SCALE.thresholds)).toBe(1);
     expect(getBandIndex(-0.25, TREND_SCALE.thresholds)).toBe(3);
+  });
+});
+
+describe('the green statuses', () => {
+  const colors = getBandColors({ type: 'status', ramp: 'green', thresholds: [1, 2, 3, 4] });
+  const greens = colors.slice(0, -1);
+  const lightness = greens.map((color) => lab(color).l);
+
+  it('grow lighter in even steps', () => {
+    const steps = lightness.slice(1).map((value, index) => value - lightness[index]);
+    expect(Math.min(...steps)).toBeGreaterThan(12);
+    expect(Math.max(...steps) - Math.min(...steps)).toBeLessThan(3);
+  });
+
+  it('keep the names readable on the dark steps', () => {
+    for (const color of greens.slice(0, 2)) {
+      expect(pickReadable(color)).toBe(LABEL_INK.light);
+      expect(getContrast(LABEL_INK.light, color)).toBeGreaterThan(4.5);
+    }
+  });
+
+  it('end in a sand neutral, lighter than every green', () => {
+    const { a, b, l } = lab(colors[4]);
+    expect(a).toBeGreaterThan(-3);
+    expect(b).toBeGreaterThan(10);
+    expect(l).toBeGreaterThan(Math.max(...lightness));
+    expect(getContrast(LABEL_INK.ink, colors[4])).toBeGreaterThan(4.5);
+  });
+
+  it('share no colour with a verdict', () => {
+    const verdicts = [...SEVEN_BAD_LAST, ...FIVE_BAD_LAST];
+    expect(colors.filter((color) => verdicts.includes(color))).toEqual([]);
   });
 });
 

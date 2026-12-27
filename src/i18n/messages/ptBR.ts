@@ -1822,6 +1822,10 @@ export const ptBR: Messages = {
   dataFailed: 'Não foi possível carregar os dados do indicador.',
   mapFailed: 'Não foi possível carregar o mapa. Recarregue a página para tentar de novo.',
   tryAgain: 'Tentar de novo',
+  highlightOnMap: 'Destacar países no mapa',
+  countHighlighted: (count) => `${count} ${count === 1 ? 'país' : 'países'} em destaque`,
+  clearHighlight: 'Limpar o destaque',
+  onlyHighlighted: 'Só os destacados',
   describeBand: (countryCount, range) =>
     `${countryCount} ${countryCount === 1 ? 'país' : 'países'}: ${range}`,
   describeCoverage: (withData) => `${withData} países com dados. Escolha uma barra para ler a faixa.`,
@@ -2004,6 +2008,7 @@ export const ptBR: Messages = {
     return `${indicators} em ${themeCount === 1 ? '1 tema' : `${themeCount} temas`}.`;
   },
   keepGroupHint: 'Escolha um tema para ficar só com seus resultados.',
+  mainIndicators: 'Principais',
   mainIndicator: 'Indicador principal',
   onTheMap: 'agora no mapa',
   clearSearch: 'Limpar a busca',

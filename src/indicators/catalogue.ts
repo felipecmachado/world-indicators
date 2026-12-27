@@ -1819,7 +1819,7 @@ export const INDICATORS: readonly Indicator[] = [
     seriesCode: SAME_SEX_MARRIAGE_SERIES_CODE,
     timing: { type: 'yearly' },
     valueStyle: 'percent',
-    scale: { type: 'status', thresholds: [1, 2, 3] },
+    scale: { type: 'status', ramp: 'brown', thresholds: [1, 2, 3] },
     statuses: ['legal', 'parts', 'unions', 'not-legal'],
     change: {
       valueStyle: 'percent',
@@ -1838,7 +1838,7 @@ export const INDICATORS: readonly Indicator[] = [
     seriesCode: CANNABIS_SERIES_CODE,
     timing: { type: 'yearly' },
     valueStyle: 'percent',
-    scale: { type: 'status', thresholds: [1, 2, 3, 4] },
+    scale: { type: 'status', ramp: 'green', thresholds: [1, 2, 3, 4] },
     statuses: ['legal', 'court-ruling', 'parts', 'tolerated', 'not-legal'],
     change: {
       valueStyle: 'percent',

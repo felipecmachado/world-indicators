@@ -1,5 +1,5 @@
 import type { CountryFill } from '../theme/fill';
-import type { DivergingScale, IndicatorScale } from './types';
+import type { DivergingScale, IndicatorScale, StatusRamp, StatusScale } from './types';
 
 export const NO_DATA_FILL: CountryFill = { color: '#ece8dc', pattern: 'no-data' };
 export const NO_OUTPUT_FILL: CountryFill = { color: '#f8f4ea', pattern: 'solid' };
@@ -12,9 +12,13 @@ interface SideColors {
 
 const FEW_BANDS = 5;
 const SEQUENTIAL = ['#ecdcb8', '#dcc089', '#c79f5e', '#a97a3c', '#835624', '#573413'];
-const STATUS_STEPS: Readonly<Record<number, readonly number[]>> = {
-  4: [5, 4, 2, 0],
-  5: [5, 4, 3, 2, 0],
+const STATUS_NEUTRAL = '#e8d8b6';
+const STATUS_COLORS: Readonly<Record<StatusRamp, readonly (readonly string[])[]>> = {
+  brown: [
+    ['#573413', '#835624', '#c79f5e', '#ecdcb8'],
+    ['#573413', '#835624', '#a97a3c', '#c79f5e', '#ecdcb8'],
+  ],
+  green: [['#08432d', '#1e6d4d', '#489974', '#7ec2a1', STATUS_NEUTRAL]],
 };
 const NEUTRAL = '#d8d2c4';
 const IMPROVING: SideColors = { strong: '#2e5a07', middle: '#5d8d40', weak: '#96bf82' };
@@ -36,11 +40,14 @@ function pickDivergingColors({ thresholds, goodDirection }: DivergingScale): rea
     : getDivergingColors(WORSENING, IMPROVING, bandCount);
 }
 
+function pickStatusColors({ ramp, thresholds }: StatusScale): readonly string[] {
+  return STATUS_COLORS[ramp].find(({ length }) => length === thresholds.length + 1) ?? [];
+}
+
 function pickColors(scale: IndicatorScale): readonly string[] {
   if (scale.type === 'diverging') return pickDivergingColors(scale);
   if (scale.type === 'sequential') return SEQUENTIAL;
-  const steps = STATUS_STEPS[scale.thresholds.length + 1] ?? [];
-  return steps.map((step) => SEQUENTIAL[step]);
+  return pickStatusColors(scale);
 }
 
 export function getBandColors(scale: IndicatorScale): readonly string[] {

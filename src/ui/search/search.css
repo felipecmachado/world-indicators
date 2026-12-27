@@ -127,6 +127,11 @@
   cursor: pointer;
 }
 
+.finder-group-name .icon {
+  margin-right: 6px;
+  vertical-align: -1px;
+}
+
 .finder-group:hover:enabled {
   background: var(--parchment-dark);
 }

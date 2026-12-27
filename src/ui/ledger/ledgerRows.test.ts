@@ -3,7 +3,7 @@ import type { CountriesByCode } from '../../app/atlasData';
 import type { Continent, Country } from '../../data/types';
 import { getMessages } from '../../i18n/messages';
 import type { LedgerEntry } from '../../indicators';
-import { buildRows, filterRows, keepMembers, RANK_SORT, sortRows, toggleSort, type LedgerSort } from './ledgerRows';
+import { buildRows, filterRows, keepBands, keepMembers, RANK_SORT, sortRows, toggleSort, type LedgerSort } from './ledgerRows';
 
 const EN = getMessages('en');
 
@@ -89,6 +89,23 @@ describe('filterRows', () => {
     const named = filterRows('en', ROWS, { continent: null, query: 'mexico' });
     expect(named.map(({ iso3 }) => iso3)).toEqual(['MEX']);
     expect(filterRows('en', ROWS, { continent: 'Europe', query: 'peru' })).toEqual([]);
+  });
+});
+
+describe('keepBands', () => {
+  it('lists the countries of the pressed bands with their world ranks', () => {
+    const bands = new Map([
+      ['PER', 0],
+      ['MEX', 2],
+      ['ALB', 3],
+    ]);
+    const getBandIndex = (iso3: string) => bands.get(iso3) ?? null;
+    const kept = keepBands(ROWS, [2, 3], getBandIndex);
+    expect(kept.map(({ iso3, rank }) => [iso3, rank])).toEqual([
+      ['MEX', 2],
+      ['ALB', 3],
+    ]);
+    expect(keepBands(ROWS, [], getBandIndex)).toBe(ROWS);
   });
 });
 

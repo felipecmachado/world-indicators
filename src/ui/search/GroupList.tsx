@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useMessages } from '../../i18n';
 import type { FinderGroup, FinderGroupId } from '../../indicators';
+import { StarIcon } from '../icons';
 import { getGroupName } from './groupWords';
 
 export interface GroupListProps {
@@ -18,7 +19,7 @@ export function GroupList({ groups, selectedId, onSelect }: GroupListProps) {
   const messages = useMessages();
   const list = useRef<HTMLDivElement>(null);
   const blocks: readonly GroupBlock[] = [
-    { title: null, groups: groups.filter(({ type }) => type === 'all' || type === 'recent') },
+    { title: null, groups: groups.filter(({ type }) => type !== 'theme') },
     { title: messages.themesTitle, groups: groups.filter(({ type }) => type === 'theme') },
   ];
 
@@ -54,7 +55,10 @@ export function GroupList({ groups, selectedId, onSelect }: GroupListProps) {
                 onMouseDown={(event) => event.preventDefault()}
                 onClick={() => onSelect(group.id)}
               >
-                <span className="finder-group-name">{getGroupName(messages, group)}</span>
+                <span className="finder-group-name">
+                  {group.type === 'main' && <StarIcon />}
+                  {getGroupName(messages, group)}
+                </span>
                 <span className="finder-count">{count}</span>
               </button>
             );

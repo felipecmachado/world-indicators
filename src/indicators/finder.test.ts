@@ -34,6 +34,7 @@ describe('listGroups', () => {
   it('counts every group', () => {
     expect(count(EVERYTHING)).toEqual([
       ['all', 98],
+      ['main', 14],
       ['labour', 5],
       ['economy', 17],
       ['trade', 7],
@@ -51,7 +52,7 @@ describe('listGroups', () => {
 
   it('puts the recent ones after all, the last opened first, and leaves them out when empty', () => {
     const groups = listGroups(INDICATORS, ['inflation', 'gdp']);
-    expect(groups.map(({ id }) => id).slice(0, 3)).toEqual(['all', 'recent', 'labour']);
+    expect(groups.map(({ id }) => id).slice(0, 4)).toEqual(['all', 'main', 'recent', 'labour']);
     expect(getIds(find(groups, 'recent').indicators)).toEqual(['inflation', 'gdp']);
     expect(EVERYTHING.some(({ id }) => id === 'recent')).toBe(false);
   });
@@ -67,6 +68,7 @@ describe('listGroups', () => {
     ]);
     expect(count(listGroups(hits, ['gdp']))).toEqual([
       ['all', 5],
+      ['main', 1],
       ['health', 4],
       ['population', 1],
     ]);
@@ -75,7 +77,7 @@ describe('listGroups', () => {
 
   it('lists the themes alone after the recent ones', () => {
     const types = listGroups(INDICATORS, ['gdp']).map(({ type }) => type);
-    expect(types).toEqual(['all', 'recent', ...Array<string>(12).fill('theme')]);
+    expect(types).toEqual(['all', 'main', 'recent', ...Array<string>(12).fill('theme')]);
   });
 });
 
@@ -96,6 +98,13 @@ describe('the main indicators', () => {
     expect(themes.filter((theme, index) => theme !== themes[index - 1])).toEqual([
       ...new Set(themes),
     ]);
+  });
+
+  it('have a group of their own, in the order of the themes', () => {
+    const [{ id, indicators }] = listSections(find(EVERYTHING, 'main'));
+    expect(id).toBeNull();
+    expect(getIds(indicators).toSorted()).toEqual([...MAIN_INDICATOR_IDS].toSorted());
+    expect(getIds(indicators).slice(0, 2)).toEqual(['unemployment', 'gdp']);
   });
 
   it('do not reorder the recent ones', () => {
@@ -130,7 +139,7 @@ describe('listSections', () => {
 describe('stepGroup', () => {
   it('moves through the groups and around their ends', () => {
     expect(stepGroup(EVERYTHING, 'labour', 1)).toBe('economy');
-    expect(stepGroup(EVERYTHING, 'labour', -1)).toBe('all');
+    expect(stepGroup(EVERYTHING, 'labour', -1)).toBe('main');
     expect(stepGroup(EVERYTHING, 'all', -1)).toBe('laws');
     expect(stepGroup(EVERYTHING, 'laws', 1)).toBe('all');
   });

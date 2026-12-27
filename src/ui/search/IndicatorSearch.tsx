@@ -43,17 +43,18 @@ export function IndicatorSearch(props: IndicatorSearchProps) {
     count === 0
       ? messages.searchEmpty
       : messages.describeHits(count, countThemes(selected.indicators));
-  const isActiveKnown = active === undefined || facts.has(active.id);
+  const previewed = active ?? current;
+  const isPreviewKnown = facts.has(previewed.id);
 
   useEffect(() => {
     if (!dialog.current?.open) dialog.current?.showModal();
   }, []);
 
   useEffect(() => {
-    if (isActiveKnown || !active) return;
-    const timer = setTimeout(() => onHurry(active), HURRY_PAUSE_MS);
+    if (isPreviewKnown) return;
+    const timer = setTimeout(() => onHurry(previewed), HURRY_PAUSE_MS);
     return () => clearTimeout(timer);
-  }, [active, isActiveKnown, onHurry]);
+  }, [previewed, isPreviewKnown, onHurry]);
 
   const close = () => dialog.current?.close();
 
@@ -147,16 +148,14 @@ export function IndicatorSearch(props: IndicatorSearchProps) {
             onPick={pick}
             onExplain={explain}
           />
-          {active && (
-            <section
-              key={active.id}
-              className="finder-preview"
-              aria-label={messages.aboutIndicator(messages.indicators[active.id].name)}
-            >
-              <h2 className="info-panel-title">{messages.indicators[active.id].name}</h2>
-              <ExplanationText indicator={active} facts={facts.get(active.id) ?? null} />
-            </section>
-          )}
+          <section
+            key={previewed.id}
+            className="finder-preview"
+            aria-label={messages.aboutIndicator(messages.indicators[previewed.id].name)}
+          >
+            <h2 className="info-panel-title">{messages.indicators[previewed.id].name}</h2>
+            <ExplanationText indicator={previewed} facts={facts.get(previewed.id) ?? null} />
+          </section>
         </div>
         <p className="visually-hidden" role="status">
           {isSearching ? summary : messages.describeGroup(getGroupName(messages, selected), count)}

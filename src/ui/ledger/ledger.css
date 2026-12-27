@@ -38,6 +38,12 @@
   color: #f6ecd4;
 }
 
+.ledger-highlight {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .ledger-regions + .panel-field {
   flex: none;
   margin-left: auto;

@@ -24,6 +24,32 @@ export interface Finder {
   moveGroup: (step: number) => void;
   moveActive: (step: number) => void;
   point: (indicator: Indicator) => void;
+  stopPointing: () => void;
+}
+
+interface FirstHit {
+  source: 'search';
+}
+
+interface ChosenRow {
+  source: 'keys' | 'mouse';
+  id: IndicatorId;
+}
+
+type Highlight = FirstHit | ChosenRow;
+
+function findHighlighted(
+  rows: readonly Indicator[],
+  highlight: Highlight | null,
+): Indicator | undefined {
+  if (highlight === null) return undefined;
+  return highlight.source === 'search'
+    ? rows.at(0)
+    : rows.find(({ id }) => id === highlight.id);
+}
+
+function startHighlight(isSearching: boolean): Highlight | null {
+  return isSearching ? { source: 'search' } : null;
 }
 
 export function useFinder(current: Indicator, recentIds: readonly IndicatorId[]): Finder {
@@ -31,7 +57,7 @@ export function useFinder(current: Indicator, recentIds: readonly IndicatorId[])
   const [query, setQuery] = useState('');
   const [browsedId, setBrowsedId] = useState<FinderGroupId>(current.category);
   const [keptId, setKeptId] = useState<FinderGroupId>('all');
-  const [activeId, setActiveId] = useState<IndicatorId | null>(current.id);
+  const [highlight, setHighlight] = useState<Highlight | null>(null);
 
   const isSearching = query.trim() !== '';
   const groups = listGroups(searchIndicators(messages, query.trim()), recentIds);
@@ -41,24 +67,24 @@ export function useFinder(current: Indicator, recentIds: readonly IndicatorId[])
     ? [{ id: null, indicators: selected.indicators }]
     : listSections(selected);
   const rows = sections.flatMap(({ indicators }) => indicators);
-  const active = rows.find(({ id }) => id === activeId) ?? rows.at(0);
+  const active = findHighlighted(rows, highlight);
 
   const changeQuery = (changed: string) => {
     setQuery(changed);
     setKeptId('all');
-    setActiveId(changed.trim() === '' ? current.id : null);
+    setHighlight(startHighlight(changed.trim() !== ''));
   };
 
   const selectGroup = (id: FinderGroupId) => {
     if (isSearching) setKeptId(id);
     else setBrowsedId(id);
-    setActiveId(isSearching ? null : current.id);
+    setHighlight(startHighlight(isSearching));
   };
 
   const moveActive = (step: number) => {
-    if (!active) return;
-    const index = rows.indexOf(active);
-    setActiveId(rows[(index + step + rows.length) % rows.length].id);
+    if (rows.length === 0) return;
+    const index = active ? rows.indexOf(active) + step : Math.min(step, 0);
+    setHighlight({ source: 'keys', id: rows[(index + rows.length) % rows.length].id });
   };
 
   return {
@@ -72,6 +98,12 @@ export function useFinder(current: Indicator, recentIds: readonly IndicatorId[])
     selectGroup,
     moveGroup: (step) => selectGroup(stepGroup(groups, selected.id, step)),
     moveActive,
-    point: ({ id }) => setActiveId(id),
+    point: ({ id }) =>
+      setHighlight((shown) =>
+        shown?.source === 'mouse' && shown.id === id ? shown : { source: 'mouse', id },
+      ),
+    stopPointing: () => {
+      if (highlight?.source === 'mouse') setHighlight(startHighlight(isSearching));
+    },
   };
 }

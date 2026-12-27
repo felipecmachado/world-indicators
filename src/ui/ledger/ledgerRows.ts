@@ -4,7 +4,7 @@ import { matchesCountry } from '../../data/searchCountries';
 import type { Continent, Country } from '../../data/types';
 import type { Messages } from '../../i18n';
 import type { Language } from '../../i18n/languages';
-import { LEDGER_GROUPS, type GroupId, type LedgerEntry } from '../../indicators';
+import { LEDGER_GROUPS, type GroupId, type IndicatorView, type LedgerEntry } from '../../indicators';
 
 export interface LedgerRow extends LedgerEntry {
   country: Country;
@@ -61,6 +61,15 @@ export function keepMembers(
   if (group === null) return rows;
   const inside = new Set(members);
   return rows.filter(({ iso3 }) => inside.has(iso3));
+}
+
+export function keepBands(
+  rows: LedgerRow[],
+  indexes: readonly number[],
+  getBandIndex: IndicatorView['getBandIndex'],
+): LedgerRow[] {
+  if (indexes.length === 0) return rows;
+  return rows.filter(({ iso3 }) => indexes.includes(getBandIndex(iso3) ?? -1));
 }
 
 export function filterRows(

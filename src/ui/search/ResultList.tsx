@@ -1,4 +1,4 @@
-import { Fragment } from 'react';
+import { Fragment, useEffect, useRef } from 'react';
 import type { FactsById } from '../../app/atlasData';
 import { useMessages } from '../../i18n';
 import type { Indicator } from '../../indicators';
@@ -18,10 +18,16 @@ export interface ResultListProps {
 
 export function ResultList(props: ResultListProps) {
   const { id: listId, finder, facts, current, summary, onPick, onExplain } = props;
-  const { isSearching, selected, sections, active, point } = finder;
+  const { isSearching, selected, sections, active, point, stopPointing } = finder;
   const messages = useMessages();
   const name = getGroupName(messages, selected);
   const { length: count } = selected.indicators;
+  const list = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (isSearching) return;
+    list.current?.querySelector('[data-current="true"]')?.scrollIntoView({ block: 'nearest' });
+  }, [isSearching]);
 
   const listRows = (indicators: readonly Indicator[]) =>
     indicators.map((indicator) => (
@@ -33,13 +39,14 @@ export function ResultList(props: ResultListProps) {
         isActive={indicator === active}
         isCurrent={indicator.id === current.id}
         onPoint={() => point(indicator)}
+        onLeave={stopPointing}
         onPick={() => onPick(indicator)}
         onExplain={(button) => onExplain(indicator, button)}
       />
     ));
 
   return (
-    <div className="search-list">
+    <div ref={list} className="search-list">
       {!isSearching && (
         <div className="finder-heading">
           <h2 className="finder-title">
