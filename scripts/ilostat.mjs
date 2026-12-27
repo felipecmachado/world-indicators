@@ -1,4 +1,5 @@
 import {
+  JOBS_EXPOSED_TO_AI_SERIES_CODE,
   OLDER_PEOPLE_WITH_PENSION_SERIES_CODE,
   PUBLIC_EMPLOYEES_SERIES_CODE,
   QUARTERLY_UNEMPLOYMENT_SERIES_CODE,
@@ -8,7 +9,13 @@ import {
 } from '../src/indicators/catalogue.ts';
 import { formatPeriod, getYear, listQuarters, readPeriod } from '../src/indicators/periods.ts';
 import { parseCsv, requireShape } from './downloads.mjs';
-import { hasEstimateNote, keepAfterLastBreak, sharePublicSector } from './ilostat-snapshots.mjs';
+import {
+  hasEstimateNote,
+  keepAfterLastBreak,
+  keepAfterLastRecount,
+  readAiExposure,
+  sharePublicSector,
+} from './ilostat-snapshots.mjs';
 import { dropUnfinishedQuarters, labelSurveys, mergeSources } from './quarterly-sources.mjs';
 
 const API_URL = 'https://rplumber.ilo.org';
@@ -49,6 +56,12 @@ const PUBLIC_SHARES_THAT_CANNOT_BE_REAL = new Map([
   ['MNE', ['2022', '2023', '2024']],
   ['NLD', ['2016']],
 ]);
+const AI_EXPOSURE_SLICE = {
+  code: JOBS_EXPOSED_TO_AI_SERIES_CODE,
+  dataset: 'EMP_TEMP_SEX_GAI_NB_A',
+  people: 'sex=SEX_T',
+};
+const AI_SHARES_THAT_CANNOT_BE_REAL = new Map([['LUX', ['2024']]]);
 const REAL_VALUE = 'R';
 const SERIES_BREAK = 'B';
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -65,6 +78,7 @@ export const ILOSTAT_CODES = [
   QUARTERLY_SLICE,
   PENSION_SLICE,
   PUBLIC_EMPLOYEES_SLICE,
+  AI_EXPOSURE_SLICE,
 ].map(({ code }) => code);
 
 async function downloadCsv(resource) {
@@ -238,6 +252,31 @@ async function buildPublicEmployees(catalogue, years, mapCodes) {
   };
 }
 
+async function buildAiExposure(catalogue, years, mapCodes) {
+  const { code } = AI_EXPOSURE_SLICE;
+  const { name, updated } = readCatalogue(catalogue, AI_EXPOSURE_SLICE);
+  const rows = await downloadRows(AI_EXPOSURE_SLICE, years[0], mapCodes);
+  const values = {};
+  for (const [iso3, countryRows] of groupByCountry(rows)) {
+    const excluded = AI_SHARES_THAT_CANNOT_BE_REAL.get(iso3) ?? [];
+    const exposure = readAiExposure(keepAfterLastBreak(countryRows)).filter(
+      ({ period }) => !excluded.includes(period),
+    );
+    const shares = new Map(keepAfterLastRecount(exposure).map(({ period, share }) => [period, share]));
+    const figures = years.map((year) => shares.get(year) ?? null);
+    if (figures.some((figure) => figure !== null)) values[iso3] = figures;
+  }
+  const source = 'ilostat-ai-exposure';
+  return {
+    code,
+    name: `${name}: exposure gradients 1 to 4, % of the total`,
+    source,
+    updated,
+    periods: years,
+    values,
+  };
+}
+
 export async function buildIlostatSeries(years, mapCodes) {
   await requireWorldCode();
   const catalogue = await downloadCsv('metadata/toc/indicator/?lang=en&format=.csv');
@@ -250,5 +289,6 @@ export async function buildIlostatSeries(years, mapCodes) {
     await buildQuarterly(QUARTERLY_SLICE, catalogue, mapCodes),
     await buildPensions(catalogue, years, mapCodes),
     await buildPublicEmployees(catalogue, years, mapCodes),
+    await buildAiExposure(catalogue, years, mapCodes),
   ];
 }

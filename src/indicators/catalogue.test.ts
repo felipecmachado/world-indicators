@@ -102,6 +102,7 @@ const LINKED_IDS: readonly string[] = [
   'medical-cannabis',
   'older-people-with-pension',
   'public-employees',
+  'jobs-exposed-to-ai',
   'pension-spending',
   'health-coverage',
 ];

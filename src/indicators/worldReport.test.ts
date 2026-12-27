@@ -91,6 +91,7 @@ describe('listCountryClusters', () => {
 const WITHOUT_CHANGE: readonly IndicatorId[] = [
   'older-people-with-pension',
   'public-employees',
+  'jobs-exposed-to-ai',
   'health-coverage',
 ];
 

@@ -36,6 +36,13 @@ export const EXPLANATIONS_EN: Explanations = {
     keepInMind:
       'Who counts as public differs by country, such as the staff of state-owned companies. China, Germany, Italy, Russia and India have no recent figure. The figures from before the last change of method are left out.',
   },
+  'jobs-exposed-to-ai': {
+    line: 'How many people work in jobs with tasks that AI could do or help with',
+    measures:
+      'People in occupations that the ILO puts in one of its four levels of exposure, from low to highest, as a share of everyone with a job.',
+    keepInMind:
+      'Exposed does not mean lost: AI can change a job or help with it. Occupations with minimal exposure are not counted, nor those the source leaves unclassified, so a share can be too low. The US, China and Japan have no figure.',
+  },
   gdp: {
     line: 'Size of the economy: all goods and services produced in a year, in US$',
     measures:

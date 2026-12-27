@@ -12,6 +12,7 @@ const SOURCES: readonly unknown[] = [
   'ilostat-quarterly',
   'ilostat-social-protection',
   'ilostat-public-sector',
+  'ilostat-ai-exposure',
   'oecd-social-spending',
   'oecd-health',
   'oecd-house-prices',

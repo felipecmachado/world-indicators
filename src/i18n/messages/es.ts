@@ -146,6 +146,11 @@ const PUBLIC_EMPLOYEES: Grammar = {
   subject: 'proporción de empleados del sector público',
   moves: RISE_AND_FALL,
 };
+const JOBS_EXPOSED_TO_AI: Grammar = {
+  article: 'la',
+  subject: 'proporción de empleos expuestos a la IA generativa',
+  moves: RISE_AND_FALL,
+};
 const GDP_TOTAL: Grammar = { article: 'el', subject: 'PIB', moves: RISE_AND_FALL };
 const GDP_PER_CAPITA_PPP: Grammar = {
   article: 'el',
@@ -478,6 +483,7 @@ const GRAMMAR: Record<IndicatorId, Grammar> = {
   'youth-unemployment': YOUTH_UNEMPLOYMENT,
   'women-in-labour-force': WOMEN_IN_LABOUR_FORCE,
   'public-employees': PUBLIC_EMPLOYEES,
+  'jobs-exposed-to-ai': JOBS_EXPOSED_TO_AI,
   gdp: GDP_TOTAL,
   'gdp-per-capita': GDP_PER_CAPITA,
   'gdp-per-capita-ppp': GDP_PER_CAPITA_PPP,
@@ -943,6 +949,13 @@ export const es: Messages = {
       low: 'Menor',
       high: 'Mayor',
       keywords: 'funcionarios trabajadores gobierno estado',
+    },
+    'jobs-exposed-to-ai': {
+      name: 'Empleos expuestos a la IA generativa',
+      unit: '% de todas las personas ocupadas',
+      low: 'Menor',
+      high: 'Mayor',
+      keywords: 'inteligencia artificial GenAI ChatGPT automatización trabajo ocupaciones profesiones',
     },
     gdp: {
       name: 'PIB',
@@ -1884,6 +1897,7 @@ export const es: Messages = {
     'ilostat-quarterly': 'ILOSTAT (OIT), datos trimestrales nacionales',
     'ilostat-social-protection': 'ILOSTAT (OIT), cobertura de la protección social (ODS 1.3.1)',
     'ilostat-public-sector': 'ILOSTAT (OIT), empleo por sector público o privado',
+    'ilostat-ai-exposure': 'ILOSTAT (OIT), empleo por exposición a la IA generativa',
     'oecd-social-spending':
       'OCDE (2026), Social Expenditure Database (SOCX), data-explorer.oecd.org',
     'oecd-health': 'OCDE (2026), Healthcare coverage, data-explorer.oecd.org',

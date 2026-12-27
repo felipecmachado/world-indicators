@@ -29,6 +29,7 @@ import {
   HOUSEHOLD_CONSUMPTION_SERIES_CODE,
   IMMIGRANTS_SERIES_CODE,
   INVESTMENT_SERIES_CODE,
+  JOBS_EXPOSED_TO_AI_SERIES_CODE,
   MANUFACTURING_SHARE_SERIES_CODE,
   MEDIAN_AGE_SERIES_CODE,
   NET_MIGRATION_SERIES_CODE,
@@ -90,6 +91,7 @@ const CODES_WITHOUT_WORLD: readonly string[] = [
   CANNABIS_SERIES_CODE,
   MEDICAL_CANNABIS_SERIES_CODE,
   PUBLIC_EMPLOYEES_SERIES_CODE,
+  JOBS_EXPOSED_TO_AI_SERIES_CODE,
   PENSION_SPENDING_SERIES_CODE,
   HEALTH_COVERAGE_SERIES_CODE,
   HOUSE_PRICES_TO_INCOME_SERIES_CODE,
@@ -205,6 +207,7 @@ const FEWER_WINDOWS: Partial<Record<IndicatorId, readonly ChangeWindow[]>> = {
   immigrants: [5, 10],
   'older-people-with-pension': [],
   'public-employees': [],
+  'jobs-exposed-to-ai': [],
   'health-coverage': [],
 };
 const MEASURED = INDICATORS.filter((indicator) => !hasStatuses(indicator));
@@ -398,6 +401,7 @@ describe('generated snapshot', () => {
     ['immigrants', { from: '2020', to: '2024' }],
     ['older-people-with-pension', { from: '2018', to: '2025' }],
     ['public-employees', { from: '2018', to: '2025' }],
+    ['jobs-exposed-to-ai', { from: '2018', to: '2025' }],
   ])('shows the latest figure of most countries for %s', (id, span) => {
     const view = viewLevel(id);
     expect(view.span).toEqual(span);
@@ -418,6 +422,16 @@ describe('generated snapshot', () => {
     expect(values.MNE[periods.indexOf('2020')]).toBeCloseTo(31.1, 1);
     expect(values.CMR[periods.indexOf('2021')]).toBeNull();
     expect(values.LTU[periods.indexOf('2013')]).toBeNull();
+  });
+
+  it('leaves out the years of jobs exposed to AI without real classes', () => {
+    const { periods, values } = readSeries(JOBS_EXPOSED_TO_AI_SERIES_CODE);
+    const read = (iso3: string, year: string) => values[iso3][periods.indexOf(year)];
+    expect([read('PHL', '2025'), read('BTN', '2025'), read('LUX', '2024')]).toEqual([null, null, null]);
+    expect(read('PHL', '2024')).toBeCloseTo(28.1, 1);
+    expect(read('LUX', '2023')).toBeCloseTo(69.6, 1);
+    expect(read('GBR', '2010')).toBeNull();
+    expect(read('BRA', '2025')).toBeCloseTo(29.4, 1);
   });
 
   it('flags the estimates of the OECD and keeps no average of its members', () => {
@@ -595,6 +609,7 @@ describe('generated snapshot', () => {
     ['old-age-dependency', '2025', 210],
     ['older-people-with-pension', '2022', 205],
     ['public-employees', '2025', 155],
+    ['jobs-exposed-to-ai', '2025', 117],
     ['pension-spending', '2021', 42],
     ['health-coverage', '2025', 43],
     ['electric-car-sales', '2025', 59],
@@ -629,6 +644,7 @@ describe('searchIndicators', () => {
       'youth-unemployment',
       'women-in-labour-force',
       'public-employees',
+      'jobs-exposed-to-ai',
     ]);
     expect(searchIndicators(EN, 'unemployment quarter').map(({ id }) => id)).toEqual([
       'unemployment-quarterly',

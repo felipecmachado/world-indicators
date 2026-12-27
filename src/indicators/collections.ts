@@ -73,11 +73,13 @@ export const COLLECTIONS: readonly Collection[] = [
       'women-in-labour-force',
       'working-age-population',
       'public-employees',
+      'jobs-exposed-to-ai',
     ],
   },
   {
     id: 'ai-and-society',
     indicatorIds: [
+      'jobs-exposed-to-ai',
       'youth-unemployment',
       'unemployment',
       'gdp-per-capita-growth',

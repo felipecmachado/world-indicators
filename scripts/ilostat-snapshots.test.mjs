@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { hasEstimateNote, keepAfterLastBreak, sharePublicSector } from './ilostat-snapshots.mjs';
+import {
+  hasEstimateNote,
+  keepAfterLastBreak,
+  keepAfterLastRecount,
+  readAiExposure,
+  sharePublicSector,
+} from './ilostat-snapshots.mjs';
 
 function createRow(period, classification, value, details = {}) {
   return { period, classification, value, source: 'BA:1', isBreak: false, ...details };
@@ -49,5 +55,49 @@ describe('sharePublicSector', () => {
       createRow('2022', 'INS_SECTOR_TOTAL', 100, { source: 'BA:2' }),
     ]);
     expect(shares.size).toBe(0);
+  });
+});
+
+describe('readAiExposure', () => {
+  it('counts gradients 1 to 4 and leaves out minimal exposure and the unclassified', () => {
+    const years = readAiExposure([
+      createRow('2024', 'GAI_GRADIENT_TOTAL', 200),
+      createRow('2024', 'GAI_GRADIENT_1', 10),
+      createRow('2024', 'GAI_GRADIENT_2', 20),
+      createRow('2024', 'GAI_GRADIENT_3', 12),
+      createRow('2024', 'GAI_GRADIENT_4', 8),
+      createRow('2024', 'GAI_GRADIENT_5', 40),
+      createRow('2024', 'GAI_GRADIENT_X', 110),
+    ]);
+    expect(years).toEqual([{ period: '2024', share: 25, unclassified: 55 }]);
+  });
+
+  it('has no figure for a year whose jobs are all unclassified, or with two surveys', () => {
+    const years = readAiExposure([
+      createRow('2024', 'GAI_GRADIENT_TOTAL', 200),
+      createRow('2024', 'GAI_GRADIENT_1', 10, { source: 'BA:2' }),
+      createRow('2025', 'GAI_GRADIENT_TOTAL', 200),
+      createRow('2025', 'GAI_GRADIENT_X', 200),
+    ]);
+    expect(years).toEqual([]);
+  });
+});
+
+describe('keepAfterLastRecount', () => {
+  it('drops the years before the unclassified share jumped', () => {
+    const years = [
+      { period: '2010', share: 8.9, unclassified: 80 },
+      { period: '2011', share: 37.6, unclassified: 43 },
+      { period: '2012', share: 38, unclassified: 42 },
+    ];
+    expect(keepAfterLastRecount(years).map(({ period }) => period)).toEqual(['2011', '2012']);
+  });
+
+  it('keeps every year when it moves little', () => {
+    const years = [
+      { period: '2023', share: 36, unclassified: 43 },
+      { period: '2024', share: 35.2, unclassified: 44 },
+    ];
+    expect(keepAfterLastRecount(years)).toEqual(years);
   });
 });

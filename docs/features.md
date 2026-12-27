@@ -25,7 +25,7 @@ Press the button at the top, or the `/` key. Groups are on the left and the indi
   A star marks the main indicators, such as GDP, inflation and life expectancy. They come first in each theme, before the sub-headings.
 - **Main** has the starred ones only.
 - **Recent** has the last five indicators you opened from the list. The app remembers them in your browser and never puts them in a link.
-- **All** has the hundred and two.
+- **All** has the hundred and three.
 
 Type a few letters to search all of them, by name, theme, unit, description or related words. Each group then shows how many hits it has. Press a group to keep only its hits.
 
@@ -63,7 +63,7 @@ Real house prices, and house prices against incomes, have the change only. The f
 
 Temperature against 1991–2020 has the level only. Its change would be the same map as the change in temperature, because the average that is taken away does not move. The sheet of the World and the World report still show how far it moved.
 
-Three indicators have no change anywhere: older people with a pension, public employees, and government or compulsory health cover. Their figures come from different years and surveys, or almost never move, so a change would say little. Each country shows its latest figure, a place counts its countries by level instead of by verdict, and the World report shows the highest and the lowest figures.
+Four indicators have no change anywhere: older people with a pension, public employees, jobs exposed to generative AI, and government or compulsory health cover. Their figures come from different years and surveys, or almost never move, so a change would say little. Each country shows its latest figure, a place counts its countries by level instead of by verdict, and the World report shows the highest and the lowest figures.
 
 Same-sex marriage, cannabis for adult use and medical cannabis give each country a status, such as *Legal* or *Not legal*, instead of a figure. They have one view, the status on 31 December of the year, and no change.
 

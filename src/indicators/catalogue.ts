@@ -60,6 +60,7 @@ export const IMMIGRANTS_SERIES_CODE = 'SM.POP.TOTL.ZS';
 export const AGED_0_TO_14_SERIES_CODE = 'SP.POP.0014.TO.ZS';
 export const OLDER_PEOPLE_WITH_PENSION_SERIES_CODE = 'older-people-with-pension';
 export const PUBLIC_EMPLOYEES_SERIES_CODE = 'public-employees';
+export const JOBS_EXPOSED_TO_AI_SERIES_CODE = 'jobs-exposed-to-ai';
 export const PENSION_SPENDING_SERIES_CODE = 'pension-spending';
 export const HEALTH_COVERAGE_SERIES_CODE = 'health-coverage';
 export const SAME_SEX_MARRIAGE_SERIES_CODE = 'same-sex-marriage';
@@ -202,6 +203,19 @@ export const INDICATORS: readonly Indicator[] = [
     timing: { type: 'sparse', spanYears: 8 },
     valueStyle: 'percent',
     scale: { type: 'sequential', thresholds: [5, 10, 15, 20, 30] },
+    change: {
+      valueStyle: 'percent',
+      goodDirection: null,
+      thresholds: {},
+    },
+  },
+  {
+    id: 'jobs-exposed-to-ai',
+    category: 'labour',
+    seriesCode: JOBS_EXPOSED_TO_AI_SERIES_CODE,
+    timing: { type: 'sparse', spanYears: 8 },
+    valueStyle: 'percent',
+    scale: { type: 'sequential', thresholds: [15, 20, 25, 30, 35] },
     change: {
       valueStyle: 'percent',
       goodDirection: null,

@@ -36,6 +36,13 @@ export const EXPLANATIONS_ES: Explanations = {
     keepInMind:
       'Quién cuenta como público cambia según el país, como el personal de las empresas estatales. China, Alemania, Italia, Rusia y la India no tienen datos recientes. Los anteriores al último cambio de método quedan fuera.',
   },
+  'jobs-exposed-to-ai': {
+    line: 'Cuántos trabajan en ocupaciones con tareas que la IA haría o ayudaría',
+    measures:
+      'Personas en ocupaciones que la OIT pone en uno de sus cuatro niveles de exposición, del bajo al más alto, como proporción de todas las ocupadas.',
+    keepInMind:
+      'Expuesto no quiere decir perdido: la IA puede cambiar un empleo o ayudar en él. No cuentan los de exposición mínima ni los que la fuente deja sin clasificar: la proporción puede quedarse corta. EE. UU., China y Japón no tienen datos.',
+  },
   gdp: {
     line: 'Tamaño de la economía: todo lo que el país produce en un año, en US$',
     measures:
