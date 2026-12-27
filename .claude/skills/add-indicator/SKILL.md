@@ -58,6 +58,17 @@ Work on one indicator at a time, so a failing test points at one cause. The sure
 8. **Tests.** `src/indicators/snapshot.test.ts` checks the spread of the level and of every change for each indicator by itself, and keeps lists by id: the latest well-covered year with its minimum of countries, and the special cases. Add the new id wherever a similar one appears. A series that ends before 2023 goes in `EARLIER_LATEST_YEARS` with its year. Add the id to the list in `src/indicators/catalogue.test.ts` too.
 9. **Docs.** A row in its theme and a row for its source and licence in `docs/indicators.md`; the data table of `docs/development.md` when the source or the series is of a new kind. The count of indicators is written in words in `README.md`, `docs/features.md` and `docs/indicators.md`: update all three.
 
+### When the indicator is a status, not a number
+
+A law that is legal, partly legal or not legal has no level and no change. Give the entry an ordered list of `statuses`, from the most to the least permissive, and read *Statuses* and *Legal statuses* in `docs/development.md` first. What differs from the steps above:
+
+- **Before any code.** Write down the rule for each status in one sentence, and check every row against it. The date is when the law took effect, and the status is the one on 31 December. Report the rows that rest on a weak source.
+- **Data.** A table in `scripts/legal-status/` with a source in every row, read by `scripts/legal-statuses.mjs`. Decide what a country without a row means: no data, or the last status when the search covered every country.
+- **Bands.** Skip `spread.mjs`. `valueStyle` and `change` describe the share of a group's people who live under the first status. `goodDirection` is `null`.
+- **Words.** The names of the statuses and their rules go in `src/i18n/statuses/`, and the subject of the share in `src/i18n/messages/`. The explanation says what the first status takes.
+- **Tests.** The counts of the latest year, the share of the World and a few known countries, in `statuses.test.ts` and `scripts/legal-statuses.test.mjs`. The spread tests skip this kind.
+- **Look at.** The strip of a country that changed twice, a group, the World report, the ledger and the comparison.
+
 ## 3. Check
 
 - Run `npm test` and `npm run build`.

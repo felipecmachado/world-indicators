@@ -47,6 +47,15 @@ An indicator seen as a level or as a change is an `IndicatorLens` (`src/indicato
 
 **Years.** The timeline is off until the person turns it on in the Tools menu (`src/app/useTimelineSwitch.ts`). A link with a year turns it on for that visit without saving the choice, and turning it off goes back to the latest year. It covers the years that at least 60% of the map's countries have data for; in Change it starts one window later. A sparse indicator starts when its first full span ends.
 
+**Statuses.** Same-sex marriage and cannabis for adult use give each country a named status, not a figure. An entry with `statuses`, an ordered list from the most to the least permissive, is of this kind (`hasStatuses` in `lens.ts`). The series holds the position in that list, 0 for the first, so the file, the loader, the timeline and the map work as they do for numbers. These rules follow:
+
+- `pickLens` in `viewChoice.ts` always gives the level, so a link that asks for a change opens the statuses. The scale has one band per status, and `getStatusColor` takes the colours from the ramp of the levels.
+- `statuses.ts` has what the parts of the app ask: the status of a year, the runs of equal years, the counts and the latest changes. `statusWording.ts` has its sentences and `src/i18n/statuses/` the words. A run that starts in the first year of the file reads *2000 or earlier*.
+- The figure of a place is the share of its people who live where the first status holds (`status-share` in `placeFigures.ts`), with the usual 85% of the population. `valueStyle` and `change` in the catalogue describe that share, never a country.
+- Counts by status include the countries of the map without a population figure, such as Taiwan. The share cannot.
+- `src/ui/status/` has the strip, the counts and the table that replace the chart, the bar of verdicts and the list of members.
+- The checks on the spread of the bands do not apply. `statuses.test.ts` checks that every value is a known status, the counts of the latest year and the share of the World.
+
 ## The indicator finder
 
 `src/ui/search/` draws the finder and `src/indicators/finder.ts` decides what it holds: `listGroups` gives the groups with the indicators of each one, with or without a search, and `listSections` splits a long theme.
@@ -115,6 +124,8 @@ The app never calls a data provider: it reads one JSON file per series from `pub
 | Stock market capitalisation, yearly from 2000 | World Federation of Exchanges, via the World Bank (`CM.MKT.LCAP.GD.ZS`) |
 | Bank branches and ATMs, yearly from 2000 | IMF Financial Access Survey, via the World Bank (`FB.CBK.BRCH.P5`, `FB.ATM.TOTL.P5`) |
 | Homicide rate, yearly from 2000 | UN Office on Drugs and Crime (UNODC), via the World Bank (`VC.IHR.PSRC.P5`) |
+| Same-sex marriage, yearly from 2000 | Velasco, [LGBTI National Policy Dataset, Version 3.0](https://doi.org/10.17605/OSF.IO/WTA9P), CC BY 4.0, and a table of territories made by hand; stored as `same-sex-marriage` |
+| Cannabis for adult use, yearly from 2000 | A table made by hand from the laws, `scripts/legal-status/cannabis.csv`; stored as `cannabis` |
 | Everything else, yearly from 2000 | [World Bank, World Development Indicators](https://data.worldbank.org/) |
 
 **Periods.** A year is `2025` and a quarter is `2026-Q1`, in the files and in the code, so they sort as text. `src/indicators/periods.ts` reads, labels and shifts them.
@@ -150,6 +161,8 @@ The app never calls a data provider: it reads one JSON file per series from `pub
 `indicatorNotes` in each language file adds a sentence to the country sheet of an indicator.
 
 **CO2 figures left out.** The World Bank series per person gives American Samoa, Guam, Micronesia, the Marshall Islands, Nauru, the Northern Mariana Islands, Tuvalu and the U.S. Virgin Islands less than 0.003 tonnes per person in every year, and the Faroe Islands 0.04. The real figures are far higher, so `CO2_FIGURES_TOO_LOW_TO_BE_REAL` in `scripts/build-indicator-data.mjs` leaves these nine out of the three emission series and the map shows no data. `snapshot.test.ts` fails when any other country is below 0.02 tonnes in any year: check the figure, then add the country to the list if it is not real.
+
+**Legal statuses.** `scripts/legal-statuses.mjs` builds both files from the three tables in `scripts/legal-status/`, each row with its source, and downloads nothing. A row of the cannabis or territory table covers its first to its last year, and an empty last year means it still holds. A country without a cannabis row is *not legal*. To change a status, edit the table, and for cannabis the table in [`indicators.md`](indicators.md#cannabis-for-adult-use-country-by-country) too. For a new version of the marriage dataset, download `LGBTI_Policy_Data_Long.csv` (176 MB) from [OSF](https://osf.io/wta9p/) and run `node scripts/extract-marriage-laws.mjs <that file> scripts/legal-status/same-sex-marriage.csv`. That script holds the years the app sets itself, for Canada, Mexico, the United Kingdom and the United States, and leaves out rules for couples who only live together.
 
 **Breaks.** ILOSTAT flags the period where a series changes its method. The file keeps that in `breaks`, for the countries that have one, and the country sheet says so when a change spans it.
 

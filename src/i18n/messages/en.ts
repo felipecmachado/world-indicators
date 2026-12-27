@@ -21,6 +21,7 @@ import type { Language } from '../languages';
 import { lowerFirst } from '../lowerFirst';
 import { countYearsEn, PLACES_EN } from '../places/en';
 import { REPORT_EN } from '../report/en';
+import { STATUSES_EN } from '../statuses/en';
 import type {
   AmountScale,
   BalancePhrase,
@@ -320,6 +321,14 @@ const SECURE_SERVERS: Grammar = {
   subject: 'The number of secure internet servers',
   moves: RISE_AND_FALL,
 };
+const SAME_SEX_MARRIAGE: Grammar = {
+  subject: 'The share of people who live where same-sex marriage is legal',
+  moves: RISE_AND_FALL,
+};
+const CANNABIS: Grammar = {
+  subject: 'The share of people who live where cannabis for adult use is legal',
+  moves: RISE_AND_FALL,
+};
 const SCIENTIFIC_ARTICLES: Grammar = {
   subject: 'The output of scientific articles',
   moves: RISE_AND_FALL,
@@ -426,6 +435,8 @@ const GRAMMAR: Record<IndicatorId, Grammar> = {
   'broadband-subscriptions': BROADBAND_SUBSCRIPTIONS,
   'secure-servers': SECURE_SERVERS,
   'scientific-articles': SCIENTIFIC_ARTICLES,
+  'same-sex-marriage': SAME_SEX_MARRIAGE,
+  cannabis: CANNABIS,
 };
 const CHANGE_GRAMMAR: Record<IndicatorId, Grammar> = {
   ...GRAMMAR,
@@ -1366,6 +1377,20 @@ export const en = {
       high: 'Larger',
       keywords: 'journal papers publications research technical',
     },
+    'same-sex-marriage': {
+      name: 'Same-sex marriage',
+      unit: '% of people who live where it is legal',
+      low: 'Less permissive',
+      high: 'More permissive',
+      keywords: 'gay lesbian LGBT wedding civil union law rights equal marriage',
+    },
+    cannabis: {
+      name: 'Cannabis for adult use',
+      unit: '% of people who live where it is legal',
+      low: 'Less permissive',
+      high: 'More permissive',
+      keywords: 'marijuana weed pot drugs recreational legalisation legalization law',
+    },
   } as Record<IndicatorId, IndicatorWords>,
   categories: {
     labour: 'Labour',
@@ -1379,6 +1404,7 @@ export const en = {
     energy: 'Energy',
     agriculture: 'Agriculture',
     technology: 'Technology',
+    laws: 'Laws',
   } as Record<IndicatorCategory, string>,
   changeUnits: {
     percent: 'percentage points',
@@ -1660,10 +1686,14 @@ export const en = {
     fao: 'FAO, FAOSTAT (Crops and livestock products), via Our World in Data',
     economist: 'The Economist, Big Mac index, CC BY 4.0',
     'economist-per-gdp': 'World Bank (GDP per person); The Economist, Big Mac index, CC BY 4.0',
+    velasco:
+      'Kristopher Velasco, LGBTI National Policy Dataset, Version 3.0 (2026), CC BY 4.0, with some years changed and territories added by hand for this app',
+    'compiled-laws': 'Compiled for this app from the laws and court rulings of each country',
   } as Record<SeriesSource, string>,
 
   places: PLACES_EN,
   report: REPORT_EN,
+  statuses: STATUSES_EN,
   explanations: EXPLANATIONS_EN,
   explanationParts: {
     measures: 'What it measures',

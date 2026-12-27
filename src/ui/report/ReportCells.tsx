@@ -1,14 +1,17 @@
 import { useMessages } from '../../i18n';
 import {
+  countStatuses,
   describeGap,
   describeMemberCounts,
   formatPlaceChange,
   formatPlaceFigure,
+  hasStatuses,
   isEstimate,
   markEstimate,
   type PlaceReport,
 } from '../../indicators';
 import { VerdictWord } from '../place/VerdictMark';
+import { describeStatusCounts, StatusBar } from '../status/StatusCounts';
 
 export interface ReportPartProps {
   report: PlaceReport;
@@ -64,9 +67,24 @@ export function FigureCells({ report, hasYear }: FigureCellsProps) {
   );
 }
 
+function StatusCell({ report }: ReportPartProps) {
+  const messages = useMessages();
+  const { indicator, rows, members } = report;
+  const counts = countStatuses(indicator, rows.map(({ level }) => level?.value ?? null));
+  const description = describeStatusCounts(messages, counts);
+  return (
+    <div className="report-members-content" title={description}>
+      <StatusBar counts={counts} missing={members.missing} />
+      <span aria-hidden="true">{counts.map(({ count }) => count).join(' · ')}</span>
+      <span className="visually-hidden">{description}</span>
+    </div>
+  );
+}
+
 export function MemberCell({ report, hasEstimates }: MemberCellProps) {
   const messages = useMessages();
   const { indicator, members } = report;
+  if (hasStatuses(indicator)) return <StatusCell report={report} />;
   const { improving, steady, worsening, rising, falling, estimates, belowFloor } = members;
   const isJudged = indicator.change.goodDirection !== null;
   const counts = isJudged ? [improving, steady, worsening] : [rising, steady, falling];

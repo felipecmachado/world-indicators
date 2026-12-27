@@ -11,6 +11,7 @@ export interface VerdictSquare {
 export interface SquareCluster {
   verdict: Verdict | null;
   isJudged: boolean;
+  color?: string;
   squares: readonly VerdictSquare[];
 }
 
@@ -54,8 +55,8 @@ export function VerdictSquares({ clusters, onOpen }: VerdictSquaresProps) {
 
   return (
     <div className="report-clusters" onKeyDown={moveSquareFocus}>
-      {clusters.map(({ verdict, isJudged, squares }) => (
-        <div key={`${verdict} ${isJudged}`}>
+      {clusters.map(({ verdict, isJudged, color, squares }) => (
+        <div key={`${verdict} ${isJudged} ${color}`}>
           <span className="report-cluster-count">{squares.length}</span>
           <div className="report-squares">
             {squares.map(({ id, text }) => {
@@ -63,7 +64,8 @@ export function VerdictSquares({ clusters, onOpen }: VerdictSquaresProps) {
                 className: 'report-square',
                 'aria-label': text,
                 tabIndex: id === tabStop ? 0 : -1,
-                'data-verdict': isJudged ? (verdict ?? 'none') : undefined,
+                style: color === undefined ? undefined : { background: color },
+                'data-verdict': isJudged && color === undefined ? (verdict ?? 'none') : undefined,
                 onPointerEnter: ({ currentTarget }) => showTip(text, currentTarget),
                 onPointerLeave: hideTip,
                 onFocus: ({ currentTarget }) => {

@@ -5,9 +5,11 @@ import type { ChangeReport } from '../../app/useReport';
 import { getDisplayName } from '../../data/displayName';
 import { useMessages } from '../../i18n';
 import {
+  countStatuses,
   describeReportBasis,
   formatFloor,
   hasGoodDirection,
+  hasStatuses,
   listCountryClusters,
   listLinePlaces,
   PLACE_IDS,
@@ -19,6 +21,7 @@ import {
 } from '../../indicators';
 import '../bottom-panel/bottom-panel.css';
 import { FullPage } from '../full-page/FullPage';
+import { StatusCounts } from '../status/StatusCounts';
 import { PlaceStatus } from '../place/PlaceHeadline';
 import { describeCountrySquare } from './countryWords';
 import { MoversLists } from './MoversLists';
@@ -26,6 +29,7 @@ import { PlaceLinesChart } from './PlaceLinesChart';
 import { PlacesTable } from './PlacesTable';
 import { ReportHeadline } from './ReportHeadline';
 import { ReportWindow } from './ReportWindow';
+import { StatusChanges } from './StatusChanges';
 import { VerdictSquares, type SquareCluster } from './VerdictSquares';
 import './report.css';
 import './indicator-report.css';
@@ -89,6 +93,36 @@ function CountrySquares({ world, countries, onOpen }: CountrySquaresProps) {
   );
 }
 
+function StatusSquares({ world, countries, onOpen }: CountrySquaresProps) {
+  const messages = useMessages();
+  const { indicator, rows, members } = world;
+  const counts = countStatuses(indicator, rows.map(({ level }) => level?.value ?? null));
+  const { compare } = new Intl.Collator(messages.locale);
+  const clusters = counts
+    .map(({ status, color }, position): SquareCluster => ({
+      verdict: null,
+      isJudged: true,
+      color,
+      squares: rows
+        .filter(({ level }) => level?.value === position)
+        .flatMap(({ iso3 }) => {
+          const country = countries.get(iso3);
+          if (!country) return [];
+          const name = getDisplayName(messages.language, country);
+          return [{ id: iso3, text: `${name}: ${messages.statuses.names[status]}` }];
+        })
+        .toSorted((a, b) => compare(a.text, b.text)),
+    }))
+    .filter(({ squares }) => squares.length > 0);
+  return (
+    <div className="report-verdicts country-squares">
+      <VerdictSquares clusters={clusters} onOpen={onOpen} />
+      <StatusCounts counts={counts} />
+      <p className="report-gaps">{messages.report.describeSquares({ ...members, floor: '' })}</p>
+    </div>
+  );
+}
+
 export function IndicatorReport(props: IndicatorReportProps) {
   const { backButton, indicator, isQuarterlyShown, picker, report, windows, reports } = props;
   const { countries, hasFailed, onChange, onOpenPlace, onOpenCountry, onOpenLedger } = props;
@@ -108,6 +142,9 @@ export function IndicatorReport(props: IndicatorReportProps) {
     return places.filter(({ placeId }) => ids.includes(placeId));
   }, [places, lineSet]);
   const world = places.at(0);
+  const [Squares, Movers] = hasStatuses(indicator)
+    ? [StatusSquares, StatusChanges]
+    : [CountrySquares, MoversLists];
   const openCountry = (iso3: string) => onOpenCountry({ indicator, iso3 });
 
   return (
@@ -135,7 +172,7 @@ export function IndicatorReport(props: IndicatorReportProps) {
           <>
             <div key={indicator.id} className="indicator-summary">
               <ReportHeadline report={world} />
-              <CountrySquares world={world} countries={countries} onOpen={openCountry} />
+              <Squares world={world} countries={countries} onOpen={openCountry} />
               {world.method === 'not-averaged' ? (
                 <p className="report-no-line">{words.noAverageLine}</p>
               ) : (
@@ -154,7 +191,7 @@ export function IndicatorReport(props: IndicatorReportProps) {
                 windowYears={windowYears}
                 onOpen={(place) => onOpenPlace({ indicator, place })}
               />
-              <MoversLists
+              <Movers
                 world={world}
                 countries={countries}
                 onOpen={openCountry}

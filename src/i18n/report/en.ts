@@ -35,7 +35,7 @@ export const REPORT_EN: ReportWords = {
   openOnMap: (indicator) => `${indicator}: open on the map`,
   figureNow: (placeName) => `${placeName} now`,
   changeOver: (years) => `Change over ${countYearsEn(years)}`,
-  countries: 'Countries improving · steady · worsening, or rising · steady · falling',
+  countries: 'Countries improving · steady · worsening, or rising · steady · falling, or by status',
   loading: (ready, total) => `Loading ${ready} of ${total} indicators`,
   describeGaps: ({ missing, atZero, belowFloor, notOffered, notAveraged, years }) =>
     [

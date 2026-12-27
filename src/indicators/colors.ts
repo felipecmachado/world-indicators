@@ -12,6 +12,10 @@ interface SideColors {
 
 const FEW_BANDS = 5;
 const SEQUENTIAL = ['#ecdcb8', '#dcc089', '#c79f5e', '#a97a3c', '#835624', '#573413'];
+const STATUS_STEPS: Readonly<Record<number, readonly number[]>> = {
+  4: [5, 4, 2, 0],
+  5: [5, 4, 3, 2, 0],
+};
 const NEUTRAL = '#d8d2c4';
 const IMPROVING: SideColors = { strong: '#2e5a07', middle: '#5d8d40', weak: '#96bf82' };
 const WORSENING: SideColors = { strong: '#a73449', middle: '#da6a78', weak: '#f0acb1' };
@@ -32,8 +36,15 @@ function pickDivergingColors({ thresholds, goodDirection }: DivergingScale): rea
     : getDivergingColors(WORSENING, IMPROVING, bandCount);
 }
 
+function pickColors(scale: IndicatorScale): readonly string[] {
+  if (scale.type === 'diverging') return pickDivergingColors(scale);
+  if (scale.type === 'sequential') return SEQUENTIAL;
+  const steps = STATUS_STEPS[scale.thresholds.length + 1] ?? [];
+  return steps.map((step) => SEQUENTIAL[step]);
+}
+
 export function getBandColors(scale: IndicatorScale): readonly string[] {
-  const colors = scale.type === 'sequential' ? SEQUENTIAL : pickDivergingColors(scale);
+  const colors = pickColors(scale);
   const bandCount = scale.thresholds.length + 1;
   if (colors.length !== bandCount) {
     throw new Error(`No ${scale.type} palette has ${bandCount} bands`);

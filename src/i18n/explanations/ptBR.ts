@@ -645,4 +645,18 @@ export const EXPLANATIONS_PT_BR: Explanations = {
     keepInMind:
       'Só contam trabalhos com título e resumo em inglês, então a pesquisa em outras línguas fica de fora. O total depende do tamanho do país e não diz nada sobre a qualidade dos artigos.',
   },
+  'same-sex-marriage': {
+    line: 'Onde duas pessoas do mesmo sexo podem casar, ano a ano',
+    measures:
+      'Se duas pessoas do mesmo sexo podem casar pela lei em vigor em 31 de dezembro de cada ano. “Legal” quer dizer no país inteiro.',
+    keepInMind:
+      'O ano é o da entrada em vigor da lei, não o da aprovação. Por isso o app altera alguns anos da base de dados, e os territórios foram acrescentados à mão. Uma lei no papel diz pouco sobre o dia a dia.',
+  },
+  cannabis: {
+    line: 'Onde um adulto pode ter cannabis e consegui-la dentro da lei',
+    measures:
+      'Se a lei em vigor em 31 de dezembro de cada ano deixa adultos terem cannabis para uso próprio. O uso medicinal não conta.',
+    keepInMind:
+      'Lista feita à mão. Três linhas têm fontes mais fracas: o Território da Capital da Austrália, a Tailândia em 2022–2024 e o ano inicial das Marianas do Norte. A lei da Tchéquia só entrou em vigor em janeiro de 2026, após o último ano.',
+  },
 };

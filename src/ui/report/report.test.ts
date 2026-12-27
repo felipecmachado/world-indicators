@@ -120,7 +120,7 @@ describe('listVerdictClusters', () => {
       ['slowing', 5],
       ['steady', 5],
       ['worsening', 3],
-      ['rising', 30],
+      ['rising', 32],
       ['steady', 14],
       ['falling', 7],
     ]);

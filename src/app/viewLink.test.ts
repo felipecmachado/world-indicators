@@ -3,6 +3,7 @@ import {
   CHANGE_WINDOWS,
   createChangeLens,
   createLevelLens,
+  hasStatuses,
   INDICATORS,
   LINE_SETS,
   PLACE_IDS,
@@ -173,7 +174,7 @@ describe('parseViewLink', () => {
       const { link, lens, pastYear, iso3, panel, isFullPage, compared, place } = linked;
       const choice = parseViewLink(link);
       const resolved = resolveView(choice, { years: { first: 2000, last: 2025 }, windows });
-      expect(resolved.lens, link).toEqual(lens);
+      expect(resolved.lens, link).toEqual(hasStatuses(indicator) ? createLevelLens(indicator) : lens);
       expect(choice, link).toMatchObject({
         year: pastYear,
         iso3,

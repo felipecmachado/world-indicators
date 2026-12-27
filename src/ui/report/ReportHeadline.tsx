@@ -1,9 +1,11 @@
 import { useMessages } from '../../i18n';
 import {
+  countFirstStatus,
   formatPlaceChange,
   formatPlaceFigure,
   isEstimate,
   isOutput,
+  isStatusIndicatorId,
   markEstimate,
 } from '../../indicators';
 import { PlaceMove } from '../place/PlaceHeadline';
@@ -14,16 +16,27 @@ const PERCENT_START = /^% /;
 export function ReportHeadline({ report }: ReportPartProps) {
   const messages = useMessages();
   const { indicator, method, figure, change } = report;
+  const isStatus = isStatusIndicatorId(indicator.id);
   const { estimatedCaption } = method === 'source' ? messages : messages.places;
   const unit = messages.indicators[indicator.id].unit.replace(PERCENT_START, '');
   const changeUnit = change && messages.getChangeUnit(indicator.change.valueStyle, change.value);
+  const level = figure && formatPlaceFigure(messages, indicator, figure.value).value;
   const caption = figure && (isOutput(indicator) ? figure.period : `${unit}, ${figure.period}`);
   return (
     <div className="indicator-headline">
-      {figure && caption && (
-        <p className="sheet-value">{formatPlaceFigure(messages, indicator, figure.value).value}</p>
+      {isStatusIndicatorId(indicator.id) && figure && (
+        <>
+          <p className="sheet-value">{countFirstStatus(report)}</p>
+          <p className="sheet-caption">
+            {`${messages.statuses.countLegal[indicator.id](countFirstStatus(report))}, ${figure.period}`}
+          </p>
+          <p className="sheet-caption">
+            <strong>{level}</strong> {messages.statuses.ofWorldPeople}
+          </p>
+        </>
       )}
-      {figure && caption && (
+      {!isStatus && figure && caption && <p className="sheet-value">{level}</p>}
+      {!isStatus && figure && caption && (
         <p className="sheet-caption">{figure.isEstimate ? estimatedCaption(caption) : caption}</p>
       )}
       {change && (

@@ -13,11 +13,24 @@ export {
   createLevelLens,
   getMode,
   getOutputKind,
+  hasStatuses,
   isGrowth,
   isOutput,
   isQuarterly,
   isSparse,
+  isStatusIndicatorId,
 } from './lens';
+export {
+  countFirstStatus,
+  countStatuses,
+  findStatusSpan,
+  getStatusColor,
+  listPlaceCountries,
+  listStatusChanges,
+  listStatusRuns,
+} from './statuses';
+export type { StatusChange, StatusCount, StatusRun, StatusSpan } from './statuses';
+export { describeSinceYear, getFigureTitle } from './statusWording';
 export { getHistory, hasProduced } from './series';
 export { getCoverage } from './coverage';
 export type { Coverage, YearRange } from './coverage';

@@ -29,7 +29,7 @@ A world map, drawn like a 19th-century engraved atlas, that paints every country
 ## Read more
 
 - [Features](docs/features.md): how each part of the app works, with screenshots.
-- [Indicators and sources](docs/indicators.md): the ninety-two indicators, what each one measures, and where the figures come from. The data comes from the International Labour Organization, the World Bank, the U.S. Energy Information Administration, the World Health Organization, FAO, the United Nations and The Economist, among others.
+- [Indicators and sources](docs/indicators.md): the ninety-four indicators, what each one measures, and where the figures come from. The data comes from the International Labour Organization, the World Bank, the U.S. Energy Information Administration, the World Health Organization, FAO, the United Nations and The Economist, among others.
 - [Development notes](docs/development.md): how the app is built, how to refresh the data, and how to add an indicator or a language.
 
 ## Run it on your computer

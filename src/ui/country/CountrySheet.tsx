@@ -6,6 +6,7 @@ import {
   describeCountry,
   describeMissing,
   getSeriesTitle,
+  hasStatuses,
   isQuarterly,
   type CountryView,
   type IndicatorView,
@@ -13,6 +14,8 @@ import {
 import { toCssBackground } from '../../theme/fill';
 import { HistoryChart } from '../chart/HistoryChart';
 import { BackIcon, CloseIcon, CompareIcon, LinkIcon } from '../icons';
+import { StatusHistory } from '../status/StatusHistory';
+import { StatusTable } from '../status/StatusTable';
 import { FactTable } from './FactTable';
 import { NeighbourTable } from './NeighbourTable';
 import './country.css';
@@ -38,6 +41,10 @@ interface CountryHeadlineProps {
   country: CountryView;
 }
 
+interface CountryStatusesProps extends CountryHeadlineProps {
+  countries: CountriesByCode;
+}
+
 function CountryHeadline({ view, name, country }: CountryHeadlineProps) {
   const messages = useMessages();
   const { headline, iso3 } = country;
@@ -54,12 +61,43 @@ function CountryHeadline({ view, name, country }: CountryHeadlineProps) {
   );
 }
 
+function CountryStatuses({ view, name, country, countries }: CountryStatusesProps) {
+  const messages = useMessages();
+  const { iso3, neighbours } = country;
+  const { lens, series, span, isLatest } = view;
+  const { indicator } = lens;
+  return (
+    <>
+      <StatusHistory
+        indicator={indicator}
+        series={series}
+        iso3={iso3}
+        name={name}
+        chosenYear={isLatest ? null : span.to}
+      />
+      {neighbours.length > 0 && (
+        <StatusTable
+          title={`${messages.neighbours}, ${span.to}`}
+          indicator={indicator}
+          series={series}
+          year={span.to}
+          codes={[iso3, ...neighbours.map((neighbour) => neighbour.iso3)]}
+          selected={iso3}
+          countries={countries}
+          onOpen={null}
+        />
+      )}
+    </>
+  );
+}
+
 export function CountrySheet(props: CountrySheetProps) {
   const { view, selected, countries, origin, onCompare, onCopyLink, onClose } = props;
   const messages = useMessages();
   const { country, view: countryView, isHistoryPending } = selected;
   const { indicator } = view.lens;
   const name = getDisplayName(messages.language, country);
+  const isStatus = hasStatuses(indicator);
 
   return (
     <aside className="sheet" aria-label={name}>
@@ -109,18 +147,27 @@ export function CountrySheet(props: CountrySheetProps) {
           </button>
         </header>
         <CountryHeadline view={view} name={name} country={countryView} />
-        <HistoryChart
-          key={indicator.id}
-          title={getSeriesTitle(messages, indicator)}
-          countryName={name}
-          indicator={indicator}
-          histories={countryView.histories}
-          isPending={isHistoryPending}
-          chosenYear={view.isLatest ? null : view.span.to}
-          judged={countryView.judged}
-          defaultFrequency={isQuarterly(indicator) ? 'quarterly' : 'annual'}
-        />
-        {countryView.headline && (
+        {isStatus ? (
+          <CountryStatuses
+            view={view}
+            name={name}
+            country={countryView}
+            countries={countries}
+          />
+        ) : (
+          <HistoryChart
+            key={indicator.id}
+            title={getSeriesTitle(messages, indicator)}
+            countryName={name}
+            indicator={indicator}
+            histories={countryView.histories}
+            isPending={isHistoryPending}
+            chosenYear={view.isLatest ? null : view.span.to}
+            judged={countryView.judged}
+            defaultFrequency={isQuarterly(indicator) ? 'quarterly' : 'annual'}
+          />
+        )}
+        {!isStatus && countryView.headline && (
           <NeighbourTable
             view={view}
             country={countryView}

@@ -1,13 +1,16 @@
 import { useMessages, type Messages } from '../../i18n';
 import {
+  countStatuses,
   describeMemberCounts,
   describePlaceSpan,
+  hasStatuses,
   isPowerId,
   isRegionId,
   WORLD_PLACE,
   type PlaceId,
   type PlaceReport,
 } from '../../indicators';
+import { StatusBar, StatusCounts } from '../status/StatusCounts';
 
 export interface MembersBarProps {
   report: PlaceReport;
@@ -18,9 +21,26 @@ function countWho({ places }: Messages, placeId: PlaceId, count: number): string
   return isPowerId(placeId) ? places.countPowers(count) : places.countBlocMembers(count);
 }
 
+function MemberStatuses({ report }: MembersBarProps) {
+  const messages = useMessages();
+  const { placeId, indicator, members, rows } = report;
+  const { year, of, missing } = members;
+  const counts = countStatuses(indicator, rows.map(({ level }) => level?.value ?? null));
+  const when = year === null ? '' : messages.inPeriod(year);
+  return (
+    <section className="sheet-section members-section">
+      <h3 className="small-caps">{`${countWho(messages, placeId, of)} ${when}`.trim()}</h3>
+      <StatusBar counts={counts} missing={missing} />
+      <StatusCounts counts={counts} />
+      {missing > 0 && <p className="members-counts">{messages.places.counts.missing(missing)}</p>}
+    </section>
+  );
+}
+
 export function MembersBar({ report }: MembersBarProps) {
   const messages = useMessages();
   const { placeId, indicator, members } = report;
+  if (hasStatuses(indicator)) return <MemberStatuses report={report} />;
   const who = countWho(messages, placeId, members.of);
   const counts = describeMemberCounts(messages, indicator, members);
 

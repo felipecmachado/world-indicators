@@ -645,4 +645,18 @@ export const EXPLANATIONS_EN: Explanations = {
     keepInMind:
       'Only work with a title and abstract in English counts, so research in other languages is missed. The total depends on the size of the country, and it says nothing about the quality of the articles.',
   },
+  'same-sex-marriage': {
+    line: 'Where two people of the same sex can marry, by year',
+    measures:
+      'Whether two people of the same sex can marry under the law in effect on 31 December of each year. “Legal” means in the whole country.',
+    keepInMind:
+      'Each year is the one a law took effect, not the one it was passed. The app changes some years of the dataset for that, and its territories were added by hand. A law on paper says little about daily life.',
+  },
+  cannabis: {
+    line: 'Where an adult can lawfully have cannabis, and get it, by year',
+    measures:
+      'Whether the law in force on 31 December of each year lets adults have cannabis for their own use. Medical use does not count.',
+    keepInMind:
+      "Compiled by hand. Three rows rest on weaker sources: Australia's Capital Territory, Thailand in 2022–2024 and the start year of the Northern Mariana Islands. Czechia's law took effect in January 2026, after the last year shown.",
+  },
 };

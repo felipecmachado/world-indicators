@@ -3,6 +3,7 @@ import type { Country } from '../data/types';
 import {
   createPlaceReader,
   getPlaceIndicator,
+  listPlaceCountries,
   WORLD_PLACE,
   type ChangeWindow,
   type Coverage,
@@ -80,7 +81,7 @@ export function usePlaces(request: PlacesRequest): PlacesState {
     [reports, indicator, windowYears, chosenYear],
   );
 
-  const known = reports?.places[place].members;
+  const known = reports ? listPlaceCountries(indicator, reports.places[place]) : undefined;
 
   return {
     place,

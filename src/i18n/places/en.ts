@@ -149,6 +149,10 @@ export const PLACES_EN: PlaceWords = {
     `Of the ${of} countries and territories with a figure, ${count} ${count === 1 ? 'has' : 'have'} an estimate.`,
   worldComputed: ({ count, of, share, estimates }) =>
     `The source gives no world figure, so it is computed here from ${count} of ${of} countries and territories${describeEstimates(estimates)}, ${share} of the world population, each weighted by its population.`,
+  'status-share': (coverage) =>
+    `People who live where the status is “Legal”, as a share of the people of ${describeMembers(coverage)}. A country where it is legal only in parts adds nothing.`,
+  worldStatusShare: ({ count, of, share }) =>
+    `The source gives no world figure. The app divides the people who live where the status is “Legal” by the people of ${count} of the ${of} countries and territories with a population figure, ${share} of the world population. A country where it is legal only in parts adds nothing.`,
   todaysMembers: "Today's members count in every year.",
   sameCountries: 'The same countries count in every year.',
   powerOrigins: {

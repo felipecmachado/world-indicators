@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { useMessages, type Messages } from '../../i18n';
 import {
+  countStatuses,
   describeUnit,
+  hasStatuses,
   isPowerId,
   isRegionId,
   NO_DATA_FILL,
@@ -10,6 +12,7 @@ import {
   type IndicatorView,
 } from '../../indicators';
 import { dimFill, toCssBackground, type CountryFill } from '../../theme/fill';
+import { StatusCounts } from '../status/StatusCounts';
 import { LegendDistribution } from './LegendDistribution';
 import { LegendKey } from './LegendKey';
 import {
@@ -27,6 +30,10 @@ export interface LegendBodyProps {
   view: IndicatorView;
   group: GroupId | null;
   isExpanded: boolean;
+}
+
+interface StatusLegendProps {
+  view: IndicatorView;
 }
 
 interface GroupMarksProps {
@@ -50,6 +57,15 @@ function LegendMark({ fill, text }: LegendMarkProps) {
   );
 }
 
+function StatusLegend({ view }: StatusLegendProps) {
+  const positions = [...view.measurements.values()].map(({ value }) => value);
+  return (
+    <div className="legend-key">
+      <StatusCounts counts={countStatuses(view.lens.indicator, positions)} />
+    </div>
+  );
+}
+
 function describeOutside({ places }: Messages, group: GroupId): string {
   if (isPowerId(group)) return places.outsidePowers[group];
   return isRegionId(group) ? places.outsideRegion : places.outsideBloc;
@@ -62,7 +78,9 @@ function GroupMarks({ view, group }: GroupMarksProps) {
   const member: CountryFill = { color, pattern: 'solid' };
   return (
     <div className="legend-marks legend-group">
-      <LegendMark fill={member} text={messages.places.insideLabels[group]} />
+      {!hasStatuses(view.lens.indicator) && (
+        <LegendMark fill={member} text={messages.places.insideLabels[group]} />
+      )}
       <LegendMark fill={dimFill(member)} text={describeOutside(messages, group)} />
     </div>
   );
@@ -74,17 +92,18 @@ export function LegendBody({ view, group, isExpanded }: LegendBodyProps) {
   const { lens, span, estimateCount, noOutputCount, belowFloorCount } = view;
   const worldOutput = describeWorldOutput(messages, view);
   const euroArea = describeEuroArea(messages, view);
+  const isScale = !hasStatuses(lens.indicator);
   const picked = pickedIndex === null ? null : view.bands[pickedIndex];
 
   return (
     <>
       <p className="legend-unit">{describeUnit(messages, lens, span)}</p>
-      {isExpanded && (
+      {isExpanded && isScale && (
         <LegendDistribution view={view} pickedIndex={pickedIndex} onPick={setPickedIndex} />
       )}
-      <LegendKey view={view} />
+      {isScale ? <LegendKey view={view} /> : <StatusLegend view={view} />}
       {group && <GroupMarks view={view} group={group} />}
-      {isExpanded && (
+      {isExpanded && isScale && (
         <p className="legend-readout" aria-live="polite">
           {describeReadout(messages, view, picked)}
         </p>

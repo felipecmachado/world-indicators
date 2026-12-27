@@ -32,6 +32,7 @@ function makeEntry(iso3: string, rank: number | null, value: number): LedgerEntr
     from: null,
     to: null,
     worldShare: null,
+    since: null,
     isEuroAreaFigure: false,
     isRepeat: false,
     group: rank === null ? 'estimate' : 'ranked',

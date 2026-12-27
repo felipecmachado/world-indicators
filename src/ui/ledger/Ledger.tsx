@@ -17,6 +17,7 @@ import {
   getHistory,
   hasOwnPeriods,
   hasProduced,
+  hasStatuses,
   getOutputKind,
   isOutput,
   LEDGER_GROUPS,
@@ -39,6 +40,7 @@ import {
   RANK_SORT,
   REGIONS,
   sortRows,
+  STATUS_SORT,
   type LedgerRow,
   type LedgerSort,
 } from './ledgerRows';
@@ -194,6 +196,7 @@ export function Ledger(props: LedgerProps) {
   const isOwnPeriod = hasOwnPeriods(indicator);
   const hasFigures = view.series.source === 'ilo-modelled';
   const hasOutput = isOutput(indicator);
+  const isStatus = hasStatuses(indicator);
   const hasWorldShare = hasOutput && windowYears === null;
   const { language, locale } = messages;
 
@@ -203,12 +206,13 @@ export function Ledger(props: LedgerProps) {
   );
   const scale = useMemo(() => createBarScale(allRows.map(({ value }) => value)), [allRows]);
   const sparklines = useMemo(
-    () => buildSparklines(annualSeries, hasOutput),
-    [annualSeries, hasOutput],
+    () => buildSparklines(isStatus ? null : annualSeries, hasOutput),
+    [annualSeries, hasOutput, isStatus],
   );
   const isSortShown = windowYears === null ? sort.key !== 'from' && sort.key !== 'to' : sort.key !== 'period';
   const shownContinent = group ? null : continent;
-  const shownSort = isSortShown ? sort : RANK_SORT;
+  const openingSort = isStatus ? STATUS_SORT : RANK_SORT;
+  const shownSort = isSortShown && sort.key !== 'rank' ? sort : openingSort;
   const rows = useMemo(
     () => sortRows(filterRows(language, allRows, { continent: shownContinent, query }), shownSort, locale),
     [language, locale, allRows, shownContinent, query, shownSort],
@@ -266,6 +270,7 @@ export function Ledger(props: LedgerProps) {
           className="ledger-table"
           aria-labelledby="ledger-title"
           data-wide-values={hasWorldShare}
+          data-statuses={isStatus}
           onKeyDown={moveFocus}
         >
           <LedgerHead

@@ -9,7 +9,7 @@ import {
 } from './format';
 import { readFigure, type FigureSource } from './figures';
 import type { IndicatorView } from './indicatorView';
-import { getOutputKind, isOutput, isQuarterly, isSparse } from './lens';
+import { getOutputKind, hasStatuses, isOutput, isQuarterly, isSparse } from './lens';
 import {
   dropEuroAreaRepeats,
   hidesChange,
@@ -31,6 +31,8 @@ import type {
   SeriesByCode,
   SeriesValue,
 } from './types';
+import { findStatusSpan } from './statuses';
+import { describeSince } from './statusWording';
 import { judgeMeasurement, type ChangeSpan, type JudgedSpan } from './verdict';
 
 export interface Headline {
@@ -191,6 +193,8 @@ export function getHeadline(
   const outputHeadline = output && getOutputHeadline(messages, measurement, output, kind);
   if (outputHeadline) return outputHeadline;
   const text = formatMeasurement(messages, view.lens, measurement);
+  const status = findStatusSpan(view.lens.indicator, view.series, iso3, period);
+  if (status) return { value, text, caption: describeSince(messages, status) };
   if (basePeriod !== null && hidesChange(measurement)) {
     return { value, text, caption: messages.inNeitherPeriod(kind, basePeriod, period) };
   }
@@ -401,7 +405,7 @@ export function buildCountryView(
     change: getChangeEnds(messages, view, iso3, measurement),
     judged: judgeCountry(view, iso3, measurement),
     rank:
-      measurement && isRanked(measurement)
+      measurement && isRanked(measurement) && !hasStatuses(view.lens.indicator)
         ? getRank(view.measurements.values(), measurement.value)
         : null,
     histories: getHistories(view, iso3, source.allSeries),

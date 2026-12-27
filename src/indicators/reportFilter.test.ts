@@ -9,12 +9,12 @@ import {
 } from './reportFilter';
 
 describe('the filter of the report', () => {
-  it('offers everything, six collections and eleven themes', () => {
+  it('offers everything, six collections and twelve themes', () => {
     const types = REPORT_GROUPS.map(({ type }) => type);
     expect(types.filter((type) => type === 'all')).toHaveLength(1);
     expect(types.filter((type) => type === 'collection')).toHaveLength(6);
-    expect(types.filter((type) => type === 'theme')).toHaveLength(11);
-    expect(types).toHaveLength(18);
+    expect(types.filter((type) => type === 'theme')).toHaveLength(12);
+    expect(types).toHaveLength(19);
   });
 
   it('names each choice once', () => {

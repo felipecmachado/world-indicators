@@ -6,6 +6,8 @@ import type {
   IndicatorId,
   NotAveragedId,
   OutputId,
+  StatusId,
+  StatusIndicatorId,
 } from '../indicators/types';
 import type { Verdict } from '../indicators/verdict';
 
@@ -296,12 +298,41 @@ export interface PlaceWords {
   worldFromSource: string;
   worldEstimates: (count: number, of: number) => string;
   worldComputed: (coverage: CoveragePhrase) => string;
+  'status-share': (coverage: CoveragePhrase) => string;
+  worldStatusShare: (coverage: CoveragePhrase) => string;
   todaysMembers: string;
   sameCountries: string;
   powerOrigins: Record<PowerId, string>;
   latestWithin: (years: number) => string;
   yearlyFigures: string;
   describeChart: (title: string, from: string, to: string) => string;
+}
+
+export interface StatusWords {
+  names: Record<StatusId, string>;
+  status: string;
+  sinceHead: string;
+  since: (year: string) => string;
+  sinceOrEarlier: (year: string) => string;
+  orEarlier: (year: string) => string;
+  onLastDay: (year: string) => string;
+  showSource: string;
+  statusByYear: string;
+  countriesByStatus: string;
+  describeCountry: (count: number, year: string) => string;
+  describeRun: (status: string, from: string, to: string) => string;
+  countLegal: Record<StatusIndicatorId, (count: number) => string>;
+  shareTitles: Record<StatusIndicatorId, string>;
+  ofPeople: string;
+  ofWorldPeople: string;
+  recentChanges: string;
+  year: string;
+  describeChange: (from: string, to: string) => string;
+  noChanges: string;
+  rules: Record<StatusIndicatorId, string>;
+  reading: string;
+  describePace: (first: string, last: string, count: number) => string;
+  updates: Record<StatusIndicatorId, (month: string) => string>;
 }
 
 export interface GapPhrase {

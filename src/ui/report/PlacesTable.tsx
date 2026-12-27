@@ -3,6 +3,7 @@ import { useMessages, type Messages } from '../../i18n';
 import {
   getPlaceName,
   hasGoodDirection,
+  hasStatuses,
   isPlaceId,
   PLACE_SETS,
   WORLD_PLACE,
@@ -32,6 +33,11 @@ function findShared(periods: readonly (Period | undefined)[]): Period | null {
 
 function describePlaceRow(messages: Messages, name: string, indicator: Indicator): string {
   return messages.report.openOnMap(`${name}, ${messages.indicators[indicator.id].name}`);
+}
+
+function describeMembersHead({ report, statuses }: Messages, indicator: Indicator): string {
+  if (hasStatuses(indicator)) return statuses.countriesByStatus;
+  return hasGoodDirection(indicator) ? report.countriesJudged : report.countriesMoved;
 }
 
 export function PlacesTable({ indicator, reports, windowYears, onOpen }: PlacesTableProps) {
@@ -75,7 +81,7 @@ export function PlacesTable({ indicator, reports, windowYears, onOpen }: PlacesT
             </>
           )}
           <th scope="col" className="report-members">
-            {hasGoodDirection(indicator) ? words.countriesJudged : words.countriesMoved}
+            {describeMembersHead(messages, indicator)}
           </th>
         </tr>
       </thead>

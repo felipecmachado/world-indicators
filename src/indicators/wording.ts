@@ -23,7 +23,16 @@ import {
 } from './format';
 import type { IndicatorView } from './indicatorView';
 import { hasFlooredEnd, hidesChange, isBelowFloor, type Measurement } from './measurements';
-import { isAtFloor, isBalanceId, isGrowth, isOutputId, isProductId, isQuarterly, isSparse } from './lens';
+import {
+  hasStatuses,
+  isAtFloor,
+  isBalanceId,
+  isGrowth,
+  isOutputId,
+  isProductId,
+  isQuarterly,
+  isSparse,
+} from './lens';
 import type { Period, PeriodSpan } from './periods';
 import type { Indicator, IndicatorLens, OutputId } from './types';
 
@@ -303,6 +312,10 @@ function describeMeasurement(
 ): string {
   const { rank, change } = country;
   const { period } = measurement;
+  if (hasStatuses(view.lens.indicator)) {
+    const count = view.bands[measurement.value].countryCount;
+    return messages.statuses.describeCountry(count, period);
+  }
   const outputSentence = describeOutput(messages, view, name, country);
   if (outputSentence !== null) return outputSentence;
   if (change && hasFlooredEnd(measurement)) {
@@ -361,6 +374,7 @@ export function describeUnit(
   const unit = windowYears === null ? levelUnit : messages.changeUnits[valueStyle];
   if (span === null) return capitalize(unit);
   const to = getPeriodLabel(messages, span.to);
+  if (hasStatuses(indicator)) return messages.statuses.onLastDay(to);
   if (span.from === null) return `${capitalize(unit)}, ${to}`;
   const from = getPeriodLabel(messages, span.from);
   if (isQuarterly(indicator)) {

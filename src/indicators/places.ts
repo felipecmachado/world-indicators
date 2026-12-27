@@ -17,6 +17,7 @@ type ListedId = BlocId | PowerId;
 export interface Place {
   id: PlaceId;
   members: readonly string[];
+  uncounted: readonly string[];
 }
 
 export type PlacesById = Readonly<Record<PlaceId, Place>>;
@@ -70,19 +71,28 @@ export function isRegionId(id: PlaceId): id is RegionId {
 
 export function buildPlaces(countries: readonly Country[], population: Series): PlacesById {
   const counted = countries.filter(({ iso3 }) => getLatest(population, iso3) !== null);
+  const uncounted = countries.filter((country) => !counted.includes(country));
   const codes = new Set(counted.map(({ iso3 }) => iso3));
+  const listInRegion = (candidates: readonly Country[], id: RegionId) =>
+    candidates
+      .filter(({ continent }) => REGION_CONTINENTS[id].includes(continent))
+      .map(({ iso3 }) => iso3);
   const makeListed = (id: ListedId): Place => ({
     id,
     members: LISTED_MEMBERS[id].filter((iso3) => codes.has(iso3)),
+    uncounted: [],
   });
   const makeRegion = (id: RegionId): Place => ({
     id,
-    members: counted
-      .filter(({ continent }) => REGION_CONTINENTS[id].includes(continent))
-      .map(({ iso3 }) => iso3),
+    members: listInRegion(counted, id),
+    uncounted: listInRegion(uncounted, id),
   });
   return {
-    world: { id: WORLD_PLACE, members: [...codes] },
+    world: {
+      id: WORLD_PLACE,
+      members: [...codes],
+      uncounted: uncounted.map(({ iso3 }) => iso3),
+    },
     g7: makeListed('g7'),
     g20: makeListed('g20'),
     eu: makeListed('eu'),

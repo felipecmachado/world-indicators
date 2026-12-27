@@ -154,6 +154,10 @@ export const PLACES_PT_BR: PlaceWords = {
     `Dos ${of} países e territórios com dados, ${count} ${count === 1 ? 'tem' : 'têm'} uma estimativa.`,
   worldComputed: ({ count, of, share, estimates }) =>
     `A fonte não publica um valor mundial. Ele é calculado aqui com ${count} de ${of} países e territórios${describeEstimates(estimates)}, ${share} da população mundial, cada um com o peso da sua população.`,
+  'status-share': (coverage) =>
+    `Pessoas que vivem onde a situação é “Legal”, como parcela das pessoas de ${describeMembers(coverage)}. Um país onde é legal só em partes não acrescenta nada.`,
+  worldStatusShare: ({ count, of, share }) =>
+    `A fonte não publica um valor mundial. O app divide as pessoas que vivem onde a situação é “Legal” pelas pessoas de ${count} dos ${of} países e territórios com número de habitantes, ${share} da população mundial. Um país onde é legal só em partes não acrescenta nada.`,
   todaysMembers: 'Os membros de hoje contam em todos os anos.',
   sameCountries: 'Os mesmos países contam em todos os anos.',
   powerOrigins: {

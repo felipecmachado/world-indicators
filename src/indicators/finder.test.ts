@@ -26,7 +26,7 @@ function count(groups: readonly FinderGroup[]): [string, number][] {
 describe('listGroups', () => {
   it('counts every group', () => {
     expect(count(EVERYTHING)).toEqual([
-      ['all', 92],
+      ['all', 94],
       ['labour', 4],
       ['economy', 16],
       ['trade', 7],
@@ -38,6 +38,7 @@ describe('listGroups', () => {
       ['energy', 5],
       ['agriculture', 8],
       ['technology', 5],
+      ['laws', 2],
     ]);
   });
 
@@ -67,7 +68,7 @@ describe('listGroups', () => {
 
   it('lists the themes alone after the recent ones', () => {
     const types = listGroups(INDICATORS, ['gdp']).map(({ type }) => type);
-    expect(types).toEqual(['all', 'recent', ...Array<string>(11).fill('theme')]);
+    expect(types).toEqual(['all', 'recent', ...Array<string>(12).fill('theme')]);
   });
 });
 
@@ -97,7 +98,7 @@ describe('stepGroup', () => {
   it('moves through the groups and around their ends', () => {
     expect(stepGroup(EVERYTHING, 'labour', 1)).toBe('economy');
     expect(stepGroup(EVERYTHING, 'labour', -1)).toBe('all');
-    expect(stepGroup(EVERYTHING, 'all', -1)).toBe('technology');
-    expect(stepGroup(EVERYTHING, 'technology', 1)).toBe('all');
+    expect(stepGroup(EVERYTHING, 'all', -1)).toBe('laws');
+    expect(stepGroup(EVERYTHING, 'laws', 1)).toBe('all');
   });
 });

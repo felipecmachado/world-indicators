@@ -4,6 +4,7 @@ import {
   describePlaceMove,
   formatPlaceChange,
   formatPlaceFigure,
+  hasStatuses,
   isEstimate,
   markEstimate,
   type PlaceReport,
@@ -26,12 +27,13 @@ export function PlaceHeadline({ report }: PlaceHeadlineProps) {
   const messages = useMessages();
   const { indicator, method, figure, change } = report;
   const text = figure && formatPlaceFigure(messages, indicator, figure.value);
-  const caption = figure && text && `${text.unit} ${messages.inPeriod(figure.period)}`.trim();
+  const unit = hasStatuses(indicator) ? messages.statuses.ofPeople : text?.unit;
+  const caption = figure && text && `${unit} ${messages.inPeriod(figure.period)}`.trim();
   const { estimatedCaption } = method === 'source' ? messages : messages.places;
   return (
     <div>
       {figure && text && caption && (
-        <p className="sheet-headline">
+        <p className="sheet-headline" data-statuses={hasStatuses(indicator)}>
           <span className="sheet-value">{text.value}</span>
           <span className="sheet-caption">
             {figure.isEstimate ? estimatedCaption(caption) : caption}

@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { Country, WorldTopology } from '../data/types';
 import { findIndicator } from './catalogue';
+import { hasStatuses } from './lens';
 import { parseSeries } from './parseSeries';
 import { createPlaceReader, PLACE_INDICATORS, type PlaceReport, type PlaceReports } from './placeReport';
 import { PLACE_IDS, type PlaceId } from './places';
@@ -66,7 +67,7 @@ describe('listCountryClusters', () => {
   });
 
   it('gives a square to every country with a change to show, the largest change first', () => {
-    for (const { id } of PLACE_INDICATORS) {
+    for (const { id } of PLACE_INDICATORS.filter((indicator) => !hasStatuses(indicator))) {
       const report = read(id);
       const clusters = listCountryClusters(report);
       const { of, missing, noOutput } = report.members;

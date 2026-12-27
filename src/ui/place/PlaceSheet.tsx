@@ -7,6 +7,7 @@ import {
   describePlaceSpan,
   getPlaceName,
   GROUP_IDS,
+  hasStatuses,
   isPlaceId,
   isPowerId,
   isRegionId,
@@ -17,6 +18,7 @@ import {
 } from '../../indicators';
 import '../country/country.css';
 import { ArrowIcon, CloseIcon, GlobeIcon, LinkIcon, TableIcon } from '../icons';
+import { StatusTable } from '../status/StatusTable';
 import { MembersBar } from './MembersBar';
 import { PlaceChart } from './PlaceChart';
 import { PlaceHeadline, PlaceStatus } from './PlaceHeadline';
@@ -80,10 +82,25 @@ function PlaceList({ report, places, countries, onOpenCountry, onChoose }: Place
       />
     );
   }
+  const title = isPowerId(placeId) ? messages.places.countries : messages.places.members;
+  if (hasStatuses(indicator) && members.year !== null) {
+    return (
+      <StatusTable
+        title={`${title}, ${members.year}`}
+        indicator={indicator}
+        series={report.series}
+        year={members.year}
+        codes={report.rows.map(({ iso3 }) => iso3)}
+        selected={null}
+        countries={countries}
+        onOpen={onOpenCountry}
+      />
+    );
+  }
   return (
     <PlaceTable
       key={key}
-      title={isPowerId(placeId) ? messages.places.countries : messages.places.members}
+      title={title}
       nameLabel={messages.country}
       rows={buildMemberRows(messages, report, countries)}
       openingSort={getBestFirst(indicator)}

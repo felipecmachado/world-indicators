@@ -3,6 +3,7 @@ import {
   getFirstRank,
   getYear,
   hasOwnPeriods,
+  hasStatuses,
   isOutput,
   isQuarterly,
   type IndicatorView,
@@ -66,6 +67,20 @@ export function LedgerHead(props: LedgerHeadProps) {
   const isOwnPeriod = hasOwnPeriods(lens.indicator);
   const isChange = lens.windowYears !== null;
   const shared = { sort, onSort };
+
+  if (hasStatuses(lens.indicator)) {
+    const { status, sinceHead } = messages.statuses;
+    return (
+      <thead>
+        <tr>
+          <SortHeader column="country" label={messages.country} {...shared} />
+          <SortHeader column="region" label={messages.region} {...shared} />
+          <SortHeader column="measure" label={status} {...shared} />
+          <SortHeader column="period" label={sinceHead} {...shared} />
+        </tr>
+      </thead>
+    );
+  }
 
   return (
     <thead>

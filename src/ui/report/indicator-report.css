@@ -205,6 +205,23 @@
   font-variant-numeric: tabular-nums;
 }
 
+.movers .status-change {
+  padding: 4px 0;
+  line-height: 1.2;
+}
+
+.movers .status-change small {
+  display: block;
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+.country-squares .status-list {
+  flex-flow: row wrap;
+  gap: 3px 16px;
+  margin-top: 10px;
+}
+
 .report-link {
   display: inline-flex;
   align-items: center;

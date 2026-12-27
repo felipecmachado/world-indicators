@@ -3,6 +3,7 @@ import { useMessages } from '../../i18n';
 import {
   formatFigure,
   getAxisUnit,
+  getFigureTitle,
   getJudgedSpan,
   getPlaceName,
   isOutput,
@@ -43,7 +44,7 @@ export function PlaceChart({ report, world: worldReport, chosenYear }: PlaceChar
 
   const { country: place, world, periods } = chart;
   const name = getPlaceName(messages, placeId);
-  const title = messages.indicators[indicator.id].name;
+  const title = getFigureTitle(messages, indicator);
   const unit = getAxisUnit(messages, indicator.valueStyle, chart.highest);
   const format: FormatSeriesValue = (value) => formatFigure(messages, indicator, value);
   const lastIndex = periods.length - 1;

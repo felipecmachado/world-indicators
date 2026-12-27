@@ -3,6 +3,7 @@ import { findScale, type AmountScale } from '../i18n/phrases';
 import { getOutputKind, isAtFloor, isGrowth, isOutput, isOutputStyle } from './lens';
 import { hasFlooredEnd, hidesChange, type Measurement } from './measurements';
 import type { Period } from './periods';
+import { getStatus } from './statuses';
 import type { Indicator, IndicatorLens, OutputStyle, Series, ValueStyle } from './types';
 
 const MINUS = '\u2212';
@@ -182,6 +183,8 @@ export function formatMeasurement(
   measurement: Measurement,
 ): string {
   const { value, output } = measurement;
+  const status = getStatus(lens.indicator, value);
+  if (status !== null) return messages.statuses.names[status];
   if (hidesChange(measurement)) return `<${formatFloor(messages, lens.indicator)}`;
   if (hasFlooredEnd(measurement)) {
     return `${value < 0 ? '<' : '>'}${formatShownValue(messages, lens, value)}`;

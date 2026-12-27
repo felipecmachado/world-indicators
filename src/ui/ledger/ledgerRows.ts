@@ -36,6 +36,7 @@ export const REGIONS: readonly Continent[] = [
 ];
 
 export const RANK_SORT: LedgerSort = { key: 'rank', isDescending: false };
+export const STATUS_SORT: LedgerSort = { key: 'measure', isDescending: false };
 
 const TEXT_KEYS: readonly SortKey[] = ['rank', 'country', 'region'];
 

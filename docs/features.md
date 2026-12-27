@@ -21,9 +21,9 @@ What you can do in the app, part by part. The [README](../README.md) has the sho
 
 Press the button at the top, or the `/` key. Groups are on the left and the indicators of the chosen group are on the right, each with one line about what it is and its latest year. The list opens on the theme of the indicator on the map.
 
-- **Themes** hold every indicator once, in eleven groups. Economy, health and population have sub-headings, because they are long.
+- **Themes** hold every indicator once, in twelve groups. Economy, health and population have sub-headings, because they are long.
 - **Recent** has the last five indicators you opened from the list. The app remembers them in your browser and never puts them in a link.
-- **All** has the ninety-two.
+- **All** has the ninety-four.
 
 Type a few letters to search all of them, by name, theme, unit, description or related words. Each group then shows how many hits it has. Press a group to keep only its hits.
 
@@ -55,6 +55,8 @@ The app opens on the change in unemployment over three years, and your choice st
 
 A few indicators do not offer every span. The quarterly figures always compare with the same quarter a year earlier. Women in parliament has no one-year change, because most parliaments hold no election in a given year. Population growth, measles immunisation, drinking water, sanitation, forest area, protected areas and agricultural land have none either, because many countries hardly move from one year to the next. Access to electricity, freshwater withdrawals and arable land offer ten years only, for the same reason.
 
+Same-sex marriage and cannabis for adult use give each country a status, such as *Legal* or *Not legal*, instead of a figure. They have one view, the status on 31 December of the year, and no change.
+
 ## The legend
 
 On a change, green means the indicator is improving and red means it is getting worse. Ochre and blue mean it is rising or falling with no better or worse side, as with fertility or oil production. On a level, the colour runs from light to dark. Growth rates keep two sides, shrinking and growing, and so do the current account, deficit and surplus, and net migration, more people leaving and more people arriving.
@@ -64,6 +66,8 @@ Expand the legend to see how many countries fall in each band, where the world a
 ![Legend expanded, with the number of countries in each band](screenshots/legend.jpg)
 
 Production indicators (oil, gas, coal, wheat, rice, soybeans, coffee and beef) are painted by each country's share of world output. A country that produces none has its own pale colour, *None*, so it is never confused with a country without data. GDP, population, air passengers, CO2 emissions and scientific articles are painted by share of the world too.
+
+For the two indicators about laws, the legend lists the statuses, the most permissive one darkest, with the number of countries in each. A darker colour is not a better one.
 
 The source of undernourishment gives no exact figure below 2.5%. On its change map, a country below that level in both years has a pale colour of its own, *Below 2.5% in both years*, because a change there would not show.
 
@@ -77,6 +81,8 @@ Click any country to open its sheet:
 - its history since 2000 against the world. On Change, a shaded band marks the years of the change, and inside it the country's line has the colour of its verdict
 - its neighbours
 - a short list of its other main indicators, each with the year of its figure
+
+For a law, the sheet says the status and since when, and a strip coloured by status takes the place of the chart. *2000 or earlier* means the status was already there in the first year of the data. Each neighbour has its status and its year.
 
 Unemployment also has a quarterly chart for the countries that publish one. The map moves so the sheet never covers the country you picked.
 
@@ -115,6 +121,7 @@ For undernourishment the source gives no exact figure below 2.5%. A country or a
 - Totals, such as GDP or oil production, are added up.
 - Population density is all the people divided by all the land.
 - The Gini index is never averaged. It describes how income is spread inside one country.
+- For a law, the figure is the share of the people who live where the status is *Legal*. The sheet counts the members by status, not by verdict.
 - The two temperature indicators are never averaged either: an average weighted by population would not be the temperature of the whole. For them the World shows the figure of the source.
 
 A group has a figure only when the members with data hold at least 85% of its population, and a change uses only the members with a figure in both years. Where countries report only in some years, as with poverty, a member counts in the change only when its own two figures are about as far apart as the years you chose, and the sentence gives the years the change really covers. The table of members is never newer than the group's figure. It uses the same year, or an earlier one when fewer than 60% of the members have reported that year. A figure more than two years behind the map is too old to stand for the place today, so the sheet names its year and shows none. Today's members count in every year. For the World the app uses the figure the source publishes, and computes one only when there is none. Quarterly unemployment shows the yearly figures here.
@@ -143,6 +150,8 @@ Turn on *Timeline* in the Tools menu, then drag it, or press play and watch the 
 
 ![The ledger: countries ranked by the change in unemployment](screenshots/ledger.jpg)
 
+For a law, the table has the status and the year it began, with no rank and no history.
+
 The expand button next to the × gives the table the whole page, with the country sheet beside it. *Back to map*, or the Esc key, returns.
 
 ![The ledger as a full page: oil production, with each country's share of world output](screenshots/ledger-full.jpg)
@@ -159,6 +168,8 @@ The expand button opens the comparison as a full page. The chart is on top and s
 
 ![Eight countries compared as a full page](screenshots/compare-full.jpg)
 
+For a law, there is one strip per country, coloured by status, in place of the chart.
+
 ## World report
 
 *World report*, in the Tools menu, shows the indicator of the map everywhere, as a full page: the World, its groups and every country. The button with the name of the indicator opens the finder, and what you choose there is also on the map when you go back. Next to it you choose the years of the change, among those the indicator offers.
@@ -170,6 +181,8 @@ The expand button opens the comparison as a full page. The chart is on top and s
 - Beside it are the five countries that moved most on each side, and a link to all of them in the ledger.
 
 The Gini index is never averaged, so it has the squares and the countries of each group, with no figure and no chart. The two temperature indicators have a figure and a line for the World alone. Quarterly unemployment shows the yearly figures here.
+
+For a law, the page starts with the number of countries where it is legal and the share of the world's people who live there. The squares are grouped and coloured by status, the table counts the countries by status, and the list beside it has the five latest changes of status. The years you choose apply to the share.
 
 Two more views show every indicator at once: one place, or all groups. The last button of a place's sheet opens the report of that place, and *Every indicator for the World*, at the end of the page, opens that of the World. There, the button at the top, like *Filter countries* on the map, opens the list of what it can show: one place, or all groups. In both you choose the years of the change (1, 3, 5 or 10) and which indicators to show: all, one theme or one collection. A collection gathers indicators that answer one question, from any theme: ageing, cost of living, climate and energy, digital life, work, and *Is AI improving society?*
 

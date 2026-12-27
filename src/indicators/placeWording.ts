@@ -13,6 +13,7 @@ import {
 import {
   createChangeLens,
   getOutputKind,
+  hasStatuses,
   isGrowth,
   isNotAveragedId,
   isOutput,
@@ -235,6 +236,7 @@ function describeMethod(messages: Messages, report: PlaceReport): string | null 
   if (method === 'not-averaged' || figure === null) return null;
   if (method === 'source') return describeSourceWorld(messages, report);
   const phrase = toPhrase(messages, placeId, coverage);
+  if (placeId === WORLD_PLACE && hasStatuses(report.indicator)) return places.worldStatusShare(phrase);
   return placeId === WORLD_PLACE && !isOutput(report.indicator)
     ? places.worldComputed(phrase)
     : places[method](phrase);

@@ -1,0 +1,44 @@
+iso3,country,category,first_year,last_year,source
+ABW,Aruba,unions,2021,2023,https://en.wikipedia.org/wiki/Same-sex_marriage_in_Aruba
+ABW,Aruba,legal,2024,,https://en.wikipedia.org/wiki/Same-sex_marriage_in_Aruba
+CUW,Curaçao,legal,2024,,https://en.wikipedia.org/wiki/Same-sex_marriage_in_Aruba
+SXM,Sint Maarten,not-legal,2000,,https://en.wikipedia.org/wiki/Same-sex_marriage_in_Aruba
+GRL,Greenland,unions,2000,2015,https://en.wikipedia.org/wiki/Same-sex_marriage_in_Greenland
+GRL,Greenland,legal,2016,,https://en.wikipedia.org/wiki/Same-sex_marriage_in_Greenland
+FRO,Faroe Islands,legal,2017,,https://en.wikipedia.org/wiki/Same-sex_marriage_in_the_Faroe_Islands
+BMU,Bermuda,legal,2017,2021,https://en.wikipedia.org/wiki/Recognition_of_same-sex_unions_in_Bermuda
+BMU,Bermuda,unions,2022,,https://en.wikipedia.org/wiki/Recognition_of_same-sex_unions_in_Bermuda
+CYM,Cayman Islands,unions,2020,,https://en.wikipedia.org/wiki/Recognition_of_same-sex_unions_in_the_Cayman_Islands
+IMN,Isle of Man,unions,2011,2015,https://en.wikipedia.org/wiki/Same-sex_marriage_in_the_Isle_of_Man
+IMN,Isle of Man,legal,2016,,https://en.wikipedia.org/wiki/Same-sex_marriage_in_the_Isle_of_Man
+JEY,Jersey,unions,2012,2017,https://en.wikipedia.org/wiki/Same-sex_marriage_in_Jersey
+JEY,Jersey,legal,2018,,https://en.wikipedia.org/wiki/Same-sex_marriage_in_Jersey
+GGY,Guernsey,legal,2017,,https://en.wikipedia.org/wiki/Same-sex_marriage_in_Guernsey
+FLK,Falkland Islands,legal,2017,,https://en.wikipedia.org/wiki/Recognition_of_same-sex_unions_in_the_British_Overseas_Territories
+SHN,Saint Helena,legal,2017,,https://en.wikipedia.org/wiki/Recognition_of_same-sex_unions_in_the_British_Overseas_Territories
+PCN,Pitcairn Islands,legal,2015,,https://en.wikipedia.org/wiki/Recognition_of_same-sex_unions_in_the_British_Overseas_Territories
+IOT,British Indian Ocean Territory,legal,2014,,https://en.wikipedia.org/wiki/Recognition_of_same-sex_unions_in_the_British_Overseas_Territories
+SGS,South Georgia,legal,2014,,https://en.wikipedia.org/wiki/Recognition_of_same-sex_unions_in_the_British_Overseas_Territories
+AIA,Anguilla,not-legal,2000,,https://en.wikipedia.org/wiki/Recognition_of_same-sex_unions_in_the_British_Overseas_Territories
+VGB,British Virgin Islands,not-legal,2000,,https://en.wikipedia.org/wiki/Recognition_of_same-sex_unions_in_the_British_Overseas_Territories
+MSR,Montserrat,not-legal,2000,,https://en.wikipedia.org/wiki/Recognition_of_same-sex_unions_in_the_British_Overseas_Territories
+TCA,Turks and Caicos Islands,not-legal,2000,,https://en.wikipedia.org/wiki/Recognition_of_same-sex_unions_in_the_British_Overseas_Territories
+PRI,Puerto Rico,legal,2015,,https://en.wikipedia.org/wiki/Same-sex_marriage_in_Puerto_Rico
+GUM,Guam,legal,2015,,https://en.wikipedia.org/wiki/Same-sex_marriage_in_Guam
+VIR,U.S. Virgin Islands,legal,2015,,https://en.wikipedia.org/wiki/Same-sex_marriage_in_the_United_States_Virgin_Islands
+MNP,Northern Mariana Islands,legal,2015,,https://en.wikipedia.org/wiki/Same-sex_marriage_in_the_Northern_Mariana_Islands
+ASM,American Samoa,not-legal,2000,,https://en.wikipedia.org/wiki/Same-sex_marriage_in_American_Samoa
+NCL,New Caledonia,legal,2013,,https://en.wikipedia.org/wiki/Same-sex_marriage_in_France
+PYF,French Polynesia,legal,2013,,https://en.wikipedia.org/wiki/Same-sex_marriage_in_France
+WLF,Wallis and Futuna,legal,2013,,https://en.wikipedia.org/wiki/Same-sex_marriage_in_France
+SPM,Saint Pierre and Miquelon,legal,2013,,https://en.wikipedia.org/wiki/Same-sex_marriage_in_France
+MAF,Saint Martin,legal,2013,,https://en.wikipedia.org/wiki/Same-sex_marriage_in_France
+BLM,Saint Barthélemy,legal,2013,,https://en.wikipedia.org/wiki/Same-sex_marriage_in_France
+HKG,Hong Kong,not-legal,2000,,https://www.amnesty.org/en/latest/news/2025/09/rejection-of-hong-kong-same-sex-partnerships-bill-blow-for-lgbti-rights/
+MAC,Macao,not-legal,2000,,https://en.wikipedia.org/wiki/LGBT_rights_in_Macau
+COK,Cook Islands,not-legal,2000,,https://en.wikipedia.org/wiki/LGBTQ_rights_in_the_Cook_Islands
+NIU,Niue,not-legal,2000,,https://en.wikipedia.org/wiki/LGBTQ_rights_in_Niue
+PSE,Palestine,not-legal,2000,,https://en.wikipedia.org/wiki/LGBTQ_rights_in_Palestine
+SOL,Somaliland,not-legal,2000,,https://en.wikipedia.org/wiki/LGBTQ_rights_in_Somaliland
+CYN,Northern Cyprus,not-legal,2000,,https://en.wikipedia.org/wiki/LGBTQ_rights_in_Northern_Cyprus
+VAT,Vatican,not-legal,2000,,https://en.wikipedia.org/wiki/LGBTQ_rights_in_Vatican_City

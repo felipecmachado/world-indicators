@@ -18,12 +18,17 @@ export type OutputKind = 'production' | 'total';
 
 export type BalanceId = 'current-account' | 'net-migration' | 'temperature-against-average';
 
+export type StatusIndicatorId = 'same-sex-marriage' | 'cannabis';
+
+export type StatusId = 'legal' | 'court-ruling' | 'parts' | 'unions' | 'tolerated' | 'not-legal';
+
 export type NotAveragedId = 'inequality' | 'temperature' | 'temperature-against-average';
 
 export type IndicatorId =
   | OutputId
   | BalanceId
   | NotAveragedId
+  | StatusIndicatorId
   | 'unemployment'
   | 'unemployment-quarterly'
   | 'youth-unemployment'
@@ -110,7 +115,8 @@ export type IndicatorCategory =
   | 'environment'
   | 'energy'
   | 'agriculture'
-  | 'technology';
+  | 'technology'
+  | 'laws';
 
 export type CollectionId =
   | 'ageing'
@@ -200,7 +206,12 @@ export interface DivergingScale {
   goodDirection: GoodDirection | null;
 }
 
-export type IndicatorScale = SequentialScale | DivergingScale;
+export interface StatusScale {
+  type: 'status';
+  thresholds: readonly number[];
+}
+
+export type IndicatorScale = SequentialScale | DivergingScale | StatusScale;
 
 export interface YearlyTiming {
   type: 'yearly';
@@ -233,6 +244,7 @@ export interface Indicator {
   estimates?: EstimatedShare;
   valueStyle: ValueStyle;
   scale: IndicatorScale;
+  statuses?: readonly StatusId[];
   reportingFloor?: number;
   fullFrom?: number;
   change: IndicatorChange;
@@ -287,7 +299,9 @@ export type SeriesSource =
   | 'eia-per-person'
   | 'fao'
   | 'economist'
-  | 'economist-per-gdp';
+  | 'economist-per-gdp'
+  | 'velasco'
+  | 'compiled-laws';
 
 export interface Series {
   code: string;

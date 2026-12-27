@@ -1,4 +1,4 @@
-import { createChangeLens, isAtFloor, isNotAveragedId, isOutput } from './lens';
+import { createChangeLens, hasStatuses, isAtFloor, isNotAveragedId, isOutput } from './lens';
 import {
   compareOutput,
   compareRates,
@@ -14,7 +14,7 @@ import { getLatest, getValueIn, WORLD_CODE } from './series';
 import type { ChangeWindow, Indicator, IndicatorId, PeriodValue, Series } from './types';
 import type { DatedChange } from './verdict';
 
-export type GroupMethod = 'average' | 'sum' | 'density';
+export type GroupMethod = 'average' | 'sum' | 'density' | 'status-share';
 
 export type PlaceMethod = GroupMethod | 'source' | 'not-averaged';
 
@@ -96,6 +96,7 @@ export function hasWorldFigure({ values }: Series): boolean {
 export function getPlaceMethod(indicator: Indicator, series: Series, { id }: Place): PlaceMethod {
   if (id === WORLD_PLACE && hasWorldFigure(series)) return 'source';
   if (isNotAveragedId(indicator.id)) return 'not-averaged';
+  if (hasStatuses(indicator)) return 'status-share';
   if (isOutput(indicator)) return 'sum';
   return DENSITIES.includes(indicator.id) ? 'density' : 'average';
 }
@@ -122,6 +123,10 @@ function getSpanYears(spans: readonly MemberSpan[]): number {
 function combine(method: GroupMethod, figures: readonly MemberFigure[]): number {
   if (method === 'sum') return sumOf(figures, ({ value }) => value);
   const people = sumOf(figures, (figure) => figure.people);
+  if (method === 'status-share') {
+    const inFirst = figures.filter(({ value }) => value === 0);
+    return (sumOf(inFirst, (figure) => figure.people) / people) * 100;
+  }
   return method === 'density'
     ? people / sumOf(figures, (figure) => figure.people / figure.value)
     : sumOf(figures, (figure) => figure.people * figure.value) / people;

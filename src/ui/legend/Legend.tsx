@@ -3,6 +3,7 @@ import type { ChangeView } from '../../app/useAtlas';
 import { useMessages } from '../../i18n';
 import {
   getMode,
+  hasStatuses,
   isQuarterly,
   type ChangeWindow,
   type GroupId,
@@ -33,6 +34,8 @@ export function Legend(props: LegendProps) {
   const messages = useMessages();
   const [isExpanded, setIsExpanded] = useState(false);
   const { indicator, windowYears } = view.lens;
+  const isStatus = hasStatuses(indicator);
+  const showDetails = isStatus ? messages.statuses.showSource : messages.showDetails;
 
   if (!isOpen) return <LegendButton ref={toggleRef} onOpen={onToggle} />;
   return (
@@ -60,7 +63,9 @@ export function Legend(props: LegendProps) {
             <ChevronIcon />
           </button>
         </div>
-        <ModeSwitch mode={getMode(view.lens)} onChange={(mode) => onChangeView({ mode })} />
+        {!isStatus && (
+          <ModeSwitch mode={getMode(view.lens)} onChange={(mode) => onChangeView({ mode })} />
+        )}
         {windowYears !== null && !isQuarterly(indicator) && (
           <WindowPicker
             current={windowYears}
@@ -81,7 +86,7 @@ export function Legend(props: LegendProps) {
         aria-expanded={isExpanded}
         onClick={() => setIsExpanded(!isExpanded)}
       >
-        {isExpanded ? messages.hideDetails : messages.showDetails}
+        {isExpanded ? messages.hideDetails : showDetails}
         <ChevronIcon />
       </button>
     </section>

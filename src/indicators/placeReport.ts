@@ -153,7 +153,7 @@ function judgePlace(
 
 function buildReport(found: PlaceSource, request: PlaceRequest): PlaceReport {
   const { source, reader } = found;
-  const { series, place } = source;
+  const { indicator, series, place } = source;
   const { windowYears, chosenYear } = request;
   const { mapSpan, ...judgement } = judgePlace(found, request);
   const { figure } = judgement;
@@ -169,7 +169,7 @@ function buildReport(found: PlaceSource, request: PlaceRequest): PlaceReport {
     windowYears,
     coverage: figure?.coverage ?? reader.getCoverage(table.year ?? series.periods[0]),
     history: getPlaceHistory(series, reader),
-    members: countMembers(table),
+    members: countMembers(table, indicator),
     rows: table.rows,
   };
 }

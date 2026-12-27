@@ -11,6 +11,7 @@ import type {
   OutputStyle,
   ProductId,
   SeriesValue,
+  StatusIndicatorId,
   TotalId,
   ValueStyle,
 } from './types';
@@ -62,6 +63,11 @@ const NOT_AVERAGED_IDS: readonly IndicatorId[] = [
   'temperature-against-average',
 ] satisfies NotAveragedId[];
 
+const STATUS_INDICATOR_IDS: readonly IndicatorId[] = [
+  'same-sex-marriage',
+  'cannabis',
+] satisfies StatusIndicatorId[];
+
 export function isOutputStyle(style: ValueStyle): style is OutputStyle {
   return OUTPUT_STYLES.includes(style);
 }
@@ -88,6 +94,14 @@ export function isBalanceId(id: IndicatorId): id is BalanceId {
 
 export function isNotAveragedId(id: IndicatorId): id is NotAveragedId {
   return NOT_AVERAGED_IDS.includes(id);
+}
+
+export function isStatusIndicatorId(id: IndicatorId): id is StatusIndicatorId {
+  return STATUS_INDICATOR_IDS.includes(id);
+}
+
+export function hasStatuses({ statuses }: Indicator): boolean {
+  return statuses !== undefined;
 }
 
 export function isGrowth({ scale }: Indicator): boolean {

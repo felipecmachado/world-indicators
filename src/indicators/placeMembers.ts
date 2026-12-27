@@ -1,4 +1,4 @@
-import { createChangeLens, createLevelLens, isSparse } from './lens';
+import { createChangeLens, createLevelLens, hasStatuses, isSparse } from './lens';
 import {
   getFigureSpan,
   hidesChange,
@@ -9,7 +9,8 @@ import {
 import { isRecent, type Period, type PeriodSpan } from './periods';
 import type { PlaceSeries } from './placeFigures';
 import { findReferenceYear } from './series';
-import type { ChangeWindow } from './types';
+import { listPlaceCountries } from './statuses';
+import type { ChangeWindow, Indicator } from './types';
 import { judgeMeasurement, type Verdict } from './verdict';
 
 export interface MemberReport {
@@ -66,12 +67,15 @@ export function listMembers(
   const { indicator, series, place } = request;
   const span = pickSpan(request, years);
   if (span === null) return { year: null, rows: [] };
-  const hasChange = windowYears !== null && indicator.change.thresholds[windowYears] !== undefined;
+  const hasChange =
+    windowYears !== null &&
+    !hasStatuses(indicator) &&
+    indicator.change.thresholds[windowYears] !== undefined;
   const lens = hasChange ? createChangeLens(indicator, windowYears) : null;
   const levelLens = createLevelLens(indicator);
   return {
     year: span.to,
-    rows: place.members.map((iso3) => {
+    rows: listPlaceCountries(indicator, place).map((iso3) => {
       const level = measureLatest(levelLens, series, iso3, span);
       const change = lens && measureLatest(lens, series, iso3, span);
       return {
@@ -84,7 +88,7 @@ export function listMembers(
   };
 }
 
-export function countMembers({ year, rows }: MemberTable): MemberCounts {
+export function countMembers({ year, rows }: MemberTable, indicator: Indicator): MemberCounts {
   const count = (verdict: Verdict) => rows.filter((row) => row.verdict === verdict).length;
   const slowing = count('slowing');
   const noOutput = rows.filter(({ change }) => change?.output?.state === 'none').length;
@@ -100,6 +104,6 @@ export function countMembers({ year, rows }: MemberTable): MemberCounts {
     estimates: rows.filter(({ change, verdict }) => verdict && change && isEstimate(change)).length,
     belowFloor: rows.filter(({ change }) => change && hidesChange(change)).length,
     noOutput,
-    missing: rows.filter(({ change }) => change === null).length,
+    missing: rows.filter((row) => (hasStatuses(indicator) ? row.level : row.change) === null).length,
   };
 }

@@ -47,6 +47,8 @@ const SOURCES: readonly unknown[] = [
   'fao',
   'economist',
   'economist-per-gdp',
+  'velasco',
+  'compiled-laws',
 ] satisfies SeriesSource[];
 
 function isRecord(value: unknown): value is UnknownRecord {

@@ -58,6 +58,8 @@ export const DEATH_RATE_SERIES_CODE = 'SP.DYN.CDRT.IN';
 export const NET_MIGRATION_SERIES_CODE = 'net-migration';
 export const IMMIGRANTS_SERIES_CODE = 'SM.POP.TOTL.ZS';
 export const AGED_0_TO_14_SERIES_CODE = 'SP.POP.0014.TO.ZS';
+export const SAME_SEX_MARRIAGE_SERIES_CODE = 'same-sex-marriage';
+export const CANNABIS_SERIES_CODE = 'cannabis';
 export const GOVERNMENT_HEALTH_SPENDING_SERIES_CODE = 'SH.XPD.GHED.CH.ZS';
 export const OUT_OF_POCKET_HEALTH_SPENDING_SERIES_CODE = 'SH.XPD.OOPC.CH.ZS';
 export const DRINKING_WATER_SERIES_CODE = 'SH.H2O.BASW.ZS';
@@ -1744,6 +1746,44 @@ export const INDICATORS: readonly Indicator[] = [
         3: mirror(5, 20, 50),
         5: mirror(10, 50, 125),
         10: mirror(25, 100, 250),
+      },
+    },
+  },
+  {
+    id: 'same-sex-marriage',
+    category: 'laws',
+    seriesCode: SAME_SEX_MARRIAGE_SERIES_CODE,
+    timing: { type: 'yearly' },
+    valueStyle: 'percent',
+    scale: { type: 'status', thresholds: [1, 2, 3] },
+    statuses: ['legal', 'parts', 'unions', 'not-legal'],
+    change: {
+      valueStyle: 'percent',
+      goodDirection: null,
+      thresholds: {
+        1: mirror(0.25, 1, 3),
+        3: mirror(0.5, 2, 5),
+        5: mirror(1, 3, 8),
+        10: mirror(1, 5, 15),
+      },
+    },
+  },
+  {
+    id: 'cannabis',
+    category: 'laws',
+    seriesCode: CANNABIS_SERIES_CODE,
+    timing: { type: 'yearly' },
+    valueStyle: 'percent',
+    scale: { type: 'status', thresholds: [1, 2, 3, 4] },
+    statuses: ['legal', 'court-ruling', 'parts', 'tolerated', 'not-legal'],
+    change: {
+      valueStyle: 'percent',
+      goodDirection: null,
+      thresholds: {
+        1: mirror(0.25, 1, 3),
+        3: mirror(0.5, 2, 5),
+        5: mirror(1, 3, 8),
+        10: mirror(1, 5, 15),
       },
     },
   },

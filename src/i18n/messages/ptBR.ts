@@ -22,6 +22,7 @@ import {
 } from '../phrases';
 import { countYearsPtBR, PLACES_PT_BR } from '../places/ptBR';
 import { REPORT_PT_BR } from '../report/ptBR';
+import { STATUSES_PT_BR } from '../statuses/ptBR';
 import type { Messages } from './en';
 
 type Article = 'o' | 'a';
@@ -401,6 +402,16 @@ const SECURE_SERVERS: Grammar = {
   subject: 'número de servidores seguros de internet',
   moves: RISE_AND_FALL,
 };
+const SAME_SEX_MARRIAGE: Grammar = {
+  article: 'a',
+  subject: 'parcela das pessoas que vivem onde o casamento entre pessoas do mesmo sexo é legal',
+  moves: RISE_AND_FALL,
+};
+const CANNABIS: Grammar = {
+  article: 'a',
+  subject: 'parcela das pessoas que vivem onde a cannabis para uso adulto é legal',
+  moves: RISE_AND_FALL,
+};
 const SCIENTIFIC_ARTICLES: Grammar = {
   article: 'a',
   subject: 'produção de artigos científicos',
@@ -510,6 +521,8 @@ const GRAMMAR: Record<IndicatorId, Grammar> = {
   'broadband-subscriptions': BROADBAND_SUBSCRIPTIONS,
   'secure-servers': SECURE_SERVERS,
   'scientific-articles': SCIENTIFIC_ARTICLES,
+  'same-sex-marriage': SAME_SEX_MARRIAGE,
+  cannabis: CANNABIS,
 };
 const CHANGE_GRAMMAR: Record<IndicatorId, Grammar> = {
   ...GRAMMAR,
@@ -1527,6 +1540,20 @@ export const ptBR: Messages = {
       high: 'Maior',
       keywords: 'revistas publicações pesquisa técnicos',
     },
+    'same-sex-marriage': {
+      name: 'Casamento entre pessoas do mesmo sexo',
+      unit: '% das pessoas que vivem onde é legal',
+      low: 'Menos permissivo',
+      high: 'Mais permissivo',
+      keywords: 'gay homoafetivo lésbicas LGBT casar união civil lei direitos igualitário',
+    },
+    cannabis: {
+      name: 'Cannabis para uso adulto',
+      unit: '% das pessoas que vivem onde é legal',
+      low: 'Menos permissivo',
+      high: 'Mais permissivo',
+      keywords: 'maconha marijuana drogas recreativo legalização legalizada lei',
+    },
   },
   categories: {
     labour: 'Trabalho',
@@ -1540,6 +1567,7 @@ export const ptBR: Messages = {
     energy: 'Energia',
     agriculture: 'Agropecuária',
     technology: 'Tecnologia',
+    laws: 'Leis',
   },
   changeUnits: {
     percent: 'pontos percentuais',
@@ -1802,10 +1830,14 @@ export const ptBR: Messages = {
     fao: 'FAO, FAOSTAT (Crops and livestock products), via Our World in Data',
     economist: 'The Economist, índice Big Mac, CC BY 4.0',
     'economist-per-gdp': 'Banco Mundial (PIB per capita); The Economist, índice Big Mac, CC BY 4.0',
+    velasco:
+      'Kristopher Velasco, LGBTI National Policy Dataset, Version 3.0 (2026), CC BY 4.0, com alguns anos alterados e territórios acrescentados à mão para este app',
+    'compiled-laws': 'Compilado para este app a partir das leis e decisões judiciais de cada país',
   },
 
   places: PLACES_PT_BR,
   report: REPORT_PT_BR,
+  statuses: STATUSES_PT_BR,
   explanations: EXPLANATIONS_PT_BR,
   explanationParts: {
     measures: 'O que mede',

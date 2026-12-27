@@ -75,6 +75,7 @@ import { BIG_MAC_CODES, buildBigMacSeries } from './big-mac.mjs';
 import { requireShape } from './downloads.mjs';
 import { buildEiaSeries, EIA_CODES } from './eia.mjs';
 import { buildIlostatSeries, ILOSTAT_CODES } from './ilostat.mjs';
+import { buildLegalStatusSeries, LEGAL_STATUS_CODES } from './legal-statuses.mjs';
 import { buildOurWorldInDataSeries, OUR_WORLD_IN_DATA_CODES } from './our-world-in-data.mjs';
 
 const API_URL = 'https://api.worldbank.org/v2/country/all/indicator';
@@ -186,6 +187,7 @@ const OTHER_SOURCE_CODES = [
   ...OUR_WORLD_IN_DATA_CODES,
   ...EIA_CODES,
   ...BIG_MAC_CODES,
+  ...LEGAL_STATUS_CODES,
 ];
 const DERIVED_CODES = [NET_MIGRATION_SERIES_CODE];
 const TIMEOUT_MS = 90_000;
@@ -283,6 +285,7 @@ allSeries.push(await buildNetMigration(mapCodes, population));
 allSeries.push(...(await buildEiaSeries(YEARS, mapCodes, population)));
 const gdpPerPerson = allSeries.find(({ code }) => code === GDP_PER_CAPITA_SERIES_CODE);
 allSeries.push(...(await buildBigMacSeries(YEARS, mapCodes, gdpPerPerson)));
+allSeries.push(...(await buildLegalStatusSeries(YEARS, mapCodes)));
 
 await mkdir(OUTPUT_DIR, { recursive: true });
 for (const series of allSeries) {

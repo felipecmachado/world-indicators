@@ -2,7 +2,7 @@ import type { Messages } from '../i18n/messages';
 import { formatFloor, getPeriodLabel } from './format';
 import type { IndicatorView } from './indicatorView';
 import { listKinds } from './kinds';
-import { getOutputKind, isGrowth, isOutput } from './lens';
+import { getOutputKind, isGrowth, isOutput, isStatusIndicatorId } from './lens';
 import type { Period, PeriodSpan } from './periods';
 import { WORLD_CODE } from './series';
 import type { Indicator, KindMark, Series } from './types';
@@ -57,6 +57,9 @@ function describeLevelColors(messages: Messages, indicator: Indicator): string {
 }
 
 function describeReading(messages: Messages, indicator: Indicator): string {
+  if (isStatusIndicatorId(indicator.id)) {
+    return `${messages.statuses.rules[indicator.id]} ${messages.statuses.reading}`;
+  }
   const { goodDirection, valueStyle } = indicator.change;
   const side = goodDirection ?? 'neither';
   const sentences = [
@@ -88,8 +91,16 @@ function describePace(messages: Messages, { timing }: Indicator, facts: SeriesFa
 
 function describeOrigin(messages: Messages, indicator: Indicator, facts: SeriesFacts): string {
   const { series, span, countryCount, hasSharedPrice } = facts;
+  const source = `${capitalize(messages.sources[series.source])}.`;
+  if (isStatusIndicatorId(indicator.id)) {
+    return [
+      source,
+      messages.statuses.describePace(facts.first, span.to, countryCount),
+      messages.statuses.updates[indicator.id](formatMonth(messages, series.updated)),
+    ].join(' ');
+  }
   return [
-    `${capitalize(messages.sources[series.source])}.`,
+    source,
     describePace(messages, indicator, facts),
     messages.describeLatestMap({
       countryCount,

@@ -9,8 +9,9 @@ import { formatMeasurement, getPeriodLabel } from './format';
 import type { FigureSource } from './figures';
 import type { IndicatorView } from './indicatorView';
 import { INDICATORS, POPULATION_SERIES_CODE } from './catalogue';
-import { createChangeLens, createLevelLens, isOutput, isQuarterly } from './lens';
+import { createChangeLens, createLevelLens, hasStatuses, isOutput, isQuarterly } from './lens';
 import { isEstimate, planMeasure, type Measurement } from './measurements';
+import { describeStatus } from './statusWording';
 import type { ChangeWindow, Indicator, IndicatorId, IndicatorLens } from './types';
 
 export interface ComparisonCell {
@@ -110,7 +111,9 @@ function createMeasureCell(messages: Messages, lens: IndicatorLens, request: Com
     if (!measurement) return toCell(messages, iso3, null);
     return {
       iso3,
-      text: formatMeasurement(messages, lens, measurement),
+      text:
+        describeStatus(messages, lens.indicator, view.series, iso3, measurement.period) ??
+        formatMeasurement(messages, lens, measurement),
       period: describePeriods(messages, measurement),
       isEstimate: isEstimate(measurement),
     };
@@ -122,7 +125,7 @@ export function buildComparison(messages: Messages, request: ComparisonRequest):
   const { indicator } = view.lens;
   const until = getShownYear(view);
   const level = createLevelLens(indicator);
-  const change = changeWindow === null ? null : createChangeLens(indicator, changeWindow);
+  const change = changeWindow === null || hasStatuses(indicator) ? null : createChangeLens(indicator, changeWindow);
   const others = INDICATORS.filter(
     ({ id, seriesCode }) => COMPARED_LEVELS.includes(id) && seriesCode !== indicator.seriesCode,
   );

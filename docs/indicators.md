@@ -1,9 +1,10 @@
 # Indicators and sources
 
-The ninety-two indicators of the app, what each one measures, and where the figures come from. Every indicator can be seen as a level or as a change over time: see [Features](features.md#level-or-change).
+The ninety-four indicators of the app, what each one measures, and where the figures come from. Every indicator can be seen as a level or as a change over time, except the two about laws: see [Features](features.md#level-or-change).
 
 - [The indicators](#the-indicators)
 - [How to read some of them](#how-to-read-some-of-them)
+- [Cannabis for adult use, country by country](#cannabis-for-adult-use-country-by-country)
 - [Sources and licences](#sources-and-licences)
 
 ## The indicators
@@ -157,6 +158,15 @@ Figures are yearly and start in 2000, unless the table says otherwise. The app e
 | Secure internet servers | Valid TLS/SSL certificates per million people, by the country that hosts them, 2010 to 2024 | Netcraft, via the World Bank |
 | Scientific articles | Science and engineering articles a year, painted as a share of the world's, up to 2023 | U.S. National Science Foundation, via the World Bank |
 
+### Laws
+
+These two give each country a status instead of a figure.
+
+| Indicator | What it says | Source |
+| --- | --- | --- |
+| Same-sex marriage | Legal, legal in parts of the country, civil unions only, or not legal, on 31 December of each year | LGBTI National Policy Dataset (Kristopher Velasco), territories added by hand |
+| Cannabis for adult use | Legal, allowed by a court ruling, legal in parts of the country, tolerated or in trials, or not legal, on 31 December of each year | Compiled for this app from the laws and court rulings |
+
 ## How to read some of them
 
 **Production.** Oil, gas, coal, wheat, rice, soybeans, coffee and beef are painted by each country's share of world output. The country sheet, the ledger and the comparison show the real amounts. A country that produces none has its own pale colour, *None*. For the farm products, a country that FAO covers but that has no figure for a product since 2000 is shown as producing none.
@@ -232,6 +242,37 @@ Measles immunisation, drinking water and sanitation are also estimates, made by 
 
 **Electricity per person.** Generation from the U.S. Energy Information Administration divided by the World Bank population.
 
+**Same-sex marriage.** *Legal* means that two people of the same sex can marry in the whole country, under the law in effect on 31 December. Each year is the one the law took effect, not the one it was passed, so the app changes some years of the dataset: Canada, Mexico, the United Kingdom and the United States were legal in parts of the country first. *Civil unions only* needs a registered union, so rules for couples who only live together do not count. The dataset covers 195 countries, and 38 of them are legal in 2025. The territories were added by hand, most of them from Wikipedia, and with them 60 countries and territories are legal. Six territories have no data in 2025, and six French ones have none before 2013. No status is shown as better.
+
+**Cannabis for adult use.** *Legal* takes a law in force under which an adult pays no fine of any kind for having a set amount, and has a lawful way to get it: growing it at home or buying it. Medical use only, fines, tickets and "not prosecuted" are all *not legal*. *Allowed by a court ruling* means that a top court struck down the ban and no such law exists yet. *Legal in parts* is a law of a state or territory. *Tolerated or in trials* means it is illegal but not prosecuted by official policy, or sold in official trials. No status is shown as better.
+
+**Laws in groups.** The figure of a group is the share of its people who live where the status is *Legal*. The other statuses count as not legal there, so the United States adds nothing to the share for cannabis.
+
+## Cannabis for adult use, country by country
+
+Compiled by hand in December 2026. Every country and territory that is not in the table is *not legal* from 2000 to 2025, and so is each one in the table outside its years. Three rows rest on weaker sources, and the table says which. Czechia's law took effect in January 2026, after the last year shown, so Czechia is *not legal* here.
+
+| Country | Status | Years | What happened | Source |
+| --- | --- | --- | --- | --- |
+| Antigua and Barbuda | Legal | 2018 to 2025 | Act 3 of 2018: 15 g and four plants per household | [Source](https://copolad.eu/wp-content/uploads/attachments/Misuse-of-Drugs-Amendment-Act-2018.pdf) |
+| Canada | Legal | 2018 to 2025 | In force on 17 October 2018 | [Source](https://gazette.gc.ca/rp-pr/p2/2018/2018-07-11/html/si-tr52-eng.html) |
+| Germany | Legal | 2024 to 2025 | In force on 1 April 2024 | [Source](https://www.gesetze-im-internet.de/kcang/BJNR06D0B0024.html) |
+| Guam | Legal | 2019 to 2025 | Public Law 35-5 of the territory, 4 April 2019 | [Source](https://statecodesfiles.justia.com/guam/2019/title-11/division-1/chapter-8/chapter-8.pdf) |
+| Saint Lucia | Legal | 2021 to 2025 | Act 13 of 2021, 30 g, and an instrument of 22 December 2021, four plants | [Source](https://npc.govt.lc/files/documents/gazettesx/2021/12/Extraordinary%20Gazette%20December%2022,%202021.pdf) |
+| Luxembourg | Legal | 2023 to 2025 | In force on 21 July 2023: four plants and use at home. Having it in public is still fined | [Source](https://santesecu.public.lu/en/espace-citoyen/departement-sante/prevention/05-cannabis/usage-non-medical/culture-domicile.html) |
+| Malta | Legal | 2021 to 2025 | In force on 18 December 2021 | [Source](https://legislation.mt/eli/ln/2021/478/eng/pdf) |
+| Northern Mariana Islands | Legal | 2018 to 2025 | Public Law 20-66 of the territory, September 2018. **Weaker source** for the start year | [Source](https://cnmilaw.org/pdf/public_laws/20/pl20-66.pdf) |
+| Thailand | Legal | 2022 to 2024 | Off the list of narcotics on 9 June 2022, on prescription only since June 2025, with no law on adult use in between. **Weaker source**: law firms and the press | [Source](https://www.tilleke.com/wp-content/uploads/2024/02/Tilleke-Cannabis-and-Hemp-Business-Guide-Thailand-2025.pdf) |
+| Trinidad and Tobago | Legal | 2019 to 2025 | Act 24 of 2019, in force on 23 December 2019: 30 g and four plants | [Source](https://www.ttparliament.org/wp-content/uploads/2021/10/a2019-24.pdf) |
+| Uruguay | Legal | 2014 to 2025 | Law 19.172, published on 7 January 2014 | [Source](https://www.impo.com.uy/bases/leyes/19172-2013) |
+| Georgia | Allowed by a court ruling | 2018 to 2025 | Ruling of 30 July 2018, on use only | [Source](https://www.constcourt.ge/uploads/documents/5e6111b70798e.pdf) |
+| Mexico | Allowed by a court ruling | 2021 to 2025 | General declaration of 28 June 2021 | [Source](https://docs.mexico.justia.com/recursos/covid-19/2021-07-15/suprema-corte-de-justicia-de-la-nacion-01.pdf) |
+| South Africa | Allowed by a court ruling | 2018 to 2025 | Ruling of 18 September 2018. The Act of 2024 is not in force | [Source](https://ohrh.law.ox.ac.uk/south-africa-decriminalises-the-private-use-possession-and-cultivation-of-cannabis/) |
+| Australia | Legal in parts of the country | 2020 to 2025 | Capital Territory only, 31 January 2020. **Weaker source**: the text of the law could not be opened, and official sources disagree on whether an offence remains | [Source](https://www.act.gov.au/__data/assets/pdf_file/0004/2570890/Review-of-the-operation-of-the-Drugs-of-Dependence-Personal-Cannabis-Use-Amendment-Act-2019.pdf) |
+| United States | Legal in parts of the country | 2012 to 2025 | Colorado first, on 10 December 2012. The federal ban remains | [Source](https://www.kunc.org/politics/2012-12-10/governor-signs-recreational-marijuana-into-colorado-law-read-it-here) |
+| Switzerland | Tolerated or in trials | 2023 to 2025 | Trial sales since January 2023 | [Source](https://www.swissinfo.ch/eng/sci-tech/high-times-in-basel--swiss-city-experiments-with-recreational-cannabis/48928032) |
+| Netherlands | Tolerated or in trials | 2000 or earlier, to 2025 | The policy is older than 2000 | [Source](https://www.government.nl/themes/family-health-and-care/drugs/toleration-policy-regarding-soft-drugs-and-coffee-shops) |
+
 ## Sources and licences
 
 | Data | Source |
@@ -283,6 +324,8 @@ Measles immunisation, drinking water and sanitation are also estimates, made by 
 | Secure internet servers | Netcraft, Secure Server Survey, via the [World Bank](https://data.worldbank.org/indicator/IT.NET.SECR.P6), CC BY 4.0 |
 | Scientific articles | U.S. National Science Foundation, Science and Engineering Indicators, via the [World Bank](https://data.worldbank.org/indicator/IP.JRN.ARTC.SC), CC BY 4.0 |
 | Median age | UN World Population Prospects 2024, via [Our World in Data](https://ourworldindata.org/grapher/median-age), estimates up to 2023 |
+| Same-sex marriage | Velasco, Kristopher. 2026. "LGBTI National Policy Dataset, Version 3.0." [https://doi.org/10.17605/OSF.IO/WTA9P](https://doi.org/10.17605/OSF.IO/WTA9P), CC BY 4.0. Changed here: one status a year, some years set to when the law took effect, and the territories added by hand, each with its source in [`same-sex-marriage-territories.csv`](../scripts/legal-status/same-sex-marriage-territories.csv) |
+| Cannabis for adult use | Compiled for this app from the laws and court rulings, with a source for [each row](#cannabis-for-adult-use-country-by-country) |
 | Country shapes and names | [Natural Earth](https://www.naturalearthdata.com/), public domain |
 
 The Economist's licence covers only the data it generates itself. The file also has columns from other organisations, such as the GDP per person of the International Monetary Fund and the exchange rates, and columns worked out from them. The app does not use or store any of those.

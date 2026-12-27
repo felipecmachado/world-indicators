@@ -1,0 +1,106 @@
+import { getBandColors } from './colors';
+import type { Period } from './periods';
+import type { PlaceReport } from './placeReport';
+import type { Place } from './places';
+import { getHistory } from './series';
+import type { Indicator, Series, SeriesValue, StatusId } from './types';
+
+export interface StatusRun {
+  status: StatusId | null;
+  from: Period;
+  to: Period;
+  years: number;
+}
+
+export interface StatusSpan extends StatusRun {
+  status: StatusId;
+  startsEarlier: boolean;
+}
+
+export interface StatusCount {
+  status: StatusId;
+  color: string;
+  count: number;
+}
+
+export interface StatusChange {
+  iso3: string;
+  period: Period;
+  from: StatusId;
+  to: StatusId;
+}
+
+export function getStatus({ statuses }: Indicator, position: SeriesValue): StatusId | null {
+  return position === null ? null : (statuses?.[position] ?? null);
+}
+
+export function getStatusColor(indicator: Indicator, status: StatusId): string {
+  return getBandColors(indicator.scale)[indicator.statuses?.indexOf(status) ?? 0];
+}
+
+export function listStatusRuns(indicator: Indicator, series: Series, iso3: string): StatusRun[] {
+  const runs: StatusRun[] = [];
+  for (const { period, value } of getHistory(series, iso3)) {
+    const status = getStatus(indicator, value);
+    const last = runs.at(-1);
+    if (last?.status === status) {
+      last.to = period;
+      last.years += 1;
+    } else {
+      runs.push({ status, from: period, to: period, years: 1 });
+    }
+  }
+  return runs;
+}
+
+export function findStatusSpan(
+  indicator: Indicator,
+  series: Series,
+  iso3: string,
+  year: Period,
+): StatusSpan | null {
+  const run = listStatusRuns(indicator, series, iso3).find(
+    ({ from, to }) => from <= year && year <= to,
+  );
+  if (!run || run.status === null) return null;
+  return { ...run, status: run.status, startsEarlier: run.from === series.periods[0] };
+}
+
+export function countStatuses(
+  indicator: Indicator,
+  positions: readonly SeriesValue[],
+): StatusCount[] {
+  return (indicator.statuses ?? []).map((status, position) => ({
+    status,
+    color: getStatusColor(indicator, status),
+    count: positions.filter((value) => value === position).length,
+  }));
+}
+
+export function countFirstStatus({ rows }: PlaceReport): number {
+  return rows.filter(({ level }) => level?.value === 0).length;
+}
+
+export function listStatusChanges(
+  indicator: Indicator,
+  series: Series,
+  countryCodes: readonly string[],
+): StatusChange[] {
+  return countryCodes
+    .flatMap((iso3) =>
+      listStatusRuns(indicator, series, iso3).flatMap((run, index, runs): StatusChange[] => {
+        const before = runs[index - 1]?.status ?? null;
+        return before === null || run.status === null
+          ? []
+          : [{ iso3, period: run.from, from: before, to: run.status }];
+      }),
+    )
+    .sort((a, b) => Number(b.period) - Number(a.period));
+}
+
+export function listPlaceCountries(
+  { statuses }: Indicator,
+  { members, uncounted }: Place,
+): readonly string[] {
+  return statuses === undefined ? members : [...members, ...uncounted];
+}

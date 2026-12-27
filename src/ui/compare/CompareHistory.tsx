@@ -9,10 +9,12 @@ import {
   getChangeSpan,
   getHistory,
   getSeriesTitle,
+  hasStatuses,
   isQuarterly,
   type IndicatorView,
   type Series,
 } from '../../indicators';
+import { CompareStatuses } from '../status/CompareStatuses';
 import { collectLines, type ComparedHistory } from './compareScale';
 import type { Emphasise } from './emphasis';
 import { LinesFrame } from './LinesFrame';
@@ -28,6 +30,14 @@ export interface CompareHistoryProps {
 const MAX_LABEL_SHARE = 0.4;
 
 export function CompareHistory(props: CompareHistoryProps) {
+  return hasStatuses(props.view.lens.indicator) ? (
+    <CompareStatuses {...props} />
+  ) : (
+    <CompareNumbers {...props} />
+  );
+}
+
+function CompareNumbers(props: CompareHistoryProps) {
   const { view, series, compared, emphasised, onEmphasise } = props;
   const messages = useMessages();
   const { indicator, windowYears } = view.lens;

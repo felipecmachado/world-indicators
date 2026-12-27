@@ -1,0 +1,140 @@
+.status-strip {
+  position: relative;
+  display: flex;
+  height: 26px;
+  margin-top: 6px;
+  border: 1px solid var(--frame);
+}
+
+.status-strip span {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.status-strip span + span {
+  border-left: 1px solid var(--frame);
+}
+
+.status-strip i {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  border: 2px solid var(--ink);
+}
+
+.status-years {
+  position: relative;
+  height: 18px;
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.status-years span {
+  position: absolute;
+  transform: translateX(-50%);
+}
+
+.status-years span:first-child {
+  left: 0 !important;
+  transform: none;
+}
+
+.status-years span:last-child {
+  right: 0;
+  left: auto !important;
+  transform: none;
+}
+
+.status-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  font-size: 15px;
+  list-style: none;
+}
+
+.status-list li,
+.status-word {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.status-list strong {
+  margin-left: auto;
+  font-weight: 600;
+}
+
+.status-swatch {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--frame);
+}
+
+.sheet-headline[data-statuses='true'] .place-headline-change {
+  margin-left: 0;
+}
+
+.place-table.status-table th,
+.place-table.status-table td {
+  height: auto;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  line-height: 1.15;
+  text-align: left;
+  white-space: normal;
+}
+
+.place-table.status-table td:last-child {
+  width: 1%;
+  white-space: nowrap;
+}
+
+.place-table.status-table th:first-child {
+  width: 32%;
+}
+
+.status-table [data-selected='true'] :is(th, td) {
+  font-weight: 600;
+}
+
+.status-table em {
+  color: var(--ink-soft);
+}
+
+.status-compare {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  padding-top: 8px;
+  overflow: auto;
+}
+
+.status-compare-row {
+  display: grid;
+  grid-template-columns: minmax(90px, 24%) minmax(0, 1fr);
+  align-items: center;
+  gap: 4px 12px;
+}
+
+.status-compare-row[data-faded='true'] {
+  opacity: 0.5;
+}
+
+.status-compare .status-strip {
+  height: 22px;
+  margin: 0;
+}
+
+.status-compare .status-years {
+  grid-column: 2;
+}
+
+.status-compare .status-list {
+  flex-flow: row wrap;
+  gap: 3px 16px;
+}

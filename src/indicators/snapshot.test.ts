@@ -9,6 +9,7 @@ import {
   BIG_MAC_PRICE_SERIES_CODE,
   BIG_MACS_PER_GDP_SERIES_CODE,
   BROADBAND_SUBSCRIPTIONS_SERIES_CODE,
+  CANNABIS_SERIES_CODE,
   CEREAL_YIELD_SERIES_CODE,
   CO2_EMISSIONS_SERIES_CODE,
   CO2_SERIES_CODE,
@@ -31,6 +32,7 @@ import {
   POPULATION_DENSITY_SERIES_CODE,
   PRIVATE_CREDIT_SERIES_CODE,
   QUARTERLY_UNEMPLOYMENT_SERIES_CODE,
+  SAME_SEX_MARRIAGE_SERIES_CODE,
   SERIES_CODES,
   SERVICES_SHARE_SERIES_CODE,
   TRADE_SERIES_CODE,
@@ -39,7 +41,7 @@ import {
   YOUTH_UNEMPLOYMENT_SERIES_CODE,
 } from './catalogue';
 import { buildIndicatorView, type IndicatorView } from './indicatorView';
-import { CHANGE_WINDOWS, createChangeLens, createLevelLens, isOutput } from './lens';
+import { CHANGE_WINDOWS, createChangeLens, createLevelLens, hasStatuses, isOutput } from './lens';
 import { getCoverage } from './coverage';
 import { buildNeighbourIndex, getCountryCodes } from './neighbours';
 import { parseSeries } from './parseSeries';
@@ -69,6 +71,8 @@ const CODES_WITHOUT_WORLD: readonly string[] = [
   NET_MIGRATION_SERIES_CODE,
   BIG_MAC_PRICE_SERIES_CODE,
   BIG_MACS_PER_GDP_SERIES_CODE,
+  SAME_SEX_MARRIAGE_SERIES_CODE,
+  CANNABIS_SERIES_CODE,
 ];
 const CODES_WITH_LATE_WORLD: readonly string[] = [
   HOUSEHOLD_CONSUMPTION_SERIES_CODE,
@@ -170,6 +174,7 @@ const FEWER_WINDOWS: Partial<Record<IndicatorId, readonly ChangeWindow[]>> = {
   'arable-land': [10],
   immigrants: [5, 10],
 };
+const MEASURED = INDICATORS.filter((indicator) => !hasStatuses(indicator));
 const RECENT_YEAR = 2023;
 const EARLIER_LATEST_YEARS: Partial<Record<IndicatorId, number>> = {
   overweight: 2022,
@@ -226,7 +231,7 @@ describe('generated snapshot', () => {
     expect(view.worldOutput !== null).toBe(isOutput(indicator));
   });
 
-  it.each(INDICATORS)('spreads the level and every change of $id', ({ id, change }) => {
+  it.each(MEASURED)('spreads the level and every change of $id', ({ id, change }) => {
     const maxLevelShare = MAX_LEVEL_BAND_SHARES[id] ?? MAX_BAND_SHARE;
     expect(getLargestBandShare(viewLevel(id)), 'level').toBeLessThanOrEqual(maxLevelShare);
     const maxChangeShare = MAX_CHANGE_BAND_SHARES[id] ?? MAX_BAND_SHARE;
