@@ -6,6 +6,7 @@ import {
   getFigureTitle,
   getJudgedSpan,
   getPlaceName,
+  hasChange,
   isOutput,
   type Period,
   type PeriodValue,
@@ -40,7 +41,8 @@ export function PlaceChart({ report, world: worldReport, chosenYear }: PlaceChar
     () => plotHistory({ country: report.history, world: getWorldHistory(report, worldReport) }),
     [report, worldReport],
   );
-  if (!chart) return null;
+  const hasLine = hasChange(indicator) || report.history.some(({ value }) => value !== null);
+  if (!chart || !hasLine) return null;
 
   const { country: place, world, periods } = chart;
   const name = getPlaceName(messages, placeId);

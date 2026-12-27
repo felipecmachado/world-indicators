@@ -29,6 +29,13 @@ export const EXPLANATIONS_PT_BR: Explanations = {
     keepInMind:
       'O trabalho não remunerado, como cuidar da casa e da família, muitas vezes não é contado. Estudantes e aposentadas reduzem o número. Um modelo preenche os anos sem pesquisa; essas estimativas aparecem hachuradas e sem posição.',
   },
+  'public-employees': {
+    line: 'Quantas das pessoas ocupadas trabalham no setor público',
+    measures:
+      'Pessoas que trabalham no setor público, em proporção de todas as ocupadas, incluindo quem trabalha por conta própria. A maior parte vem de pesquisas de emprego.',
+    keepInMind:
+      'Quem conta como público muda de país para país, como o pessoal das empresas estatais. China, Alemanha, Itália, Rússia e Índia não têm dado recente. Os dados anteriores à última mudança de método ficam de fora.',
+  },
   gdp: {
     line: 'Tamanho da economia: tudo o que o país produz em um ano, em US$',
     measures:
@@ -112,6 +119,13 @@ export const EXPLANATIONS_PT_BR: Explanations = {
       'O que o governo gasta em um ano com bens, serviços e salários dos servidores, por exemplo em escolas e na defesa, em comparação com a economia.',
     keepInMind:
       'Não é todo o orçamento público: construir estradas ou hospitais conta como investimento, e aposentadorias e outros benefícios em dinheiro ficam de fora. Não mostra a qualidade dos serviços públicos.',
+  },
+  'pension-spending': {
+    line: 'Quanto o Estado paga em aposentadorias, em proporção do PIB',
+    measures:
+      'Dinheiro que os regimes públicos pagam pela velhice, como aposentadorias, também antecipadas, em proporção do PIB. Cuidados em casa ou em asilos não entram.',
+    keepInMind:
+      'Mostra o gasto, não a generosidade: países com mais idosos gastam mais, e a proporção cai quando o PIB salta. A pensão por morte é contada à parte. Só os membros da OCDE e alguns outros países informam.',
   },
   'agriculture-share': {
     line: 'O que agropecuária, silvicultura e pesca somam à economia, % do PIB',
@@ -295,6 +309,13 @@ export const EXPLANATIONS_PT_BR: Explanations = {
     keepInMind:
       'As famílias também pagam por meio de impostos e planos de saúde, e isso não entra aqui. Um número baixo pode indicar boa cobertura ou pessoas que ficam sem atendimento por não poder pagar.',
   },
+  'health-coverage': {
+    line: 'Quantas pessoas têm cobertura de saúde do Estado ou por lei',
+    measures:
+      'Pessoas cobertas para um conjunto básico de cuidados, como médicos, exames e hospital, por sistema público ou seguro obrigatório, em proporção da população.',
+    keepInMind:
+      'Ter cobertura não é o mesmo que ser atendido: não diz nada sobre filas, qualidade ou o que se paga do próprio bolso. Plano privado voluntário não conta. Só os membros da OCDE e alguns outros países informam.',
+  },
   'drinking-water': {
     line: 'Pessoas com fonte de água protegida a até 30 minutos, em %',
     measures:
@@ -350,6 +371,13 @@ export const EXPLANATIONS_PT_BR: Explanations = {
       'De cada 100 cadeiras do parlamento nacional, quantas são ocupadas por mulheres. Onde há duas câmaras, só conta a baixa, como a Câmara dos Deputados.',
     keepInMind:
       'Senados e outras câmaras altas ficam de fora. O número muda sobretudo nas eleições, então pode ficar parado por anos e depois saltar. Não mostra quanto poder têm o parlamento ou os seus membros.',
+  },
+  'older-people-with-pension': {
+    line: 'Quantas pessoas acima da idade de aposentadoria recebem um benefício',
+    measures:
+      'Pessoas acima da idade legal de aposentadoria que recebem aposentadoria ou benefício de velhice, em proporção de todas acima dela. Vale também sem contribuição.',
+    keepInMind:
+      'Qualquer benefício conta, por menor que seja: o valor pago não entra. A idade e a forma de contar mudam de país para país. Para o valor do mundo, a OIT completa os países sem dados com estimativas.',
   },
   population: {
     line: 'Número de pessoas que vivem no país',

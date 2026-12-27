@@ -3,14 +3,17 @@ import {
   countStatuses,
   describeMemberCounts,
   describePlaceSpan,
+  hasChange,
   hasStatuses,
   isPowerId,
   isRegionId,
+  listLevelBands,
   WORLD_PLACE,
   type PlaceId,
   type PlaceReport,
 } from '../../indicators';
 import { StatusBar, StatusCounts } from '../status/StatusCounts';
+import { LevelCounts } from './LevelCounts';
 
 export interface MembersBarProps {
   report: PlaceReport;
@@ -37,10 +40,30 @@ function MemberStatuses({ report }: MembersBarProps) {
   );
 }
 
+function MemberLevels({ report }: MembersBarProps) {
+  const messages = useMessages();
+  const { placeId, members } = report;
+  const { of, estimates, missing } = members;
+  const { counts } = messages.places;
+  const bands = listLevelBands(report);
+  return (
+    <section className="sheet-section members-section">
+      <h3 className="small-caps">{countWho(messages, placeId, of)}</h3>
+      <StatusBar counts={bands} missing={missing} />
+      <LevelCounts indicator={report.indicator} bands={bands} />
+      <ul className="members-counts">
+        {estimates > 0 && <li>{counts.estimates(estimates)}</li>}
+        {missing > 0 && <li>{counts.missing(missing)}</li>}
+      </ul>
+    </section>
+  );
+}
+
 export function MembersBar({ report }: MembersBarProps) {
   const messages = useMessages();
   const { placeId, indicator, members } = report;
   if (hasStatuses(indicator)) return <MemberStatuses report={report} />;
+  if (!hasChange(indicator)) return <MemberLevels report={report} />;
   const who = countWho(messages, placeId, members.of);
   const counts = describeMemberCounts(messages, indicator, members);
 

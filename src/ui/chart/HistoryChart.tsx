@@ -3,6 +3,7 @@ import { useMessages, type Messages } from '../../i18n';
 import {
   formatFigure,
   getAxisUnit,
+  hasMarkedEstimates,
   type CountryHistories,
   type CountryHistory,
   type Indicator,
@@ -99,7 +100,14 @@ function AnnualChart(props: AnnualChartProps) {
     const countryPoint = readLine(country);
     const worldPoint = readLine(world);
     return {
-      country: describeAnnualPoint(messages, countryName, countryPoint, period, format),
+      country: describeAnnualPoint(
+        messages,
+        countryName,
+        countryPoint,
+        period,
+        format,
+        hasMarkedEstimates(indicator),
+      ),
       world:
         world.length === 0
           ? null

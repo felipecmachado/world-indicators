@@ -3,6 +3,7 @@ import {
   countFirstStatus,
   formatPlaceChange,
   formatPlaceFigure,
+  hasMarkedEstimates,
   isEstimate,
   isOutput,
   isStatusIndicatorId,
@@ -17,7 +18,10 @@ export function ReportHeadline({ report }: ReportPartProps) {
   const messages = useMessages();
   const { indicator, method, figure, change } = report;
   const isStatus = isStatusIndicatorId(indicator.id);
-  const { estimatedCaption } = method === 'source' ? messages : messages.places;
+  const estimatedCaption = (caption: string) =>
+    method === 'source'
+      ? messages.estimatedCaption(caption, hasMarkedEstimates(indicator))
+      : messages.places.estimatedCaption(caption);
   const unit = messages.indicators[indicator.id].unit.replace(PERCENT_START, '');
   const changeUnit = change && messages.getChangeUnit(indicator.change.valueStyle, change.value);
   const level = figure && formatPlaceFigure(messages, indicator, figure.value).value;

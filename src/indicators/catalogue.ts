@@ -58,6 +58,10 @@ export const DEATH_RATE_SERIES_CODE = 'SP.DYN.CDRT.IN';
 export const NET_MIGRATION_SERIES_CODE = 'net-migration';
 export const IMMIGRANTS_SERIES_CODE = 'SM.POP.TOTL.ZS';
 export const AGED_0_TO_14_SERIES_CODE = 'SP.POP.0014.TO.ZS';
+export const OLDER_PEOPLE_WITH_PENSION_SERIES_CODE = 'older-people-with-pension';
+export const PUBLIC_EMPLOYEES_SERIES_CODE = 'public-employees';
+export const PENSION_SPENDING_SERIES_CODE = 'pension-spending';
+export const HEALTH_COVERAGE_SERIES_CODE = 'health-coverage';
 export const SAME_SEX_MARRIAGE_SERIES_CODE = 'same-sex-marriage';
 export const CANNABIS_SERIES_CODE = 'cannabis';
 export const GOVERNMENT_HEALTH_SPENDING_SERIES_CODE = 'SH.XPD.GHED.CH.ZS';
@@ -183,6 +187,19 @@ export const INDICATORS: readonly Indicator[] = [
         5: mirror(0.5, 2, 5),
         10: mirror(1, 3, 6),
       },
+    },
+  },
+  {
+    id: 'public-employees',
+    category: 'labour',
+    seriesCode: PUBLIC_EMPLOYEES_SERIES_CODE,
+    timing: { type: 'sparse', spanYears: 8 },
+    valueStyle: 'percent',
+    scale: { type: 'sequential', thresholds: [5, 10, 15, 20, 30] },
+    change: {
+      valueStyle: 'percent',
+      goodDirection: null,
+      thresholds: {},
     },
   },
   {
@@ -388,6 +405,24 @@ export const INDICATORS: readonly Indicator[] = [
         3: mirror(0.5, 1.5, 3),
         5: mirror(0.5, 2, 4),
         10: mirror(0.5, 2, 4),
+      },
+    },
+  },
+  {
+    id: 'pension-spending',
+    category: 'economy',
+    seriesCode: PENSION_SPENDING_SERIES_CODE,
+    timing: { type: 'sparse', spanYears: 1 },
+    valueStyle: 'percent',
+    scale: { type: 'sequential', thresholds: [3, 5, 7, 9, 11] },
+    change: {
+      valueStyle: 'percent',
+      goodDirection: null,
+      thresholds: {
+        1: mirror(0.2, 0.4, 0.7),
+        3: mirror(0.2, 0.5, 0.8),
+        5: mirror(0.2, 0.5, 1),
+        10: mirror(0.4, 0.8, 1.5),
       },
     },
   },
@@ -867,6 +902,20 @@ export const INDICATORS: readonly Indicator[] = [
     },
   },
   {
+    id: 'health-coverage',
+    category: 'health',
+    seriesCode: HEALTH_COVERAGE_SERIES_CODE,
+    timing: { type: 'sparse', spanYears: 3 },
+    estimates: 'marked',
+    valueStyle: 'percent',
+    scale: { type: 'sequential', thresholds: [80, 90, 95, 99, 99.9] },
+    change: {
+      valueStyle: 'percent',
+      goodDirection: 'up',
+      thresholds: {},
+    },
+  },
+  {
     id: 'drinking-water',
     category: 'health',
     seriesCode: DRINKING_WATER_SERIES_CODE,
@@ -1011,6 +1060,20 @@ export const INDICATORS: readonly Indicator[] = [
         5: mirror(1, 3, 8),
         10: mirror(2, 5, 10),
       },
+    },
+  },
+  {
+    id: 'older-people-with-pension',
+    category: 'society',
+    seriesCode: OLDER_PEOPLE_WITH_PENSION_SERIES_CODE,
+    timing: { type: 'sparse', spanYears: 5 },
+    estimates: 'marked',
+    valueStyle: 'percent',
+    scale: { type: 'sequential', thresholds: [10, 25, 50, 75, 95] },
+    change: {
+      valueStyle: 'percent',
+      goodDirection: 'up',
+      thresholds: {},
     },
   },
   {

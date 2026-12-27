@@ -1,5 +1,6 @@
-import { isOutput } from './lens';
-import { hidesChange } from './measurements';
+import { getBandIndex, getBands, type Band } from './bands';
+import { createLevelLens, isOutput } from './lens';
+import { hidesChange, isEstimate } from './measurements';
 import type { MemberReport } from './placeMembers';
 import type { PlaceReport } from './placeReport';
 import { BLOC_IDS, POWER_IDS, REGION_IDS, WORLD_PLACE, type PlaceId } from './places';
@@ -25,6 +26,21 @@ export interface CountryCluster {
 export interface Movers {
   up: readonly MemberReport[];
   down: readonly MemberReport[];
+}
+
+export interface LevelBand extends Band {
+  count: number;
+  members: readonly MemberReport[];
+}
+
+export interface LevelEntry {
+  value: number;
+  members: readonly MemberReport[];
+}
+
+export interface LevelEnds {
+  highest: readonly LevelEntry[];
+  lowest: readonly LevelEntry[];
 }
 
 export interface PlaceLine {
@@ -58,6 +74,7 @@ const JUDGED_CLUSTERS: readonly CountryClusterId[] = [
 ];
 const UNJUDGED_CLUSTERS: readonly CountryClusterId[] = ['rising', 'steady', 'falling', 'belowFloor'];
 const MOVER_COUNT = 5;
+const LEVEL_END_COUNT = 5;
 const INDEX_START = 100;
 
 function getSize({ change }: MemberReport): number {
@@ -96,6 +113,42 @@ export function listMovers({ rows }: PlaceReport): Movers {
       .toSorted((a, b) => getSize(b) - getSize(a))
       .slice(0, MOVER_COUNT);
   return { up: pick(1), down: pick(-1) };
+}
+
+export function listLevelBands({ indicator, rows }: PlaceReport): LevelBand[] {
+  const { scale } = createLevelLens(indicator);
+  const known = rows
+    .filter(({ level }) => level !== null)
+    .toSorted((a, b) => (a.level?.value ?? 0) - (b.level?.value ?? 0));
+  return getBands(scale).map((band, index) => {
+    const members = known.filter(
+      ({ level }) => level && getBandIndex(level.value, scale.thresholds) === index,
+    );
+    return { ...band, count: members.length, members };
+  });
+}
+
+function pickLevelEnd(entries: readonly LevelEntry[]): LevelEntry[] {
+  const picked: LevelEntry[] = [];
+  for (const { value, members } of entries) {
+    const isListed = members.length <= LEVEL_END_COUNT - picked.length;
+    const listed = members.map((member): LevelEntry => ({ value, members: [member] }));
+    picked.push(...(isListed ? listed : [{ value, members }]));
+    if (picked.length === LEVEL_END_COUNT) break;
+  }
+  return picked;
+}
+
+export function listLevelEnds({ rows }: PlaceReport): LevelEnds {
+  const observed = rows.filter(({ level }) => level !== null && !isEstimate(level));
+  const values = [...new Set(observed.flatMap(({ level }) => level?.value ?? []))];
+  const rising = values
+    .toSorted((a, b) => a - b)
+    .map((value): LevelEntry => ({
+      value,
+      members: observed.filter(({ level }) => level?.value === value),
+    }));
+  return { highest: pickLevelEnd(rising.toReversed()), lowest: pickLevelEnd(rising) };
 }
 
 export function listLinePlaces(lineSet: LineSet): PlaceId[] {

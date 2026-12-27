@@ -33,6 +33,7 @@ export type IndicatorId =
   | 'unemployment-quarterly'
   | 'youth-unemployment'
   | 'women-in-labour-force'
+  | 'public-employees'
   | 'gdp-per-capita'
   | 'gdp-per-capita-growth'
   | 'gdp-growth'
@@ -43,6 +44,7 @@ export type IndicatorId =
   | 'poverty'
   | 'homicide-rate'
   | 'women-in-parliament'
+  | 'older-people-with-pension'
   | 'population-growth'
   | 'fertility'
   | 'median-age'
@@ -56,6 +58,7 @@ export type IndicatorId =
   | 'investment'
   | 'savings'
   | 'government-consumption'
+  | 'pension-spending'
   | 'agriculture-share'
   | 'manufacturing-share'
   | 'services-share'
@@ -77,6 +80,7 @@ export type IndicatorId =
   | 'overweight'
   | 'government-health-spending'
   | 'out-of-pocket-health-spending'
+  | 'health-coverage'
   | 'drinking-water'
   | 'sanitation'
   | 'suicide-rate'
@@ -139,13 +143,14 @@ export type SectionId =
   | 'births-and-migration'
   | 'ages';
 
-export type EstimatedShare = 'some' | 'all';
+export type EstimatedShare = 'some' | 'marked' | 'all';
 
 export type KindMark =
   | 'higher-better'
   | 'lower-better'
   | 'world-share'
   | 'some-estimates'
+  | 'marked-estimates'
   | 'estimates'
   | 'sparse'
   | 'quarterly';
@@ -264,6 +269,10 @@ export type SeriesSource =
   | 'world-bank'
   | 'ilo-modelled'
   | 'ilostat-quarterly'
+  | 'ilostat-social-protection'
+  | 'ilostat-public-sector'
+  | 'oecd-social-spending'
+  | 'oecd-health'
   | 'un-population'
   | 'world-bank-child-mortality'
   | 'world-bank-who'

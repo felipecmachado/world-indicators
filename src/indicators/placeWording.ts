@@ -13,6 +13,7 @@ import {
 import {
   createChangeLens,
   getOutputKind,
+  hasChange,
   hasStatuses,
   isGrowth,
   isNotAveragedId,
@@ -159,7 +160,8 @@ export function describeGap(messages: Messages, report: PlaceReport): string | n
     'not-averaged': () =>
       isNotAveragedId(indicator.id) ? places.notAveraged[indicator.id] : '',
     'no-recent-figure': () => places.noRecentFigure(outdated?.period ?? ''),
-    'window-not-offered': () => places.windowNotOffered,
+    'window-not-offered': () =>
+      hasChange(indicator) ? places.windowNotOffered : places.noChange,
     'no-output': () => places.noOutput,
     'below-floor': () =>
       messages.describeHiddenChange({
@@ -251,7 +253,10 @@ export function describePlaceBasis(messages: Messages, report: PlaceReport): str
   const isBloc = placeId !== WORLD_PLACE && !isPower && !isRegionId(placeId);
   return [
     describeMethod(messages, report),
-    isComputed && timing.type === 'sparse' && places.latestWithin(timing.spanYears),
+    isComputed &&
+      timing.type === 'sparse' &&
+      timing.spanYears > 1 &&
+      places.latestWithin(timing.spanYears),
     isComputed && isBloc && places.todaysMembers,
     isComputed && isPower && places.sameCountries,
     isPower && places.powerOrigins[placeId],

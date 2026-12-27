@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { LANGUAGE_OPTIONS } from '../i18n/languages';
 import { getMessages } from '../i18n/messages';
 import { QUARTERLY_UNEMPLOYMENT_SERIES_CODE, UNEMPLOYMENT_SERIES_CODE } from './catalogue';
 import { buildCountryView } from './countryView';
@@ -60,6 +61,24 @@ describe('describeCountry', () => {
     expect(describeIn(makeTrend(), series, 'CCC')).toBe(
       'Unemployment rose from 1.0% to 2.0%, a smaller rise than in 2 of 3 countries.',
     );
+  });
+
+  it('names no maker and no survey for a figure that the source itself marks', () => {
+    for (const { language } of LANGUAGE_OPTIONS) {
+      const messages = getMessages(language);
+      const phrase = {
+        indicatorId: 'health-coverage',
+        value: '80%',
+        period: '2024',
+        estimatedPeriods: ['2024'],
+      } as const;
+      const marked = messages.describeEstimatedLevel({ ...phrase, isMarked: true });
+      const modelled = messages.describeEstimatedLevel({ ...phrase, isMarked: false });
+      expect(marked).not.toMatch(/ILO|OIT/);
+      expect(modelled).toMatch(/ILO|OIT/);
+      expect(messages.estimatedCaption('2024', true)).not.toMatch(/ILO|OIT/);
+      expect(messages.unrankedEstimates(true)).not.toMatch(/ILO|OIT/);
+    }
   });
 
   it('describes an estimate without a rank and ranks the rest among survey figures', () => {

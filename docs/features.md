@@ -24,7 +24,7 @@ Press the button at the top, or the `/` key. Groups are on the left and the indi
 - **Themes** hold every indicator once, in twelve groups. Economy, health and population have sub-headings, because they are long.
   A star marks the main indicators, such as GDP, inflation and life expectancy. They come first in each theme, before the sub-headings.
 - **Recent** has the last five indicators you opened from the list. The app remembers them in your browser and never puts them in a link.
-- **All** has the ninety-four.
+- **All** has the ninety-eight.
 
 Type a few letters to search all of them, by name, theme, unit, description or related words. Each group then shows how many hits it has. Press a group to keep only its hits.
 
@@ -57,6 +57,8 @@ The app opens on the change in unemployment over three years, and your choice st
 A few indicators do not offer every span. The quarterly figures always compare with the same quarter a year earlier. Women in parliament has no one-year change, because most parliaments hold no election in a given year. Population growth, measles immunisation, drinking water, sanitation, forest area, protected areas and agricultural land have none either, because many countries hardly move from one year to the next. Access to electricity, freshwater withdrawals and arable land offer ten years only, for the same reason.
 
 Temperature against 1991–2020 has the level only. Its change would be the same map as the change in temperature, because the average that is taken away does not move. The sheet of the World and the World report still show how far it moved.
+
+Three indicators have no change anywhere: older people with a pension, public employees, and government or compulsory health cover. Their figures come from different years and surveys, or almost never move, so a change would say little. Each country shows its latest figure, a place counts its countries by level instead of by verdict, and the World report shows the highest and the lowest figures.
 
 Same-sex marriage and cannabis for adult use give each country a status, such as *Legal* or *Not legal*, instead of a figure. They have one view, the status on 31 December of the year, and no change.
 
@@ -207,7 +209,7 @@ In these two views quarterly unemployment is left out, because few countries rep
 ## Measured, estimated and missing
 
 - A **solid colour** is a measured figure.
-- A **hatched colour** is an estimate from the International Labour Organization's model, used where a country has no survey for that year. Estimates are never ranked.
+- A **hatched colour** is an estimate: from the International Labour Organization's model, used where a country has no survey for that year, or a figure the source itself marks as estimated or provisional. Estimates are never ranked.
 - **Grey hatching** means no data.
 
 Poverty, inequality and homicide figures do not come out every year in every country. On those maps each country shows its latest figure from the few years up to the one you picked. The legend states the span, and the country sheet states the year.

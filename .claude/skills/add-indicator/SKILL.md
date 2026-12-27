@@ -5,7 +5,7 @@ description: Add an indicator, or a batch of them, to the World Indicators map, 
 
 # Add an indicator
 
-The app republishes the figures it shows, and a map with holes or with a wrong colour misleads. So the licence and the coverage are settled before any code, and the bands are set from the real spread of the figures, not by eye.
+The app republishes the figures it shows, and a wrong colour misleads. So the licence and the timing are settled before any code, and the bands are set from the real spread of the figures, not by eye. An indicator that only some countries have is fine: the map marks the rest as "No data", and the text says how many countries report.
 
 `docs/development.md` explains every mechanism named here. Read its *Indicators, modes and windows* and *Data* sections before the first indicator of a session.
 
@@ -24,19 +24,19 @@ Settle these six points for each indicator:
 | Point | Rule |
 | --- | --- |
 | Licence | It must allow republishing with credit: CC BY 4.0, public domain or similar. Non-commercial terms, or "ask for permission", mean the indicator is left out. A World Bank series can carry another organisation's terms, so read `License_Type` for each code. |
-| Timing | `yearly` when at least 60% of the map's countries have a figure in a recent year. `sparse` with a `spanYears` when they do not, but at least 25 countries report in the newest year and a span of a few years fills most of the map. Otherwise leave it out. |
+| Timing | `yearly` when at least 60% of the map's countries have a figure in a recent year. `sparse` with a `spanYears` when they do not: each country shows its latest figure within the span, counted back from the newest year at least 25 countries report. Pick the shortest span that keeps most of the countries the series has. The counts decide only this and go in the report: thin coverage is no reason to leave a series out. |
 | World figure | Note whether the source has one, and whether it comes out later than the countries. |
-| Estimates | Does the source model the figure for every country (`estimates: 'all'`), or only for countries without a survey (`'some'`)? An estimate is never shown as a measured figure. |
+| Estimates | Does the source model the figure for every country (`estimates: 'all'`), only for countries without a survey (`'some'`), or does it mark single figures as estimated (`'marked'`)? An estimate is never shown as a measured figure. |
 | Direction | `goodDirection` is `'up'` or `'down'` only when one side is plainly better. Use `null` when it is arguable (fertility, trade as a share of GDP): green and red are a claim. |
 | Kind | A rate or level; a total, painted as a share of the world; or a level with two sides, such as the current account. |
 
 Known outcomes, so they are not checked twice:
 
-- Fine: World Bank series marked CC BY-4.0, EIA and USGS (US public domain), FAO and FAOSTAT (CC BY 4.0), The Economist's Big Mac index (CC BY 4.0, its own columns only).
+- Fine: World Bank series marked CC BY-4.0, EIA and USGS (US public domain), FAO and FAOSTAT (CC BY 4.0), The Economist's Big Mac index (CC BY 4.0, its own columns only), ILOSTAT (CC BY 4.0), OECD data (its own terms: any use with credit, unless the table's metadata says otherwise).
 - Left out: military spending `MS.MIL.XPND.GD.ZS` (SIPRI terms), clean cooking `EG.CFT.ACCS.ZS` (IEA, non-commercial), the British Geological Survey's mineral statistics (permission needed).
 - A relay such as Our World in Data is credited together with the original source, and the original's licence is the one that counts.
 
-Show the result as a table (indicator, code, licence, countries in the latest year, yearly or sparse, world figure, direction) and wait for a go-ahead. When the request already says to implement, go on, but still report an indicator that fails a check instead of adding it.
+Show the result as a table (indicator, code, licence, countries in the latest year, yearly or sparse, world figure, direction) and wait for a go-ahead. When the request already says to implement, go on, but report an indicator whose licence fails instead of adding it. Coverage is not such a check: add the series and say how many countries it has and which big ones are missing.
 
 ## 2. Add it
 
@@ -44,18 +44,18 @@ Work on one indicator at a time, so a failing test points at one cause. The sure
 
 1. **Id.** Add it to `IndicatorId` in `src/indicators/types.ts`. Ids are part of the links people share: choose it once and never rename it.
 2. **Catalogue.** Add a `<NAME>_SERIES_CODE` constant and the entry in `INDICATORS` (`src/indicators/catalogue.ts`), beside the others of its theme.
-3. **Data.** `npm run build:data` downloads a World Bank code it does not know. Another source needs an importer in `scripts/`, like `eia.mjs` or `big-mac.mjs`, that reads only the columns the licence covers. In `scripts/build-indicator-data.mjs`: `ORIGINAL_SOURCES` when the World Bank relays another organisation, `CODES_WITHOUT_WORLD` for a series with no world figure, `CODES_WHERE_ZERO_IS_MISSING` and `EXCLUDED_COUNTRIES` for figures that cannot be real. The command downloads every series again, so run `git diff --stat public/data` afterwards and report any other file that changed.
+3. **Data.** `npm run build:data` downloads a World Bank code it does not know. Another source needs an importer in `scripts/`, like `eia.mjs`, `oecd.mjs` or `big-mac.mjs`, that reads only the columns the licence covers. In `scripts/build-indicator-data.mjs`: `ORIGINAL_SOURCES` when the World Bank relays another organisation, `CODES_WITHOUT_WORLD` for a series with no world figure, `CODES_WHERE_ZERO_IS_MISSING` and `EXCLUDED_COUNTRIES` for figures that cannot be real. The command downloads every series again, so run `git diff --stat public/data` afterwards and report any other file that changed.
 4. **Bands.** Once the data file exists, run:
 
    ```
    node .claude/skills/add-indicator/scripts/spread.mjs <series code> [--span <years>]
    ```
 
-   It prints where the levels and the changes of the latest year fall. A sequential level needs 5 thresholds; a level with two sides and every change need 4 or 6, written with `mirror(a, b, c)`. Money and amounts change in percent, everything else in its own unit. Round to numbers a person can read. No band may hold more than 40% of the countries. When most countries do not move in a window, drop that window (`FEWER_WINDOWS` in `snapshot.test.ts`) instead of bending the thresholds; an exception to the 40% needs a reason and a line in `MAX_LEVEL_BAND_SHARES` or `MAX_CHANGE_BAND_SHARES`.
-5. **Words.** In `src/i18n/messages/en.ts`, `ptBR.ts` and `es.ts`: name, unit, the words for the two ends of the scale, and search keywords. A new unit needs a `ValueStyle`, its decimals in `src/indicators/format.ts` and its words in each language. A new source needs its credit. The type check lists what is missing.
+   It prints where the levels and the changes of the latest year fall. A sequential level needs 5 thresholds; a level with two sides and every change need 4 or 6, written with `mirror(a, b, c)`. Money and amounts change in percent, everything else in its own unit. Round to numbers a person can read. No band may hold more than 40% of the countries. When most countries do not move in a window, or the figures cannot be compared across years, drop that window (`FEWER_WINDOWS` in `snapshot.test.ts`) instead of bending the thresholds. An indicator with no window left has no change at all: leave `thresholds` empty and read *No change at all* in `docs/development.md`. An exception to the 40% needs a reason and a line in `MAX_LEVEL_BAND_SHARES` or `MAX_CHANGE_BAND_SHARES`.
+5. **Words.** In `src/i18n/messages/en.ts`, `ptBR.ts` and `es.ts`: name, unit, the words for the two ends of the scale, and search keywords. A new unit needs a `ValueStyle`, its decimals in `src/indicators/format.ts` and its words in each language. A new source needs its credit. The type check lists what is missing. When the source marks single figures as estimated or provisional, use `estimates: 'marked'`: `'some'` says that the ILO's model made them.
 6. **Explanation.** In the three files of `src/i18n/explanations/`, in catalogue order: `line` (up to 70 characters, no full stop), `measures` (up to 160) and `keepInMind` (up to 240). Say what the source says the figure is, and what it does not tell. Plain words, no jargon. Portuguese says "PIB per capita"; Spanish says "PIB per cápita" and "zona del euro", and addresses the reader as "tú".
 7. **Finder and report.** In `src/indicators/collections.ts`, add the id to a section when its theme has sub-headings, which the finder shows. Add it to a collection when it answers that collection's question: collections are a filter of the World report, not of the finder.
-8. **Tests.** `src/indicators/snapshot.test.ts` checks the spread of the level and of every change for each indicator by itself, and keeps lists by id: the latest well-covered year with its minimum of countries, and the special cases. Add the new id wherever a similar one appears. A series that ends before 2023 goes in `EARLIER_LATEST_YEARS` with its year. Add the id to the list in `src/indicators/catalogue.test.ts` too.
+8. **Tests.** `src/indicators/snapshot.test.ts` checks the spread of the level and of every change for each indicator by itself, and keeps lists by id: the latest well-covered year with its minimum of countries, and the special cases. Add the new id wherever a similar one appears, and in `FEWER_COUNTRIES` when fewer countries report than the tests ask for. A series that ends before 2023 goes in `EARLIER_LATEST_YEARS` with its year. Add the id to the list in `src/indicators/catalogue.test.ts` too.
 9. **Docs.** A row in its theme and a row for its source and licence in `docs/indicators.md`; the data table of `docs/development.md` when the source or the series is of a new kind. The count of indicators is written in words in `README.md`, `docs/features.md` and `docs/indicators.md`: update all three.
 
 ### When the indicator is a status, not a number

@@ -1,4 +1,4 @@
-import { createChangeLens, createLevelLens, hasStatuses, isSparse } from './lens';
+import { createChangeLens, createLevelLens, hasChange, hasStatuses, isSparse } from './lens';
 import {
   getFigureSpan,
   hidesChange,
@@ -67,11 +67,11 @@ export function listMembers(
   const { indicator, series, place } = request;
   const span = pickSpan(request, years);
   if (span === null) return { year: null, rows: [] };
-  const hasChange =
+  const isJudged =
     windowYears !== null &&
     !hasStatuses(indicator) &&
     indicator.change.thresholds[windowYears] !== undefined;
-  const lens = hasChange ? createChangeLens(indicator, windowYears) : null;
+  const lens = isJudged ? createChangeLens(indicator, windowYears) : null;
   const levelLens = createLevelLens(indicator);
   return {
     year: span.to,
@@ -90,6 +90,10 @@ export function listMembers(
 
 export function countMembers({ year, rows }: MemberTable, indicator: Indicator): MemberCounts {
   const count = (verdict: Verdict) => rows.filter((row) => row.verdict === verdict).length;
+  const isLevel = hasStatuses(indicator) || !hasChange(indicator);
+  const estimates = rows.filter(({ level, change, verdict }) =>
+    hasChange(indicator) ? verdict && change && isEstimate(change) : level && isEstimate(level),
+  );
   const slowing = count('slowing');
   const noOutput = rows.filter(({ change }) => change?.output?.state === 'none').length;
   return {
@@ -101,9 +105,9 @@ export function countMembers({ year, rows }: MemberTable, indicator: Indicator):
     worsening: count('worsening'),
     rising: count('rising'),
     falling: count('falling'),
-    estimates: rows.filter(({ change, verdict }) => verdict && change && isEstimate(change)).length,
+    estimates: estimates.length,
     belowFloor: rows.filter(({ change }) => change && hidesChange(change)).length,
     noOutput,
-    missing: rows.filter((row) => (hasStatuses(indicator) ? row.level : row.change) === null).length,
+    missing: rows.filter((row) => (isLevel ? row.level : row.change) === null).length,
   };
 }

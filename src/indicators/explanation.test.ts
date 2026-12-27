@@ -108,6 +108,14 @@ describe('how to read it', () => {
       },
     ],
     [
+      'public-employees',
+      {
+        en: 'Neither side is better. A darker colour is a higher figure.',
+        'pt-BR': 'Nenhum dos lados é melhor. Uma cor mais escura é um número maior.',
+        es: 'Ninguno de los lados es mejor. Un color más oscuro es una cifra mayor.',
+      },
+    ],
+    [
       'current-account',
       {
         en: 'Neither side is better. On Change, ochre is a rise and blue is a fall. On Level, the colours have two sides: blue (deficit) and ochre (surplus).',

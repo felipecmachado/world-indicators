@@ -20,6 +20,7 @@ export interface PlaceTableProps {
   basePeriod: string | null;
   figureLabel: string;
   changeLabel: string;
+  hasChange: boolean;
   onOpen: (id: string) => void;
 }
 
@@ -74,7 +75,7 @@ function FigureCell({ cell, headPeriod }: FigureCellProps) {
 
 export function PlaceTable(props: PlaceTableProps) {
   const { title, nameLabel, rows, openingSort, period, basePeriod } = props;
-  const { figureLabel, changeLabel, onOpen } = props;
+  const { figureLabel, changeLabel, hasChange, onOpen } = props;
   const messages = useMessages();
   const [sort, setSort] = useState(openingSort);
   const { locale } = messages;
@@ -94,8 +95,12 @@ export function PlaceTable(props: PlaceTableProps) {
             <tr>
               <ColumnHead column="name" label={nameLabel} {...shared} />
               <ColumnHead column="figure" label={figureLabel} {...shared} />
-              <ColumnHead column="change" label={changeLabel} {...shared} />
-              <ColumnHead column="verdict" label={messages.places.verdict} {...shared} />
+              {hasChange && (
+                <>
+                  <ColumnHead column="change" label={changeLabel} {...shared} />
+                  <ColumnHead column="verdict" label={messages.places.verdict} {...shared} />
+                </>
+              )}
             </tr>
           </thead>
           <tbody>
@@ -109,12 +114,16 @@ export function PlaceTable(props: PlaceTableProps) {
                 <td className="place-figure">
                   <FigureCell cell={figure} headPeriod={period} />
                 </td>
-                <td className="place-change">
-                  <FigureCell cell={change} headPeriod={basePeriod} />
-                </td>
-                <td className="place-verdict">
-                  <VerdictWord verdict={verdict} />
-                </td>
+                {hasChange && (
+                  <>
+                    <td className="place-change">
+                      <FigureCell cell={change} headPeriod={basePeriod} />
+                    </td>
+                    <td className="place-verdict">
+                      <VerdictWord verdict={verdict} />
+                    </td>
+                  </>
+                )}
               </tr>
             ))}
           </tbody>

@@ -104,8 +104,16 @@ export function hasStatuses({ statuses }: Indicator): boolean {
   return statuses !== undefined;
 }
 
+export function hasMarkedEstimates({ estimates }: Indicator): boolean {
+  return estimates === 'marked';
+}
+
+export function hasChange({ change }: Indicator): boolean {
+  return CHANGE_WINDOWS.some((windowYears) => change.thresholds[windowYears] !== undefined);
+}
+
 export function hasChangeMap(indicator: Indicator): boolean {
-  return !hasStatuses(indicator) && !indicator.isLevelOnly;
+  return hasChange(indicator) && !hasStatuses(indicator) && !indicator.isLevelOnly;
 }
 
 export function isGrowth({ scale }: Indicator): boolean {

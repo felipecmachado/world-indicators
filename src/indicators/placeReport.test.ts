@@ -410,6 +410,22 @@ describe('a figure behind the map', () => {
     expect(read({ ...request, chosenYear: '2022' }).gap).toBe('no-recent-figure');
   });
 
+  it('measures a sparse group against the reference year, not the newest one of the map', () => {
+    expect(report('older-people-with-pension', 'africa')).toMatchObject({
+      figure: { period: '2022' },
+      outdated: null,
+      gap: 'window-not-offered',
+    });
+  });
+
+  it('says that an indicator has no change at all, in every language', () => {
+    const messages = LANGUAGES.map(getMessages);
+    const pensions = report('older-people-with-pension', 'world');
+    expect(messages.map((language) => describeGap(language, pensions))).toEqual(
+      messages.map(({ places }) => places.noChange),
+    );
+  });
+
   it('counts the members in the year of the map', () => {
     const { members, rows } = report('investment', 'oceania');
     expect(rows.some(({ change }) => change !== null)).toBe(true);
@@ -421,6 +437,9 @@ describe('a figure behind the map', () => {
       PLACE_INDICATORS.map(({ id }) => report(id, 'world')),
     );
     expect(gaps).toMatchObject({ 'no-recent-figure': 1, 'not-averaged': 1 });
-    expect(gaps['no-recent-figure'] + gaps['not-enough-data'] + gaps['no-output']).toBe(withoutVerdict);
+    const { 'not-averaged': notAveraged, ...others } = gaps;
+    const unjudged = Object.values(others).reduce((sum, count) => sum + count, 0);
+    expect(notAveraged).toBe(1);
+    expect(unjudged).toBe(withoutVerdict);
   });
 });

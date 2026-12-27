@@ -66,10 +66,11 @@ export function describeAnnualPoint(
   point: PeriodValue | null,
   shownPeriod: Period,
   format: FormatSeriesValue,
+  isMarked = false,
 ): string {
   if (!point || point.value === null) return messages.noFigureThisYear(name);
   const dated = addPeriod(`${name} ${format(point.value)}`, point.period, shownPeriod);
-  return point.isEstimate ? messages.estimatedCaption(dated) : dated;
+  return point.isEstimate ? messages.estimatedCaption(dated, isMarked) : dated;
 }
 
 export function describePlacePoint(

@@ -117,6 +117,10 @@ const GDP: Grammar = { subject: 'GDP', moves: GROWTH };
 const POVERTY: Grammar = { subject: 'The poverty rate', moves: RISE_AND_FALL };
 const INEQUALITY: Grammar = { subject: 'The Gini index', moves: RISE_AND_FALL };
 const HOMICIDE_RATE: Grammar = { subject: 'The homicide rate', moves: RISE_AND_FALL };
+const OLDER_PEOPLE_WITH_PENSION: Grammar = {
+  subject: 'The share of older people with a pension',
+  moves: RISE_AND_FALL,
+};
 const POPULATION: Grammar = { subject: 'The population', moves: POPULATION_MOVES };
 const FERTILITY: Grammar = { subject: 'The fertility rate', moves: RISE_AND_FALL };
 const MEDIAN_AGE: Grammar = { subject: 'The median age', moves: RISE_AND_FALL };
@@ -149,6 +153,10 @@ const SOYBEAN: Grammar = { subject: 'Soybean production', moves: RISE_AND_FALL }
 const COFFEE: Grammar = { subject: 'Green coffee bean production', moves: RISE_AND_FALL };
 const BEEF: Grammar = { subject: 'Beef and buffalo meat production', moves: RISE_AND_FALL };
 const INTERNET_USERS: Grammar = { subject: 'The share of internet users', moves: RISE_AND_FALL };
+const PUBLIC_EMPLOYEES: Grammar = {
+  subject: 'The share of public employees',
+  moves: RISE_AND_FALL,
+};
 const GDP_TOTAL: Grammar = { subject: 'GDP', moves: RISE_AND_FALL };
 const GDP_PER_CAPITA_PPP: Grammar = {
   subject: 'GDP per capita at purchasing power parity',
@@ -167,6 +175,10 @@ const INVESTMENT: Grammar = { subject: 'Investment as a share of GDP', moves: RI
 const SAVINGS: Grammar = { subject: 'Gross saving as a share of GDP', moves: RISE_AND_FALL };
 const GOVERNMENT_CONSUMPTION: Grammar = {
   subject: 'Government consumption as a share of GDP',
+  moves: RISE_AND_FALL,
+};
+const PENSION_SPENDING: Grammar = {
+  subject: 'Public spending on old-age pensions as a share of GDP',
   moves: RISE_AND_FALL,
 };
 const AGRICULTURE_SHARE: Grammar = {
@@ -238,6 +250,10 @@ const GOVERNMENT_HEALTH_SPENDING: Grammar = {
 };
 const OUT_OF_POCKET_HEALTH_SPENDING: Grammar = {
   subject: 'Out-of-pocket spending as a share of health spending',
+  moves: RISE_AND_FALL,
+};
+const HEALTH_COVERAGE: Grammar = {
+  subject: 'The share of people with government or compulsory health cover',
   moves: RISE_AND_FALL,
 };
 const DRINKING_WATER: Grammar = {
@@ -347,6 +363,7 @@ const GRAMMAR: Record<IndicatorId, Grammar> = {
   'unemployment-quarterly': UNEMPLOYMENT,
   'youth-unemployment': YOUTH_UNEMPLOYMENT,
   'women-in-labour-force': WOMEN_IN_LABOUR_FORCE,
+  'public-employees': PUBLIC_EMPLOYEES,
   gdp: GDP_TOTAL,
   'gdp-per-capita': GDP_PER_CAPITA,
   'gdp-per-capita-ppp': GDP_PER_CAPITA_PPP,
@@ -359,6 +376,7 @@ const GRAMMAR: Record<IndicatorId, Grammar> = {
   investment: INVESTMENT,
   savings: SAVINGS,
   'government-consumption': GOVERNMENT_CONSUMPTION,
+  'pension-spending': PENSION_SPENDING,
   'agriculture-share': AGRICULTURE_SHARE,
   'manufacturing-share': MANUFACTURING_SHARE,
   'services-share': SERVICES_SHARE,
@@ -385,6 +403,7 @@ const GRAMMAR: Record<IndicatorId, Grammar> = {
   'health-spending': HEALTH_SPENDING,
   'government-health-spending': GOVERNMENT_HEALTH_SPENDING,
   'out-of-pocket-health-spending': OUT_OF_POCKET_HEALTH_SPENDING,
+  'health-coverage': HEALTH_COVERAGE,
   'drinking-water': DRINKING_WATER,
   sanitation: SANITATION,
   'suicide-rate': SUICIDE_RATE,
@@ -393,6 +412,7 @@ const GRAMMAR: Record<IndicatorId, Grammar> = {
   inequality: INEQUALITY,
   'homicide-rate': HOMICIDE_RATE,
   'women-in-parliament': WOMEN_IN_PARLIAMENT,
+  'older-people-with-pension': OLDER_PEOPLE_WITH_PENSION,
   population: POPULATION,
   'population-growth': POPULATION,
   'population-density': POPULATION_DENSITY,
@@ -591,9 +611,10 @@ function formatOrdinal(value: number): string {
 }
 
 function describeRivals(rank: RankPhrase): string {
-  const { total, isSurveyOnly, isProducersOnly, isEuroAreaOnce } = rank;
+  const { total, isSurveyOnly, isWithoutEstimates, isProducersOnly, isEuroAreaOnce } = rank;
   if (isProducersOnly) return `${total} producing countries`;
   if (isEuroAreaOnce) return `${total} countries, counting the euro area as one`;
+  if (isWithoutEstimates) return `${total} countries, leaving out estimates`;
   return isSurveyOnly ? `${total} countries with survey figures` : `${total} countries`;
 }
 
@@ -761,6 +782,13 @@ export const en = {
       high: 'Higher',
       keywords: 'female participation work jobs gender',
     },
+    'public-employees': {
+      name: 'Public employees',
+      unit: '% of all people employed',
+      low: 'Lower',
+      high: 'Higher',
+      keywords: 'public sector government state workers civil servants jobs',
+    },
     gdp: {
       name: 'GDP',
       unit: 'share of world GDP',
@@ -844,6 +872,13 @@ export const en = {
       low: 'Lower',
       high: 'Higher',
       keywords: 'public expenditure state',
+    },
+    'pension-spending': {
+      name: 'Public spending on old-age pensions',
+      unit: 'cash benefits for old age, % of GDP',
+      low: 'Lower',
+      high: 'Higher',
+      keywords: 'retirement elderly expenditure social security government state',
     },
     'agriculture-share': {
       name: 'Agriculture, share of GDP',
@@ -1027,6 +1062,13 @@ export const en = {
       high: 'Higher',
       keywords: 'expenditure healthcare medical private',
     },
+    'health-coverage': {
+      name: 'Government or compulsory health cover',
+      unit: '% of people covered',
+      low: 'Lower',
+      high: 'Higher',
+      keywords: 'public insurance universal healthcare medical state system coverage',
+    },
     'drinking-water': {
       name: 'Drinking water',
       unit: '% of population using at least basic services',
@@ -1082,6 +1124,13 @@ export const en = {
       low: 'Lower',
       high: 'Higher',
       keywords: 'female politics gender congress',
+    },
+    'older-people-with-pension': {
+      name: 'Older people with a pension',
+      unit: '% of people above retirement age',
+      low: 'Lower',
+      high: 'Higher',
+      keywords: 'retirement elderly old age retired social security protection',
     },
     population: {
       name: 'Population',
@@ -1481,7 +1530,8 @@ export const en = {
     kind === 'production' ? `in ${from} or ${to}` : `in ${from} and ${to}`,
   turnedBetween: (kind: OutputKind, _turn: OutputTurn, from: string, to: string) =>
     `${kind === 'production' ? 'producing ' : ''}between ${from} and ${to}`,
-  estimatedCaption: (caption: string) => `${caption}, ILO estimate`,
+  estimatedCaption: (caption: string, isMarked: boolean) =>
+    isMarked ? `${caption}, estimate` : `${caption}, ILO estimate`,
 
   describeLevel: ({ indicatorId, value, period, end, rank }: LevelPhrase) =>
     `${GRAMMAR[indicatorId].subject} was ${value} in ${period}, ${describeRank(rank, end)}.`,
@@ -1553,8 +1603,11 @@ export const en = {
     return `${level}. The source gives no exact figure under that level, so a change would not show.`;
   },
   describeEstimatedLevel: (phrase: EstimatedLevelPhrase) => {
-    const { indicatorId, value, period, estimatedPeriods } = phrase;
+    const { indicatorId, value, period, isMarked, estimatedPeriods } = phrase;
     const { subject } = GRAMMAR[indicatorId];
+    if (isMarked) {
+      return `${subject} was ${value} in ${period}. The source marks this figure as an estimate or provisional.`;
+    }
     return `${subject} is estimated at ${value} in ${period}. ${describeGap(estimatedPeriods)}`;
   },
   describeEstimatedChange: (phrase: EstimatedChangePhrase) => {
@@ -1649,6 +1702,11 @@ export const en = {
     'world-bank': 'World Bank',
     'ilo-modelled': 'ILO modelled estimates',
     'ilostat-quarterly': 'ILOSTAT, national quarterly figures',
+    'ilostat-social-protection': 'ILOSTAT, social protection coverage (SDG 1.3.1)',
+    'ilostat-public-sector': 'ILOSTAT, employment by public or private sector',
+    'oecd-social-spending':
+      'OECD (2026), Social Expenditure Database (SOCX), data-explorer.oecd.org',
+    'oecd-health': 'OECD (2026), Healthcare coverage, data-explorer.oecd.org',
     'un-population': 'UN World Population Prospects 2024, via Our World in Data',
     'world-bank-child-mortality':
       'UN Inter-agency Group for Child Mortality Estimation, via World Bank',
@@ -1712,6 +1770,7 @@ export const en = {
     'lower-better': 'Lower is better',
     'world-share': 'Share of the world',
     'some-estimates': 'Some estimates',
+    'marked-estimates': 'Some estimates',
     estimates: 'Estimates',
     sparse: 'Not every year',
     quarterly: 'Quarterly',
@@ -1721,6 +1780,7 @@ export const en = {
     'lower-better': 'Lower is better',
     'world-share': 'Painted by share of the world',
     'some-estimates': 'Estimated by a model where a country has no survey',
+    'marked-estimates': 'Marked by the source as an estimate or provisional in some countries',
     estimates: 'Estimated by the source for every country',
     sparse: 'Not measured every year in every country',
     quarterly: 'One figure a quarter',
@@ -1732,6 +1792,7 @@ export const en = {
   } as Record<BetterSide, string>,
   describeChangeColors: (side: BetterSide, isPercent: boolean) =>
     `On Change, ${CHANGE_COLORS[side]}${isPercent ? ', in %' : ''}.`,
+  onlyDarkerIsHigher: 'A darker colour is a higher figure.',
   darkerIsHigher: 'On Level, a darker colour is a higher figure.',
   shareColors: {
     production: 'On Level, the colour is the share of world output: the darker, the larger the share.',
@@ -1839,7 +1900,8 @@ export const en = {
   sinceYear: (year: string) => `Since ${year}`,
   figures: 'Figures',
   survey: 'Survey',
-  unrankedEstimates: 'ILO estimates, not ranked',
+  unrankedEstimates: (isMarked: boolean): string =>
+    isMarked ? 'Estimates, not ranked' : 'ILO estimates, not ranked',
   unrankedFloored: (floor: string) => `Below ${floor} in one or both years, not ranked`,
   unrankedStarted: {
     production: 'Started producing, not ranked',

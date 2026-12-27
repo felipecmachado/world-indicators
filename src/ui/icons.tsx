@@ -164,6 +164,7 @@ const MARK_SHAPES: Record<KindMark, ReactNode> = {
     </>
   ),
   'some-estimates': HATCHED_SQUARE,
+  'marked-estimates': HATCHED_SQUARE,
   estimates: HATCHED_SQUARE,
   sparse: (
     <>

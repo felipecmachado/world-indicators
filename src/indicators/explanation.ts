@@ -48,7 +48,9 @@ export function getSeriesFacts({
 
 function describeLevelColors(messages: Messages, indicator: Indicator): string {
   if (isOutput(indicator)) return messages.shareColors[getOutputKind(indicator)];
-  if (!isGrowth(indicator)) return messages.darkerIsHigher;
+  if (!isGrowth(indicator)) {
+    return hasChangeMap(indicator) ? messages.darkerIsHigher : messages.onlyDarkerIsHigher;
+  }
   const { low, high } = messages.indicators[indicator.id];
   const sides: TwoSidesPhrase = {
     side: indicator.change.goodDirection ?? 'neither',

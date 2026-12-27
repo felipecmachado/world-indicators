@@ -84,6 +84,7 @@ export interface RankPhrase {
   total: number;
   isBehindMost: boolean;
   isSurveyOnly: boolean;
+  isWithoutEstimates: boolean;
   isProducersOnly: boolean;
   isEuroAreaOnce: boolean;
 }
@@ -191,6 +192,7 @@ export interface EstimatedLevelPhrase {
   indicatorId: IndicatorId;
   value: string;
   period: string;
+  isMarked: boolean;
   estimatedPeriods: readonly string[];
 }
 
@@ -291,6 +293,7 @@ export interface PlaceWords {
   notEnoughForChange: (needed: string) => string;
   noRecentFigure: (period: string) => string;
   windowNotOffered: string;
+  noChange: string;
   noOutput: string;
   average: (coverage: CoveragePhrase) => string;
   sum: (coverage: CoveragePhrase) => string;
@@ -434,6 +437,7 @@ export interface ReportWords {
   changeSince: (period: string) => string;
   countriesJudged: string;
   countriesMoved: string;
+  countriesByLevel: string;
   describeSquares: (phrase: SquaresPhrase) => string;
   describeCountry: (country: string, change: string, verdict: string) => string;
   chooseLines: string;
@@ -442,7 +446,10 @@ export interface ReportWords {
   noDataForLines: (places: string) => string;
   noStartForLines: (places: string) => string;
   noAverageLine: string;
+  noChangeLine: string;
   movers: MoverWords;
+  levelEnds: Record<RankEnd, string>;
+  countTied: (count: number) => string;
   changeIn: (unit: string) => string;
   allInLedger: string;
 }

@@ -44,9 +44,12 @@ describe('listKinds', () => {
     }
   });
 
-  it('explains every mark in the key, where both kinds of estimates share one', () => {
+  it('explains every mark in the key, where every kind of estimates shares one', () => {
     const used = new Set(INDICATORS.flatMap(listKinds));
-    expect([...used].filter((mark) => !KEY_MARKS.includes(mark))).toEqual(['some-estimates']);
+    expect([...used].filter((mark) => !KEY_MARKS.includes(mark))).toEqual([
+      'some-estimates',
+      'marked-estimates',
+    ]);
     expect(KEY_MARKS.filter((mark) => !used.has(mark))).toEqual([]);
   });
 });

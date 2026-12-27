@@ -1,4 +1,6 @@
 import {
+  OLDER_PEOPLE_WITH_PENSION_SERIES_CODE,
+  PUBLIC_EMPLOYEES_SERIES_CODE,
   QUARTERLY_UNEMPLOYMENT_SERIES_CODE,
   UNEMPLOYMENT_SERIES_CODE,
   WOMEN_IN_LABOUR_FORCE_SERIES_CODE,
@@ -6,6 +8,7 @@ import {
 } from '../src/indicators/catalogue.ts';
 import { formatPeriod, getYear, listQuarters, readPeriod } from '../src/indicators/periods.ts';
 import { parseCsv, requireShape } from './downloads.mjs';
+import { hasEstimateNote, keepAfterLastBreak, sharePublicSector } from './ilostat-snapshots.mjs';
 import { dropUnfinishedQuarters, labelSurveys, mergeSources } from './quarterly-sources.mjs';
 
 const API_URL = 'https://rplumber.ilo.org';
@@ -28,6 +31,24 @@ const QUARTERLY_SLICE = {
   dataset: QUARTERLY_UNEMPLOYMENT_SERIES_CODE,
   people: ADULTS,
 };
+const PENSION_SLICE = {
+  code: OLDER_PEOPLE_WITH_PENSION_SERIES_CODE,
+  dataset: 'SDG_0131_SEX_SOC_RT_A',
+  people: 'sex=SEX_T&classif1=SOC_CONTIG_PENSION',
+};
+const FIRST_PENSION_YEAR = '2009';
+const PUBLIC_EMPLOYEES_SLICE = {
+  code: PUBLIC_EMPLOYEES_SERIES_CODE,
+  dataset: 'EMP_TEMP_SEX_INS_NB_A',
+  people: 'sex=SEX_T',
+};
+const PUBLIC_SHARES_THAT_CANNOT_BE_REAL = new Map([
+  ['CMR', ['2021']],
+  ['COD', ['2016']],
+  ['LTU', ['2013']],
+  ['MNE', ['2022', '2023', '2024']],
+  ['NLD', ['2016']],
+]);
 const REAL_VALUE = 'R';
 const SERIES_BREAK = 'B';
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -39,7 +60,12 @@ const MAP_CODES = new Map([
   ['KOS', 'XKX'],
 ]);
 
-export const ILOSTAT_CODES = [...ANNUAL_SLICES, QUARTERLY_SLICE].map(({ code }) => code);
+export const ILOSTAT_CODES = [
+  ...ANNUAL_SLICES,
+  QUARTERLY_SLICE,
+  PENSION_SLICE,
+  PUBLIC_EMPLOYEES_SLICE,
+].map(({ code }) => code);
 
 async function downloadCsv(resource) {
   const signal = AbortSignal.timeout(TIMEOUT_MS);
@@ -67,6 +93,8 @@ function readRow({ code, dataset }, row) {
     value,
     isReal: row.obs_status === REAL_VALUE,
     isBreak: row.obs_status === SERIES_BREAK,
+    classification: row.classif1,
+    notes: row.note_classif ?? '',
   };
 }
 
@@ -159,6 +187,57 @@ async function buildQuarterly(slice, catalogue, mapCodes) {
   };
 }
 
+async function buildPensions(catalogue, years, mapCodes) {
+  const { code } = PENSION_SLICE;
+  const { name, updated } = readCatalogue(catalogue, PENSION_SLICE);
+  const rows = await downloadRows(PENSION_SLICE, FIRST_PENSION_YEAR, mapCodes);
+  const values = {};
+  const estimates = {};
+  for (const [iso3, countryRows] of groupByCountry(rows)) {
+    const byYear = new Map(countryRows.map((row) => [row.period, row]));
+    const entries = years.map((year) => byYear.get(year));
+    if (entries.every((entry) => entry === undefined)) continue;
+    values[iso3] = entries.map((entry) => entry?.value ?? null);
+    const marks = entries.map((entry) => (entry && hasEstimateNote(entry.notes) ? '1' : '0')).join('');
+    if (marks.includes('1')) estimates[iso3] = marks;
+  }
+  requireShape(values[WORLD_CODE] !== undefined, code, 'no world aggregate');
+  const source = 'ilostat-social-protection';
+  return {
+    code,
+    name: `${name}: persons above retirement age receiving a pension`,
+    source,
+    updated,
+    periods: years,
+    values,
+    estimates,
+  };
+}
+
+async function buildPublicEmployees(catalogue, years, mapCodes) {
+  const { code } = PUBLIC_EMPLOYEES_SLICE;
+  const { name, updated } = readCatalogue(catalogue, PUBLIC_EMPLOYEES_SLICE);
+  const rows = await downloadRows(PUBLIC_EMPLOYEES_SLICE, years[0], mapCodes);
+  const values = {};
+  for (const [iso3, countryRows] of groupByCountry(rows)) {
+    const shares = sharePublicSector(keepAfterLastBreak(countryRows));
+    const excluded = PUBLIC_SHARES_THAT_CANNOT_BE_REAL.get(iso3) ?? [];
+    const figures = years.map((year) =>
+      excluded.includes(year) ? null : (shares.get(year) ?? null),
+    );
+    if (figures.some((figure) => figure !== null)) values[iso3] = figures;
+  }
+  const source = 'ilostat-public-sector';
+  return {
+    code,
+    name: `${name}: public sector, % of the total`,
+    source,
+    updated,
+    periods: years,
+    values,
+  };
+}
+
 export async function buildIlostatSeries(years, mapCodes) {
   await requireWorldCode();
   const catalogue = await downloadCsv('metadata/toc/indicator/?lang=en&format=.csv');
@@ -166,5 +245,10 @@ export async function buildIlostatSeries(years, mapCodes) {
   for (const slice of ANNUAL_SLICES) {
     allSeries.push(await buildAnnual(slice, catalogue, years, mapCodes));
   }
-  return [...allSeries, await buildQuarterly(QUARTERLY_SLICE, catalogue, mapCodes)];
+  return [
+    ...allSeries,
+    await buildQuarterly(QUARTERLY_SLICE, catalogue, mapCodes),
+    await buildPensions(catalogue, years, mapCodes),
+    await buildPublicEmployees(catalogue, years, mapCodes),
+  ];
 }

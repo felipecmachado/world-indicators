@@ -9,7 +9,7 @@ import {
 } from './format';
 import { readFigure, type FigureSource } from './figures';
 import type { IndicatorView } from './indicatorView';
-import { getOutputKind, hasStatuses, isOutput, isQuarterly, isSparse } from './lens';
+import { getOutputKind, hasMarkedEstimates, hasStatuses, isOutput, isQuarterly, isSparse } from './lens';
 import {
   dropEuroAreaRepeats,
   hidesChange,
@@ -205,7 +205,9 @@ export function getHeadline(
   return {
     value,
     text,
-    caption: isEstimate(measurement) ? messages.estimatedCaption(caption) : caption,
+    caption: isEstimate(measurement)
+      ? messages.estimatedCaption(caption, hasMarkedEstimates(view.lens.indicator))
+      : caption,
   };
 }
 

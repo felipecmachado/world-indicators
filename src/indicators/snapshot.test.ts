@@ -22,15 +22,19 @@ import {
   GINI_SERIES_CODE,
   GOVERNMENT_CONSUMPTION_SERIES_CODE,
   GREENHOUSE_GASES_SERIES_CODE,
+  HEALTH_COVERAGE_SERIES_CODE,
   HOUSEHOLD_CONSUMPTION_SERIES_CODE,
   IMMIGRANTS_SERIES_CODE,
   INVESTMENT_SERIES_CODE,
   MANUFACTURING_SHARE_SERIES_CODE,
   MEDIAN_AGE_SERIES_CODE,
   NET_MIGRATION_SERIES_CODE,
+  OLDER_PEOPLE_WITH_PENSION_SERIES_CODE,
   OVERWEIGHT_SERIES_CODE,
+  PENSION_SPENDING_SERIES_CODE,
   POPULATION_DENSITY_SERIES_CODE,
   PRIVATE_CREDIT_SERIES_CODE,
+  PUBLIC_EMPLOYEES_SERIES_CODE,
   QUARTERLY_UNEMPLOYMENT_SERIES_CODE,
   SAME_SEX_MARRIAGE_SERIES_CODE,
   SERIES_CODES,
@@ -73,6 +77,9 @@ const CODES_WITHOUT_WORLD: readonly string[] = [
   BIG_MACS_PER_GDP_SERIES_CODE,
   SAME_SEX_MARRIAGE_SERIES_CODE,
   CANNABIS_SERIES_CODE,
+  PUBLIC_EMPLOYEES_SERIES_CODE,
+  PENSION_SPENDING_SERIES_CODE,
+  HEALTH_COVERAGE_SERIES_CODE,
 ];
 const CODES_WITH_LATE_WORLD: readonly string[] = [
   HOUSEHOLD_CONSUMPTION_SERIES_CODE,
@@ -153,6 +160,12 @@ const MAX_BAND_SHARE = 0.4;
 const MAX_LEVEL_BAND_SHARES: Partial<Record<IndicatorId, number>> = {
   'soybean-production': 0.5,
   'electricity-access': 0.6,
+  'health-coverage': 0.6,
+};
+const MIN_CHANGE_COUNTRIES = 50;
+const FEWER_COUNTRIES: Partial<Record<IndicatorId, number>> = {
+  'pension-spending': 42,
+  'health-coverage': 43,
 };
 const MAX_EMPTY_BANDS: Partial<Record<IndicatorId, number>> = { 'temperature-against-average': 2 };
 const MAX_CHANGE_BAND_SHARES: Partial<Record<IndicatorId, number>> = {
@@ -173,6 +186,9 @@ const FEWER_WINDOWS: Partial<Record<IndicatorId, readonly ChangeWindow[]>> = {
   'agricultural-land': [3, 5, 10],
   'arable-land': [10],
   immigrants: [5, 10],
+  'older-people-with-pension': [],
+  'public-employees': [],
+  'health-coverage': [],
 };
 const MEASURED = INDICATORS.filter((indicator) => !hasStatuses(indicator));
 const RECENT_YEAR = 2023;
@@ -219,7 +235,9 @@ describe('generated snapshot', () => {
     expect(getYear(view.span.to)).toBeGreaterThanOrEqual(
       EARLIER_LATEST_YEARS[indicator.id] ?? RECENT_YEAR,
     );
-    expect(view.withData).toBeGreaterThan(countryCodes.length * minShare);
+    expect(view.withData).toBeGreaterThanOrEqual(
+      FEWER_COUNTRIES[indicator.id] ?? countryCodes.length * minShare,
+    );
     expect(view.withData + view.withoutData).toBe(countryCodes.length);
     expect(view.bands.filter((band) => band.countryCount === 0).length).toBeLessThanOrEqual(
       MAX_EMPTY_BANDS[indicator.id] ?? 1,
@@ -238,7 +256,9 @@ describe('generated snapshot', () => {
     for (const windowYears of CHANGE_WINDOWS.filter((window) => change.thresholds[window])) {
       const view = viewChange(id, windowYears);
       const name = `change over ${windowYears} years`;
-      expect(view.withData, name).toBeGreaterThan(50);
+      expect(view.withData, name).toBeGreaterThanOrEqual(
+        FEWER_COUNTRIES[id] ?? MIN_CHANGE_COUNTRIES,
+      );
       expect(getLargestBandShare(view), name).toBeLessThanOrEqual(maxChangeShare);
     }
   });
@@ -356,10 +376,37 @@ describe('generated snapshot', () => {
     ['inequality', { from: '2019', to: '2025' }],
     ['homicide-rate', { from: '2020', to: '2023' }],
     ['immigrants', { from: '2020', to: '2024' }],
+    ['older-people-with-pension', { from: '2018', to: '2025' }],
+    ['public-employees', { from: '2018', to: '2025' }],
   ])('shows the latest figure of most countries for %s', (id, span) => {
     const view = viewLevel(id);
     expect(view.span).toEqual(span);
     expect(view.withData).toBeGreaterThanOrEqual(110);
+  });
+
+  it('drops the old round of pension figures and flags the estimates', () => {
+    const { periods, values, estimates } = readSeries(OLDER_PEOPLE_WITH_PENSION_SERIES_CODE);
+    const figures = Object.values(values);
+    expect(figures.every((row) => row.every((value, index) => value === null || periods[index] >= '2009'))).toBe(true);
+    expect(values.BRA[periods.indexOf('2022')]).toBe(88.6);
+    expect(Object.keys(estimates).length).toBeGreaterThan(0);
+  });
+
+  it('leaves out the shares of public employees that cannot be real', () => {
+    const { periods, values } = readSeries(PUBLIC_EMPLOYEES_SERIES_CODE);
+    expect(values.MNE[periods.indexOf('2024')]).toBeNull();
+    expect(values.MNE[periods.indexOf('2020')]).toBeCloseTo(31.1, 1);
+    expect(values.CMR[periods.indexOf('2021')]).toBeNull();
+    expect(values.LTU[periods.indexOf('2013')]).toBeNull();
+  });
+
+  it('flags the estimates of the OECD and keeps no average of its members', () => {
+    const { periods, values, estimates } = readSeries(HEALTH_COVERAGE_SERIES_CODE);
+    expect(estimates.MEX[periods.indexOf('2024')]).toBe('1');
+    expect(values.USA[periods.indexOf('2024')]).toBe(39.2);
+    for (const code of [HEALTH_COVERAGE_SERIES_CODE, PENSION_SPENDING_SERIES_CODE]) {
+      expect(Object.keys(readSeries(code).values).every((iso3) => countryCodes.includes(iso3))).toBe(true);
+    }
   });
 
   it('repeats the euro-area price in its members and counts it once', () => {
@@ -496,6 +543,10 @@ describe('generated snapshot', () => {
     ['scientific-articles', '2023', 190],
     ['working-age-population', '2025', 210],
     ['old-age-dependency', '2025', 210],
+    ['older-people-with-pension', '2022', 205],
+    ['public-employees', '2025', 155],
+    ['pension-spending', '2021', 42],
+    ['health-coverage', '2025', 43],
   ])('shows %s in its latest well-covered year', (id, year, minCountries) => {
     const { span, withData } = viewLevel(id);
     expect(getYear(span.to)).toBeGreaterThanOrEqual(Number(year));
@@ -524,6 +575,7 @@ describe('searchIndicators', () => {
       'unemployment-quarterly',
       'youth-unemployment',
       'women-in-labour-force',
+      'public-employees',
     ]);
     expect(searchIndicators(EN, 'unemployment quarter').map(({ id }) => id)).toEqual([
       'unemployment-quarterly',
@@ -541,6 +593,7 @@ describe('searchIndicators', () => {
       'health-spending',
       'government-health-spending',
       'out-of-pocket-health-spending',
+      'health-coverage',
       'drinking-water',
       'sanitation',
       'suicide-rate',
@@ -551,6 +604,7 @@ describe('searchIndicators', () => {
       'inequality',
       'homicide-rate',
       'women-in-parliament',
+      'older-people-with-pension',
     ]);
     expect(searchIndicators(EN, 'population').map(({ id }) => id)).toEqual([
       'population',

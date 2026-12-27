@@ -29,6 +29,13 @@ export const EXPLANATIONS_ES: Explanations = {
     keepInMind:
       'El trabajo no remunerado, como cuidar de la casa y la familia, a menudo no se cuenta. Las estudiantes y las jubiladas reducen la cifra. Un modelo completa los años sin encuesta; esas estimaciones salen rayadas y sin posición.',
   },
+  'public-employees': {
+    line: 'Cuántas de las personas ocupadas trabajan en el sector público',
+    measures:
+      'Personas que trabajan en el sector público, como proporción de todas las ocupadas, incluidos los autónomos. La mayoría sale de encuestas de empleo.',
+    keepInMind:
+      'Quién cuenta como público cambia según el país, como el personal de las empresas estatales. China, Alemania, Italia, Rusia y la India no tienen datos recientes. Los anteriores al último cambio de método quedan fuera.',
+  },
   gdp: {
     line: 'Tamaño de la economía: todo lo que el país produce en un año, en US$',
     measures:
@@ -112,6 +119,13 @@ export const EXPLANATIONS_ES: Explanations = {
       'Lo que el gobierno gasta en un año en bienes, servicios y sueldos de su personal, por ejemplo en escuelas y defensa, comparado con la economía.',
     keepInMind:
       'No es todo el presupuesto público: construir carreteras u hospitales cuenta como inversión, y las pensiones y otras ayudas en dinero quedan fuera. No muestra la calidad de los servicios públicos.',
+  },
+  'pension-spending': {
+    line: 'Cuánto paga el Estado en pensiones de vejez, como proporción del PIB',
+    measures:
+      'Dinero que los regímenes públicos pagan por la vejez, como las jubilaciones, también anticipadas, en proporción del PIB. Sin los cuidados en casa o residencia.',
+    keepInMind:
+      'Muestra el gasto, no la generosidad: los países con más personas mayores gastan más, y la proporción baja cuando el PIB salta. Las pensiones de viudedad van aparte. Solo informan los miembros de la OCDE y algunos otros.',
   },
   'agriculture-share': {
     line: 'Lo que agricultura, ganadería, bosques y pesca aportan, % del PIB',
@@ -295,6 +309,13 @@ export const EXPLANATIONS_ES: Explanations = {
     keepInMind:
       'Las familias también pagan con impuestos y seguros, y eso no se cuenta aquí. Una cifra baja puede indicar buena cobertura o personas que se quedan sin atención por no poder pagarla.',
   },
+  'health-coverage': {
+    line: 'Cuántas personas tienen cobertura de salud del Estado o por ley',
+    measures:
+      'Personas cubiertas para una atención básica, como médicos, pruebas y hospital, por un sistema público o un seguro obligatorio, como proporción de la población.',
+    keepInMind:
+      'Tener cobertura no es lo mismo que recibir atención: no dice nada de esperas, calidad o lo que se paga del bolsillo. El seguro privado voluntario no cuenta. Solo informan los miembros de la OCDE y algunos otros.',
+  },
   'drinking-water': {
     line: 'Personas con una fuente de agua protegida a 30 minutos o menos, en %',
     measures:
@@ -350,6 +371,13 @@ export const EXPLANATIONS_ES: Explanations = {
       'De cada 100 escaños del parlamento nacional, cuántos ocupan mujeres. Donde hay dos cámaras, solo cuenta la baja.',
     keepInMind:
       'Los senados y otras cámaras altas quedan fuera. La cifra cambia sobre todo con las elecciones, así que puede seguir igual durante años y luego saltar. No muestra cuánto poder tienen el parlamento o sus miembros.',
+  },
+  'older-people-with-pension': {
+    line: 'Cuántas personas en edad de jubilación reciben una pensión de vejez',
+    measures:
+      'Personas que superan la edad legal de jubilación y reciben una pensión de vejez, como proporción de todas las que la superan. Cuentan las no contributivas.',
+    keepInMind:
+      'Cualquier pensión cuenta, por pequeña que sea: el importe no entra. La edad y la forma de contar cambian según el país. Para el valor del mundo, la OIT completa los países sin datos con estimaciones.',
   },
   population: {
     line: 'Número de personas que viven en el país',

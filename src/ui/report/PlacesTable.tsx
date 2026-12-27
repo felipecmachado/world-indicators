@@ -2,6 +2,7 @@ import type { MouseEvent } from 'react';
 import { useMessages, type Messages } from '../../i18n';
 import {
   getPlaceName,
+  hasChange,
   hasGoodDirection,
   hasStatuses,
   isPlaceId,
@@ -23,8 +24,8 @@ export interface PlacesTableProps {
   onOpen: (place: PlaceId) => void;
 }
 
-const COLUMN_COUNT = 6;
-const FIGURE_COLUMN_COUNT = 3;
+const PLAIN_COLUMN_COUNT = 3;
+const CHANGE_COLUMN_COUNT = 2;
 
 function findShared(periods: readonly (Period | undefined)[]): Period | null {
   const known = new Set(periods.filter((period) => period !== undefined));
@@ -37,6 +38,7 @@ function describePlaceRow(messages: Messages, name: string, indicator: Indicator
 
 function describeMembersHead({ report, statuses }: Messages, indicator: Indicator): string {
   if (hasStatuses(indicator)) return statuses.countriesByStatus;
+  if (!hasChange(indicator)) return report.countriesByLevel;
   return hasGoodDirection(indicator) ? report.countriesJudged : report.countriesMoved;
 }
 
@@ -44,6 +46,9 @@ export function PlacesTable({ indicator, reports, windowYears, onOpen }: PlacesT
   const messages = useMessages();
   const words = messages.report;
   const hasFigures = reports.some(({ method }) => method !== 'not-averaged');
+  const hasMoves = hasFigures && hasChange(indicator);
+  const columnCount =
+    PLAIN_COLUMN_COUNT + Number(hasFigures) + (hasMoves ? CHANGE_COLUMN_COUNT : 0);
   const figureYear = findShared(reports.map(({ figure }) => figure?.period));
   const baseYear = findShared(reports.map(({ change }) => change?.basePeriod));
 
@@ -68,10 +73,12 @@ export function PlacesTable({ indicator, reports, windowYears, onOpen }: PlacesT
             {words.place}
           </th>
           {hasFigures && (
+            <th scope="col" className="report-figure">
+              {words.nowIn(figureYear)}
+            </th>
+          )}
+          {hasMoves && (
             <>
-              <th scope="col" className="report-figure">
-                {words.nowIn(figureYear)}
-              </th>
               <th scope="col" className="report-change">
                 {baseYear === null ? words.changeOver(windowYears) : words.changeSince(baseYear)}
               </th>
@@ -88,10 +95,7 @@ export function PlacesTable({ indicator, reports, windowYears, onOpen }: PlacesT
       {PLACE_SETS.map(({ id, placeIds }) => (
         <tbody key={id}>
           <tr className="report-theme-row">
-            <th
-              scope="rowgroup"
-              colSpan={hasFigures ? COLUMN_COUNT : COLUMN_COUNT - FIGURE_COLUMN_COUNT}
-            >
+            <th scope="rowgroup" colSpan={columnCount}>
               {messages.places[id]}
             </th>
           </tr>
@@ -116,7 +120,13 @@ export function PlacesTable({ indicator, reports, windowYears, onOpen }: PlacesT
                       {name}
                     </button>
                   </th>
-                  {hasFigures && <FigureCells report={report} hasYear={figureYear === null} />}
+                  {hasFigures && (
+                    <FigureCells
+                      report={report}
+                      hasYear={figureYear === null}
+                      isLevelOnly={!hasMoves}
+                    />
+                  )}
                   <td className="report-members">
                     <MemberCell report={report} hasEstimates={false} />
                   </td>

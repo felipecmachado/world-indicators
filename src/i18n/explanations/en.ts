@@ -29,6 +29,13 @@ export const EXPLANATIONS_EN: Explanations = {
     keepInMind:
       'Unpaid work, such as care and housework, is often left out. Women who study or are retired lower the figure. Years without a national survey are filled by a model; those estimates are hatched and never ranked.',
   },
+  'public-employees': {
+    line: 'How many of the people with a job work in the public sector',
+    measures:
+      'People who work in the public sector, as a share of everyone with a job, the self-employed included. Most figures come from labour force surveys.',
+    keepInMind:
+      'Who counts as public differs by country, such as the staff of state-owned companies. China, Germany, Italy, Russia and India have no recent figure. The figures from before the last change of method are left out.',
+  },
   gdp: {
     line: 'Size of the economy: all goods and services produced in a year, in US$',
     measures:
@@ -112,6 +119,13 @@ export const EXPLANATIONS_EN: Explanations = {
       'What government spends in a year on day-to-day goods, services and the pay of its staff, for example in schools and defence, compared with the economy.',
     keepInMind:
       'It is not the whole public budget: building roads or hospitals counts as investment, and pensions and other cash benefits are left out. It does not show the quality of public services.',
+  },
+  'pension-spending': {
+    line: 'What the state pays in old-age pensions, as a share of GDP',
+    measures:
+      'Cash that public schemes pay for old age, such as old-age and early retirement pensions, as a share of GDP. Care at home or in a residence is not included.',
+    keepInMind:
+      "It shows spending, not how generous pensions are: countries with more older people spend more, and the share falls when GDP jumps. Survivors' pensions are counted apart. Only OECD members and a few others report.",
   },
   'agriculture-share': {
     line: 'What farming, forestry and fishing add to the economy, % of GDP',
@@ -295,6 +309,13 @@ export const EXPLANATIONS_EN: Explanations = {
     keepInMind:
       'Families also pay through taxes and insurance, and that is not counted here. A low figure can mean good coverage, or that people go without care they cannot afford.',
   },
+  'health-coverage': {
+    line: 'How many people have health cover from the state or by law',
+    measures:
+      'People covered for a core set of care, such as doctors, tests and hospital, by a government scheme or compulsory insurance, as a share of the population.',
+    keepInMind:
+      'Being covered is not the same as getting care: it says nothing about queues, quality or what people pay themselves. Voluntary private insurance does not count. Only OECD members and a few others report.',
+  },
   'drinking-water': {
     line: 'People with a protected water source within 30 minutes, in %',
     measures:
@@ -350,6 +371,13 @@ export const EXPLANATIONS_EN: Explanations = {
       'Out of every 100 seats in the national parliament, how many are held by women. Where there are two chambers, only the lower one counts.',
     keepInMind:
       'Senates and other upper chambers are left out. The figure moves mostly at elections, so it can stay still for years and then jump. It does not show how much power the parliament or its members have.',
+  },
+  'older-people-with-pension': {
+    line: 'How many people past retirement age receive an old-age pension',
+    measures:
+      'People above the legal retirement age who receive an old-age pension, as a share of all people above that age. Pensions paid without past contributions count.',
+    keepInMind:
+      'Any pension counts, however small: the amount is not part of it. The retirement age and the way of counting differ by country. For the world figure, the ILO fills the countries without data with estimates.',
   },
   population: {
     line: 'Number of people living in the country',

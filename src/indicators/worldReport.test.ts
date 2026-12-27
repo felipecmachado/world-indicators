@@ -2,7 +2,9 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { Country, WorldTopology } from '../data/types';
 import { findIndicator } from './catalogue';
-import { hasStatuses } from './lens';
+import { createLevelLens, hasChange, hasStatuses } from './lens';
+import { getBandIndex } from './bands';
+import { isEstimate } from './measurements';
 import { parseSeries } from './parseSeries';
 import { createPlaceReader, PLACE_INDICATORS, type PlaceReport, type PlaceReports } from './placeReport';
 import { PLACE_IDS, type PlaceId } from './places';
@@ -10,6 +12,8 @@ import type { Indicator, IndicatorId } from './types';
 import {
   buildPlaceLines,
   listCountryClusters,
+  listLevelBands,
+  listLevelEnds,
   listLinePlaces,
   listMovers,
   PLACE_SETS,
@@ -67,7 +71,10 @@ describe('listCountryClusters', () => {
   });
 
   it('gives a square to every country with a change to show, the largest change first', () => {
-    for (const { id } of PLACE_INDICATORS.filter((indicator) => !hasStatuses(indicator))) {
+    const changing = PLACE_INDICATORS.filter(
+      (indicator) => hasChange(indicator) && !hasStatuses(indicator),
+    );
+    for (const { id } of changing) {
       const report = read(id);
       const clusters = listCountryClusters(report);
       const { of, missing, noOutput } = report.members;
@@ -78,6 +85,63 @@ describe('listCountryClusters', () => {
         expect(sizes).toEqual(sizes.toSorted((a, b) => (a === b ? 0 : b - a)));
       }
     }
+  });
+});
+
+const WITHOUT_CHANGE: readonly IndicatorId[] = [
+  'older-people-with-pension',
+  'public-employees',
+  'health-coverage',
+];
+
+describe('an indicator without change', () => {
+  it('is only the ones that give no window', () => {
+    const ids = PLACE_INDICATORS.filter((indicator) => !hasChange(indicator)).map(({ id }) => id);
+    expect(ids.toSorted()).toEqual(WITHOUT_CHANGE.toSorted());
+  });
+
+  it.each(WITHOUT_CHANGE)('has no change and no verdict for %s in any place', (id) => {
+    for (const placeId of PLACE_IDS) {
+      const report = read(id, placeId);
+      const { change, verdict, gap, rows, members, history, method } = report;
+      expect([change, verdict]).toEqual([null, null]);
+      expect(history.some(({ value }) => value !== null)).toBe(method === 'source');
+      expect(['window-not-offered', 'not-enough-data', 'no-recent-figure']).toContain(gap);
+      expect(rows.every((row) => row.change === null && row.verdict === null)).toBe(true);
+      expect(members.missing).toBe(rows.filter(({ level }) => level === null).length);
+      expect(members.estimates).toBe(rows.filter(({ level }) => level && isEstimate(level)).length);
+    }
+  });
+
+  it.each(WITHOUT_CHANGE)('puts every country with a figure of %s in the band of the map', (id) => {
+    const report = read(id);
+    const { thresholds } = createLevelLens(report.indicator).scale;
+    const bands = listLevelBands(report);
+    const { of, missing } = report.members;
+    expect(bands).toHaveLength(thresholds.length + 1);
+    expect(bands.reduce((sum, { count }) => sum + count, 0)).toBe(of - missing);
+    bands.forEach(({ members }, index) => {
+      expect(members.every(({ level }) => getBandIndex(level!.value, thresholds) === index)).toBe(true);
+    });
+  });
+});
+
+describe('listLevelEnds', () => {
+  it('counts a tie that does not fit as one entry, and goes on after it', () => {
+    const { highest, lowest } = listLevelEnds(read('older-people-with-pension'));
+    expect([highest.length, lowest.length]).toEqual([5, 5]);
+    expect(highest[0].value).toBe(100);
+    expect(highest[0].members.length).toBeGreaterThan(50);
+    expect(highest[1].members).toHaveLength(1);
+    expect(highest[1].value).toBeLessThan(100);
+  });
+
+  it('leaves out the estimates', () => {
+    const { highest, lowest } = listLevelEnds(read('health-coverage'));
+    const members = [...highest, ...lowest].flatMap((entry) => entry.members);
+    expect(members.some(({ level }) => level && isEstimate(level))).toBe(false);
+    expect(members.some(({ iso3 }) => iso3 === 'MEX')).toBe(false);
+    expect(lowest[0].members[0].iso3).toBe('USA');
   });
 });
 

@@ -145,6 +145,7 @@ export const PLACES_PT_BR: PlaceWords = {
   noRecentFigure: (period) =>
     `Sem dado recente. O último ano com dados suficientes é ${period}, antigo demais para contar.`,
   windowNotOffered: 'Este indicador não tem variação a avaliar neste período.',
+  noChange: 'Este indicador mostra só os dados mais recentes, sem variação no tempo.',
   noOutput: 'O total foi zero nos dois anos.',
   average: (coverage) => `Média ponderada pela população: ${describeMembers(coverage)}.`,
   sum: (coverage) => `Soma de ${describeMembers(coverage)}.`,

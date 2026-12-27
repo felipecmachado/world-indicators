@@ -140,6 +140,7 @@ export const PLACES_EN: PlaceWords = {
   noRecentFigure: (period) =>
     `No recent figure. The latest year with enough data is ${period}, too old to count.`,
   windowNotOffered: 'This indicator has no change to judge over these years.',
+  noChange: 'This indicator shows the latest figures only, with no change over time.',
   noOutput: 'The total was zero in both years.',
   average: (coverage) => `Average weighted by population: ${describeMembers(coverage)}.`,
   sum: (coverage) => `Sum of ${describeMembers(coverage)}.`,

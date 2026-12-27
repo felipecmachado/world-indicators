@@ -7,6 +7,7 @@ import {
   describePlaceSpan,
   getPlaceName,
   GROUP_IDS,
+  hasChange,
   hasStatuses,
   isPlaceId,
   isPowerId,
@@ -62,6 +63,7 @@ function PlaceList({ report, places, countries, onOpenCountry, onChoose }: Place
         : (change?.basePeriod ?? `${Number(members.year) - windowYears}`),
     figureLabel: period ?? messages.places.latest,
     changeLabel,
+    hasChange: hasChange(indicator),
   };
   const key = `${indicator.id}-${placeId}`;
 

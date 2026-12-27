@@ -1,6 +1,6 @@
 # Indicators and sources
 
-The ninety-four indicators of the app, what each one measures, and where the figures come from. Every indicator can be seen as a level or as a change over time, except temperature against 1991–2020 and the two about laws: see [Features](features.md#level-or-change).
+The ninety-eight indicators of the app, what each one measures, and where the figures come from. Every indicator can be seen as a level or as a change over time, except temperature against 1991–2020, the two about laws, and three that only have a latest figure (older people with a pension, public employees, and government or compulsory health cover): see [Features](features.md#level-or-change).
 
 - [The indicators](#the-indicators)
 - [How to read some of them](#how-to-read-some-of-them)
@@ -19,6 +19,7 @@ Figures are yearly and start in 2000, unless the table says otherwise. The app e
 | Unemployment, quarterly | % of the labour force, each quarter from 2015 | ILOSTAT, national figures |
 | Youth unemployment | % of the labour force aged 15 to 24 | ILOSTAT, modelled estimates |
 | Women in the labour force | % of women aged 15 and over | ILOSTAT, modelled estimates |
+| Public employees | People working in the public sector, % of all people employed, latest figure from 2018 to 2025 | ILOSTAT, national surveys |
 
 ### Economy
 
@@ -36,6 +37,7 @@ Figures are yearly and start in 2000, unless the table says otherwise. The app e
 | Investment | Gross capital formation, % of GDP | World Bank and OECD |
 | Savings | Gross savings, % of GDP, 2005 to 2024 | World Bank |
 | Government consumption | Final consumption spending, % of GDP | World Bank |
+| Public spending on old-age pensions | Cash benefits for old age, % of GDP, 42 countries, up to 2021 in most | OECD |
 | Agriculture, share of GDP | Value added, forestry and fishing included, % of GDP | World Bank and OECD |
 | Manufacturing, share of GDP | Value added, % of GDP | World Bank |
 | Services, share of GDP | Value added, % of GDP | World Bank |
@@ -77,6 +79,7 @@ Figures are yearly and start in 2000, unless the table says otherwise. The app e
 | Health spending | Current spending, buildings and equipment left out, % of GDP | World Health Organization, via the World Bank |
 | Government health spending | Paid from taxes and social insurance, % of current health spending, up to 2023 | World Health Organization, via the World Bank |
 | Out-of-pocket health spending | Paid directly by households, % of current health spending, up to 2023 | World Health Organization, via the World Bank |
+| Government or compulsory health cover | % of the population covered for a core set of care, 43 countries, latest figure from 2023 to 2025 | OECD |
 | Drinking water | % of the population using at least basic services, up to 2024 | WHO and UNICEF, via the World Bank |
 | Sanitation | % of the population using at least basic services, up to 2024 | WHO and UNICEF, via the World Bank |
 | Suicide rate | Suicides per 100,000 people, not adjusted for age, WHO estimates, up to 2021 | World Health Organization, via the World Bank |
@@ -90,6 +93,7 @@ Figures are yearly and start in 2000, unless the table says otherwise. The app e
 | Inequality (Gini index) | From 0, everyone equal, to 100 | World Bank |
 | Homicide rate | Intentional homicides per 100,000 people | UN Office on Drugs and Crime (UNODC), via the World Bank |
 | Women in parliament | % of seats in the single or lower chamber | Inter-Parliamentary Union, via the World Bank |
+| Older people with a pension | % of people above the legal retirement age, latest figure from 2018 to 2025 | ILOSTAT, social protection |
 
 ### Population
 
@@ -220,6 +224,14 @@ Measles immunisation, drinking water and sanitation are also estimates, made by 
 
 **CO2 and greenhouse gases.** Land use, such as cutting down forests, is not included. Nine small islands and territories are shown without data, because their published figures are far too low to be real. The total is painted by each country's share of the world's emissions, and the countries add up to about 96% of them. A change in the total has no better or worse side, as with every total; the figures per person do, and a fall is better.
 
+**Older people with a pension.** Everyone above the legal retirement age who receives an old-age pension, paid from contributions or not. Any pension counts, however small, so the figure says nothing about its amount. 208 countries and territories of the map have a figure from 2018 on. The ILO collects them in rounds, most of them for 2019, 2020 or 2022, and changes its sources between rounds: Germany goes from 71% in 2014 to 100% later. So the app shows the latest figure only, with no change. The figures of the first round, from about 2000, are left out. Those that ILOSTAT marks as estimated are hatched. The world figure is the ILO's, which fills the countries without data with estimates. Higher is shown as better.
+
+**Public employees.** The people who work in the public sector as a share of everyone employed. Each country draws the line in its own way, above all for the staff of state-owned companies, so small differences between two countries mean little. 155 countries and territories have a figure from 2018 on. China, India, Germany, Italy, Russia, Algeria, Kazakhstan and Ukraine do not, and the countries with a figure hold too few people for a figure of the World. When ILOSTAT marks a change of method, the figures before it are left out. Surveys still differ from year to year, so there is no change. Seven figures that cannot be real are shown without data: Cameroon in 2021 (0.2%, after 6.4%), the Democratic Republic of the Congo in 2016 (71%, between 9% and 8%), Lithuania in 2013, where the two sectors are swapped, Montenegro from 2022 to 2024 (81%, after 31%), and the Netherlands in 2016 (60%, before 7%). Odd figures that could be real stay as published, such as Australia from 2015 to 2017 (13%, between 27% and 28%) and Chile in 2024 (3%, between 13% and 10%). No direction is shown as better.
+
+**Public spending on old-age pensions.** The cash that public schemes pay for old age, as a share of GDP: old-age pensions, early retirement and other cash benefits. Home help and residential care are left out, so the figures are below the OECD's total for old age: 7.5% against 9.3% in Denmark. Survivors' pensions are a programme of their own and are not counted. It shows spending, not generosity: a country with more older people spends more. The share also jumps when GDP does, so most countries rose in 2020 and fell in 2021. The 38 members of the OECD and Bulgaria, Croatia, Peru and Romania have figures, unbroken from 2012 to 2021. 14 of them already have 2022 and 6 have 2023, and each country shows its latest. No direction is shown as better.
+
+**Government or compulsory health cover.** The people covered for a core set of care, which usually means doctors, tests and hospital, by a government scheme or by insurance the law makes compulsory. Compulsory insurance counts when a private company sells it, as in Switzerland and the Netherlands. Voluntary insurance does not, which is why the United States has 39%. Being covered is not the same as getting care: queues, quality and what people pay themselves are not in it. The 38 members of the OECD and Bulgaria, Indonesia, Peru, Romania and Thailand have a figure from 2023 on. More than half of the countries stay at the same figure, almost always 100%, and the others have breaks and gaps, so there is no change. Figures the OECD marks as estimated or provisional are hatched: Mexico, Australia, Latvia, the Netherlands and Romania. Higher is shown as better.
+
 **Temperature.** The average over the whole year and all the land of a country, so empty deserts and ice count as much as cities. It comes from ERA5, a computer model that fills the whole globe from the readings that exist: every figure is an estimate. It is least reliable for very small islands, and 45 small countries and territories of the map have no figure, Singapore, Malta and Taiwan among them. The world figure is the one of the source and includes the oceans. Blocs, regions and lists of powers have no figure, because an average weighted by population would not be the temperature of the whole.
 
 **Temperature against 1991–2020.** How far a year was above or below the country's own average of 1991 to 2020. Warmer and colder are the two sides of the scale, and neither one is shown as better. One year is partly weather. The 1991–2020 average already contains earlier warming, so the figure shows less than the warming since the nineteenth century. The source, the countries and the rule for groups are those of temperature. In 2025 almost every country was above its average, so the colder side of the map is nearly empty. A change over the same years is the same number in both indicators, because the average that is taken away does not move, so this one has no change map.
@@ -279,6 +291,10 @@ Compiled by hand in December 2026. Every country and territory that is not in th
 | --- | --- |
 | Unemployment, youth unemployment, women in the labour force, yearly from 2000 | [ILOSTAT](https://ilostat.ilo.org/), International Labour Organization, modelled estimates |
 | Unemployment, quarterly from 2015 | ILOSTAT, national figures, not seasonally adjusted |
+| Older people with a pension | ILOSTAT, International Labour Organization, SDG indicator 1.3.1 (`SDG_0131_SEX_SOC_RT_A`), CC BY 4.0 |
+| Public employees | ILOSTAT, International Labour Organization, employment by sex and public or private sector (`EMP_TEMP_SEX_INS_NB_A`), CC BY 4.0. The share is computed for this app |
+| Public spending on old-age pensions | OECD (2026), [Social Expenditure Database (SOCX)](https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_SOCX_AGG%40DF_SOCX_AGG&df[ag]=OECD.ELS.SPD), accessed on 27 December 2026, [OECD terms](https://www.oecd.org/en/about/terms-conditions.html) |
+| Government or compulsory health cover | OECD (2026), [Healthcare coverage](https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_HEALTH_PROT%40DF_HEALTH_PROT&df[ag]=OECD.ELS.HD), accessed on 27 December 2026, [OECD terms](https://www.oecd.org/en/about/terms-conditions.html) |
 | GDP per capita, GDP growth, inflation, life expectancy, poverty, inequality, fertility | [World Bank, World Development Indicators](https://data.worldbank.org/), CC BY 4.0 |
 | Homicide rate | UN Office on Drugs and Crime (UNODC), via the [World Bank](https://data.worldbank.org/indicator/VC.IHR.PSRC.P5), CC BY 4.0 |
 | Household consumption, savings, government consumption, manufacturing, services, exports | World Bank, World Development Indicators, CC BY 4.0 |

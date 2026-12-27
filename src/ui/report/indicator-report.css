@@ -200,6 +200,21 @@
   background: var(--parchment-dark);
 }
 
+.movers-tied {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 28px;
+  color: var(--ink-soft);
+  font-size: 16.5px;
+}
+
+.movers li small {
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
 .movers li span:last-child {
   flex: none;
   font-variant-numeric: tabular-nums;

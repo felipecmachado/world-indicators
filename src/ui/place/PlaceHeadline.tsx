@@ -4,6 +4,7 @@ import {
   describePlaceMove,
   formatPlaceChange,
   formatPlaceFigure,
+  hasMarkedEstimates,
   hasStatuses,
   isEstimate,
   markEstimate,
@@ -29,7 +30,10 @@ export function PlaceHeadline({ report }: PlaceHeadlineProps) {
   const text = figure && formatPlaceFigure(messages, indicator, figure.value);
   const unit = hasStatuses(indicator) ? messages.statuses.ofPeople : text?.unit;
   const caption = figure && text && `${unit} ${messages.inPeriod(figure.period)}`.trim();
-  const { estimatedCaption } = method === 'source' ? messages : messages.places;
+  const estimatedCaption = (caption: string) =>
+    method === 'source'
+      ? messages.estimatedCaption(caption, hasMarkedEstimates(indicator))
+      : messages.places.estimatedCaption(caption);
   return (
     <div>
       {figure && text && caption && (

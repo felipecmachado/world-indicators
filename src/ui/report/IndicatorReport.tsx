@@ -8,9 +8,11 @@ import {
   countStatuses,
   describeReportBasis,
   formatFloor,
+  hasChange,
   hasGoodDirection,
   hasStatuses,
   listCountryClusters,
+  listLevelBands,
   listLinePlaces,
   PLACE_IDS,
   WORLD_PLACE,
@@ -21,9 +23,11 @@ import {
 } from '../../indicators';
 import '../bottom-panel/bottom-panel.css';
 import { FullPage } from '../full-page/FullPage';
+import { LevelCounts } from '../place/LevelCounts';
 import { StatusCounts } from '../status/StatusCounts';
 import { PlaceStatus } from '../place/PlaceHeadline';
-import { describeCountrySquare } from './countryWords';
+import { describeCountryLevel, describeCountrySquare } from './countryWords';
+import { LevelEndsLists } from './LevelEndsLists';
 import { MoversLists } from './MoversLists';
 import { PlaceLinesChart } from './PlaceLinesChart';
 import { PlacesTable } from './PlacesTable';
@@ -123,6 +127,37 @@ function StatusSquares({ world, countries, onOpen }: CountrySquaresProps) {
   );
 }
 
+function LevelSquares({ world, countries, onOpen }: CountrySquaresProps) {
+  const messages = useMessages();
+  const { indicator, members } = world;
+  const bands = listLevelBands(world);
+  const clusters = bands
+    .filter(({ count }) => count > 0)
+    .map(({ color, members: listed }): SquareCluster => ({
+      verdict: null,
+      isJudged: true,
+      color,
+      squares: listed.flatMap(({ iso3, level }) => {
+        const country = countries.get(iso3);
+        if (!country || !level) return [];
+        const name = getDisplayName(messages.language, country);
+        return [{ id: iso3, text: describeCountryLevel(messages, indicator, name, level) }];
+      }),
+    }));
+  return (
+    <div className="report-verdicts country-squares">
+      <VerdictSquares clusters={clusters} onOpen={onOpen} />
+      <LevelCounts indicator={indicator} bands={bands} />
+      <p className="report-gaps">{messages.report.describeSquares({ ...members, floor: '' })}</p>
+    </div>
+  );
+}
+
+function pickParts(indicator: Indicator): readonly [typeof CountrySquares, typeof MoversLists] {
+  if (hasStatuses(indicator)) return [StatusSquares, StatusChanges];
+  return hasChange(indicator) ? [CountrySquares, MoversLists] : [LevelSquares, LevelEndsLists];
+}
+
 export function IndicatorReport(props: IndicatorReportProps) {
   const { backButton, indicator, isQuarterlyShown, picker, report, windows, reports } = props;
   const { countries, hasFailed, onChange, onOpenPlace, onOpenCountry, onOpenLedger } = props;
@@ -142,9 +177,9 @@ export function IndicatorReport(props: IndicatorReportProps) {
     return places.filter(({ placeId }) => ids.includes(placeId));
   }, [places, lineSet]);
   const world = places.at(0);
-  const [Squares, Movers] = hasStatuses(indicator)
-    ? [StatusSquares, StatusChanges]
-    : [CountrySquares, MoversLists];
+  const [Squares, Movers] = pickParts(indicator);
+  const noAverage = world?.method === 'not-averaged' ? words.noAverageLine : null;
+  const noLine = hasChange(indicator) ? noAverage : words.noChangeLine;
   const openCountry = (iso3: string) => onOpenCountry({ indicator, iso3 });
 
   return (
@@ -156,11 +191,13 @@ export function IndicatorReport(props: IndicatorReportProps) {
           <h2 className="bottom-panel-title">{words.title}</h2>
           {picker}
           <div className="report-options">
-            <ReportWindow
-              current={windowYears}
-              supported={windows}
-              onChange={(chosen) => onChange({ windowYears: chosen })}
-            />
+            {hasChange(indicator) && (
+              <ReportWindow
+                current={windowYears}
+                supported={windows}
+                onChange={(chosen) => onChange({ windowYears: chosen })}
+              />
+            )}
           </div>
         </>
       }
@@ -173,8 +210,8 @@ export function IndicatorReport(props: IndicatorReportProps) {
             <div key={indicator.id} className="indicator-summary">
               <ReportHeadline report={world} />
               <Squares world={world} countries={countries} onOpen={openCountry} />
-              {world.method === 'not-averaged' ? (
-                <p className="report-no-line">{words.noAverageLine}</p>
+              {noLine ? (
+                <p className="report-no-line">{noLine}</p>
               ) : (
                 <PlaceLinesChart
                   indicator={indicator}

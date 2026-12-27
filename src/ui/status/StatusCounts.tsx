@@ -6,7 +6,13 @@ export interface StatusCountsProps {
   counts: readonly StatusCount[];
 }
 
-export interface StatusBarProps extends StatusCountsProps {
+export interface ColorCount {
+  color: string;
+  count: number;
+}
+
+export interface StatusBarProps {
+  counts: readonly ColorCount[];
   missing: number;
 }
 
@@ -21,8 +27,8 @@ export function StatusBar({ counts, missing }: StatusBarProps) {
   return (
     <div className="members-bar" aria-hidden="true">
       {counts.map(
-        ({ status, color, count }) =>
-          count > 0 && <span key={status} style={{ flexGrow: count, background: color }} />,
+        ({ color, count }) =>
+          count > 0 && <span key={color} style={{ flexGrow: count, background: color }} />,
       )}
       {missing > 0 && <span data-part="missing" style={{ flexGrow: missing }} />}
     </div>

@@ -80,6 +80,7 @@ function listEstimateMarks(indicators: readonly Indicator[]): KindMark[] {
   const kinds = new Set(indicators.map(({ estimates }) => estimates));
   return [
     ...(kinds.has('some') ? (['some-estimates'] as const) : []),
+    ...(kinds.has('marked') ? (['marked-estimates'] as const) : []),
     ...(kinds.has('all') ? (['estimates'] as const) : []),
   ];
 }

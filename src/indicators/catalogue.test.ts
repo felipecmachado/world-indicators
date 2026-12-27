@@ -96,6 +96,10 @@ const LINKED_IDS: readonly string[] = [
   'scientific-articles',
   'same-sex-marriage',
   'cannabis',
+  'older-people-with-pension',
+  'public-employees',
+  'pension-spending',
+  'health-coverage',
 ];
 
 describe('the ids of the catalogue', () => {

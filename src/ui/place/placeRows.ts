@@ -6,6 +6,7 @@ import {
   formatPlaceChange,
   formatPlaceFigure,
   getPlaceName,
+  hasChange,
   isEstimate,
   markEstimate,
   type Indicator,
@@ -43,8 +44,11 @@ const VERDICT_ORDER: readonly Verdict[] = [
   'worsening',
 ];
 
-export function getBestFirst({ change }: Indicator): PlaceSort {
-  return { column: 'change', isDescending: change.goodDirection !== 'down' };
+export function getBestFirst(indicator: Indicator): PlaceSort {
+  return {
+    column: hasChange(indicator) ? 'change' : 'figure',
+    isDescending: indicator.change.goodDirection !== 'down',
+  };
 }
 
 export function toggleColumn(current: PlaceSort | null, column: PlaceColumn): PlaceSort {

@@ -17,6 +17,7 @@ import {
   getHistory,
   hasOwnPeriods,
   hasProduced,
+  hasMarkedEstimates,
   hasStatuses,
   getOutputKind,
   isOutput,
@@ -156,7 +157,7 @@ function groupRows(
   const kind = getOutputKind(indicator);
   const titles: Record<LedgerGroup, string | null> = {
     ranked: null,
-    estimate: messages.unrankedEstimates,
+    estimate: messages.unrankedEstimates(hasMarkedEstimates(indicator)),
     floored: messages.unrankedFloored(formatFloor(messages, indicator)),
     started: messages.unrankedStarted[kind],
     none: messages.unrankedNoOutput[kind],

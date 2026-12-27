@@ -17,6 +17,7 @@ export function listKinds(indicator: Indicator): KindMark[] {
     goodDirection === 'down' && 'lower-better',
     isOutput(indicator) && 'world-share',
     indicator.estimates === 'some' && 'some-estimates',
+    indicator.estimates === 'marked' && 'marked-estimates',
     indicator.estimates === 'all' && 'estimates',
     isSparse(indicator) && 'sparse',
     isQuarterly(indicator) && 'quarterly',

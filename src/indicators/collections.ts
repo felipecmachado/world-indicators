@@ -20,6 +20,8 @@ export const COLLECTIONS: readonly Collection[] = [
       'working-age-population',
       'fertility',
       'life-expectancy',
+      'older-people-with-pension',
+      'pension-spending',
     ],
   },
   {
@@ -67,6 +69,7 @@ export const COLLECTIONS: readonly Collection[] = [
       'youth-unemployment',
       'women-in-labour-force',
       'working-age-population',
+      'public-employees',
     ],
   },
   {
@@ -128,7 +131,12 @@ export const SECTIONS: Partial<Record<IndicatorCategory, readonly Section[]>> = 
     },
     {
       id: 'saving-and-investment',
-      indicatorIds: ['investment', 'savings', 'government-consumption'],
+      indicatorIds: [
+        'investment',
+        'savings',
+        'government-consumption',
+        'pension-spending',
+      ],
     },
     {
       id: 'sectors',
@@ -157,6 +165,7 @@ export const SECTIONS: Partial<Record<IndicatorCategory, readonly Section[]>> = 
         'health-spending',
         'government-health-spending',
         'out-of-pocket-health-spending',
+        'health-coverage',
         'drinking-water',
         'sanitation',
       ],

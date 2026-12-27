@@ -1,5 +1,5 @@
 import { useMessages } from '../../i18n';
-import type { Indicator } from '../../indicators';
+import type { EstimatedShare, Indicator, KindMark } from '../../indicators';
 import { MarkIcon } from '../icons';
 
 export interface IndicatorNameProps {
@@ -7,15 +7,21 @@ export interface IndicatorNameProps {
   isComputedWorld: boolean;
 }
 
+const ESTIMATE_MARKS: Record<EstimatedShare, KindMark> = {
+  some: 'some-estimates',
+  marked: 'marked-estimates',
+  all: 'estimates',
+};
+
 export function IndicatorName({ indicator, isComputedWorld }: IndicatorNameProps) {
   const messages = useMessages();
   const { id, estimates } = indicator;
-  const mark = estimates === 'all' ? 'estimates' : 'some-estimates';
+  const mark = estimates && ESTIMATE_MARKS[estimates];
   return (
     <>
       {messages.indicators[id].name}
       {isComputedWorld && ' †'}
-      {estimates && (
+      {mark && (
         <span className="kind-mark" title={messages.kindDetails[mark]}>
           <MarkIcon mark={mark} />
           <span className="visually-hidden">, {messages.kindDetails[mark]}</span>

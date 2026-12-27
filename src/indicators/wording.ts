@@ -24,6 +24,7 @@ import {
 import type { IndicatorView } from './indicatorView';
 import { hasFlooredEnd, hidesChange, isBelowFloor, type Measurement } from './measurements';
 import {
+  hasMarkedEstimates,
   hasStatuses,
   isAtFloor,
   isBalanceId,
@@ -54,12 +55,14 @@ function rankFrom(
   position: number,
   { tiedWith, total }: CountryRank,
 ): RankPhrase {
+  const isMarked = hasMarkedEstimates(lens.indicator);
   return {
     position,
     tiedWith,
     total,
     isBehindMost: position > total / 2,
-    isSurveyOnly: estimateCount > 0,
+    isSurveyOnly: estimateCount > 0 && !isMarked,
+    isWithoutEstimates: estimateCount > 0 && isMarked,
     isProducersOnly: isProductId(lens.indicator.id),
     isEuroAreaOnce: repeatedCount > 0,
   };
@@ -254,6 +257,7 @@ function describeEstimate(
       indicatorId,
       value: formatWithUnit(messages, indicator, headline.value),
       period: getPeriodLabel(messages, measurement.period),
+      isMarked: hasMarkedEstimates(indicator),
       estimatedPeriods,
     });
   }

@@ -38,7 +38,7 @@ if (!code) {
 }
 const spanIndex = options.indexOf('--span');
 const span = spanIndex === -1 ? 1 : Number(options[spanIndex + 1]);
-const isSparse = span > 1;
+const isSparse = spanIndex !== -1;
 
 const series = readJson('public', 'data', 'indicators', `${code}.json`);
 if (series.periods.some((period) => period.includes('-'))) {
@@ -80,7 +80,7 @@ const latest = countries.map((iso3) => ({ iso3, figure: readLatest(iso3) })).fil
 const levels = latest.map(({ figure }) => figure.value);
 
 console.log(`${code}: ${series.name}`);
-console.log(`Latest view: ${latestYear}${isSparse ? `, each country's latest figure in ${span} years` : ''}, ${latest.length} countries.`);
+console.log(`Latest view: ${latestYear}${isSparse ? `, each country's latest figure in ${span} year${span === 1 ? '' : 's'}` : ''}, ${latest.length} countries.`);
 console.log(`\nLevel, lowest ${round(Math.min(...levels))}, highest ${round(Math.max(...levels))}`);
 console.log(`  ${describe(levels, LEVEL_QUANTILES)}`);
 console.log('  Five thresholds near 17%, 33%, 50%, 67% and 83% give six bands of the same size.');

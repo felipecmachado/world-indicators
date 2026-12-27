@@ -1,7 +1,7 @@
 import type { Country } from '../data/types';
 import { getHistoryCodes, INDICATORS, POPULATION_SERIES_CODE } from './catalogue';
-import { createLevelLens, isQuarterly } from './lens';
-import { hidesChange, planMeasure } from './measurements';
+import { createLevelLens, hasChange, isQuarterly, isSparse } from './lens';
+import { findSparseYear, hidesChange, planMeasure } from './measurements';
 import { isRecent, type Period, type PeriodSpan } from './periods';
 import {
   createFigureReader,
@@ -114,8 +114,23 @@ function getMapSpan(
   return planMeasure(createLevelLens(indicator), series, countryCodes, chosenYear)?.span ?? null;
 }
 
-function getPlaceHistory({ periods }: Series, reader: FigureReader): PeriodValue[] {
-  const last = reader.findLatest(null)?.period ?? null;
+function getNewestYear(
+  { indicator, series, countryCodes }: PlaceSeries,
+  method: PlaceMethod,
+  mapSpan: PeriodSpan | null,
+): Period | null {
+  const newest = mapSpan?.to ?? null;
+  const reference =
+    isSparse(indicator) && method !== 'source' ? findSparseYear(series, countryCodes) : null;
+  return reference !== null && newest !== null && reference < newest ? reference : newest;
+}
+
+function getPlaceHistory(
+  { indicator, series: { periods } }: PlaceSeries,
+  reader: FigureReader,
+): PeriodValue[] {
+  const hasLine = hasChange(indicator) || reader.method === 'source';
+  const last = hasLine ? (reader.findLatest(null)?.period ?? null) : null;
   return periods.map((period) => {
     const figure = last !== null && period <= last ? reader.readYear(period) : null;
     return { period, value: figure?.value ?? null, isEstimate: figure?.isEstimate ?? false };
@@ -133,7 +148,8 @@ function judgePlace(
     offered === null || year === undefined ? null : reader.readChange(year, offered);
   const latest = reader.findLatest(chosenYear);
   const mapSpan = getMapSpan(source, chosenYear);
-  const isOutdated = latest !== null && mapSpan !== null && !isRecent(latest.period, mapSpan.to);
+  const newest = getNewestYear(source, method, mapSpan);
+  const isOutdated = latest !== null && newest !== null && !isRecent(latest.period, newest);
   const figure = isOutdated ? null : latest;
   const outdated = isOutdated ? latest : null;
   const change = readChange(figure?.period);
@@ -168,7 +184,7 @@ function buildReport(found: PlaceSource, request: PlaceRequest): PlaceReport {
     placeId: place.id,
     windowYears,
     coverage: figure?.coverage ?? reader.getCoverage(table.year ?? series.periods[0]),
-    history: getPlaceHistory(series, reader),
+    history: getPlaceHistory(source, reader),
     members: countMembers(table, indicator),
     rows: table.rows,
   };

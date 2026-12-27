@@ -35,7 +35,7 @@ export const REPORT_EN: ReportWords = {
   openOnMap: (indicator) => `${indicator}: open on the map`,
   figureNow: (placeName) => `${placeName} now`,
   changeOver: (years) => `Change over ${countYearsEn(years)}`,
-  countries: 'Countries improving · steady · worsening, or rising · steady · falling, or by status',
+  countries: 'Countries improving · steady · worsening, or rising · steady · falling, or by status or level',
   loading: (ready, total) => `Loading ${ready} of ${total} indicators`,
   describeGaps: ({ missing, atZero, belowFloor, notOffered, notAveraged, years }) =>
     [
@@ -92,6 +92,7 @@ export const REPORT_EN: ReportWords = {
   changeSince: (period) => `Change since ${period}`,
   countriesJudged: 'Countries improving · steady · worsening',
   countriesMoved: 'Countries rising · steady · falling',
+  countriesByLevel: 'Countries by level, low to high',
   describeSquares: ({ estimates, belowFloor, floor, noOutput, missing }) =>
     [
       'One square per country',
@@ -115,12 +116,16 @@ export const REPORT_EN: ReportWords = {
   noStartForLines: (places) => `Nothing in 2000 to compare with: ${places}`,
   noAverageLine:
     'No line: without an average there is no figure for the world to follow. The squares and the table still count the countries.',
+  noChangeLine:
+    'No line: the countries that report and their surveys differ from year to year, so a line could show a change that did not happen.',
   movers: {
     better: 'Better by the most',
     worse: 'Worse by the most',
     rose: 'Rose the most',
     fell: 'Fell the most',
   },
+  levelEnds: { highest: 'Highest', lowest: 'Lowest' },
+  countTied: (count) => `${count} countries`,
   changeIn: (unit) => (unit === '' ? 'Change' : `Change, ${unit}`),
   allInLedger: 'All countries in the ledger',
 };

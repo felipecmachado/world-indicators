@@ -76,6 +76,7 @@ import { requireShape } from './downloads.mjs';
 import { buildEiaSeries, EIA_CODES } from './eia.mjs';
 import { buildIlostatSeries, ILOSTAT_CODES } from './ilostat.mjs';
 import { buildLegalStatusSeries, LEGAL_STATUS_CODES } from './legal-statuses.mjs';
+import { buildOecdSeries, OECD_CODES } from './oecd.mjs';
 import { buildOurWorldInDataSeries, OUR_WORLD_IN_DATA_CODES } from './our-world-in-data.mjs';
 
 const API_URL = 'https://api.worldbank.org/v2/country/all/indicator';
@@ -186,6 +187,7 @@ const OTHER_SOURCE_CODES = [
   ...ILOSTAT_CODES,
   ...OUR_WORLD_IN_DATA_CODES,
   ...EIA_CODES,
+  ...OECD_CODES,
   ...BIG_MAC_CODES,
   ...LEGAL_STATUS_CODES,
 ];
@@ -275,6 +277,7 @@ const mapCodes = await readMapCodes();
 const allSeries = [
   ...(await buildIlostatSeries(YEARS, mapCodes)),
   ...(await buildOurWorldInDataSeries(YEARS, mapCodes)),
+  ...(await buildOecdSeries(YEARS, mapCodes)),
 ];
 for (const code of SERIES_CODES) {
   if (OTHER_SOURCE_CODES.includes(code) || DERIVED_CODES.includes(code)) continue;
