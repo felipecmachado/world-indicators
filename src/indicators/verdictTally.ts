@@ -1,4 +1,4 @@
-import type { PlaceReport, VerdictGap } from './placeReport';
+import type { PlaceVerdict, VerdictGap } from './placeReport';
 import type { JudgedVerdict, UnjudgedVerdict } from './verdict';
 
 export type JudgedTally = Record<JudgedVerdict, number>;
@@ -14,7 +14,7 @@ export interface VerdictTally {
   gaps: GapTally;
 }
 
-export function tallyVerdicts(reports: readonly PlaceReport[]): VerdictTally {
+export function tallyVerdicts(reports: readonly PlaceVerdict[]): VerdictTally {
   const judged: JudgedTally = { improving: 0, slowing: 0, steady: 0, worsening: 0 };
   const unjudged: UnjudgedTally = { rising: 0, steady: 0, falling: 0 };
   const gaps: GapTally = {

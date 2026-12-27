@@ -118,13 +118,21 @@ export {
   isComputedWorld,
   PLACE_INDICATORS,
 } from './placeReport';
-export type { PlaceReport, PlaceReports, PlaceRequest, ReadPlaces, VerdictGap } from './placeReport';
+export type {
+  PlaceReport,
+  PlaceReports,
+  PlaceRequest,
+  PlaceVerdict,
+  ReadPlaces,
+  VerdictGap,
+} from './placeReport';
 export {
   describeGap,
   describeMemberCounts,
   describePlaceBasis,
   describePlaceMove,
   describePlaceSpan,
+  describeReportBasis,
   formatMemberChange,
   formatPlaceChange,
   formatPlaceFigure,
@@ -133,6 +141,27 @@ export {
 export type { FigureText, MemberCountText, MemberPart } from './placeWording';
 export { tallyVerdicts } from './verdictTally';
 export type { GapTally, JudgedTally, UnjudgedTally, VerdictTally } from './verdictTally';
+export { createYearCounter } from './yearTallies';
+export type { CountYears, YearTally } from './yearTallies';
+export {
+  buildPlaceLines,
+  hasGoodDirection,
+  LINE_SETS,
+  listCountryClusters,
+  listLinePlaces,
+  listMovers,
+  PLACE_SETS,
+} from './worldReport';
+export type {
+  CountryCluster,
+  CountryClusterId,
+  LineSet,
+  Movers,
+  PlaceLine,
+  PlaceLines,
+  PlaceSet,
+  PlaceSetId,
+} from './worldReport';
 export {
   isReportFilter,
   listReportIndicators,

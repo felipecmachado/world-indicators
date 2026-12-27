@@ -9,9 +9,9 @@ import {
   type ReportGroup,
 } from '../../indicators';
 import { ChevronIcon } from '../icons';
-import { WindowPicker } from '../legend/WindowPicker';
 import { PlaceMenu } from '../place/PlaceMenu';
 import { getGroupName } from '../search/groupWords';
+import { ReportWindow } from './ReportWindow';
 
 export interface ReportControlsProps {
   report: ReportChoice;
@@ -90,14 +90,11 @@ export function ReportControls({ report, onChange }: ReportControlsProps) {
       <PlaceFilter report={report} onChange={onChange} />
       <div className="report-options">
         <FilterSelect report={report} onChange={onChange} />
-        <div className="report-window">
-          <span className="small-caps">{messages.modes.change}</span>
-          <WindowPicker
-            current={report.windowYears}
-            supported={CHANGE_WINDOWS}
-            onChange={(windowYears) => onChange({ windowYears })}
-          />
-        </div>
+        <ReportWindow
+          current={report.windowYears}
+          supported={CHANGE_WINDOWS}
+          onChange={(windowYears) => onChange({ windowYears })}
+        />
       </div>
     </>
   );

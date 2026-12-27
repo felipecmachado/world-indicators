@@ -1,7 +1,7 @@
 import type { GroupId, PlaceId, PowerId } from '../indicators/places';
+import type { LineSet } from '../indicators/worldReport';
 import type { BalanceId, GoodDirection, IndicatorId, OutputId } from '../indicators/types';
 import type { Verdict } from '../indicators/verdict';
-import type { JudgedTally, UnjudgedTally } from '../indicators/verdictTally';
 
 export type Direction = 'rise' | 'fall';
 
@@ -297,23 +297,6 @@ export interface PlaceWords {
   describeChart: (title: string, from: string, to: string) => string;
 }
 
-export interface EmphasisedText {
-  before: string;
-  strong: string;
-  after: string;
-}
-
-export interface JudgedPhrase {
-  place: PlaceId;
-  years: number;
-  tally: JudgedTally;
-}
-
-export interface UnjudgedPhrase {
-  tally: UnjudgedTally;
-  hasJudged: boolean;
-}
-
 export interface GapPhrase {
   missing: number;
   atZero: number;
@@ -321,6 +304,21 @@ export interface GapPhrase {
   notOffered: number;
   notAveraged: number;
   years: number;
+}
+
+export interface YearPhrase {
+  year: string | null;
+  share: number;
+  better: number;
+  total: number;
+  steady: number;
+  worse: number;
+}
+
+export interface SharesPhrase {
+  from: string | null;
+  first: number;
+  last: number;
 }
 
 export interface CellPhrase {
@@ -333,7 +331,23 @@ export interface CellPhrase {
   verdict: string;
 }
 
+export interface SquaresPhrase {
+  estimates: number;
+  belowFloor: number;
+  floor: string;
+  noOutput: number;
+  missing: number;
+}
+
+export interface MoverWords {
+  better: string;
+  worse: string;
+  rose: string;
+  fell: string;
+}
+
 export interface ReportViewWords {
+  indicator: string;
   place: string;
   groups: string;
 }
@@ -353,9 +367,15 @@ export interface ReportWords {
   changeOver: (years: number) => string;
   countries: string;
   loading: (ready: number, total: number) => string;
-  describeJudged: (phrase: JudgedPhrase) => EmphasisedText | null;
-  describeUnjudged: (phrase: UnjudgedPhrase) => string | null;
-  describeGaps: (phrase: GapPhrase) => string | null;
+  describeGaps: (phrase: GapPhrase) => string;
+  describeSquare: (indicator: string, verdict: string) => string;
+  shareByYear: (total: number) => string;
+  now: string;
+  describeYear: (phrase: YearPhrase) => string;
+  tooFewToJudge: (year: string) => string;
+  describeShares: (phrase: SharesPhrase) => string;
+  noGoodDirection: (count: number) => string;
+  noneJudged: (count: number) => string;
   clickRow: string;
   clickCell: string;
   computedWorld: string;
@@ -371,4 +391,20 @@ export interface ReportWords {
   notAveraged: string;
   windowNotOffered: (years: number) => string;
   describeCell: (phrase: CellPhrase) => string;
+  place: string;
+  nowIn: (period: string | null) => string;
+  changeSince: (period: string) => string;
+  countriesJudged: string;
+  countriesMoved: string;
+  describeSquares: (phrase: SquaresPhrase) => string;
+  describeCountry: (country: string, change: string, verdict: string) => string;
+  chooseLines: string;
+  noLines: string;
+  lineTitles: Record<LineSet, string>;
+  noDataForLines: (places: string) => string;
+  noStartForLines: (places: string) => string;
+  noAverageLine: string;
+  movers: MoverWords;
+  changeIn: (unit: string) => string;
+  allInLedger: string;
 }

@@ -1,15 +1,9 @@
 import { memo, type MouseEvent } from 'react';
 import { useMessages } from '../../i18n';
 import {
-  describeGap,
-  describeMemberCounts,
-  formatPlaceChange,
-  formatPlaceFigure,
   getPlaceName,
   getYear,
   isComputedWorld,
-  isEstimate,
-  markEstimate,
   type ChangeWindow,
   type Indicator,
   type PlaceId,
@@ -20,9 +14,9 @@ import { ArrowIcon } from '../icons';
 import { HistoryLine } from '../ledger/HistoryLine';
 import { buildSparkline } from '../ledger/sparkline';
 import { PendingFigure } from '../pending/PendingFigure';
-import { VerdictWord } from '../place/VerdictMark';
 import { moveGridFocus } from './gridFocus';
 import { IndicatorName } from './IndicatorName';
+import { FigureCells, MemberCell, type ReportPartProps } from './ReportCells';
 import type { ReportRows } from './reportRows';
 
 export interface PlaceReportTableProps {
@@ -31,10 +25,6 @@ export interface PlaceReportTableProps {
   place: PlaceId;
   windowYears: ChangeWindow;
   onOpen: (indicator: Indicator) => void;
-}
-
-interface ReportPartProps {
-  report: PlaceReport;
 }
 
 interface IndicatorRowProps {
@@ -47,90 +37,11 @@ interface IndicatorRowProps {
 const FIRST_YEAR = '2000';
 const COLUMN_COUNT = 8;
 
-function FigureCells({ report }: ReportPartProps) {
-  const messages = useMessages();
-  const { indicator, figure, change, verdict } = report;
-  if (figure === null) {
-    return (
-      <td className="report-gap" colSpan={3}>
-        {describeGap(messages, report)}
-      </td>
-    );
-  }
-  const { value, unit } = formatPlaceFigure(messages, indicator, figure.value);
-  return (
-    <>
-      <td className="report-figure">
-        {markEstimate(messages, `${value} ${unit}`.trim(), figure.isEstimate)}{' '}
-        <small>{figure.period}</small>
-      </td>
-      {change === null || verdict === null ? (
-        <td className="report-gap" colSpan={2}>
-          {describeGap(messages, report)}
-        </td>
-      ) : (
-        <>
-          <td className="report-change">
-            {formatPlaceChange(messages, indicator, change)}{' '}
-            <small>
-              {markEstimate(
-                messages,
-                messages.getChangeUnit(indicator.change.valueStyle, change.value),
-                isEstimate(change),
-              ).trim()}
-            </small>
-          </td>
-          <td className="report-verdict">
-            <VerdictWord verdict={verdict} />
-          </td>
-        </>
-      )}
-    </>
-  );
-}
-
 function PlaceHistory({ report: { history } }: ReportPartProps) {
   const last = history.findLast(({ value }) => value !== null);
   return last ? (
     <HistoryLine sparkline={buildSparkline(history)} year={getYear(last.period)} />
   ) : null;
-}
-
-function MemberCell({ report }: ReportPartProps) {
-  const messages = useMessages();
-  const { indicator, members } = report;
-  const { improving, steady, worsening, rising, falling, estimates, belowFloor } = members;
-  const isJudged = indicator.change.goodDirection !== null;
-  const counts = isJudged ? [improving, steady, worsening] : [rising, steady, falling];
-  const parts = isJudged ? ['improving', 'steady', 'worsening'] : ['rising', 'steady', 'falling'];
-  const texts = describeMemberCounts(messages, indicator, members);
-  const description = texts.map(({ text }) => text).join(', ');
-  if (counts.every((count) => count === 0)) {
-    return belowFloor === 0 ? (
-      <span aria-label={messages.noFigure}>–</span>
-    ) : (
-      <span className="report-members-content" title={description}>
-        {texts.find(({ part }) => part === 'belowFloor')?.text}
-      </span>
-    );
-  }
-  return (
-    <div className="report-members-content" title={description}>
-      <div className="members-bar" aria-hidden="true">
-        {parts.map(
-          (part, index) =>
-            counts[index] > 0 && (
-              <span key={part} data-part={part} style={{ flexGrow: counts[index] }} />
-            ),
-        )}
-      </div>
-      <span aria-hidden="true">
-        {counts.join(' · ')}
-        {estimates > 0 && ` (${messages.markEstimate(`${estimates}`)})`}
-      </span>
-      <span className="visually-hidden">{description}</span>
-    </div>
-  );
 }
 
 const IndicatorRow = memo(function IndicatorRow(props: IndicatorRowProps) {
@@ -156,7 +67,7 @@ const IndicatorRow = memo(function IndicatorRow(props: IndicatorRowProps) {
         </button>
       </th>
       {report ? (
-        <FigureCells report={report} />
+        <FigureCells report={report} hasYear />
       ) : (
         <>
           <td className="report-figure">
@@ -167,7 +78,7 @@ const IndicatorRow = memo(function IndicatorRow(props: IndicatorRowProps) {
         </>
       )}
       <td className="report-history ledger-history">{report && <PlaceHistory report={report} />}</td>
-      <td className="report-members">{report && <MemberCell report={report} />}</td>
+      <td className="report-members">{report && <MemberCell report={report} hasEstimates />}</td>
       <td className="report-map" aria-hidden="true">
         <span>
           {messages.report.map}

@@ -62,7 +62,7 @@ export const OPENING_VIEW: ViewChoice = {
   isPlaceOpen: false,
 };
 
-function pickWindow(windows: readonly ChangeWindow[], wanted: ChangeWindow): ChangeWindow | undefined {
+export function pickWindow(windows: readonly ChangeWindow[], wanted: ChangeWindow): ChangeWindow | undefined {
   return windows.findLast((window) => window <= wanted) ?? windows.at(0);
 }
 

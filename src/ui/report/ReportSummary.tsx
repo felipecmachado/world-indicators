@@ -1,50 +1,67 @@
+import { useMemo } from 'react';
 import { useMessages } from '../../i18n';
-import type { ChangeWindow, JudgedVerdict, PlaceId, PlaceReport } from '../../indicators';
-import { VerdictWord } from '../place/VerdictMark';
-import { describeTally } from './reportTally';
+import {
+  tallyVerdicts,
+  type ChangeWindow,
+  type PlaceReport,
+  type PlaceReports,
+} from '../../indicators';
+import { ShareChart } from './ShareChart';
+import { useYearTallies } from './useYearTallies';
+import { listVerdictClusters } from './verdictClusters';
+import { VerdictSquares, type SquareCluster } from './VerdictSquares';
 
 export interface ReportSummaryProps {
-  reports: readonly PlaceReport[];
-  place: PlaceId;
+  reports: PlaceReports;
+  shown: readonly PlaceReport[];
   windowYears: ChangeWindow;
 }
 
-const BAR_ORDER: readonly JudgedVerdict[] = ['improving', 'slowing', 'steady', 'worsening'];
-
-export function ReportSummary({ reports, place, windowYears }: ReportSummaryProps) {
+export function ReportSummary({ reports, shown, windowYears }: ReportSummaryProps) {
   const messages = useMessages();
-  const { judged, others, counts } = describeTally(messages, reports, place, windowYears);
+  const words = messages.report;
+  const clusters = useMemo(
+    () =>
+      listVerdictClusters(shown).map(({ verdict, isJudged, reports: judgedReports }): SquareCluster => ({
+        verdict,
+        isJudged,
+        squares: judgedReports.map(({ indicator: { id } }) => ({
+          id,
+          text: words.describeSquare(
+            messages.indicators[id].name,
+            messages.places.verdicts[verdict],
+          ),
+        })),
+      })),
+    [messages, words, shown],
+  );
+  const years = useYearTallies(reports, shown);
+  const { judged, gaps } = tallyVerdicts(shown);
+  const total = judged.improving + judged.slowing + judged.steady + judged.worsening;
+  const hasDirection = shown.some(({ indicator }) => indicator.change.goodDirection !== null);
+  const missing = words.describeGaps({
+    missing: gaps['not-enough-data'] + gaps['no-recent-figure'],
+    atZero: gaps['no-output'],
+    belowFloor: gaps['below-floor'],
+    notOffered: gaps['window-not-offered'],
+    notAveraged: gaps['not-averaged'],
+    years: windowYears,
+  });
   return (
     <div className="report-summary">
-      <div className="report-tally">
-        {judged && (
-          <p className="report-headline">
-            {judged.before}
-            <strong>{judged.strong}</strong>
-            {judged.after}
+      <div className="report-verdicts">
+        <VerdictSquares clusters={clusters} />
+        {missing !== '' && <p className="report-gaps">{missing}</p>}
+      </div>
+      <div className="report-shares">
+        {total > 0 ? (
+          <ShareChart title={words.shareByYear(total)} years={years} />
+        ) : (
+          <p className="report-no-line">
+            {hasDirection ? words.noneJudged(shown.length) : words.noGoodDirection(shown.length)}
           </p>
         )}
-        {others !== '' && <p className="report-others">{others}</p>}
       </div>
-      {judged && (
-        <div className="report-verdicts" aria-hidden="true">
-          <div className="report-bar">
-            {BAR_ORDER.map(
-              (verdict) =>
-                counts[verdict] > 0 && (
-                  <span key={verdict} data-verdict={verdict} style={{ flexGrow: counts[verdict] }}>
-                    {counts[verdict]}
-                  </span>
-                ),
-            )}
-          </div>
-          <div className="report-bar-key">
-            {BAR_ORDER.map((verdict) => (
-              <VerdictWord key={verdict} verdict={verdict} />
-            ))}
-          </div>
-        </div>
-      )}
     </div>
   );
 }

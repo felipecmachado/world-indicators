@@ -160,11 +160,22 @@ The expand button opens the comparison as a full page. The chart is on top and s
 
 ## World report
 
-*World report*, in the Tools menu, shows every indicator at once as a full page. The last button of a place's sheet opens it on that place. The button at the top, like *Filter countries* on the map, opens the list of what it can show: one place, or all groups. In both you choose the years of the change (1, 3, 5 or 10) and which indicators to show: all, one theme or one collection. A collection gathers indicators that answer one question, from any theme: ageing, cost of living, climate and energy, digital life, work, and *Is AI improving society?*
+*World report*, in the Tools menu, shows the indicator of the map everywhere, as a full page: the World, its groups and every country. The button with the name of the indicator opens the finder, and what you choose there is also on the map when you go back. Next to it you choose the years of the change, among those the indicator offers.
+
+- At the left is the figure of the World, how far it moved and the verdict in a sentence.
+- The squares are the countries, one each, grouped by verdict with the count above and the largest change first. The filled ones have a better side: improving, slowing, steady and worsening. When the indicator has none, a sign says rising, steady or falling. Pale squares are countries below what the source reports in both years. Point at a square, or reach it with the keyboard, for the country, its change and its verdict, and click it to open that country on the map. The line under the squares counts the estimates and the countries without a square.
+- The chart follows the World, the thick line, and the regions, the blocs, the powers or none of them since 2000. The dotted line is the year where the change starts. Totals such as GDP are drawn as 2000 = 100, so that the World and its groups share a scale. A place without enough data has no line, and the title of the chart names it.
+- The table has the World and its twelve groups: the latest figure, the change, the verdict, and how many countries are improving, steady and worsening. Click a row to open that place on the map.
+- Beside it are the five countries that moved most on each side, and a link to all of them in the ledger.
+
+The Gini index is never averaged, so it has the squares and the countries of each group, with no figure and no chart. Quarterly unemployment shows the yearly figures here.
+
+Two more views show every indicator at once: one place, or all groups. The last button of a place's sheet opens the report of that place, and *Every indicator for the World*, at the end of the page, opens that of the World. There, the button at the top, like *Filter countries* on the map, opens the list of what it can show: one place, or all groups. In both you choose the years of the change (1, 3, 5 or 10) and which indicators to show: all, one theme or one collection. A collection gathers indicators that answer one question, from any theme: ageing, cost of living, climate and energy, digital life, work, and *Is AI improving society?*
 
 **One place** answers "how is this place doing?". It can be the World, a bloc, a list of powers or a region.
 
-- One sentence counts the indicators that are improving, slowing, worsening and steady, among those with a better side. A second one counts the others, which are only rising, falling or steady, and those without enough data.
+- The squares at the top are the indicators, one each, grouped by verdict with the count above. The filled ones have a better side: improving, slowing, steady and worsening. The ones with an arrow or an equals sign have none: rising, steady and falling. Point at a square, or reach it with the keyboard, to read its name and its verdict. The *Verdict* column of the table uses the same colours and signs. A line under the squares counts the indicators that have no verdict, and says why.
+- The chart beside them shows, for each year, the share of the indicators with a better side that were getting better, slowing included. Each year is judged over the same number of years as the report, with today's rules, and the last point is the report as it stands now. The line starts at the first year with enough data. Point at a year for its counts.
 - The table has one row per indicator: its latest figure, how far it moved, the verdict, its history since 2000, and how many countries are improving, steady and worsening, with the number judged on estimates beside them. A row without a figure says why.
 - Click a row to see that indicator on the map, with the sheet of the place.
 
@@ -174,7 +185,7 @@ The expand button opens the comparison as a full page. The chart is on top and s
 
 ![All groups: one column per place, each cell painted by the change of the indicator](screenshots/groups.jpg)
 
-Quarterly unemployment is left out, because few countries report it and it has only a one-year change. *Back to map*, or the Esc key, returns to the map as you left it.
+In these two views quarterly unemployment is left out, because few countries report it and it has only a one-year change. *Back to map*, or the Esc key, returns to the map as you left it.
 
 ## Measured, estimated and missing
 
@@ -190,7 +201,7 @@ In the charts, a dotted line joins two figures across the years without one, and
 
 ## Share a view
 
-*Copy link*, at the top right, copies the address of the view on screen: the indicator, level or change, the year, the place, the open country, and the ledger or the comparison if one is open, as a full page if that is how you see it. On the World report it copies the view, the place, the years and the indicators shown. Whoever opens the link sees the same map. The country sheet has its own copy button.
+*Copy link*, at the top right, copies the address of the view on screen: the indicator, level or change, the year, the place, the open country, and the ledger or the comparison if one is open, as a full page if that is how you see it. On the World report it copies the view and the years, with the indicator and the lines of the chart, or the place and the indicators shown. Whoever opens the link sees the same map. The country sheet has its own copy button.
 
 ## Languages
 

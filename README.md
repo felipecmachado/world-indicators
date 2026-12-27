@@ -20,7 +20,7 @@ A world map, drawn like a 19th-century engraved atlas, that paints every country
 
 ![The G20 chosen in the country filter: its members keep their colours, and its sheet has the group's figure, its history against the world and a table of the members](docs/screenshots/place.jpg)
 
-![The World report: every indicator in one table, with its figure, its change over ten years and a verdict](docs/screenshots/report.jpg)
+![One view of the World report: every indicator in one table, with its figure, its change over ten years and a verdict](docs/screenshots/report.jpg)
 
 ![Eight countries compared as a full page](docs/screenshots/compare-full.jpg)
 

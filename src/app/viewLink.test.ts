@@ -4,10 +4,12 @@ import {
   createChangeLens,
   createLevelLens,
   INDICATORS,
+  LINE_SETS,
   PLACE_IDS,
   POWER_IDS,
   REPORT_GROUPS,
   isReportFilter,
+  type IndicatorId,
   type IndicatorLens,
 } from '../indicators';
 import { OPENING_REPORT, type ReportChoice } from './reportChoice';
@@ -300,10 +302,11 @@ describe('the words for the lists of powers', () => {
 
 describe('the links of the report', () => {
   const FILTERS = REPORT_GROUPS.map(({ id }) => id).filter(isReportFilter);
+  const formatLink = (report: ReportChoice) => formatReportLink(report, INDICATORS[0]);
   const REPORTS: ReportChoice[] = CHANGE_WINDOWS.flatMap((windowYears) =>
     FILTERS.flatMap((filter) => [
       { ...OPENING_REPORT, view: 'groups' as const, windowYears, filter },
-      ...PLACE_IDS.map((place) => ({ view: 'place' as const, place, windowYears, filter })),
+      ...PLACE_IDS.map((place) => ({ ...OPENING_REPORT, place, windowYears, filter })),
     ]),
   );
 
@@ -318,16 +321,16 @@ describe('the links of the report', () => {
     ['groups-1y-cost-of-living-full', { view: 'groups', windowYears: 1, filter: 'cost-of-living' }],
   ])('writes and reads %s', (link, choice) => {
     const report = { ...OPENING_REPORT, ...choice };
-    expect(formatReportLink(report)).toBe(link);
+    expect(formatReportLink(report, INDICATORS[0])).toBe(link);
     expect(parseReportLink(link)).toEqual(report);
   });
 
   it('comes back the same for every place, window and filter', () => {
-    expect(REPORTS.map(formatReportLink).map(parseReportLink)).toEqual(REPORTS);
+    expect(REPORTS.map(formatLink).map(parseReportLink)).toEqual(REPORTS);
   });
 
   it('has one address for each report, safe to share', () => {
-    const links = REPORTS.map(formatReportLink);
+    const links = REPORTS.map(formatLink);
     expect(new Set(links).size).toBe(REPORTS.length);
     expect(links.filter((link) => !/^[a-z0-9-]+$/.test(link) || RESERVED.test(link))).toEqual([]);
   });
@@ -340,6 +343,33 @@ describe('the links of the report', () => {
       ...OPENING_REPORT,
       view: 'groups',
     });
+  });
+
+  it.each<[string, IndicatorId, Partial<ReportChoice>]>([
+    ['everywhere-unemployment-10y', 'unemployment', {}],
+    ['everywhere-gdp-per-capita-3y-powers', 'gdp-per-capita', { windowYears: 3, lineSet: 'powers' }],
+    ['everywhere-inequality-10y-none', 'inequality', { lineSet: 'none' }],
+  ])('writes and reads %s, with its indicator', (link, id, choice) => {
+    const report: ReportChoice = { ...OPENING_REPORT, view: 'indicator', ...choice };
+    const { indicator } = parseViewLink(link);
+    expect(indicator.id).toBe(id);
+    expect(formatReportLink(report, indicator)).toBe(link);
+    expect(parseReportLink(link)).toEqual(report);
+  });
+
+  it('comes back the same for every indicator, window and set of lines', () => {
+    const report: ReportChoice = { ...OPENING_REPORT, view: 'indicator' };
+    const links = INDICATORS.flatMap((indicator) =>
+      CHANGE_WINDOWS.flatMap((windowYears) =>
+        LINE_SETS.map((lineSet) => formatReportLink({ ...report, windowYears, lineSet }, indicator)),
+      ),
+    );
+    const reopened = links.map((link) =>
+      formatReportLink(parseReportLink(link) as ReportChoice, parseViewLink(link).indicator),
+    );
+    expect(reopened).toEqual(links);
+    expect(links.filter((link) => !/^[a-z0-9-]+$/.test(link) || RESERVED.test(link))).toEqual([]);
+    expect(parseReportLink('everywhere-nothing')).toEqual(report);
   });
 
   it('is told apart from the links of the map', () => {

@@ -1,35 +1,27 @@
-import type { ReactNode } from 'react';
 import type { CountriesByCode } from '../../app/atlasData';
 import type { PlacesState } from '../../app/usePlaces';
 import type { Country } from '../../data/types';
 import { useMessages } from '../../i18n';
 import {
-  describeGap,
   describePlaceBasis,
-  describePlaceMove,
   describePlaceSpan,
-  formatPlaceChange,
-  formatPlaceFigure,
   getPlaceName,
   GROUP_IDS,
-  isEstimate,
   isPlaceId,
   isPowerId,
   isRegionId,
   isSparse,
-  markEstimate,
   WORLD_PLACE,
   type PlaceId,
   type PlaceReport,
 } from '../../indicators';
 import '../country/country.css';
 import { ArrowIcon, CloseIcon, GlobeIcon, LinkIcon, TableIcon } from '../icons';
-import { PendingFigure } from '../pending/PendingFigure';
 import { MembersBar } from './MembersBar';
 import { PlaceChart } from './PlaceChart';
+import { PlaceHeadline, PlaceStatus } from './PlaceHeadline';
 import { buildGroupRow, buildMemberRows, getBestFirst } from './placeRows';
 import { PlaceTable } from './PlaceTable';
-import { VerdictMark } from './VerdictMark';
 import './place.css';
 
 export interface PlaceSheetProps {
@@ -45,72 +37,12 @@ export interface PlaceSheetProps {
   onClose: () => void;
 }
 
-interface ReportPartProps {
+interface PlaceListProps {
   report: PlaceReport;
-}
-
-interface PlaceListProps extends ReportPartProps {
   places: PlacesState;
   countries: CountriesByCode;
   onOpenCountry: (country: Country) => void;
   onChoose: (place: PlaceId) => void;
-}
-
-interface PlaceStatusProps {
-  hasFailed: boolean;
-  onRetry: () => void;
-}
-
-function PlaceHeadline({ report }: ReportPartProps) {
-  const messages = useMessages();
-  const { indicator, method, figure, change, verdict } = report;
-  const text = figure && formatPlaceFigure(messages, indicator, figure.value);
-  const caption = figure && text && `${text.unit} ${messages.inPeriod(figure.period)}`.trim();
-  const { estimatedCaption } = method === 'source' ? messages : messages.places;
-  return (
-    <div>
-      {figure && text && caption && (
-        <p className="sheet-headline">
-          <span className="sheet-value">{text.value}</span>
-          <span className="sheet-caption">
-            {figure.isEstimate ? estimatedCaption(caption) : caption}
-          </span>
-          {change && (
-            <span className="place-headline-change">
-              <strong>
-                {markEstimate(
-                  messages,
-                  formatPlaceChange(messages, indicator, change),
-                  isEstimate(change),
-                )}
-              </strong>{' '}
-              {messages.sincePeriod(change.basePeriod)}
-            </span>
-          )}
-        </p>
-      )}
-      <PlaceVerdict verdict={verdict}>
-        {describePlaceMove(messages, report) ?? describeGap(messages, report)}
-      </PlaceVerdict>
-    </div>
-  );
-}
-
-interface PlaceVerdictProps {
-  verdict: PlaceReport['verdict'];
-  children: ReactNode;
-}
-
-function PlaceVerdict({ verdict, children }: PlaceVerdictProps) {
-  const { places } = useMessages();
-  return (
-    <div className="place-sentence">
-      {verdict && <VerdictMark verdict={verdict} />}
-      <p>
-        {verdict && <strong>{places.verdicts[verdict]}:</strong>} {children}
-      </p>
-    </div>
-  );
 }
 
 function PlaceList({ report, places, countries, onOpenCountry, onChoose }: PlaceListProps) {
@@ -161,27 +93,6 @@ function PlaceList({ report, places, countries, onOpenCountry, onChoose }: Place
       }}
       {...shared}
     />
-  );
-}
-
-function PlaceStatus({ hasFailed, onRetry }: PlaceStatusProps) {
-  const messages = useMessages();
-  if (!hasFailed) {
-    return (
-      <p className="sheet-headline" role="status">
-        <span className="sheet-value">
-          <PendingFigure />
-        </span>
-      </p>
-    );
-  }
-  return (
-    <div role="alert">
-      <p className="sheet-no-data">{messages.dataFailed}</p>
-      <button type="button" className="place-action" onClick={onRetry}>
-        {messages.tryAgain}
-      </button>
-    </div>
   );
 }
 

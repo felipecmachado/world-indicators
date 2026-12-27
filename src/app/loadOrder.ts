@@ -50,12 +50,15 @@ export function hasPlaceFigures({ place, isPlaceOpen }: LoadChoice): boolean {
   return isPlaceOpen || place !== WORLD_PLACE;
 }
 
-export function getNeededCodes(choice: LoadChoice): string[] {
+export function getNeededCodes(
+  choice: LoadChoice,
+  hasPlace: boolean = hasPlaceFigures(choice),
+): string[] {
   const { indicator, iso3, panel } = choice;
   const hasHistory = iso3 !== null || panel !== null;
   return dropRepeats([
     indicator.seriesCode,
-    ...(hasPlaceFigures(choice) ? getPlaceCodes(indicator) : []),
+    ...(hasPlace ? getPlaceCodes(indicator) : []),
     ...(hasHistory ? listHistoryCodes(indicator) : []),
   ]);
 }

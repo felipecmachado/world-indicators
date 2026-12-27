@@ -1,8 +1,6 @@
 import type { PlaceId } from '../../indicators/places';
-import type { JudgedVerdict, UnjudgedVerdict } from '../../indicators/verdict';
-import type { EmphasisedText, ReportWords } from '../phrases';
+import type { ReportWords } from '../phrases';
 import { countYearsEn } from '../places/en';
-import { appendCounts, joinCounts } from './appendCounts';
 
 const PLACES: Record<PlaceId, string> = {
   world: 'the World',
@@ -20,30 +18,15 @@ const PLACES: Record<PlaceId, string> = {
   oceania: 'Oceania',
 };
 
-const VERDICTS: Record<JudgedVerdict | UnjudgedVerdict, string> = {
-  improving: 'improving',
-  slowing: 'slowing',
-  steady: 'steady',
-  worsening: 'worsening',
-  rising: 'rising',
-  falling: 'falling',
-};
-
-function countVerdict(count: number, verdict: JudgedVerdict | UnjudgedVerdict): string {
-  return `${count} ${count === 1 ? 'is' : 'are'} ${VERDICTS[verdict]}`;
-}
-
-function countImproving(count: number, total: number): string {
-  if (count === 0) return 'none is improving';
-  if (count < total) return countVerdict(count, 'improving');
-  return total === 2 ? 'both are improving' : 'all are improving';
-}
-
 export const REPORT_EN: ReportWords = {
   title: 'World report',
-  menuHint: 'Every indicator, for one place or all groups',
+  menuHint: 'One indicator, in the World, its groups and every country',
   allGroups: 'All groups',
-  viewHints: { place: 'Every indicator for one place', groups: 'Every indicator, every group' },
+  viewHints: {
+    indicator: 'One indicator, everywhere',
+    place: 'Every indicator for one place',
+    groups: 'Every indicator, every group',
+  },
   show: 'Show',
   theme: 'Theme',
   indicator: 'Indicator',
@@ -54,63 +37,37 @@ export const REPORT_EN: ReportWords = {
   changeOver: (years) => `Change over ${countYearsEn(years)}`,
   countries: 'Countries improving · steady · worsening, or rising · steady · falling',
   loading: (ready, total) => `Loading ${ready} of ${total} indicators`,
-  describeJudged: ({ place, years, tally }): EmphasisedText | null => {
-    const { improving, slowing, worsening, steady } = tally;
-    const total = improving + slowing + worsening + steady;
-    const where = `in ${place === 'world' ? 'the world' : PLACES[place]} over ${countYearsEn(years)}.`;
-    if (total === 0) return null;
-    if (total === 1) {
-      const verdict = (['improving', 'slowing', 'worsening', 'steady'] as const).find(
-        (name) => tally[name] === 1,
-      );
-      return {
-        before: 'The one indicator with a good direction ',
-        strong: `is ${VERDICTS[verdict ?? 'steady']}`,
-        after: ` ${where}`,
-      };
-    }
-    const rest = (['slowing', 'worsening', 'steady'] as const)
-      .filter((verdict) => tally[verdict] > 0)
-      .map((verdict) => countVerdict(tally[verdict], verdict));
-    return {
-      before: `Of the ${total} indicators with a good direction, `,
-      strong: countImproving(improving, total),
-      after: `${appendCounts(rest, 'and')} ${where}`,
-    };
-  },
-  describeUnjudged: ({ tally, hasJudged }) => {
-    const verdicts = (['rising', 'falling', 'steady'] as const).filter((name) => tally[name] > 0);
-    const total = tally.rising + tally.falling + tally.steady;
-    const [first, ...rest] = verdicts;
-    if (first === undefined) return null;
-    if (total === 1) {
-      return hasJudged
-        ? `The other one has no good direction and is not counted: it is ${VERDICTS[first]}.`
-        : `The one indicator here has no good direction, so it is not judged: it is ${VERDICTS[first]}.`;
-    }
-    const counts = joinCounts(
-      [
-        countVerdict(tally[first], first),
-        ...rest.map((verdict) => `${tally[verdict]} ${VERDICTS[verdict]}`),
-      ],
-      'and',
-    );
-    return hasJudged
-      ? `The other ${total} have no good direction and are not counted: ${counts}.`
-      : `The ${total} indicators here have no good direction, so they are not judged: ${counts}.`;
-  },
-  describeGaps: ({ missing, atZero, belowFloor, notOffered, notAveraged, years }) => {
-    const counts = [
-      missing > 0 && `${missing} ${missing === 1 ? 'has' : 'have'} not enough data`,
-      atZero > 0 && `${atZero} ${atZero === 1 ? 'was' : 'were'} at zero in both years`,
-      belowFloor > 0 &&
-        `${belowFloor} ${belowFloor === 1 ? 'was' : 'were'} below the lowest level the source reports in both years`,
-      notOffered > 0 &&
-        `${notOffered} ${notOffered === 1 ? 'has' : 'have'} no change to judge over ${countYearsEn(years)}`,
-      notAveraged > 0 && `${notAveraged} ${notAveraged === 1 ? 'is' : 'are'} not averaged`,
-    ].filter((count) => count !== false);
-    return counts.length === 0 ? null : `${joinCounts(counts, 'and')}.`;
-  },
+  describeGaps: ({ missing, atZero, belowFloor, notOffered, notAveraged, years }) =>
+    [
+      missing > 0 && `${missing} not enough data`,
+      atZero > 0 && `${atZero} at zero in both years`,
+      belowFloor > 0 && `${belowFloor} below the level the source reports`,
+      notOffered > 0 && `${notOffered} with no change to judge over ${countYearsEn(years)}`,
+      notAveraged > 0 && `${notAveraged} not averaged`,
+    ]
+      .filter((count) => count !== false)
+      .join(' · '),
+  describeSquare: (indicator, verdict) => `${indicator}: ${verdict.toLowerCase()}`,
+  shareByYear: (total) =>
+    total === 1
+      ? 'Share getting better, for the one indicator with a good direction, by year'
+      : `Share getting better among the ${total} with a good direction, by year`,
+  now: 'now',
+  describeYear: ({ year, share, better, total, steady, worse }) =>
+    `${year ?? 'Now'}: ${share}%, ${better} of ${total} getting better, ${steady} steady, ${worse} worse`,
+  tooFewToJudge: (year) => `${year}: too few indicators to judge`,
+  describeShares: ({ from, first, last }) =>
+    from === null
+      ? `Share getting better: ${last}% now.`
+      : `Share getting better: ${first}% in ${from}, ${last}% now.`,
+  noGoodDirection: (count) =>
+    count === 1
+      ? 'The one indicator here has no good direction, so no year has a share getting better and there is no line to draw.'
+      : `None of these ${count} has a good direction, so no year has a share getting better and there is no line to draw.`,
+  noneJudged: (count) =>
+    count === 1
+      ? 'The one indicator here cannot be judged now, so there is no share getting better and no line to draw.'
+      : `None of these ${count} can be judged now, so there is no share getting better and no line to draw.`,
   clickRow: 'Click a row to open the map on that indicator.',
   clickCell:
     'Click a cell to open the map on that indicator and place, and a place name to open its report.',
@@ -130,4 +87,40 @@ export const REPORT_EN: ReportWords = {
   windowNotOffered: (years) => `no change over ${countYearsEn(years)}`,
   describeCell: ({ indicator, place, figure, period, change, basePeriod, verdict }) =>
     `${indicator}, ${place}: ${figure} in ${period}, ${change} since ${basePeriod}, ${verdict.toLowerCase()}`,
+  place: 'Place',
+  nowIn: (period) => (period === null ? 'Now' : `Now, ${period}`),
+  changeSince: (period) => `Change since ${period}`,
+  countriesJudged: 'Countries improving · steady · worsening',
+  countriesMoved: 'Countries rising · steady · falling',
+  describeSquares: ({ estimates, belowFloor, floor, noOutput, missing }) =>
+    [
+      'One square per country',
+      estimates > 0 && (estimates === 1 ? '1 is an estimate' : `${estimates} are estimates`),
+      belowFloor > 0 && `${belowFloor} below ${floor} in both years, pale`,
+      noOutput > 0 && `${noOutput} more at zero in both years`,
+      missing > 0 && `${missing} more without data`,
+    ]
+      .filter((part) => part !== false)
+      .join(' · '),
+  describeCountry: (country, change, verdict) => `${country}: ${change}, ${verdict.toLowerCase()}`,
+  chooseLines: 'Groups in the chart',
+  noLines: 'None',
+  lineTitles: {
+    regions: 'World and regions',
+    blocs: 'World and blocs',
+    powers: 'World and powers',
+    none: 'World',
+  },
+  noDataForLines: (places) => `Not enough data: ${places}`,
+  noStartForLines: (places) => `Nothing in 2000 to compare with: ${places}`,
+  noAverageLine:
+    'No line: without an average there is no figure for the world to follow. The squares and the table still count the countries.',
+  movers: {
+    better: 'Better by the most',
+    worse: 'Worse by the most',
+    rose: 'Rose the most',
+    fell: 'Fell the most',
+  },
+  changeIn: (unit) => (unit === '' ? 'Change' : `Change, ${unit}`),
+  allInLedger: 'All countries in the ledger',
 };

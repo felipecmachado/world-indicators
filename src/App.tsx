@@ -18,7 +18,9 @@ import { LegendStatus } from './ui/legend/LegendStatus';
 import { useLegendSwitch } from './ui/legend/useLegendSwitch';
 import { PlaceChooser } from './ui/place/PlaceChooser';
 import { PlaceSheet } from './ui/place/PlaceSheet';
+import { IndicatorReport } from './ui/report/IndicatorReport';
 import { ReportPage } from './ui/report/ReportPage';
+import { IndicatorPicker } from './ui/search/IndicatorPicker';
 import { ShareMessage } from './ui/share/ShareMessage';
 import { useCopyLink } from './ui/share/useCopyLink';
 import { Timeline } from './ui/timeline/Timeline';
@@ -49,6 +51,7 @@ export function App() {
   useEscape(isReportOpen, atlas.closeReport);
   const selectedIso3 = selected?.country.iso3 ?? null;
   const { name } = messages.indicators[indicator.id];
+  const category = messages.categories[atlas.picked.category];
   const countryName = selected && getDisplayName(messages.language, selected.country);
   const placeName = getPlaceName(messages, places.place);
   const hasPlace = places.isOpen || places.place !== WORLD_PLACE;
@@ -56,10 +59,11 @@ export function App() {
     name: messages.report.title,
     hint: messages.report.viewHints[report.view],
   };
-  const reportedName =
-    report?.view === 'place'
-      ? getPlaceName(messages, report.place)
-      : messages.report.allGroups;
+  const reportedName = report && {
+    indicator: messages.indicators[atlas.picked.id].name,
+    place: getPlaceName(messages, report.place),
+    groups: messages.report.allGroups,
+  }[report.view];
   const { notice, copyLink, dismiss } = useCopyLink(
     atlas.link,
     (pageTitle
@@ -146,7 +150,7 @@ export function App() {
             isReportOpen={isReportOpen}
             onToggleTimeline={atlas.toggleTimeline}
             onTogglePanel={switchPanel}
-            onToggleReport={isReportOpen ? atlas.closeReport : atlas.openReport}
+            onToggleReport={isReportOpen ? atlas.closeReport : atlas.openWorldReport}
           />
         }
         place={
@@ -210,7 +214,7 @@ export function App() {
           onOpenCountry={(country) => pickCountry(country, false)}
           onChoose={atlas.choosePlace}
           onOpenLedger={() => atlas.openPlaceLedger(window.matchMedia(NARROW_SCREEN).matches)}
-          onOpenReport={atlas.openReport}
+          onOpenReport={atlas.openPlaceReport}
           onCopyLink={copyLink}
           onRetry={atlas.retry}
           onClose={closeSheet}
@@ -253,7 +257,38 @@ export function App() {
           onBack={panels.collapse}
         />
       )}
-      {report && (
+      {report?.view === 'indicator' && (
+        <IndicatorReport
+          backButton={buttons.backButton}
+          indicator={places.indicator}
+          isQuarterlyShown={isQuarterly(indicator)}
+          picker={
+            <IndicatorPicker
+              indicator={atlas.picked}
+              hint={atlas.isPickPending ? messages.loading : category}
+              restingHint={category}
+              hasShortcut
+              hasChevron
+              facts={atlas.facts}
+              recentIds={recentIds}
+              onHurry={atlas.hurry}
+              onPick={openIndicator}
+            />
+          }
+          report={report}
+          windows={atlas.reportWindows}
+          reports={places.reports}
+          countries={atlas.countries}
+          hasFailed={places.hasFailed}
+          onChange={atlas.changeReport}
+          onOpenPlace={atlas.openReportCell}
+          onOpenCountry={atlas.openReportCountry}
+          onOpenLedger={atlas.openReportLedger}
+          onRetry={atlas.retry}
+          onBack={atlas.closeReport}
+        />
+      )}
+      {report && report.view !== 'indicator' && (
         <ReportPage
           backButton={buttons.backButton}
           report={report}

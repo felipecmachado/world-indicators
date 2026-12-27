@@ -178,7 +178,7 @@ The World, four blocs, three lists of powers and five regions are places (`src/i
 - **Estimates**: the figure of a group for a year is an estimate when the members with an estimated value hold more than half of the population it covers. Each end of a change follows the same rule. The World's own figure keeps the flag of the source.
 - **Members** (`placeMembers.ts`): the year of the group's figure is the upper limit of the list. The list uses the last year up to it that 60% of the members have, or the limit itself when that year is too far behind the map. In a sparse series it always uses the year of the figure. Without a figure there is no limit, and the year of the map takes its place. `estimates` counts the judged members whose change has an estimate at either end, and `belowFloor` those at the reporting floor in both years.
 - **Verdict** (`verdict.ts`): `judgeChange` reads the bands of the change, so the middle band is *Steady*. *Slowing* compares the pace of a year with the span before. A change with both ends at the reporting floor gets no verdict, and one that touches it, in this span or in the one before, is never *Slowing*. An end of a group is at the floor when every member is, and with both ends there the report has the gap `below-floor`.
-- **Report** (`placeReport.ts`): `createPlaceReader` gives everything about one indicator in one place, and keeps what it has built until a series changes. `tallyVerdicts` counts the verdicts of a list of reports.
+- **Report** (`placeReport.ts`): `createPlaceReader` gives everything about one indicator in one place, and keeps what it has built until a series changes. `tallyVerdicts` counts the verdicts of a list of reports. `getVerdict` gives the verdict alone, without the history and the members, by the same code; nothing is kept.
 - **Old figures**: a place has no figure when its latest one is more than `RECENT_YEARS` (`periods.ts`) behind the year the map shows, or behind the chosen year. The report then has the gap `no-recent-figure` and keeps the old figure in `outdated`, for the sentence that names its year.
 - **Words**: `placeWording.ts` picks the phrase, and `src/i18n/places/` has one file per language.
 - **Powers**: no official list exists, so the three lists are the app's own, and they overlap. Great powers are the five permanent members of the UN Security Council, Germany and Japan. Middle powers are the G20 members that are not great powers, and Spain. Emerging powers are the G20 members that the IMF classes as emerging economies. `powerOrigins` in `src/i18n/places/` says so in the sheet and the report: change a rule and its text together. The words for these lists say "countries" where those of a bloc say "members".
@@ -208,10 +208,16 @@ The Tools menu (`src/ui/tools/`), first in the top bar, has a switch for each; `
 
 ## World report
 
-`src/ui/report/` has the page: `PlaceReportTable` for one place and `GroupMatrix` for all groups, in the shell of the full pages.
+`src/ui/report/` has the three views of the page, in the shell of the full pages: `IndicatorReport` for one indicator everywhere, which Tools opens, and `ReportPage` for every indicator, with `PlaceReportTable` for one place and `GroupMatrix` for all groups.
 
-- **State.** The page has its own state (`src/app/useReport.ts`), apart from the view of the map. Opening it changes nothing in the view, so the map is not drawn again and *Back to map* finds it as it was. What lies under the page stays mounted and hidden. `openCell` in `reportChoice.ts` turns a clicked row or cell into a view of the map.
+- **One indicator.** `src/indicators/worldReport.ts` has its rules, as functions of the reports of `createPlaceReader`: the sets of places, the clusters of countries, the countries that moved most and the lines of the chart. The indicator is the one of the map, so the finder on the page changes both. The years are those of the page, or the nearest shorter span the indicator offers. The page needs only the yearly series of that indicator and the population.
+- **Its squares.** `VerdictSquares` draws them for countries here and for indicators in the other view. A country below the reporting floor in both years has a pale square, and one that produces nothing or has no data has none. The line under the squares has the only count of estimates on the page, so `describeReportBasis` and the bars of the table leave theirs out.
+- **Its lines.** `PlaceLinesChart` uses the scales of the comparison chart. Totals are divided by their figure in 2000, so a place with nothing in 2000 has no line. The caption names the places without a line.
+
+- **State.** The page has its own state (`src/app/useReport.ts`), apart from the view of the map. Opening it changes nothing in the view, so the map is not drawn again and *Back to map* finds it as it was. What lies under the page stays mounted and hidden. `openCell`, `openCountry` and `openAllCountries` in `reportChoice.ts` turn a click into a view of the map.
 - **Rows.** `useReportRows` builds them in slices of a few milliseconds and keeps the ones whose series did not change. They come from the same `createPlaceReader` as the sheet, so the two always agree. The tallies wait for every indicator on the page.
+- **Summary.** `VerdictSquares` draws one square per indicator with a verdict, in the order of `listVerdictClusters`; those with no good direction use the mark of the table. `ShareChart` draws the share getting better, improving and slowing together, because slowing cannot exist in the early years.
+- **Years of the line.** `createYearCounter` in `src/indicators/yearTallies.ts` counts each year as the report of that year, through `getVerdict`, and ends with the current report. The line starts at the first year that judges at least half as many indicators as now. A later year below that has no share, so the line stops there and dots join the two sides. `useYearTallies` counts in slices after the first paint and keeps the result until a report on the page changes.
 - **Loading.** `loadAhead` in the series loader takes the series of the report before the rest, more at a time and with a normal priority, and publishes them in groups. The indicators of the filter come first (`getReportCodes`).
 - **Place.** The button that picks the place is `PlaceMenu` (`src/ui/place/`), which the country filter of the map uses too. `PlaceChooser` adds the verdict marks and the hint line for the indicator of the map; the report shows the names alone, because it has no single indicator. The panel moves left when it would pass the edge of the page. *All groups* is one more choice in the first row of the panel in the report only (`allGroups`), and it shows the matrix.
 - **Filter.** `reportFilter.ts` lists the collections and the themes, without the quarterly indicator. The collections are `COLLECTIONS` in `src/indicators/collections.ts`, lists of ids, with their names under `collections` in each language file. The finder does not show them.
@@ -247,18 +253,21 @@ What is left out has a default: level, the latest year, the World with its sheet
 The World report has links of its own, and the word that starts them is never the id of an indicator:
 
 ```
+everywhere-<indicator>-<1|3|5|10>y[-<blocs|powers|none>]
 report-<place>-<1|3|5|10>y[-<collection or theme>]
 groups-<1|3|5|10>y[-<collection or theme>]-full
 ```
 
 | Link | Report |
 | --- | --- |
+| `#everywhere-unemployment-10y` | One indicator everywhere, over ten years, with the lines of the regions |
+| `#everywhere-gdp-per-capita-3y-powers` | Over three years, with the lines of the powers |
 | `#report-world-10y` | One place: the World, over ten years |
 | `#report-g20-3y-climate-and-energy` | The G20 over three years, with one collection |
 | `#groups-10y-full` | All groups |
 | `#groups-5y-health-full` | All groups over five years, with one theme |
 
-Without a place it is the World, without years it is ten, and without a collection or theme it shows everything. A collection keeps the hyphens of its id, and the longest id that fits wins. The link does not hold the map under the page, so *Back to map* goes to the default view after someone opens one.
+Without a place it is the World, without years it is ten, and without a collection or theme it shows everything. A collection keeps the hyphens of its id, and the longest id that fits wins. The link does not hold the map under the page, so *Back to map* goes to the default view after someone opens one, on the indicator of the link if it names one.
 
 The address follows the view with `location.replace`, so moving around adds nothing to the browser's history, and it stays still during playback. Editing it by hand or changing it from outside moves the view.
 

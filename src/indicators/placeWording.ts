@@ -250,3 +250,8 @@ export function describePlaceBasis(messages: Messages, report: PlaceReport): str
     .filter(Boolean)
     .join(' ');
 }
+
+export function describeReportBasis(messages: Messages, report: PlaceReport): string {
+  const coverage = { ...report.coverage, estimates: 0 };
+  return describePlaceBasis(messages, { ...report, coverage, rows: [] });
+}

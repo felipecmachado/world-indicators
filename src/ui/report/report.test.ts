@@ -20,7 +20,7 @@ import {
 import { parseSeries } from '../../indicators/parseSeries';
 import { buildMatrixCell, describeChangeUnit, MOVED_COLOR } from './matrixCell';
 import { createRowBuilder } from './reportRows';
-import { describeTally } from './reportTally';
+import { listVerdictClusters } from './verdictClusters';
 
 function readData<T>(file: string): T {
   return JSON.parse(readFileSync(`public/data/${file}`, 'utf8'));
@@ -43,12 +43,6 @@ const english = getMessages('en');
 function read(id: IndicatorId, placeId: PlaceId, windowYears: ChangeWindow = 10): PlaceReport {
   const indicator = findIndicator(id) as Indicator;
   return reports.getReport({ indicator, placeId, windowYears, chosenYear: null }) as PlaceReport;
-}
-
-function tally(placeId: PlaceId, language: 'en' | 'pt-BR' | 'es' = 'en') {
-  const shown = PLACE_INDICATORS.map(({ id }) => read(id, placeId));
-  const { judged, others, counts } = describeTally(getMessages(language), shown, placeId, 10);
-  return { headline: judged && judged.before + judged.strong + judged.after, others, counts };
 }
 
 describe('buildMatrixCell', () => {
@@ -115,62 +109,55 @@ describe('buildMatrixCell', () => {
   });
 });
 
-describe('describeTally', () => {
-  it('counts the World over ten years', () => {
-    expect(tally('world').headline).toBe(
-      'Of the 35 indicators with a good direction, 22 are improving, 5 are slowing, 3 are worsening and 5 are steady in the world over ten years.',
-    );
-    expect(tally('world').others).toBe(
-      'The other 47 have no good direction and are not counted: 27 are rising, 7 falling and 13 steady. 4 have not enough data and 1 is not averaged.',
-    );
+describe('listVerdictClusters', () => {
+  const listClusters = (placeId: PlaceId) =>
+    listVerdictClusters(PLACE_INDICATORS.map(({ id }) => read(id, placeId)));
+
+  it('puts the judged verdicts first, then the moves without a good direction', () => {
+    const clusters = listClusters('world');
+    expect(clusters.map((cluster) => [cluster.verdict, cluster.reports.length])).toEqual([
+      ['improving', 22],
+      ['slowing', 5],
+      ['steady', 5],
+      ['worsening', 3],
+      ['rising', 27],
+      ['steady', 13],
+      ['falling', 7],
+    ]);
+    expect(clusters.map(({ isJudged }) => isJudged)).toEqual([true, true, true, true, false, false, false]);
   });
 
-  it.each(['pt-BR', 'es'] as const)('says the same counts in %s', (language) => {
-    const { headline, others } = tally('world', language);
-    expect(headline?.match(/\d+/g)).toEqual(['35', '22', '5', '3', '5']);
-    expect(others.match(/\d+/g)).toEqual(['47', '27', '7', '13', '4', '1']);
-  });
-
-  it('accounts for every indicator of every place', () => {
+  it('has a square for every indicator with a verdict, in every place', () => {
     for (const placeId of PLACE_IDS) {
-      const numbers = tally(placeId).others.match(/\d+/g)?.map(Number) ?? [];
-      const judged = Object.values(tally(placeId).counts).reduce((sum, count) => sum + count, 0);
-      const gaps = tally(placeId).others.split('. ')[1].match(/\d+/g)?.map(Number) ?? [];
-      const missing = gaps.reduce((sum, count) => sum + count, 0);
-      expect(judged + numbers[0] + missing).toBe(PLACE_INDICATORS.length);
+      const squares = listClusters(placeId).flatMap((cluster) => cluster.reports);
+      const judged = PLACE_INDICATORS.filter(({ id }) => read(id, placeId).verdict !== null);
+      expect(new Set(squares).size).toBe(judged.length);
+      expect(squares).toHaveLength(judged.length);
     }
   });
 });
 
-describe('the words of the tally', () => {
-  const NONE = { improving: 0, slowing: 0, worsening: 0, steady: 0 };
-  const describe1 = (language: 'en' | 'pt-BR' | 'es', counts: Partial<typeof NONE>) => {
-    const text = getMessages(language).report.describeJudged({
-      place: 'africa',
-      years: 1,
-      tally: { ...NONE, ...counts },
-    });
-    return text && text.before + text.strong + text.after;
-  };
+describe('the words of the summary', () => {
+  const gaps = { missing: 4, atZero: 0, belowFloor: 1, notOffered: 0, notAveraged: 1, years: 10 };
 
-  it('says nothing when no indicator has a good direction', () => {
-    expect(describe1('en', {})).toBeNull();
+  it('names what has no square, and nothing when there is no gap', () => {
+    const { describeGaps } = english.report;
+    expect(describeGaps(gaps)).toBe(
+      '4 not enough data · 1 below the level the source reports · 1 not averaged',
+    );
+    expect(describeGaps({ ...gaps, missing: 0, belowFloor: 0, notAveraged: 0 })).toBe('');
   });
 
-  it('speaks of one, of all and of none', () => {
-    expect(describe1('en', { slowing: 1 })).toBe(
-      'The one indicator with a good direction is slowing in Africa over one year.',
-    );
-    expect(describe1('en', { improving: 3 })).toContain('all are improving in Africa');
-    expect(describe1('en', { worsening: 1, steady: 2 })).toContain(
-      'none is improving, 1 is worsening and 2 are steady in Africa',
-    );
-  });
-
-  it.each(['pt-BR', 'es'] as const)('has no gap or double space in %s', (language) => {
-    const texts = [{ slowing: 1 }, { improving: 3 }, { worsening: 1, steady: 2 }, { improving: 1, slowing: 1 }]
-      .map((counts) => describe1(language, counts));
-    expect(texts.filter((text) => !text || /undefined| {2}|NaN/.test(text))).toEqual([]);
+  it('gives the same numbers in every language', () => {
+    for (const { language } of LANGUAGE_OPTIONS) {
+      const words = getMessages(language).report;
+      const year = { year: '2019', share: 82, better: 27, total: 33, steady: 3, worse: 3 };
+      const listNumbers = (text: string) => text.match(/\d+/g)?.map(Number);
+      expect(listNumbers(words.describeGaps(gaps))).toEqual([4, 1, 1]);
+      expect(listNumbers(words.describeYear(year))).toEqual([2019, 82, 27, 33, 3, 3]);
+      expect(listNumbers(words.shareByYear(35))).toEqual([35]);
+      expect(listNumbers(words.noGoodDirection(7))).toEqual([7]);
+    }
   });
 });
 

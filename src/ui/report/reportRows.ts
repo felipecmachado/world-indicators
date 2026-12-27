@@ -25,7 +25,10 @@ export interface RowsStep {
 
 export type BuildStep = (hasTime: () => boolean) => RowsStep;
 
-function isSameRow(a: PlaceReportRow | undefined, b: PlaceReportRow): a is PlaceReportRow {
+export function isSameRow(
+  a: PlaceReportRow | undefined,
+  b: PlaceReportRow,
+): a is PlaceReportRow {
   return a !== undefined && a.length === b.length && a.every((report, index) => report === b[index]);
 }
 

@@ -50,8 +50,11 @@ export interface PlaceReport {
   rows: readonly MemberReport[];
 }
 
+export type PlaceVerdict = Pick<PlaceReport, 'indicator' | 'method' | 'verdict' | 'gap'>;
+
 export interface PlaceReports {
   places: PlacesById;
+  getVerdict: (request: PlaceRequest) => PlaceVerdict | null;
   getReport: (request: PlaceRequest) => PlaceReport | null;
 }
 
@@ -66,6 +69,17 @@ interface KnownSeries {
   series: Series;
   readers: Map<PlaceId, FigureReader>;
   reports: Map<string, PlaceReport>;
+}
+
+interface PlaceJudgement
+  extends PlaceVerdict,
+    Pick<PlaceReport, 'figure' | 'outdated' | 'change' | 'before'> {
+  mapSpan: PeriodSpan | null;
+}
+
+interface PlaceSource {
+  source: PlaceSeries;
+  reader: FigureReader;
 }
 
 interface GapSource extends Pick<PlaceReport, 'method' | 'figure' | 'outdated' | 'change'> {
@@ -108,12 +122,12 @@ function getPlaceHistory({ periods }: Series, reader: FigureReader): PeriodValue
   });
 }
 
-function buildReport(
-  source: PlaceSeries,
-  reader: FigureReader,
+function judgePlace(
+  { source, reader }: PlaceSource,
   { windowYears, chosenYear }: PlaceRequest,
-): PlaceReport {
-  const { indicator, series, place } = source;
+): PlaceJudgement {
+  const { indicator } = source;
+  const { method } = reader;
   const offered = windowYears !== null && indicator.change.thresholds[windowYears] ? windowYears : null;
   const readChange = (year: Period | undefined) =>
     offered === null || year === undefined ? null : reader.readChange(year, offered);
@@ -124,30 +138,36 @@ function buildReport(
   const outdated = isOutdated ? latest : null;
   const change = readChange(figure?.period);
   const before = readChange(change?.basePeriod);
+  return {
+    indicator,
+    method,
+    mapSpan,
+    figure,
+    outdated,
+    change,
+    before,
+    verdict: offered === null ? null : judgeChange(indicator, offered, change, before),
+    gap: findGap({ method, figure, outdated, change, isWindowOffered: offered !== null }),
+  };
+}
+
+function buildReport(found: PlaceSource, request: PlaceRequest): PlaceReport {
+  const { source, reader } = found;
+  const { series, place } = source;
+  const { windowYears, chosenYear } = request;
+  const { mapSpan, ...judgement } = judgePlace(found, request);
+  const { figure } = judgement;
   const table = listMembers(source, windowYears, {
     mapSpan,
     figureYear: figure?.period ?? null,
     chosenYear,
   });
   return {
-    indicator,
+    ...judgement,
     series,
     placeId: place.id,
     windowYears,
-    method: reader.method,
-    figure,
-    outdated,
     coverage: figure?.coverage ?? reader.getCoverage(table.year ?? series.periods[0]),
-    change,
-    before,
-    verdict: offered === null ? null : judgeChange(indicator, offered, change, before),
-    gap: findGap({
-      method: reader.method,
-      figure,
-      outdated,
-      change,
-      isWindowOffered: offered !== null,
-    }),
     history: getPlaceHistory(series, reader),
     members: countMembers(table),
     rows: table.rows,
@@ -181,16 +201,23 @@ export function createPlaceReader(countries: readonly Country[]): ReadPlaces {
       knownSeries = new Map();
     }
     const { places } = known;
-    const getSource = ({ indicator, placeId }: PlaceRequest, series: Series): PlaceSeries => ({
-      indicator,
-      series,
-      population,
-      place: places[placeId],
-      countryCodes,
-    });
+    const getSource = (
+      { indicator, placeId }: PlaceRequest,
+      { series, readers }: KnownSeries,
+    ): PlaceSource => {
+      const place = places[placeId];
+      const source: PlaceSeries = { indicator, series, population, place, countryCodes };
+      const reader = readers.get(placeId) ?? createFigureReader(source);
+      readers.set(placeId, reader);
+      return { source, reader };
+    };
 
     return {
       places,
+      getVerdict: (request) => {
+        const found = findSeries(request.indicator, allSeries);
+        return found && judgePlace(getSource(request, found), request);
+      },
       getReport: (request) => {
         const { indicator, placeId, windowYears, chosenYear } = request;
         const found = findSeries(indicator, allSeries);
@@ -198,10 +225,7 @@ export function createPlaceReader(countries: readonly Country[]): ReadPlaces {
         const key = `${placeId} ${windowYears} ${chosenYear}`;
         const cached = found.reports.get(key);
         if (cached) return cached;
-        const source = getSource(request, found.series);
-        const reader = found.readers.get(placeId) ?? createFigureReader(source);
-        found.readers.set(placeId, reader);
-        const report = buildReport(source, reader, request);
+        const report = buildReport(getSource(request, found), request);
         found.reports.set(key, report);
         return report;
       },

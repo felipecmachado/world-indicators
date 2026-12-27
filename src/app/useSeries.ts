@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
-import { createSeriesLoader, type LoadedSeries, type ReportFilter } from '../indicators';
+import { createSeriesLoader, type LoadedSeries } from '../indicators';
 import { getNeededCodes, getReportCodes, getRestCodes, hasPlaceFigures } from './loadOrder';
+import type { ReportChoice } from './reportChoice';
 import type { ViewChoice } from './viewChoice';
 
 export interface SeriesState extends LoadedSeries {
@@ -12,14 +13,16 @@ export interface SeriesState extends LoadedSeries {
 
 const NO_CODES: readonly string[] = [];
 
-export function useSeries(choice: ViewChoice, reportFilter: ReportFilter | null): SeriesState {
+export function useSeries(choice: ViewChoice, report: ReportChoice | null): SeriesState {
   const { indicator, iso3, panel } = choice;
+  const isOneIndicator = report?.view === 'indicator';
+  const reportFilter = report && !isOneIndicator ? report.filter : null;
   const [loader] = useState(() => createSeriesLoader());
   const loaded = useSyncExternalStore(loader.subscribe, loader.getLoaded);
   const hasDetails = iso3 !== null || panel !== null;
-  const hasPlace = hasPlaceFigures(choice);
+  const hasPlace = isOneIndicator || hasPlaceFigures(choice);
   const needed = useMemo(
-    () => getNeededCodes(choice),
+    () => getNeededCodes(choice, hasPlace),
     [indicator, hasDetails, hasPlace],
   );
   const ahead = useMemo(

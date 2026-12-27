@@ -4,6 +4,7 @@ import {
   INDICATORS,
   isPlaceId,
   isQuarterly,
+  LINE_SETS,
   REPORT_GROUPS,
   WORLD_PLACE,
   type ChangeWindow,
@@ -27,6 +28,11 @@ export interface LinkedView {
   place: PlaceId | null;
 }
 
+interface IndicatorReportLink {
+  indicator: Indicator;
+  report: ReportChoice;
+}
+
 type PanelView = Pick<ViewChoice, 'iso3' | 'panel' | 'isFullPage' | 'compared'>;
 
 type PlaceView = Pick<ViewChoice, 'place' | 'isPlaceOpen'>;
@@ -38,6 +44,7 @@ const COMPARE_WORD = 'vs';
 const FULL_PAGE_WORD = 'full';
 const REPORT_WORD = 'report';
 const GROUPS_WORD = 'groups';
+const EVERYWHERE_WORD = 'everywhere';
 const SECTION_WORDS: readonly string[] = [COMPARE_WORD, LEDGER_WORD, 'panel'];
 const YEAR = /^20\d{2}$/;
 const COUNTRY = /^[a-z]{3}$/;
@@ -74,15 +81,19 @@ export function formatViewLink(view: LinkedView): string {
   return words.filter(Boolean).join(SEPARATOR);
 }
 
-export function formatReportLink({ view, place, windowYears, filter }: ReportChoice): string {
-  const isGroups = view === 'groups';
-  const words = [
-    ...(isGroups ? [GROUPS_WORD] : [REPORT_WORD, place]),
-    `${windowYears}y`,
-    filter !== 'all' && filter,
-    isGroups && FULL_PAGE_WORD,
-  ];
-  return words.filter(Boolean).join(SEPARATOR);
+export function formatReportLink(
+  { view, place, windowYears, filter, lineSet }: ReportChoice,
+  indicator: Indicator,
+): string {
+  const years = `${windowYears}y`;
+  const shownFilter = filter !== 'all' && filter;
+  const shownLines = lineSet !== OPENING_REPORT.lineSet && lineSet;
+  const words = {
+    indicator: [EVERYWHERE_WORD, indicator.id, years, shownLines],
+    place: [REPORT_WORD, place, years, shownFilter],
+    groups: [GROUPS_WORD, years, shownFilter, FULL_PAGE_WORD],
+  };
+  return words[view].filter(Boolean).join(SEPARATOR);
 }
 
 function findWindow(words: readonly string[]): ChangeWindow | undefined {
@@ -97,22 +108,40 @@ function findReportFilter(words: readonly string[]): ReportFilter {
   return named.toSorted((a, b) => a.length - b.length).at(-1) ?? OPENING_REPORT.filter;
 }
 
+function findLinkedIndicator(link: string): Indicator | undefined {
+  return INDICATORS.filter(({ id }) => `${link}${SEPARATOR}`.startsWith(`${id}${SEPARATOR}`))
+    .toSorted((a, b) => a.id.length - b.id.length)
+    .at(-1);
+}
+
+function parseIndicatorReport(link: string): IndicatorReportLink {
+  const text = link.slice(EVERYWHERE_WORD.length + SEPARATOR.length);
+  const indicator = findLinkedIndicator(text);
+  const words = text.slice(indicator?.id.length ?? 0).split(SEPARATOR);
+  return {
+    indicator: indicator ?? OPENING_VIEW.indicator,
+    report: {
+      ...OPENING_REPORT,
+      view: 'indicator',
+      windowYears: findWindow(words) ?? REPORT_WINDOW,
+      lineSet: LINE_SETS.find((lineSet) => words.includes(lineSet)) ?? OPENING_REPORT.lineSet,
+    },
+  };
+}
+
 export function parseReportLink(link: string): ReportChoice | null {
-  const [page, ...words] = link.toLowerCase().split(SEPARATOR);
+  const text = link.toLowerCase();
+  const [page, ...words] = text.split(SEPARATOR);
+  if (page === EVERYWHERE_WORD) return parseIndicatorReport(text).report;
   if (page !== REPORT_WORD && page !== GROUPS_WORD) return null;
   const isGroups = page === GROUPS_WORD;
   return {
+    ...OPENING_REPORT,
     view: isGroups ? 'groups' : 'place',
     place: (isGroups ? undefined : words.find(isPlaceId)) ?? OPENING_REPORT.place,
     windowYears: findWindow(words) ?? REPORT_WINDOW,
     filter: findReportFilter(words),
   };
-}
-
-function findLinkedIndicator(link: string): Indicator | undefined {
-  return INDICATORS.filter(({ id }) => `${link}${SEPARATOR}`.startsWith(`${id}${SEPARATOR}`))
-    .toSorted((a, b) => a.id.length - b.id.length)
-    .at(-1);
 }
 
 function takeUntilSection(words: string[]): string[] {
@@ -140,8 +169,12 @@ function readPlace(words: string[], panel: PanelName | null): PlaceView {
 }
 
 export function parseViewLink(link: string): ViewChoice {
-  if (parseReportLink(link) !== null) return OPENING_VIEW;
   const text = link.toLowerCase();
+  const report = parseReportLink(text);
+  if (report?.view === 'indicator') {
+    return { ...OPENING_VIEW, indicator: parseIndicatorReport(text).indicator };
+  }
+  if (report !== null) return OPENING_VIEW;
   const indicator = findLinkedIndicator(text);
   const allWords = text.slice(indicator?.id.length ?? 0).split(SEPARATOR).filter(Boolean);
   const words = takeUntilSection(allWords);

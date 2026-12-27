@@ -1,8 +1,6 @@
 import type { PlaceId } from '../../indicators/places';
-import type { JudgedVerdict, UnjudgedVerdict } from '../../indicators/verdict';
-import type { EmphasisedText, ReportWords } from '../phrases';
+import type { ReportWords } from '../phrases';
 import { countYearsEs } from '../places/es';
-import { appendCounts, joinCounts } from './appendCounts';
 
 const OF_PLACES: Record<PlaceId, string> = {
   world: 'del mundo',
@@ -20,50 +18,12 @@ const OF_PLACES: Record<PlaceId, string> = {
   oceania: 'de Oceanía',
 };
 
-const IN_PLACES: Record<PlaceId, string> = {
-  world: 'en el mundo',
-  g7: 'en el G7',
-  g20: 'en el G20',
-  eu: 'en la UE',
-  brics: 'en los BRICS',
-  greatpowers: 'en las grandes potencias',
-  middlepowers: 'en las potencias medias',
-  emergingpowers: 'en las potencias emergentes',
-  americas: 'en las Américas',
-  africa: 'en África',
-  asia: 'en Asia',
-  europe: 'en Europa',
-  oceania: 'en Oceanía',
-};
-
-const VERDICTS: Record<JudgedVerdict | UnjudgedVerdict, string> = {
-  improving: 'mejorando',
-  slowing: 'desacelerando',
-  steady: 'estable',
-  worsening: 'empeorando',
-  rising: 'subiendo',
-  falling: 'bajando',
-};
-
-function nameVerdict(count: number, verdict: JudgedVerdict | UnjudgedVerdict): string {
-  return verdict === 'steady' && count > 1 ? 'estables' : VERDICTS[verdict];
-}
-
-function countVerdict(count: number, verdict: JudgedVerdict | UnjudgedVerdict): string {
-  return `${count} ${count === 1 ? 'está' : 'están'} ${nameVerdict(count, verdict)}`;
-}
-
-function countImproving(count: number, total: number): string {
-  if (count === 0) return 'ninguno está mejorando';
-  if (count < total) return countVerdict(count, 'improving');
-  return total === 2 ? 'los dos están mejorando' : 'todos están mejorando';
-}
-
 export const REPORT_ES: ReportWords = {
   title: 'Informe mundial',
-  menuHint: 'Todos los indicadores, de un lugar o de todos los grupos',
+  menuHint: 'Un indicador en el mundo, en los grupos y en cada país',
   allGroups: 'Todos los grupos',
   viewHints: {
+    indicator: 'Un indicador, en todas partes',
     place: 'Todos los indicadores de un lugar',
     groups: 'Todos los indicadores, todos los grupos',
   },
@@ -77,63 +37,37 @@ export const REPORT_ES: ReportWords = {
   changeOver: (years) => `Variación en ${countYearsEs(years)}`,
   countries: 'Países mejorando · estables · empeorando, o subiendo · estables · bajando',
   loading: (ready, total) => `Cargando ${ready} de ${total} indicadores`,
-  describeJudged: ({ place, years, tally }): EmphasisedText | null => {
-    const { improving, slowing, worsening, steady } = tally;
-    const total = improving + slowing + worsening + steady;
-    const where = `${IN_PLACES[place]} en ${countYearsEs(years)}.`;
-    if (total === 0) return null;
-    if (total === 1) {
-      const verdict = (['improving', 'slowing', 'worsening', 'steady'] as const).find(
-        (name) => tally[name] === 1,
-      );
-      return {
-        before: 'El único indicador con un lado mejor ',
-        strong: `está ${VERDICTS[verdict ?? 'steady']}`,
-        after: ` ${where}`,
-      };
-    }
-    const rest = (['slowing', 'worsening', 'steady'] as const)
-      .filter((verdict) => tally[verdict] > 0)
-      .map((verdict) => countVerdict(tally[verdict], verdict));
-    return {
-      before: `De los ${total} indicadores con un lado mejor, `,
-      strong: countImproving(improving, total),
-      after: `${appendCounts(rest, 'y')} ${where}`,
-    };
-  },
-  describeUnjudged: ({ tally, hasJudged }) => {
-    const verdicts = (['rising', 'falling', 'steady'] as const).filter((name) => tally[name] > 0);
-    const total = tally.rising + tally.falling + tally.steady;
-    const [first, ...rest] = verdicts;
-    if (first === undefined) return null;
-    if (total === 1) {
-      return hasJudged
-        ? `El otro no tiene un lado mejor y no se cuenta: está ${VERDICTS[first]}.`
-        : `El único indicador aquí no tiene un lado mejor, así que no se evalúa: está ${VERDICTS[first]}.`;
-    }
-    const counts = joinCounts(
-      [
-        countVerdict(tally[first], first),
-        ...rest.map((verdict) => `${tally[verdict]} ${nameVerdict(tally[verdict], verdict)}`),
-      ],
-      'y',
-    );
-    return hasJudged
-      ? `Los otros ${total} no tienen un lado mejor y no se cuentan: ${counts}.`
-      : `Los ${total} indicadores aquí no tienen un lado mejor, así que no se evalúan: ${counts}.`;
-  },
-  describeGaps: ({ missing, atZero, belowFloor, notOffered, notAveraged, years }) => {
-    const counts = [
-      missing > 0 && `${missing} no ${missing === 1 ? 'tiene' : 'tienen'} datos suficientes`,
-      atZero > 0 && `${atZero} ${atZero === 1 ? 'estuvo' : 'estuvieron'} en cero en los dos años`,
-      belowFloor > 0 &&
-        `${belowFloor} ${belowFloor === 1 ? 'estuvo' : 'estuvieron'} en los dos años por debajo del nivel más bajo que publica la fuente`,
-      notOffered > 0 &&
-        `${notOffered} no ${notOffered === 1 ? 'tiene' : 'tienen'} una variación que evaluar en ${countYearsEs(years)}`,
-      notAveraged > 0 && `${notAveraged} no se ${notAveraged === 1 ? 'promedia' : 'promedian'}`,
-    ].filter((count) => count !== false);
-    return counts.length === 0 ? null : `${joinCounts(counts, 'y')}.`;
-  },
+  describeGaps: ({ missing, atZero, belowFloor, notOffered, notAveraged, years }) =>
+    [
+      missing > 0 && `${missing} sin datos suficientes`,
+      atZero > 0 && `${atZero} en cero en los dos años`,
+      belowFloor > 0 && `${belowFloor} por debajo del nivel que publica la fuente`,
+      notOffered > 0 && `${notOffered} sin variación que evaluar en ${countYearsEs(years)}`,
+      notAveraged > 0 && `${notAveraged} sin promedio`,
+    ]
+      .filter((count) => count !== false)
+      .join(' · '),
+  describeSquare: (indicator, verdict) => `${indicator}: ${verdict.toLowerCase()}`,
+  shareByYear: (total) =>
+    total === 1
+      ? 'Proporción que mejora, del único indicador con un lado mejor, por año'
+      : `Proporción que mejora entre los ${total} con un lado mejor, por año`,
+  now: 'hoy',
+  describeYear: ({ year, share, better, total, steady, worse }) =>
+    `${year ?? 'Hoy'}: ${share}\u00a0%, ${better} de ${total} mejorando, ${steady} ${steady === 1 ? 'estable' : 'estables'}, ${worse} empeorando`,
+  tooFewToJudge: (year) => `${year}: muy pocos indicadores para evaluar`,
+  describeShares: ({ from, first, last }) =>
+    from === null
+      ? `Proporción que mejora: ${last}\u00a0% hoy.`
+      : `Proporción que mejora: ${first}\u00a0% en ${from}, ${last}\u00a0% hoy.`,
+  noGoodDirection: (count) =>
+    count === 1
+      ? 'El único indicador aquí no tiene un lado mejor, así que ningún año tiene una proporción que mejora y no hay línea que trazar.'
+      : `Ninguno de estos ${count} tiene un lado mejor, así que ningún año tiene una proporción que mejora y no hay línea que trazar.`,
+  noneJudged: (count) =>
+    count === 1
+      ? 'El único indicador aquí no se puede evaluar hoy, así que no hay proporción que mejora ni línea que trazar.'
+      : `Ninguno de estos ${count} se puede evaluar hoy, así que no hay proporción que mejora ni línea que trazar.`,
   clickRow: 'Haz clic en una fila para abrir el mapa en ese indicador.',
   clickCell:
     'Haz clic en una celda para abrir el mapa en ese indicador y lugar, y en el nombre de un lugar para abrir su informe.',
@@ -153,4 +87,40 @@ export const REPORT_ES: ReportWords = {
   windowNotOffered: (years) => `sin variación en ${countYearsEs(years)}`,
   describeCell: ({ indicator, place, figure, period, change, basePeriod, verdict }) =>
     `${indicator}, ${place}: ${figure} en ${period}, ${change} desde ${basePeriod}, ${verdict.toLowerCase()}`,
+  place: 'Lugar',
+  nowIn: (period) => (period === null ? 'Hoy' : `Hoy, ${period}`),
+  changeSince: (period) => `Variación desde ${period}`,
+  countriesJudged: 'Países mejorando · estables · empeorando',
+  countriesMoved: 'Países subiendo · estables · bajando',
+  describeSquares: ({ estimates, belowFloor, floor, noOutput, missing }) =>
+    [
+      'Un cuadrado por país',
+      estimates > 0 && (estimates === 1 ? '1 es una estimación' : `${estimates} son estimaciones`),
+      belowFloor > 0 && `${belowFloor} por debajo de ${floor} en los dos años, en tono claro`,
+      noOutput > 0 && `${noOutput} más en cero en los dos años`,
+      missing > 0 && `${missing} más sin datos`,
+    ]
+      .filter((part) => part !== false)
+      .join(' · '),
+  describeCountry: (country, change, verdict) => `${country}: ${change}, ${verdict.toLowerCase()}`,
+  chooseLines: 'Grupos en el gráfico',
+  noLines: 'Ninguno',
+  lineTitles: {
+    regions: 'Mundo y regiones',
+    blocs: 'Mundo y bloques',
+    powers: 'Mundo y potencias',
+    none: 'Mundo',
+  },
+  noDataForLines: (places) => `Datos insuficientes: ${places}`,
+  noStartForLines: (places) => `Nada en 2000 con que comparar: ${places}`,
+  noAverageLine:
+    'Sin línea: sin un promedio no hay un valor del mundo que seguir. Los cuadrados y la tabla siguen contando los países.',
+  movers: {
+    better: 'Los que más mejoraron',
+    worse: 'Los que más empeoraron',
+    rose: 'Los que más subieron',
+    fell: 'Los que más bajaron',
+  },
+  changeIn: (unit) => (unit === '' ? 'Variación' : `Variación, ${unit}`),
+  allInLedger: 'Todos los países en el ranking',
 };

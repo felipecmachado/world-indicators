@@ -121,7 +121,10 @@ export function ReportPage(props: ReportPageProps) {
   const themes = useMemo(() => listReportThemes(indicators), [indicators]);
   const placeIds = useMemo(() => (isGroups ? PLACE_IDS : [place]), [isGroups, place]);
   const rows = useReportRows(reports, indicators, placeIds, windowYears);
-  const shown = indicators.flatMap(({ id }) => rows.get(id) ?? []);
+  const shown = useMemo(
+    () => indicators.flatMap(({ id }) => rows.get(id) ?? []),
+    [indicators, rows],
+  );
   const ready = shown.length / placeIds.length;
   const isComplete = ready === indicators.length;
   const openRow = useCallback(
@@ -170,8 +173,8 @@ export function ReportPage(props: ReportPageProps) {
           </>
         ) : (
           <>
-            {isComplete && (
-              <ReportSummary reports={shown} place={place} windowYears={windowYears} />
+            {isComplete && reports && (
+              <ReportSummary reports={reports} shown={shown} windowYears={windowYears} />
             )}
             <PlaceReportTable
               themes={themes}
