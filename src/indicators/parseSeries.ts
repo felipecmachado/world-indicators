@@ -14,6 +14,7 @@ const SOURCES: readonly unknown[] = [
   'ilostat-public-sector',
   'oecd-social-spending',
   'oecd-health',
+  'ember',
   'un-population',
   'world-bank-child-mortality',
   'world-bank-who',

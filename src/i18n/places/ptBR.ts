@@ -137,6 +137,8 @@ export const PLACES_PT_BR: PlaceWords = {
       'Sem média. O índice de Gini descreve como a renda se distribui dentro de um país, e a média de vários não seria a desigualdade do conjunto.',
     temperature: TEMPERATURE_NOT_AVERAGED,
     'temperature-against-average': TEMPERATURE_NOT_AVERAGED,
+    'electric-car-sales':
+      'Sem média. O número é uma parcela dos carros vendidos: os países teriam de pesar pelas vendas, não pela população.',
   },
   notEnoughData: (share, needed) =>
     `Dados insuficientes. Os países com dados somam ${share} da população, e são precisos ${needed} para falar por todos.`,

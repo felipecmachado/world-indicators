@@ -307,6 +307,10 @@ const AIR_POLLUTION: Grammar = {
   subject: 'Exposure to PM2.5 air pollution',
   moves: RISE_AND_FALL,
 };
+const ELECTRIC_CAR_SALES: Grammar = {
+  subject: 'The share of electric and plug-in hybrid cars in new car sales',
+  moves: RISE_AND_FALL,
+};
 const FRESHWATER_WITHDRAWALS: Grammar = {
   subject: "Freshwater withdrawal as a share of the country's own renewable water",
   moves: RISE_AND_FALL,
@@ -434,6 +438,7 @@ const GRAMMAR: Record<IndicatorId, Grammar> = {
   temperature: TEMPERATURE,
   'temperature-against-average': TEMPERATURE_AGAINST_AVERAGE,
   'air-pollution': AIR_POLLUTION,
+  'electric-car-sales': ELECTRIC_CAR_SALES,
   'freshwater-withdrawals': FRESHWATER_WITHDRAWALS,
   'forest-area': FOREST_AREA,
   'protected-areas': PROTECTED_AREAS,
@@ -645,6 +650,12 @@ function openWithCountry(country: string): string {
 
 function describeEnd({ value, period }: ChangeEndPhrase): string {
   return period === null ? value : `${value} in ${period}`;
+}
+
+function describeMarkedYears(estimatedPeriods: readonly string[]): string {
+  return estimatedPeriods.length > 1
+    ? 'The source marks both figures as estimates or provisional.'
+    : `The source marks the figure for ${estimatedPeriods[0]} as an estimate or provisional.`;
 }
 
 function describeGap(estimatedPeriods: readonly string[]): string {
@@ -1279,6 +1290,13 @@ export const en = {
       high: 'Higher',
       keywords: 'fine particles particulate matter smog exposure quality',
     },
+    'electric-car-sales': {
+      name: 'Electric and plug-in hybrid car sales',
+      unit: '% of new cars sold',
+      low: 'Lower',
+      high: 'Higher',
+      keywords: 'ev bev phev electric vehicles automobiles battery registrations market transport',
+    },
     'freshwater-withdrawals': {
       name: 'Freshwater withdrawals',
       unit: "% of the country's own renewable water (above 100%, it takes more than that)",
@@ -1519,7 +1537,7 @@ export const en = {
   describeChangeUnit: (from: string, to: string, unit: string) => `${from} → ${to}, ${unit}`,
   describeQuarterUnit: (from: string, to: string, unit: string) =>
     `Latest quarter, ${from} to ${to}, ${unit}`,
-  describeLatestFigure: (from: string, to: string) => `latest figure, ${from}–${to}`,
+  describeLatestFigure: (periods: string) => `latest figure, ${periods}`,
 
   inPeriod: (period: string) => `in ${period}`,
   sincePeriod: (period: string) => `since ${period}`,
@@ -1611,15 +1629,19 @@ export const en = {
     return `${subject} is estimated at ${value} in ${period}. ${describeGap(estimatedPeriods)}`;
   },
   describeEstimatedChange: (phrase: EstimatedChangePhrase) => {
-    const { indicatorId, direction, from, to, estimatedPeriods } = phrase;
+    const { indicatorId, direction, from, to, isMarked, estimatedPeriods } = phrase;
     const { subject, moves } = CHANGE_GRAMMAR[indicatorId];
     const ends = `from ${describeEnd(from)} to ${describeEnd(to)}`;
+    if (isMarked) return `${subject} ${moves[direction].verb} ${ends}. ${describeMarkedYears(estimatedPeriods)}`;
     const change = `${subject} is estimated to have ${moves[direction].participle} ${ends}.`;
     return `${change} ${describeGap(estimatedPeriods)}`;
   },
   describeEstimatedSteady: (phrase: EstimatedSteadyPhrase) => {
-    const { indicatorId, value, from, to, estimatedPeriods } = phrase;
+    const { indicatorId, value, from, to, isMarked, estimatedPeriods } = phrase;
     const { subject } = CHANGE_GRAMMAR[indicatorId];
+    if (isMarked) {
+      return `${subject} held steady at ${value} between ${from} and ${to}. ${describeMarkedYears(estimatedPeriods)}`;
+    }
     const steady = `${subject} is estimated to have held steady at ${value} between ${from} and ${to}.`;
     return `${steady} ${describeGap(estimatedPeriods)}`;
   },
@@ -1711,6 +1733,7 @@ export const en = {
     'oecd-social-spending':
       'OECD (2026), Social Expenditure Database (SOCX), data-explorer.oecd.org',
     'oecd-health': 'OECD (2026), Healthcare coverage, data-explorer.oecd.org',
+    ember: 'Ember (2026), Monthly EV sales, ember-energy.org',
     'un-population': 'UN World Population Prospects 2024, via Our World in Data',
     'world-bank-child-mortality':
       'UN Inter-agency Group for Child Mortality Estimation, via World Bank',
@@ -1817,7 +1840,8 @@ export const en = {
   describeYearlyPace: (first: string, last: string) => `One figure a year, ${first} to ${last}.`,
   describeQuarterlyPace: (first: string) => `One figure a quarter, from ${first}.`,
   describeLatestMap: ({ countryCount, from, to, isEuroAreaOnce }: LatestMapPhrase) => {
-    const period = from === null ? '' : `, from ${from} to ${to}`;
+    const span = from === to ? `, in ${to}` : `, from ${from} to ${to}`;
+    const period = from === null ? '' : span;
     const euroArea = isEuroAreaOnce ? ', with the euro area counted once' : '';
     return `The latest map has figures for ${countryCount} countries${period}${euroArea}.`;
   },

@@ -32,7 +32,7 @@ Settle these six points for each indicator:
 
 Known outcomes, so they are not checked twice:
 
-- Fine: World Bank series marked CC BY-4.0, EIA and USGS (US public domain), FAO and FAOSTAT (CC BY 4.0), The Economist's Big Mac index (CC BY 4.0, its own columns only), ILOSTAT (CC BY 4.0), OECD data (its own terms: any use with credit, unless the table's metadata says otherwise).
+- Fine: World Bank series marked CC BY-4.0, EIA and USGS (US public domain), FAO and FAOSTAT (CC BY 4.0), The Economist's Big Mac index (CC BY 4.0, its own columns only), ILOSTAT (CC BY 4.0), OECD data (its own terms: any use with credit, unless the table's metadata says otherwise), Ember (CC BY 4.0).
 - Left out: military spending `MS.MIL.XPND.GD.ZS` (SIPRI terms), clean cooking `EG.CFT.ACCS.ZS` (IEA, non-commercial), the British Geological Survey's mineral statistics (permission needed).
 - A relay such as Our World in Data is credited together with the original source, and the original's licence is the one that counts.
 

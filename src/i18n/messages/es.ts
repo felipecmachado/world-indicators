@@ -381,6 +381,11 @@ const AIR_POLLUTION: Grammar = {
   subject: 'exposición a la contaminación del aire por PM2,5',
   moves: RISE_AND_FALL,
 };
+const ELECTRIC_CAR_SALES: Grammar = {
+  article: 'la',
+  subject: 'proporción de eléctricos e híbridos enchufables en las ventas de automóviles nuevos',
+  moves: RISE_AND_FALL,
+};
 const FRESHWATER_WITHDRAWALS: Grammar = {
   article: 'la',
   subject: 'extracción de agua dulce como proporción del agua renovable del propio país',
@@ -528,6 +533,7 @@ const GRAMMAR: Record<IndicatorId, Grammar> = {
   temperature: TEMPERATURE,
   'temperature-against-average': TEMPERATURE_AGAINST_AVERAGE,
   'air-pollution': AIR_POLLUTION,
+  'electric-car-sales': ELECTRIC_CAR_SALES,
   'freshwater-withdrawals': FRESHWATER_WITHDRAWALS,
   'forest-area': FOREST_AREA,
   'protected-areas': PROTECTED_AREAS,
@@ -838,6 +844,12 @@ function describeEnd(preposition: string, { value, period }: ChangeEndPhrase): s
 function describeEnds(from: ChangeEndPhrase | null, to: ChangeEndPhrase): string {
   if (from === null) return `hasta ${to.value}${to.period === null ? '' : ` en ${to.period}`}`;
   return `${describeEnd('de', from)} ${describeEnd('a', to)}`;
+}
+
+function describeMarkedYears(estimatedPeriods: readonly string[]): string {
+  return estimatedPeriods.length > 1
+    ? 'La fuente marca los dos datos como estimados o provisionales.'
+    : `La fuente marca el dato de ${estimatedPeriods[0]} como estimado o provisional.`;
 }
 
 function describeGap(estimatedPeriods: readonly string[]): string {
@@ -1400,6 +1412,13 @@ export const es: Messages = {
       high: 'Mayor',
       keywords: 'partículas finas material particulado exposición calidad polución PM2.5',
     },
+    'electric-car-sales': {
+      name: 'Ventas de automóviles eléctricos e híbridos enchufables',
+      unit: '% de los automóviles nuevos vendidos',
+      low: 'Menor',
+      high: 'Mayor',
+      keywords: 'coches autos carros vehículos eléctricos batería matriculaciones transporte',
+    },
     'freshwater-withdrawals': {
       name: 'Extracción de agua dulce',
       unit: '% del agua renovable del propio país (por encima del 100 %, extrae más que eso)',
@@ -1632,7 +1651,7 @@ export const es: Messages = {
   },
   describeChangeUnit: (from, to, unit) => `${from} → ${to}, ${unit}`,
   describeQuarterUnit: (from, to, unit) => `Último trimestre, de ${from} a ${to}, ${unit}`,
-  describeLatestFigure: (from, to) => `último dato, ${from}–${to}`,
+  describeLatestFigure: (periods) => `último dato, ${periods}`,
 
   inPeriod: (period) => `en ${period}`,
   sincePeriod: (period) => `desde ${period}`,
@@ -1719,15 +1738,17 @@ export const es: Messages = {
     if (isMarked) return `${level}. La fuente marca este dato como estimado o provisional.`;
     return `${level}, según una estimación de la OIT. ${describeGap(estimatedPeriods)}`;
   },
-  describeEstimatedChange: ({ indicatorId, direction, from, to, estimatedPeriods }) => {
+  describeEstimatedChange: ({ indicatorId, direction, from, to, isMarked, estimatedPeriods }) => {
     const grammar = CHANGE_GRAMMAR[indicatorId];
     const { verb } = grammar.moves[direction];
     const change = `${openSentence(grammar)} ${verb} ${describeEnds(from, to)}`;
+    if (isMarked) return `${change}. ${describeMarkedYears(estimatedPeriods)}`;
     return `${change}, según estimaciones de la OIT. ${describeGap(estimatedPeriods)}`;
   },
-  describeEstimatedSteady: ({ indicatorId, value, from, to, estimatedPeriods }) => {
+  describeEstimatedSteady: ({ indicatorId, value, from, to, isMarked, estimatedPeriods }) => {
     const subject = openSentence(CHANGE_GRAMMAR[indicatorId]);
     const steady = `${subject} se mantuvo estable ${withArticle('en', value)} entre ${from} y ${to}`;
+    if (isMarked) return `${steady}. ${describeMarkedYears(estimatedPeriods)}`;
     return `${steady}, según estimaciones de la OIT. ${describeGap(estimatedPeriods)}`;
   },
   describePlaceMove: ({ indicatorId, direction, isSteady, size, turn, years, before }) => {
@@ -1816,6 +1837,7 @@ export const es: Messages = {
     'oecd-social-spending':
       'OCDE (2026), Social Expenditure Database (SOCX), data-explorer.oecd.org',
     'oecd-health': 'OCDE (2026), Healthcare coverage, data-explorer.oecd.org',
+    ember: 'Ember (2026), Monthly EV sales, ember-energy.org',
     'un-population': 'World Population Prospects 2024 de la ONU, vía Our World in Data',
     'world-bank-child-mortality':
       'Grupo Interinstitucional de la ONU para la Estimación de la Mortalidad en la Niñez, vía Banco Mundial',
@@ -1924,7 +1946,8 @@ export const es: Messages = {
   describeYearlyPace: (first, last) => `Una cifra al año, de ${first} a ${last}.`,
   describeQuarterlyPace: (first) => `Una cifra por trimestre, desde ${first}.`,
   describeLatestMap: ({ countryCount, from, to, isEuroAreaOnce }) => {
-    const period = from === null ? '' : `, de ${from} a ${to}`;
+    const span = from === to ? `, en ${to}` : `, de ${from} a ${to}`;
+    const period = from === null ? '' : span;
     const euroArea = isEuroAreaOnce ? ', con la zona del euro contada una vez' : '';
     return `El mapa más reciente tiene cifras de ${countryCount} países${period}${euroArea}.`;
   },

@@ -22,7 +22,11 @@ export type StatusIndicatorId = 'same-sex-marriage' | 'cannabis';
 
 export type StatusId = 'legal' | 'court-ruling' | 'parts' | 'unions' | 'tolerated' | 'not-legal';
 
-export type NotAveragedId = 'inequality' | 'temperature' | 'temperature-against-average';
+export type NotAveragedId =
+  | 'inequality'
+  | 'temperature'
+  | 'temperature-against-average'
+  | 'electric-car-sales';
 
 export type IndicatorId =
   | OutputId
@@ -276,6 +280,7 @@ export type SeriesSource =
   | 'ilostat-public-sector'
   | 'oecd-social-spending'
   | 'oecd-health'
+  | 'ember'
   | 'un-population'
   | 'world-bank-child-mortality'
   | 'world-bank-who'

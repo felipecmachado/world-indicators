@@ -43,6 +43,7 @@ export const COLLECTIONS: readonly Collection[] = [
       'greenhouse-gases-per-person',
       'temperature',
       'temperature-against-average',
+      'electric-car-sales',
       'coal-production',
       'oil-production',
       'gas-production',

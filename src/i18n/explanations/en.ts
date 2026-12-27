@@ -526,6 +526,13 @@ export const EXPLANATIONS_EN: Explanations = {
     keepInMind:
       'Most places have no ground monitors, so a model combines satellite images with the measurements that exist. Areas with more people weigh more in the average, and one country can hide very clean and very dirty cities.',
   },
+  'electric-car-sales': {
+    line: 'Electric and plug-in hybrid cars, % of new cars sold',
+    measures:
+      'Out of every 100 new cars sold in the year, how many run on a battery alone or are hybrids that also charge from a plug. Other hybrids do not count.',
+    keepInMind:
+      'These are new sales, not the cars on the road. 59 countries report. Some count vans or imported used cars too. Nine, such as Malaysia and Ukraine, do not list plug-in hybrids apart, so only battery cars count there.',
+  },
   'freshwater-withdrawals': {
     line: 'Water taken for farms, industry and homes, % of renewable water',
     measures:

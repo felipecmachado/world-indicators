@@ -526,6 +526,13 @@ export const EXPLANATIONS_ES: Explanations = {
     keepInMind:
       'La mayoría de los lugares no tiene medidores: un modelo combina imágenes de satélite con las mediciones que existen. Las zonas con más gente pesan más, y la media puede ocultar ciudades muy limpias y muy contaminadas.',
   },
+  'electric-car-sales': {
+    line: 'Eléctricos e híbridos enchufables, % de los automóviles nuevos',
+    measures:
+      'De cada 100 automóviles nuevos vendidos en el año, cuántos usan solo batería o son híbridos que también se enchufan. Los otros híbridos no cuentan.',
+    keepInMind:
+      'Son ventas nuevas, no los automóviles en circulación. Informan 59 países. Algunos cuentan también furgonetas o usados importados. Nueve, como Malasia y Ucrania, no separan los enchufables: allí solo cuentan los de batería.',
+  },
   'freshwater-withdrawals': {
     line: 'Agua extraída para campo, industria y hogares, % del agua renovable',
     measures:

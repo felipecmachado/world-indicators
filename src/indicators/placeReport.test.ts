@@ -167,6 +167,7 @@ describe('createPlaceReader', () => {
   it.each<[IndicatorId, number]>([
     ['temperature', 14.96],
     ['temperature-against-average', 0.59],
+    ['electric-car-sales', 25.24],
   ])('gives the World the figure of the source for %s, and the groups none', (id, figure) => {
     const world = report(id, 'world');
     expect(world).toMatchObject({ method: 'source', gap: null, figure: { period: '2025' } });

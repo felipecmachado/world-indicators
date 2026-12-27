@@ -73,6 +73,7 @@ const LINKED_IDS: readonly string[] = [
   'temperature',
   'temperature-against-average',
   'air-pollution',
+  'electric-car-sales',
   'freshwater-withdrawals',
   'forest-area',
   'protected-areas',

@@ -12,7 +12,7 @@ import {
   producesNone,
   type Measurement,
 } from './measurements';
-import type { Period } from './periods';
+import { joinPeriods, type Period } from './periods';
 import { findStatusSpan } from './statuses';
 import { describeSinceYear } from './statusWording';
 import type { Indicator } from './types';
@@ -61,7 +61,7 @@ export function describeLedgerPeriod(messages: Messages, { lens, span }: Indicat
   }
   if (span.from === null) return span.to;
   if (!isSparse(indicator)) return `${span.from} → ${span.to}`;
-  const years = `${span.from}–${span.to}`;
+  const years = joinPeriods(span.from, span.to);
   return windowYears === null ? years : `${years}, ${messages.againstYearsEarlier(windowYears)}`;
 }
 

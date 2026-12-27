@@ -34,7 +34,7 @@ import {
   isQuarterly,
   isSparse,
 } from './lens';
-import type { Period, PeriodSpan } from './periods';
+import { joinPeriods, type Period, type PeriodSpan } from './periods';
 import type { Indicator, IndicatorLens, OutputId } from './types';
 
 const OPENS_WITH_SYMBOL = /^\p{Ll}*\p{Lu}/u;
@@ -249,6 +249,7 @@ function describeEstimate(
 ): string {
   const { indicator } = view.lens;
   const indicatorId = indicator.id;
+  const isMarked = hasMarkedEstimates(indicator);
   const estimatedPeriods = measurement.estimatedPeriods.map((period) =>
     getPeriodLabel(messages, period),
   );
@@ -257,7 +258,7 @@ function describeEstimate(
       indicatorId,
       value: formatWithUnit(messages, indicator, headline.value),
       period: getPeriodLabel(messages, measurement.period),
-      isMarked: hasMarkedEstimates(indicator),
+      isMarked,
       estimatedPeriods,
     });
   }
@@ -267,6 +268,7 @@ function describeEstimate(
       value: describeEnd(messages, view, change.to),
       from: getPeriodLabel(messages, change.from.period),
       to: getPeriodLabel(messages, change.to.period),
+      isMarked,
       estimatedPeriods,
     });
   }
@@ -274,6 +276,7 @@ function describeEstimate(
     indicatorId,
     direction: getDirection(headline.value),
     ...describeEnds(messages, view, change),
+    isMarked,
     estimatedPeriods,
   });
 }
@@ -386,7 +389,7 @@ export function describeUnit(
     return messages.describeQuarterUnit(from, to, shownUnit);
   }
   if (!isSparse(indicator)) return messages.describeChangeUnit(from, to, unit);
-  const figure = capitalize(messages.describeLatestFigure(from, to));
+  const figure = capitalize(messages.describeLatestFigure(joinPeriods(from, to)));
   return windowYears === null
     ? `${figure}, ${unit}`
     : `${figure}, ${messages.againstYearsEarlier(windowYears)}, ${unit}`;

@@ -201,10 +201,12 @@ export interface EstimatedChangePhrase {
   direction: Direction;
   from: ChangeEndPhrase;
   to: ChangeEndPhrase;
+  isMarked: boolean;
   estimatedPeriods: readonly string[];
 }
 
 export interface EstimatedSteadyPhrase extends SteadyPhrase {
+  isMarked: boolean;
   estimatedPeriods: readonly string[];
 }
 

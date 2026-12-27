@@ -174,6 +174,9 @@ describe('readouts', () => {
     expect(describeAnnualPoint(EN, 'China', at('2025', 4.7, true), '2025', format)).toBe(
       'China 4.7%, ILO estimate',
     );
+    expect(describeAnnualPoint(EN, 'World', at('2025', 25.2, true), '2025', format, true)).toBe(
+      'World 25.2%, estimate',
+    );
     expect(describeAnnualPoint(EN, 'Brazil', at('2024', 6), '2025', format)).toBe('Brazil 6% (2024)');
     expect(describeAnnualPoint(EN, 'India', at('2007', null), '2007', format)).toBe(
       'India: no figure for this year',

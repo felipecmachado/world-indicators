@@ -18,7 +18,7 @@ import {
   type Measurement,
   type OutputFigure,
 } from './measurements';
-import { getYearEarlier, isRecent, shiftYears, type Period } from './periods';
+import { getYearEarlier, isRecent, joinPeriods, shiftYears, type Period } from './periods';
 import { getHistory, getLatest, getValueIn, hasProduced, WORLD_CODE } from './series';
 import type {
   Indicator,
@@ -159,7 +159,7 @@ export function getComparisonPeriod(messages: Messages, view: IndicatorView): st
     return windowYears === null ? messages.latestQuarter : messages.onYearEarlier(unit);
   }
   if (span.from === null) return span.to;
-  if (windowYears === null) return messages.describeLatestFigure(span.from, span.to);
+  if (windowYears === null) return messages.describeLatestFigure(joinPeriods(span.from, span.to));
   return isSparse(indicator)
     ? `${unit} ${messages.againstYearsEarlier(windowYears)}`
     : describeSpan(messages, view, span.from, span.to, null);

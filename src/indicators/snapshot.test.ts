@@ -14,6 +14,7 @@ import {
   CO2_EMISSIONS_SERIES_CODE,
   CO2_SERIES_CODE,
   CURRENT_ACCOUNT_SERIES_CODE,
+  ELECTRIC_CAR_SALES_SERIES_CODE,
   EXPORTS_SERIES_CODE,
   findIndicator,
   FOREST_AREA_SERIES_CODE,
@@ -145,6 +146,7 @@ const ENVIRONMENT: readonly IndicatorId[] = [
   'temperature',
   'temperature-against-average',
   'air-pollution',
+  'electric-car-sales',
   'freshwater-withdrawals',
   'forest-area',
   'protected-areas',
@@ -166,6 +168,7 @@ const MIN_CHANGE_COUNTRIES = 50;
 const FEWER_COUNTRIES: Partial<Record<IndicatorId, number>> = {
   'pension-spending': 42,
   'health-coverage': 43,
+  'electric-car-sales': 23,
 };
 const MAX_EMPTY_BANDS: Partial<Record<IndicatorId, number>> = { 'temperature-against-average': 2 };
 const MAX_CHANGE_BAND_SHARES: Partial<Record<IndicatorId, number>> = {
@@ -409,6 +412,16 @@ describe('generated snapshot', () => {
     }
   });
 
+  it('shares the car sales of whole years only, and marks what the source estimates', () => {
+    const { periods, values, estimates } = readSeries(ELECTRIC_CAR_SALES_SERIES_CODE);
+    expect(values.NOR[periods.indexOf('2025')]).toBeGreaterThan(95);
+    expect(values.AUS[periods.indexOf('2020')]).toBeNull();
+    expect(values.AUS[periods.indexOf('2021')]).toBeGreaterThan(0);
+    expect(values.CAN[periods.indexOf('2025')]).toBeCloseTo(9.53, 2);
+    expect(estimates.WLD[periods.indexOf('2025')]).toBe('1');
+    expect(estimates.TUR.indexOf('1')).toBe(periods.indexOf('2024'));
+  });
+
   it('repeats the euro-area price in its members and counts it once', () => {
     const { euroArea, periods, values } = readSeries(BIG_MAC_PRICE_SERIES_CODE);
     const { withData, repeatedCount, span } = viewLevel('big-mac-price');
@@ -547,6 +560,7 @@ describe('generated snapshot', () => {
     ['public-employees', '2025', 155],
     ['pension-spending', '2021', 42],
     ['health-coverage', '2025', 43],
+    ['electric-car-sales', '2025', 59],
   ])('shows %s in its latest well-covered year', (id, year, minCountries) => {
     const { span, withData } = viewLevel(id);
     expect(getYear(span.to)).toBeGreaterThanOrEqual(Number(year));

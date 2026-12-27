@@ -90,6 +90,7 @@ function AnnualChart(props: AnnualChartProps) {
 
   const { country, world, periods } = chart;
   const format = createFormat(messages, indicator);
+  const isMarked = hasMarkedEstimates(indicator);
   const unit = getAxisUnit(messages, indicator.valueStyle, chart.highest);
   const chosenIndex = chosenYear !== null && periods.includes(chosenYear) ? periods.indexOf(chosenYear) : null;
   const restIndex = chosenIndex ?? periods.length - 1;
@@ -100,18 +101,11 @@ function AnnualChart(props: AnnualChartProps) {
     const countryPoint = readLine(country);
     const worldPoint = readLine(world);
     return {
-      country: describeAnnualPoint(
-        messages,
-        countryName,
-        countryPoint,
-        period,
-        format,
-        hasMarkedEstimates(indicator),
-      ),
+      country: describeAnnualPoint(messages, countryName, countryPoint, period, format, isMarked),
       world:
         world.length === 0
           ? null
-          : describeAnnualPoint(messages, messages.world, worldPoint, period, format),
+          : describeAnnualPoint(messages, messages.world, worldPoint, period, format, isMarked),
       period,
     };
   };

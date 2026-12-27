@@ -50,6 +50,10 @@ function toQuarter(count: number): Period {
   });
 }
 
+export function joinPeriods(from: string, to: string): string {
+  return from === to ? to : `${from}–${to}`;
+}
+
 export function getYear(period: Period): number {
   return parsePeriod(period).year;
 }

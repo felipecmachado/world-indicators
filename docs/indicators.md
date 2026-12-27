@@ -1,6 +1,6 @@
 # Indicators and sources
 
-The ninety-eight indicators of the app, what each one measures, and where the figures come from. Every indicator can be seen as a level or as a change over time, except temperature against 1991–2020, the two about laws, and three that only have a latest figure (older people with a pension, public employees, and government or compulsory health cover): see [Features](features.md#level-or-change).
+The ninety-nine indicators of the app, what each one measures, and where the figures come from. Every indicator can be seen as a level or as a change over time, except temperature against 1991–2020, the two about laws, and three that only have a latest figure (older people with a pension, public employees, and government or compulsory health cover): see [Features](features.md#level-or-change).
 
 - [The indicators](#the-indicators)
 - [How to read some of them](#how-to-read-some-of-them)
@@ -125,6 +125,7 @@ Figures are yearly and start in 2000, unless the table says otherwise. The app e
 | Temperature | Yearly average of the air near the ground, °C, model estimates | Copernicus Climate Change Service (ERA5), via Our World in Data |
 | Temperature against 1991–2020 | °C above or below the country's own average of 1991 to 2020, model estimates | Copernicus Climate Change Service (ERA5), via Our World in Data |
 | Air pollution (PM2.5) | Micrograms per cubic metre, yearly average, IHME estimates, up to 2023 | Institute for Health Metrics and Evaluation, via the World Bank |
+| Electric and plug-in hybrid car sales | % of new cars sold in the year, 59 countries | Ember |
 | Freshwater withdrawals | % of the country's own renewable water, up to 2022 | FAO, via the World Bank |
 | Forest area | % of land area, up to 2024 | FAO, via the World Bank |
 | Protected areas | % of land and territorial waters, from 2013 | UNEP-WCMC and IUCN, via the World Bank |
@@ -238,6 +239,12 @@ Measles immunisation, drinking water and sanitation are also estimates, made by 
 
 **Air pollution.** The Institute for Health Metrics and Evaluation estimates the average that people are exposed to, for every country, with a model. The first bands of the scale follow the guideline of the World Health Organization, 5, and its interim targets, 10, 15, 25 and 35.
 
+**Electric and plug-in hybrid car sales.** Battery-electric cars and plug-in hybrids together, as a share of the new cars registered in the year. These are new sales, not the cars on the road, which change much more slowly. Hybrids that cannot be plugged in do not count. The year is the sum of its twelve months, or of its four quarters in Canada and South Africa, and a year with a month missing is left out: Australia starts in July 2020, so its first figure is 2021. Norway starts in 2005, 23 countries have a figure for 2015 or a year near it, and 59 have one for 2024 and 2025. Argentina, Russia, Iran, Saudi Arabia and almost all of Africa have none.
+
+Countries do not count the same cars. Colombia, Ecuador, Hong Kong, Malaysia, Romania, Ukraine, Uruguay and Vietnam do not list plug-in hybrids apart, and neither does Taiwan from 2025, so only battery cars count there; part of Taiwan's fall from 10.0% to 8.9% comes from that. Turkey lists them only from 2024. Mexico's figures leave out BYD and Tesla, and Japan's leave out its smallest cars, about a third of its sales. The United States, Thailand, South Korea and some others count vans or pickups too, and New Zealand and Ukraine count imported used cars.
+
+The world figure is Ember's own estimate, scaled up from the countries it covers, so it is marked as an estimate. So is Turkey from 2024, because its plug-in hybrids are estimated. Groups have no figure: a share of cars sold would have to be weighted by sales, not by people. Higher is shown as better, as lower is for CO2 emissions per person and for air pollution.
+
 **Freshwater withdrawals.** The water taken for farms, industry and homes, compared with the renewable water that forms inside the country. Above 100% a country takes more than that: river water from other countries, water from deep underground, or desalinated and reused water. Egypt and the Gulf countries are far above it. FAO repeats the last known figure for many countries, so only the change over ten years is offered, and four in ten countries still show none.
 
 **Land.** Agricultural land includes permanent pasture, so a dry country with grazing can be high. Arable land is only what is sown, mown or left fallow for a short time.
@@ -295,6 +302,7 @@ Compiled by hand in December 2026. Every country and territory that is not in th
 | Public employees | ILOSTAT, International Labour Organization, employment by sex and public or private sector (`EMP_TEMP_SEX_INS_NB_A`), CC BY 4.0. The share is computed for this app |
 | Public spending on old-age pensions | OECD (2026), [Social Expenditure Database (SOCX)](https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_SOCX_AGG%40DF_SOCX_AGG&df[ag]=OECD.ELS.SPD), accessed on 27 December 2026, [OECD terms](https://www.oecd.org/en/about/terms-conditions.html) |
 | Government or compulsory health cover | OECD (2026), [Healthcare coverage](https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_HEALTH_PROT%40DF_HEALTH_PROT&df[ag]=OECD.ELS.HD), accessed on 27 December 2026, [OECD terms](https://www.oecd.org/en/about/terms-conditions.html) |
+| Electric and plug-in hybrid car sales | Ember (2026), [Monthly EV sales](https://ember-energy.org/data/monthly-ev-sales-data/), [CC BY 4.0](https://ember-energy.org/creative-commons/). The yearly share is computed for this app |
 | GDP per capita, GDP growth, inflation, life expectancy, poverty, inequality, fertility | [World Bank, World Development Indicators](https://data.worldbank.org/), CC BY 4.0 |
 | Homicide rate | UN Office on Drugs and Crime (UNODC), via the [World Bank](https://data.worldbank.org/indicator/VC.IHR.PSRC.P5), CC BY 4.0 |
 | Household consumption, savings, government consumption, manufacturing, services, exports | World Bank, World Development Indicators, CC BY 4.0 |

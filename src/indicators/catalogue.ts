@@ -82,6 +82,7 @@ export const GREENHOUSE_GASES_SERIES_CODE = 'EN.GHG.ALL.PC.CE.AR5';
 export const TEMPERATURE_SERIES_CODE = 'temperature';
 export const TEMPERATURE_AGAINST_AVERAGE_SERIES_CODE = 'temperature-against-average';
 export const AIR_POLLUTION_SERIES_CODE = 'EN.ATM.PM25.MC.M3';
+export const ELECTRIC_CAR_SALES_SERIES_CODE = 'electric-car-sales';
 export const FRESHWATER_WITHDRAWALS_SERIES_CODE = 'ER.H2O.FWTL.ZS';
 export const FOREST_AREA_SERIES_CODE = 'AG.LND.FRST.ZS';
 export const PROTECTED_AREAS_SERIES_CODE = 'ER.PTD.TOTL.ZS';
@@ -1444,6 +1445,25 @@ export const INDICATORS: readonly Indicator[] = [
         3: mirror(0.25, 1, 2.5),
         5: mirror(0.5, 1.5, 3),
         10: mirror(0.5, 2, 5),
+      },
+    },
+  },
+  {
+    id: 'electric-car-sales',
+    category: 'environment',
+    seriesCode: ELECTRIC_CAR_SALES_SERIES_CODE,
+    timing: { type: 'sparse', spanYears: 1 },
+    estimates: 'marked',
+    valueStyle: 'percent',
+    scale: { type: 'sequential', thresholds: [5, 10, 20, 30, 45] },
+    change: {
+      valueStyle: 'percent',
+      goodDirection: 'up',
+      thresholds: {
+        1: mirror(1, 5, 10),
+        3: mirror(1, 5, 15),
+        5: mirror(1, 10, 25),
+        10: mirror(2, 15, 40),
       },
     },
   },

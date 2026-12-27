@@ -81,6 +81,21 @@ describe('describeCountry', () => {
     }
   });
 
+  it('says which years of a change the source marks', () => {
+    const series = makeSeries(
+      [2022, 2025],
+      { AAA: [5, 4], BBB: [3, 3], CCC: [6, 7] },
+      { estimates: { AAA: '01', BBB: '11' } },
+    );
+    const lens = makeTrend({ estimates: 'marked' });
+    expect(describeIn(lens, series, 'AAA')).toBe(
+      'Unemployment fell from 5.0% to 4.0%. The source marks the figure for 2025 as an estimate or provisional.',
+    );
+    expect(describeIn(lens, series, 'BBB')).toBe(
+      'Unemployment held steady at 3.0% between 2022 and 2025. The source marks both figures as estimates or provisional.',
+    );
+  });
+
   it('describes an estimate without a rank and ranks the rest among survey figures', () => {
     const series = makeSeries(
       [2022, 2025],

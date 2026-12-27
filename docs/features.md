@@ -25,7 +25,7 @@ Press the button at the top, or the `/` key. Groups are on the left and the indi
   A star marks the main indicators, such as GDP, inflation and life expectancy. They come first in each theme, before the sub-headings.
 - **Main** has the starred ones only.
 - **Recent** has the last five indicators you opened from the list. The app remembers them in your browser and never puts them in a link.
-- **All** has the ninety-eight.
+- **All** has the ninety-nine.
 
 Type a few letters to search all of them, by name, theme, unit, description or related words. Each group then shows how many hits it has. Press a group to keep only its hits.
 
@@ -133,6 +133,7 @@ For undernourishment the source gives no exact figure below 2.5%. A country or a
 - The Gini index is never averaged. It describes how income is spread inside one country.
 - For a law, the figure is the share of the people who live where the status is *Legal*. The sheet counts the members by status, not by verdict.
 - The two temperature indicators are never averaged either: an average weighted by population would not be the temperature of the whole. For them the World shows the figure of the source.
+- Electric car sales are not averaged for the same kind of reason: the countries would have to be weighted by the cars they sell, not by their people. The World shows the figure of the source, marked as an estimate.
 
 A group has a figure only when the members with data hold at least 85% of its population, and a change uses only the members with a figure in both years. Where countries report only in some years, as with poverty, a member counts in the change only when its own two figures are about as far apart as the years you chose, and the sentence gives the years the change really covers. The table of members is never newer than the group's figure. It uses the same year, or an earlier one when fewer than 60% of the members have reported that year. A figure more than two years behind the map is too old to stand for the place today, so the sheet names its year and shows none. Today's members count in every year. For the World the app uses the figure the source publishes, and computes one only when there is none. Quarterly unemployment shows the yearly figures here.
 
@@ -190,7 +191,7 @@ For a law, there is one strip per country, coloured by status, in place of the c
 - The table has the World and its twelve groups: the latest figure, the change, the verdict, and how many countries are improving, steady and worsening. Click a row to open that place on the map.
 - Beside it are the five countries that moved most on each side, and a link to all of them in the ledger.
 
-The Gini index is never averaged, so it has the squares and the countries of each group, with no figure and no chart. The two temperature indicators have a figure and a line for the World alone. Quarterly unemployment shows the yearly figures here.
+The Gini index is never averaged, so it has the squares and the countries of each group, with no figure and no chart. The two temperature indicators and electric car sales have a figure and a line for the World alone. Quarterly unemployment shows the yearly figures here.
 
 For a law, the page starts with the number of countries where it is legal and the share of the world's people who live there. The squares are grouped and coloured by status, the table counts the countries by status, and the list beside it has the five latest changes of status. The years you choose apply to the share.
 

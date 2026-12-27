@@ -116,7 +116,7 @@ describe('listVerdictClusters', () => {
   it('puts the judged verdicts first, then the moves without a good direction', () => {
     const clusters = listClusters('world');
     expect(clusters.map((cluster) => [cluster.verdict, cluster.reports.length])).toEqual([
-      ['improving', 22],
+      ['improving', 23],
       ['slowing', 5],
       ['steady', 5],
       ['worsening', 3],

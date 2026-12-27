@@ -186,6 +186,15 @@ describe('where it comes from', () => {
       },
     ],
     [
+      'electric-car-sales',
+      {
+        en: 'Ember (2026), Monthly EV sales, ember-energy.org. Figures since 2005, but not every year in every country. The latest map has figures for 59 countries, in 2025. The source last updated them in December 2026.',
+        'pt-BR':
+          'Ember (2026), Monthly EV sales, ember-energy.org. Números desde 2005, mas não todo ano em todos os países. O mapa mais recente tem números de 59 países, em 2025. A fonte os atualizou pela última vez em dezembro de 2026.',
+        es: 'Ember (2026), Monthly EV sales, ember-energy.org. Cifras desde 2005, pero no todos los años en todos los países. El mapa más reciente tiene cifras de 59 países, en 2025. La fuente las actualizó por última vez en diciembre de 2026.',
+      },
+    ],
+    [
       'unemployment-quarterly',
       {
         en: `ILOSTAT, national quarterly figures. One figure a quarter, from 2015-${JOINER}Q1. The latest map has figures for 83 countries, from 2025-${JOINER}Q4 to 2026-${JOINER}Q3. The source last updated them in December 2026.`,

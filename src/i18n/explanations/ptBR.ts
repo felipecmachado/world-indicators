@@ -526,6 +526,13 @@ export const EXPLANATIONS_PT_BR: Explanations = {
     keepInMind:
       'A maioria dos lugares não tem medidores, então um modelo combina imagens de satélite com as medições que existem. Áreas com mais gente pesam mais, e a média pode esconder cidades muito limpas e muito poluídas.',
   },
+  'electric-car-sales': {
+    line: 'Carros elétricos e híbridos plug-in, % dos carros novos vendidos',
+    measures:
+      'De cada 100 carros novos vendidos no ano, quantos usam só bateria ou são híbridos que também carregam na tomada. Os outros híbridos não contam.',
+    keepInMind:
+      'São vendas novas, não os carros nas ruas. 59 países informam. Alguns contam também vans ou usados importados. Nove, como Malásia e Ucrânia, não separam os híbridos plug-in, e neles só contam os carros a bateria.',
+  },
   'freshwater-withdrawals': {
     line: 'Água retirada para campo, indústria e casas, % da água renovável',
     measures:
