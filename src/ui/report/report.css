@@ -218,21 +218,6 @@
   margin-top: 4px;
 }
 
-.share-frame svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.share-frame path {
-  fill: none;
-}
-
-.share-frame text {
-  fill: var(--ink-soft);
-  font-size: 14px;
-}
-
 .share-frame .share-now {
   fill: var(--ink);
   font-weight: 600;
@@ -245,20 +230,15 @@
   font-weight: 700;
 }
 
-.share-guide {
-  stroke: var(--ink);
-  stroke-dasharray: 2 3;
-}
-
 .share-edge {
   stroke: var(--frame);
-  stroke-width: 4.6;
+  stroke-width: 4.3;
   stroke-linejoin: round;
 }
 
 .share-line {
   stroke: #2e5a07;
-  stroke-width: 2.8;
+  stroke-width: 2.5;
   stroke-linejoin: round;
 }
 

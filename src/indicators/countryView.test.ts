@@ -55,6 +55,14 @@ describe('buildCountryView', () => {
       isEstimate: false,
     });
     expect(view.rank).toEqual({ fromLowest: 1, fromHighest: 3, tiedWith: 0, total: 3 });
+    expect(view.judged).toEqual({ span: { from: '2022', to: '2025' }, verdict: 'improving' });
+  });
+
+  it('keeps the window of the map for a country without a change, with no verdict', () => {
+    expect(buildCountryView(EN, trend, 'DDD', NEIGHBOURS, NO_SOURCE).judged).toEqual({
+      span: { from: '2022', to: '2025' },
+      verdict: null,
+    });
   });
 
   it('names both years of a change that does not end today', () => {
@@ -69,6 +77,7 @@ describe('buildCountryView', () => {
     const view = buildCountryView(EN, level, 'AAA', NEIGHBOURS, NO_SOURCE);
     expect(view.headline).toEqual({ value: 6, text: '6.0%', caption: 'in 2025' });
     expect(view.change).toBeNull();
+    expect(view.judged).toBeNull();
   });
 
   it('says the unit next to the value when the value does not carry it', () => {

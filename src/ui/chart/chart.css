@@ -4,69 +4,140 @@
 
 .chart-frame {
   position: relative;
+  height: 190px;
 }
 
-.chart-frame svg {
+.line-plot {
   display: block;
   width: 100%;
-  height: auto;
-  overflow: visible;
-  font-size: 19px;
+  height: 100%;
 }
 
-.chart path {
+.line-plot path {
   fill: none;
 }
 
-.chart text {
+.line-plot text {
   fill: var(--ink-soft);
+  font-size: 14px;
+}
+
+.chart-band {
+  fill: var(--parchment-dark);
+  opacity: 0.65;
 }
 
 .chart-grid {
   stroke: var(--rule);
 }
 
-.chart-cursor {
+.chart-baseline {
   stroke: var(--frame-inner);
+  stroke-width: 1.4;
 }
 
-.chart-chosen {
+.chart-cursor {
   stroke: var(--ink);
-  stroke-width: 1.5;
 }
 
-.chart-world .chart-line {
-  stroke: var(--world-line);
-  stroke-width: 2.4;
-  stroke-dasharray: 7 5;
+.chart-line {
+  --line: var(--world-line);
+  --weight: 1.5px;
+  transition: opacity 0.12s;
 }
 
-.chart-country .chart-line {
-  stroke: var(--ink);
-  stroke-width: 3;
+.chart-line[data-main='true'] {
+  --line: var(--ink);
+}
+
+.chart-line[data-main='true'][data-verdict] {
+  --line: var(--ink-soft);
+}
+
+.chart-line:is([data-main='true'], [data-strong='true']) {
+  --weight: 2.5px;
+}
+
+.chart-line[data-faded='true'] {
+  opacity: 0.28;
+}
+
+.chart-line[data-main='true'][data-faded='true'] {
+  opacity: 0.55;
+}
+
+.chart-line[data-verdict='improving'] {
+  --verdict: #2e5a07;
+}
+
+.chart-line[data-verdict='slowing'] {
+  --verdict: #96bf82;
+}
+
+.chart-line[data-verdict='steady'] {
+  --verdict: #d8d2c4;
+}
+
+.chart-line[data-verdict='worsening'] {
+  --verdict: #a73449;
+}
+
+.chart-line[data-verdict='rising'] {
+  --verdict: #b97a21;
+}
+
+.chart-line[data-verdict='falling'] {
+  --verdict: #467ab3;
+}
+
+.chart-stroke,
+.chart-bridge {
+  fill: none;
+  stroke: var(--line, var(--ink));
   stroke-linecap: round;
   stroke-linejoin: round;
+  stroke-width: var(--weight, 2px);
 }
 
 .chart-bridge {
-  fill: none;
-  stroke: var(--ink);
   stroke-dasharray: 0.1 6;
-  stroke-linecap: round;
-  stroke-width: 2.2;
-  opacity: 0.6;
 }
 
-.chart-world .chart-bridge {
-  stroke: var(--world-line);
+.chart-line path.chart-judged {
+  stroke: var(--verdict);
+  stroke-width: calc(var(--weight) + 0.5px);
 }
 
-.chart-country .chart-figure {
-  fill: var(--ink);
+.chart-line path.chart-edge {
+  display: none;
+  stroke: var(--frame);
+  stroke-width: calc(var(--weight) + 2.3px);
 }
 
-.chart-world .chart-figure {
-  fill: var(--world-line);
+.chart-line:is([data-verdict='slowing'], [data-verdict='steady']) path.chart-edge {
+  display: inline;
+}
+
+.line-plot .chart-wash {
+  fill: var(--verdict);
+  opacity: 0.15;
+}
+
+.chart-line circle {
+  fill: var(--line);
+}
+
+.chart-line circle.chart-judged {
+  fill: var(--verdict);
+}
+
+.chart-line .chart-dot {
+  stroke: var(--parchment);
+  stroke-width: 1.5;
+}
+
+.chart-line:is([data-verdict='slowing'], [data-verdict='steady']) circle.chart-judged {
+  stroke: var(--frame);
 }
 
 .bridge-key {
@@ -83,17 +154,6 @@
   flex: none;
   width: 22px;
   height: 6px;
-}
-
-.chart-country-dot,
-.chart-world-dot {
-  fill: var(--ink);
-  stroke: var(--parchment);
-  stroke-width: 2.5;
-}
-
-.chart-world-dot {
-  fill: var(--world-line);
 }
 
 .chart-reader {
@@ -120,15 +180,24 @@
   gap: 8px;
 }
 
-.chart-key-country::before,
-.chart-key-world::before {
-  width: 22px;
-  border-top: 3px solid var(--ink);
-  content: '';
+.verdict-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin: 0;
+  padding: 0;
+  font-size: 15px;
+  list-style: none;
 }
 
-.chart-key-world::before {
-  border-top: 2px dashed var(--world-line);
+.verdict-key li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.line-sample {
+  flex: none;
 }
 
 .chart-key-period {

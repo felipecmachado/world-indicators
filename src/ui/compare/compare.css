@@ -173,67 +173,32 @@
 
 .compare-frame > svg {
   position: absolute;
-  width: 100%;
-  height: 100%;
-  font-size: 15px;
 }
 
 .compare-frame .chart-reader:focus-visible {
   outline-offset: -2px;
 }
 
-.compare-frame path {
-  fill: none;
-}
-
-.compare-frame text {
+.line-plot .chart-end text {
   fill: var(--ink);
 }
 
-.compare-frame g:has(> .compare-grid) text,
-.compare-frame > svg > text {
-  fill: var(--ink-soft);
-  font-size: 14px;
+.chart-end[data-bold='true'] text {
+  font-weight: 600;
 }
 
-.compare-grid {
-  stroke: var(--rule);
+.chart-end[data-faded='true'] {
+  opacity: 0.5;
 }
 
-.compare-chosen {
-  stroke: var(--ink);
-}
-
-.compare-line {
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 2;
-}
-
-.compare-bridge {
-  stroke-dasharray: 0.1 5;
-  stroke-linecap: round;
-  stroke-width: 2;
-  opacity: 0.6;
-}
-
-.compare-leader {
-  stroke-width: 1;
-  opacity: 0.6;
-}
-
-.compare-country {
-  transition: opacity 0.12s;
-}
-
-.compare-country[data-dimmed='true'] {
-  opacity: 0.2;
+.chart-leader {
+  stroke: var(--world-line);
+  opacity: 0.7;
 }
 
 .compare-readout {
   position: absolute;
   z-index: 2;
-  top: 0;
   padding: 5px 10px 7px;
   border: 1px solid var(--frame);
   background: var(--parchment);
@@ -258,6 +223,8 @@
   display: flex;
   align-items: center;
   gap: 7px;
+  margin: 0 -5px;
+  padding: 0 5px;
 }
 
 .compare-readout li[data-emphasised='true'] {
@@ -266,8 +233,8 @@
 
 .compare-readout-key {
   flex: none;
-  width: 12px;
-  height: 3px;
+  width: 9px;
+  height: 9px;
 }
 
 .compare-readout-name {
@@ -279,11 +246,6 @@
 
 .compare-readout em {
   color: var(--ink-soft);
-}
-
-.compare-dot {
-  stroke: var(--parchment);
-  stroke-width: 1.5;
 }
 
 .compare-side {

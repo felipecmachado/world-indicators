@@ -117,6 +117,7 @@ export function CountrySheet(props: CountrySheetProps) {
           histories={countryView.histories}
           isPending={isHistoryPending}
           chosenYear={view.isLatest ? null : view.span.to}
+          judged={countryView.judged}
           defaultFrequency={isQuarterly(indicator) ? 'quarterly' : 'annual'}
         />
         {countryView.headline && (

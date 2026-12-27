@@ -1,5 +1,5 @@
 import type { KeyboardEvent, PointerEvent } from 'react';
-import '../chart/chart.css';
+import './chart.css';
 
 export interface YearReaderProps {
   label: string;

@@ -18,7 +18,7 @@ import {
   type Measurement,
   type OutputFigure,
 } from './measurements';
-import { getYearEarlier, isRecent, type Period } from './periods';
+import { getYearEarlier, isRecent, shiftYears, type Period } from './periods';
 import { getHistory, getLatest, getValueIn, hasProduced, WORLD_CODE } from './series';
 import type {
   Indicator,
@@ -31,6 +31,7 @@ import type {
   SeriesByCode,
   SeriesValue,
 } from './types';
+import { judgeMeasurement, type ChangeSpan, type JudgedSpan } from './verdict';
 
 export interface Headline {
   value: number;
@@ -91,6 +92,7 @@ export interface CountryView {
   measurement: Measurement | null;
   headline: Headline | null;
   change: ChangeEnds | null;
+  judged: JudgedSpan | null;
   rank: CountryRank | null;
   histories: CountryHistories;
   neighbours: NeighbourValue[];
@@ -222,6 +224,28 @@ export function getChangeEnds(
   const from = read(measurement.basePeriod);
   const to = read(measurement.period);
   return from && to && { from, to };
+}
+
+export function getChangeSpan({ lens, span }: IndicatorView): ChangeSpan | null {
+  const { indicator, windowYears } = lens;
+  if (windowYears === null) return null;
+  const from = isSparse(indicator) ? shiftYears(span.to, -windowYears) : span.from;
+  return from === null ? null : { from, to: span.to };
+}
+
+function judgeCountry(
+  view: IndicatorView,
+  iso3: string,
+  measurement: Measurement | null,
+): JudgedSpan | null {
+  if (measurement === null || measurement.basePeriod === null) {
+    const span = getChangeSpan(view);
+    return span && { span, verdict: null };
+  }
+  return {
+    span: { from: measurement.basePeriod, to: measurement.period },
+    verdict: judgeMeasurement(view.lens, view.series, iso3, measurement),
+  };
 }
 
 export function getRank(measurements: Iterable<Measurement>, value: number): CountryRank {
@@ -375,6 +399,7 @@ export function buildCountryView(
     measurement,
     headline: getHeadline(messages, view, iso3),
     change: getChangeEnds(messages, view, iso3, measurement),
+    judged: judgeCountry(view, iso3, measurement),
     rank:
       measurement && isRanked(measurement)
         ? getRank(view.measurements.values(), measurement.value)

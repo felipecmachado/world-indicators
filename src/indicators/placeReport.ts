@@ -15,7 +15,7 @@ import {
 import { countMembers, listMembers, type MemberCounts, type MemberReport } from './placeMembers';
 import { buildPlaces, WORLD_PLACE, type PlaceId, type PlacesById } from './places';
 import type { ChangeWindow, Indicator, PeriodValue, Series, SeriesByCode } from './types';
-import { judgeChange, type Verdict } from './verdict';
+import { judgeChange, type JudgedSpan, type Verdict } from './verdict';
 
 export type VerdictGap =
   | 'not-averaged'
@@ -176,6 +176,10 @@ function buildReport(found: PlaceSource, request: PlaceRequest): PlaceReport {
 
 export function isComputedWorld({ placeId, method }: PlaceReport): boolean {
   return placeId === WORLD_PLACE && method !== 'source' && method !== 'not-averaged';
+}
+
+export function getJudgedSpan({ change, verdict }: PlaceReport): JudgedSpan | null {
+  return change && { span: { from: change.basePeriod, to: change.period }, verdict };
 }
 
 export function createPlaceReader(countries: readonly Country[]): ReadPlaces {

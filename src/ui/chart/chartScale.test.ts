@@ -2,23 +2,18 @@ import { describe, expect, it } from 'vitest';
 import { getMessages } from '../../i18n/messages';
 import type { PeriodValue, SeriesValue } from '../../indicators';
 import {
-  buildBridgePath,
   buildChart,
-  buildLinePath,
-  findMarkedPoints,
   findNearestIndex,
-  getQuarterLabels,
   getValueRange,
-  getYearLabels,
-  pickGridValues,
-  placeGridLabel,
+  listQuarterTicks,
+  listYearTicks,
+  pickValueAxis,
+  placePoints,
+  placeSpan,
   plotHistory,
-  PLOT_BOTTOM,
-  PLOT_LEFT,
-  PLOT_RIGHT,
-  PLOT_TOP,
-  type AxisLabel,
-  type PlotPoint,
+  type AxisTick,
+  type Chart,
+  type ChartArea,
 } from './chartScale';
 import {
   describeAnnualPoint,
@@ -37,21 +32,34 @@ function makeHistory(values: SeriesValue[], firstYear = 2000): PeriodValue[] {
   }));
 }
 
-function plot(values: SeriesValue[]): PlotPoint[] {
-  return values.map((y, x) => ({ x, y }));
+const AREA: ChartArea = { left: 40, right: 240, top: 10, bottom: 110 };
+
+function place({ axis, periods }: Chart, entries: PeriodValue[]): [number, number | null][] {
+  return placePoints(entries, axis, AREA, periods.length).map(({ x, y }) => [x, y]);
 }
 
-describe('pickGridValues', () => {
-  it.each([
-    [[4.8, 13.7], [5, 10]],
-    [[54.2, 76.1], [60, 70]],
-    [[-4.1, 7.4], [0, 5]],
-    [[900, 81_000], [25_000, 75_000]],
-    [[3.02, 3.11], [3.05, 3.1]],
-  ] as [[number, number], [number, number]][])('picks round values inside %j', (range, expected) => {
-    const [low, high] = pickGridValues(range);
-    expect(low).toBeCloseTo(expected[0]);
-    expect(high).toBeCloseTo(expected[1]);
+describe('pickValueAxis', () => {
+  it.each<[[number, number], number, number, number[]]>([
+    [[3.5, 9.9], 2, 10, [2, 4, 6, 8, 10]],
+    [[93, 475], 50, 500, [100, 200, 300, 400, 500]],
+    [[18, 328], 0, 350, [0, 100, 200, 300]],
+    [[4.9, 13.7], 0, 15, [0, 5, 10, 15]],
+    [[-0.3, 1.6], -0.5, 1.75, [-0.5, 0, 0.5, 1, 1.5]],
+    [[3.02, 3.11], 3.02, 3.11, [3.02, 3.04, 3.06, 3.08, 3.1]],
+    [[0, 100], 0, 100, [0, 25, 50, 75, 100]],
+  ])('puts three or four round steps around %j', (range, low, high, ticks) => {
+    expect(pickValueAxis(range)).toEqual({ low, high, ticks });
+  });
+
+  it('holds every range', () => {
+    for (let min = -50; min < 60; min += 7.3) {
+      for (let size = 0.004; size < 1e7; size *= 1.7) {
+        const { low, high, ticks } = pickValueAxis([min, min + size]);
+        expect(low).toBeLessThanOrEqual(min + size * 1e-6);
+        expect(high).toBeGreaterThanOrEqual(min + size * (1 - 1e-6));
+        expect([4, 5]).toContain(ticks.length);
+      }
+    }
   });
 });
 
@@ -64,19 +72,18 @@ describe('getValueRange', () => {
 
 describe('findNearestIndex', () => {
   it('maps the pointer to the closest year and stays inside', () => {
-    expect(findNearestIndex(0.5, 27)).toBe(13);
-    expect(findNearestIndex(-0.2, 26)).toBe(0);
-    expect(findNearestIndex(1.4, 26)).toBe(25);
+    expect([140, 0, 400].map((x) => findNearestIndex(x, AREA, 27))).toEqual([13, 0, 26]);
   });
 });
 
 describe('buildChart', () => {
   it('spreads the years and values over the plot', () => {
-    const chart = buildChart({ country: makeHistory([2, 10]), world: makeHistory([4, 6]) });
-    expect(chart?.country.map(({ x, y }) => [x, y])).toEqual([
-      [PLOT_LEFT, PLOT_BOTTOM],
-      [PLOT_RIGHT, PLOT_TOP],
+    const chart = buildChart({ country: makeHistory([0, 10]), world: makeHistory([4, 5]) })!;
+    expect(place(chart, chart.country)).toEqual([
+      [40, 110],
+      [240, 10],
     ]);
+    expect(place(chart, chart.world)[1]).toEqual([240, 60]);
   });
 
   it('ends at the last year anyone has data for', () => {
@@ -93,78 +100,49 @@ describe('buildChart', () => {
   });
 
   it('can draw the world alone, for a place without a figure of its own', () => {
-    const chart = plotHistory({ country: makeHistory([null, null]), world: makeHistory([4, 6]) });
-    expect(chart?.country.map(({ y }) => y)).toEqual([null, null]);
-    expect(chart?.world.map(({ y }) => y)).toEqual([PLOT_BOTTOM, PLOT_TOP]);
+    const chart = plotHistory({ country: makeHistory([null, null]), world: makeHistory([0, 10]) })!;
+    expect(place(chart, chart.country).map(([, y]) => y)).toEqual([null, null]);
+    expect(place(chart, chart.world).map(([, y]) => y)).toEqual([110, 10]);
   });
 });
 
-describe('placeGridLabel', () => {
-  const pointAt = (x: number, y: number) => ({ period: '2000', value: 1, isEstimate: false, x, y });
+describe('placeSpan', () => {
+  const periods = makeHistory([1, 1, 1, 1, 1]).map(({ period }) => period);
 
-  it('sits above its line unless the data runs through it there', () => {
-    expect(placeGridLabel(80, [pointAt(300, 70)])).toBe(74);
-    expect(placeGridLabel(80, [pointAt(20, 70)])).toBe(99);
-    expect(placeGridLabel(10, [])).toBe(29);
+  it('runs from the base year to the latest one', () => {
+    expect(placeSpan({ from: '2001', to: '2003' }, periods, AREA)).toEqual({ from: 90, to: 190 });
   });
 
-  it('stays clear of the year labels', () => {
-    expect(placeGridLabel(160, [pointAt(20, 150)])).toBe(154);
-  });
-});
-
-describe('buildLinePath', () => {
-  it('breaks the line at gaps', () => {
-    const points = plot([0, 10, null, null, 5, 6]);
-    expect(buildLinePath(points)).toBe('M0.0 0.0L1.0 10.0M4.0 5.0L5.0 6.0');
+  it('is absent when a year is not on the chart', () => {
+    expect(placeSpan({ from: '1999', to: '2003' }, periods, AREA)).toBeNull();
+    expect(placeSpan({ from: '2003-Q1', to: '2004-Q1' }, periods, AREA)).toBeNull();
   });
 });
 
-describe('buildBridgePath', () => {
-  it('joins the figures on both sides of a gap', () => {
-    expect(buildBridgePath(plot([0, 10, null, null, 5, 6]))).toBe('M1.0 10.0L4.0 5.0');
-    expect(buildBridgePath(plot([1, null, 2, null, 3]))).toBe('M0.0 1.0L2.0 2.0M2.0 2.0L4.0 3.0');
+describe('ticks of the years', () => {
+  const years = makeHistory(Array.from({ length: 27 }, () => 1)).map(({ period }) => period);
+  const listTexts = (count: number, right: number) =>
+    listYearTicks(years.slice(0, count), { ...AREA, right }).map(({ text }) => text);
+
+  it('has one every five years, and the last year when there is room', () => {
+    expect(listTexts(26, 540)).toEqual(['2000', '2005', '2010', '2015', '2020', '2025']);
+    expect(listTexts(25, 540)).toEqual(['2000', '2005', '2010', '2015', '2020', '2024']);
+    expect(listTexts(27, 540)).toEqual(['2000', '2005', '2010', '2015', '2020', '2025']);
+    expect(listTexts(23, 280)).toEqual(['2000', '2005', '2010', '2015', '2020']);
+    expect(listTexts(1, 540)).toEqual(['2000']);
   });
 
-  it('stays between the first and the last figure', () => {
-    expect(buildBridgePath(plot([null, null, 1, 2, null]))).toBe('');
-    expect(buildBridgePath(plot([null, 1, null]))).toBe('');
-    expect(buildBridgePath(plot([null, null]))).toBe('');
-  });
-});
-
-describe('findMarkedPoints', () => {
-  const mark = (values: SeriesValue[]) => findMarkedPoints(plot(values)).map(({ y }) => y);
-
-  it('marks every figure of a series with a gap, and a lone figure', () => {
-    expect(mark([1, 2, null, 3])).toEqual([1, 2, 3]);
-    expect(mark([null, 4, null])).toEqual([4]);
+  it('has fewer on a narrow chart', () => {
+    expect(listTexts(26, 180)).toEqual(['2000', '2010', '2020']);
   });
 
-  it('leaves an unbroken series without marks', () => {
-    expect(mark([null, 1, 2, 3, null])).toEqual([]);
-    expect(mark([null])).toEqual([]);
-  });
-});
-
-describe('axis labels', () => {
-  const textOf = ({ text }: AxisLabel) => text;
-
-  it('labels both ends and the decades, unless a decade crowds the end', () => {
-    const years = makeHistory(Array.from({ length: 26 }, () => 1)).map(({ period }) => period);
-    const labels = getYearLabels(years);
-    expect(labels.map(textOf)).toEqual(['2000', '2010', '2020', '2025']);
-    expect(labels.map(({ anchor }) => anchor)).toEqual(['start', 'middle', 'middle', 'end']);
-    expect(getYearLabels(years.slice(0, 22)).map(textOf)).toEqual(['2000', '2010', '2021']);
-    expect(getYearLabels(['2025']).map(textOf)).toEqual(['2025']);
-  });
-
-  it('labels the first quarter of a year, every second year in a long series', () => {
+  it('marks the first quarter of a year, every second year in a long series', () => {
+    const textOf = ({ text }: AxisTick) => text;
     const quarters = ['2016', '2017', '2018', '2019', '2020', '2021'].flatMap((year) =>
       [1, 2, 3, 4].map((quarter) => `${year}-Q${quarter}`),
     );
-    expect(getQuarterLabels(quarters).map(textOf)).toEqual(['2016', '2018', '2020']);
-    expect(getQuarterLabels(quarters.slice(0, 7)).map(textOf)).toEqual(['2016', '2017']);
+    expect(listQuarterTicks(quarters, AREA).map(textOf)).toEqual(['2016', '2018', '2020']);
+    expect(listQuarterTicks(quarters.slice(0, 7), AREA).map(textOf)).toEqual(['2016', '2017']);
   });
 });
 

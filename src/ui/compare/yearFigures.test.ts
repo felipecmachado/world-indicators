@@ -7,7 +7,13 @@ import { describeYearFigures, listYearFigures } from './yearFigures';
 const EN = getMessages('en');
 
 function makeCompared(name: string, value: SeriesValue, isEstimate = false): ComparedHistory {
-  return { iso3: name, name, color: '#000', history: [{ period: '2015', value, isEstimate }] };
+  return {
+    iso3: name,
+    name,
+    color: '#000',
+    history: [{ period: '2015', value, isEstimate }],
+    judged: null,
+  };
 }
 
 it('reads one year for every country, the highest first and the missing ones last', () => {

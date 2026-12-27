@@ -142,7 +142,6 @@ export function IndicatorReport(props: IndicatorReportProps) {
                 <PlaceLinesChart
                   indicator={indicator}
                   reports={drawn}
-                  basePeriod={world.change?.basePeriod ?? null}
                   lineSet={lineSet}
                   onChange={(chosen) => onChange({ lineSet: chosen })}
                 />

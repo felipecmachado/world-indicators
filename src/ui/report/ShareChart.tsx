@@ -2,18 +2,18 @@ import { useState } from 'react';
 import { useMessages, type Messages } from '../../i18n';
 import type { YearTally } from '../../indicators';
 import '../chart/chart.css';
-import { buildBridgePath, buildLinePath, findMarkedPoints } from '../chart/chartScale';
+import { ChartAxes } from '../chart/ChartAxes';
+import { findNearestIndex, type ChartArea } from '../chart/chartScale';
+import { buildBridgePath, buildLinePath, findMarkedPoints } from '../chart/linePath';
+import { YearReader } from '../chart/YearReader';
 import { useElementSize } from '../compare/useElementSize';
 import { ReportTip } from './ReportTip';
 import {
-  findShareIndex,
   getShareY,
-  isLabelled,
+  listShareTicks,
   placeShares,
   toPercent,
-  type ShareArea,
 } from './shareScale';
-import { YearReader } from './YearReader';
 
 export interface ShareChartProps {
   title: string;
@@ -23,16 +23,16 @@ export interface ShareChartProps {
 interface SharePlotProps {
   title: string;
   years: readonly YearTally[];
-  area: ShareArea;
+  area: ChartArea;
 }
 
-const GRID_PERCENTS = [0, 50, 100];
+const GRID_PERCENTS = [0, 25, 50, 75, 100];
 const AXIS_WIDTH = 40;
 const FIGURE_WIDTH = 72;
 const FIGURE_GAP = 11;
 const TOP_SPACE = 9;
-const AXIS_HEIGHT = 23;
-const GUIDE_RISE = 5;
+const AXIS_HEIGHT = 26;
+const LABEL_RISE = 7;
 const MIN_WIDTH = 160;
 
 function describeTally(messages: Messages, { share, year, ...counts }: YearTally): string {
@@ -45,7 +45,7 @@ function SharePlot({ title, years, area }: SharePlotProps) {
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const words = messages.report;
   const { percent } = messages.units;
-  const { left, right, top, bottom } = area;
+  const { right, top, bottom } = area;
   const points = placeShares(years, area);
   const lastIndex = points.length - 1;
   const now = points[lastIndex];
@@ -58,6 +58,7 @@ function SharePlot({ title, years, area }: SharePlotProps) {
   return (
     <>
       <svg
+        className="line-plot"
         role="img"
         aria-label={words.describeShares({
           from: points[0].tally.year,
@@ -65,27 +66,21 @@ function SharePlot({ title, years, area }: SharePlotProps) {
           last: nowPercent,
         })}
       >
-        {GRID_PERCENTS.map((value) => (
-          <g key={value}>
-            <path className="chart-grid" d={`M${left} ${getShareY(value, area)}H${right}`} />
-            <text x={left - 7} y={getShareY(value, area)} dy="0.32em" textAnchor="end">
-              {`${value}${percent}`}
-            </text>
-          </g>
-        ))}
-        {points.map(
-          ({ x, tally: { year } }, index) =>
-            year !== null &&
-            isLabelled(year, index, points.length) && (
-              <text key={year} x={x} y={bottom + AXIS_HEIGHT - 5} textAnchor="middle">
-                {year}
-              </text>
-            ),
-        )}
-        <text className="share-now" x={right} y={bottom + AXIS_HEIGHT - 5} textAnchor="middle">
+        <ChartAxes
+          area={area}
+          gridLines={GRID_PERCENTS.map((value) => ({ value, y: getShareY(value, area) }))}
+          ticks={listShareTicks(points)}
+          band={null}
+          formatAxis={(value) => `${value}${percent}`}
+        />
+        <text
+          className="share-now"
+          x={right}
+          y={bottom + AXIS_HEIGHT - LABEL_RISE}
+          textAnchor="middle"
+        >
           {words.now}
         </text>
-        <path className="share-guide" d={`M${right} ${top - GUIDE_RISE}V${bottom}`} />
         {active && <path className="chart-cursor" d={`M${active.x} ${top}V${bottom}`} />}
         <path className="share-bridge" d={buildBridgePath(points)} />
         <path className="share-edge" d={line} />
@@ -109,7 +104,7 @@ function SharePlot({ title, years, area }: SharePlotProps) {
         activeIndex={activeIndex}
         restIndex={lastIndex}
         lastIndex={lastIndex}
-        findIndex={(x) => findShareIndex(x, area, points.length)}
+        findIndex={(x) => findNearestIndex(x, area, points.length)}
         onActivate={setHoveredIndex}
       />
       {active && <ReportTip text={describeTally(messages, active.tally)} x={active.x} />}
@@ -119,7 +114,7 @@ function SharePlot({ title, years, area }: SharePlotProps) {
 
 export function ShareChart({ title, years }: ShareChartProps) {
   const { ref, size } = useElementSize();
-  const area: ShareArea = {
+  const area: ChartArea = {
     left: AXIS_WIDTH,
     right: size.width - FIGURE_WIDTH,
     top: TOP_SPACE,

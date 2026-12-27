@@ -6,15 +6,12 @@ import {
   type CountryHistories,
   type CountryHistory,
   type Indicator,
+  type JudgedSpan,
   type Period,
+  type PeriodValue,
   type QuarterlyHistory,
 } from '../../indicators';
-import {
-  buildChart,
-  getQuarterLabels,
-  getYearLabels,
-  type ChartPoint,
-} from './chartScale';
+import { buildChart, listQuarterTicks, listYearTicks } from './chartScale';
 import {
   describeAnnualPoint,
   describeChart,
@@ -35,6 +32,7 @@ export interface HistoryChartProps {
   histories: CountryHistories;
   isPending: boolean;
   chosenYear: Period | null;
+  judged: JudgedSpan | null;
   defaultFrequency: ChartFrequency;
 }
 
@@ -42,6 +40,7 @@ interface FrequencyChartProps {
   title: string;
   countryName: string;
   indicator: Indicator;
+  judged: JudgedSpan | null;
 }
 
 interface AnnualChartProps extends FrequencyChartProps {
@@ -82,7 +81,8 @@ function FrequencySwitch({ frequency, onChange }: FrequencySwitchProps) {
   );
 }
 
-function AnnualChart({ title, countryName, indicator, history, chosenYear }: AnnualChartProps) {
+function AnnualChart(props: AnnualChartProps) {
+  const { title, countryName, indicator, judged, history, chosenYear } = props;
   const messages = useMessages();
   const chart = useMemo(() => buildChart(history), [history]);
   if (!chart) return null;
@@ -94,7 +94,7 @@ function AnnualChart({ title, countryName, indicator, history, chosenYear }: Ann
   const restIndex = chosenIndex ?? periods.length - 1;
   const read: ReadChart = (activeIndex) => {
     const period = periods[activeIndex ?? restIndex];
-    const readLine = (points: readonly ChartPoint[]) =>
+    const readLine = (points: readonly PeriodValue[]) =>
       activeIndex === null ? findLastKnown(points, restIndex) : points[activeIndex];
     const countryPoint = readLine(country);
     const worldPoint = readLine(world);
@@ -113,20 +113,22 @@ function AnnualChart({ title, countryName, indicator, history, chosenYear }: Ann
       <h3 className="small-caps">{describeChartTitle(title, unit, chart.periods)}</h3>
       <LineChart
         chart={chart}
-        axisLabels={getYearLabels(periods)}
+        listTicks={listYearTicks}
         valueStyle={indicator.valueStyle}
         unit={unit}
         bridgeText={messages.bridgedYears}
         summary={describeChart(messages, title, countryName, chart, format)}
         readerLabel={messages.yearShownFor(title)}
         chosenIndex={chosenIndex}
+        judged={judged}
         read={read}
       />
     </>
   );
 }
 
-function QuarterlyChart({ title, countryName, indicator, history }: QuarterlyChartProps) {
+function QuarterlyChart(props: QuarterlyChartProps) {
+  const { title, countryName, indicator, judged, history } = props;
   const messages = useMessages();
   const chart = useMemo(() => buildChart({ country: history.country, world: [] }), [history]);
   if (!chart) return null;
@@ -154,13 +156,14 @@ function QuarterlyChart({ title, countryName, indicator, history }: QuarterlyCha
       <h3 className="small-caps">{describeChartTitle(title, unit, chart.periods)}</h3>
       <LineChart
         chart={chart}
-        axisLabels={getQuarterLabels(periods)}
+        listTicks={listQuarterTicks}
         valueStyle={indicator.valueStyle}
         unit={unit}
         bridgeText={messages.bridgedQuarters}
         summary={describeChart(messages, title, countryName, chart, format)}
         readerLabel={messages.quarterShownFor(title)}
         chosenIndex={null}
+        judged={judged}
         read={read}
       />
       <p className="chart-note">{messages.quarterlyNote}</p>

@@ -62,7 +62,13 @@ export type {
   IndicatorView,
   WorldMarker,
 } from './indicatorView';
-export { buildCountryView, getComparisonPeriod, getHeadline, LISTED_LEVELS } from './countryView';
+export {
+  buildCountryView,
+  getChangeSpan,
+  getComparisonPeriod,
+  getHeadline,
+  LISTED_LEVELS,
+} from './countryView';
 export type {
   ChangeEnds,
   CountryHistories,
@@ -109,11 +115,12 @@ export {
   WORLD_PLACE,
 } from './places';
 export type { BlocId, GroupId, Place, PlaceId, PlacesById, PowerId, RegionId } from './places';
-export type { JudgedVerdict, UnjudgedVerdict, Verdict } from './verdict';
+export type { ChangeSpan, JudgedSpan, JudgedVerdict, UnjudgedVerdict, Verdict } from './verdict';
 export type { PlaceChange, PlaceCoverage, PlaceFigure, PlaceMethod } from './placeFigures';
 export type { MemberCounts, MemberReport } from './placeMembers';
 export {
   createPlaceReader,
+  getJudgedSpan,
   getPlaceIndicator,
   isComputedWorld,
   PLACE_INDICATORS,

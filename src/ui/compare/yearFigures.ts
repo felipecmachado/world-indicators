@@ -6,7 +6,7 @@ import type { ComparedHistory } from './compareScale';
 export interface YearFigure {
   iso3: string;
   name: string;
-  color: string;
+  color: string | null;
   value: number | null;
   text: string | null;
 }

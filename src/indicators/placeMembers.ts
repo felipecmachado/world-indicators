@@ -4,14 +4,13 @@ import {
   hidesChange,
   isEstimate,
   measureLatest,
-  measureYear,
   type Measurement,
 } from './measurements';
 import { isRecent, type Period, type PeriodSpan } from './periods';
 import type { PlaceSeries } from './placeFigures';
 import { findReferenceYear } from './series';
 import type { ChangeWindow } from './types';
-import { judgeChange, type Verdict } from './verdict';
+import { judgeMeasurement, type Verdict } from './verdict';
 
 export interface MemberReport {
   iso3: string;
@@ -70,17 +69,17 @@ export function listMembers(
   const hasChange = windowYears !== null && indicator.change.thresholds[windowYears] !== undefined;
   const lens = hasChange ? createChangeLens(indicator, windowYears) : null;
   const levelLens = createLevelLens(indicator);
-  const judge = (iso3: string, change: Measurement | null): Verdict | null => {
-    if (!lens || windowYears === null || !change || change.basePeriod === null) return null;
-    const before = measureYear(lens, series, iso3, change.basePeriod);
-    return judgeChange(indicator, windowYears, change, before);
-  };
   return {
     year: span.to,
     rows: place.members.map((iso3) => {
       const level = measureLatest(levelLens, series, iso3, span);
       const change = lens && measureLatest(lens, series, iso3, span);
-      return { iso3, level, change, verdict: judge(iso3, change) };
+      return {
+        iso3,
+        level,
+        change,
+        verdict: lens && judgeMeasurement(lens, series, iso3, change),
+      };
     }),
   };
 }

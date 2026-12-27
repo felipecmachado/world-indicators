@@ -3,13 +3,14 @@ import { useMessages } from '../../i18n';
 import {
   formatFigure,
   getAxisUnit,
+  getJudgedSpan,
   getPlaceName,
   isOutput,
   type Period,
   type PeriodValue,
   type PlaceReport,
 } from '../../indicators';
-import { getYearLabels, plotHistory, type ChartPoint } from '../chart/chartScale';
+import { listYearTicks, plotHistory } from '../chart/chartScale';
 import {
   describeChartTitle,
   describeLine,
@@ -56,7 +57,7 @@ export function PlaceChart({ report, world: worldReport, chosenYear }: PlaceChar
   ];
   const read: ReadChart = (activeIndex) => {
     const period = periods[activeIndex ?? restIndex];
-    const readLine = (lineName: string, points: readonly ChartPoint[]) =>
+    const readLine = (lineName: string, points: readonly PeriodValue[]) =>
       describePlacePoint(
         messages,
         lineName,
@@ -76,13 +77,14 @@ export function PlaceChart({ report, world: worldReport, chosenYear }: PlaceChar
       <h3 className="small-caps">{describeChartTitle(title, unit, periods)}</h3>
       <LineChart
         chart={chart}
-        axisLabels={getYearLabels(periods)}
+        listTicks={listYearTicks}
         valueStyle={indicator.valueStyle}
         unit={unit}
         bridgeText={messages.bridgedYears}
         summary={summary.join(' ')}
         readerLabel={messages.yearShownFor(title)}
         chosenIndex={chosenIndex}
+        judged={getJudgedSpan(report)}
         read={read}
       />
     </section>

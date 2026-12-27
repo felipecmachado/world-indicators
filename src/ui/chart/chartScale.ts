@@ -1,65 +1,79 @@
 import {
   comparePeriods,
   getYear,
+  type ChangeSpan,
   type CountryHistory,
   type Period,
   type PeriodValue,
   type SeriesValue,
 } from '../../indicators';
+import type { PlotPoint, PlotSpan } from './linePath';
 
-export interface PlotPoint {
-  x: number;
-  y: number | null;
-}
-
-export interface DrawnPoint extends PlotPoint {
-  y: number;
+export interface ChartArea {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
 }
 
 export interface ChartPoint extends PeriodValue, PlotPoint {}
 
+export interface ValueAxis {
+  low: number;
+  high: number;
+  ticks: number[];
+}
+
 export interface GridLine {
   value: number;
   y: number;
-  labelY: number;
+}
+
+export interface AxisTick {
+  text: string;
+  x: number;
 }
 
 export interface Chart {
-  country: ChartPoint[];
-  world: ChartPoint[];
-  gridLines: GridLine[];
+  country: PeriodValue[];
+  world: PeriodValue[];
+  axis: ValueAxis;
   highest: number;
   periods: Period[];
 }
 
-export type LabelAnchor = 'start' | 'middle' | 'end';
-
-export interface AxisLabel {
-  text: string;
-  x: number;
-  anchor: LabelAnchor;
-}
+export type ListTicks = (periods: readonly Period[], area: ChartArea) => AxisTick[];
 
 type Range = [min: number, max: number];
 
-export const CHART_WIDTH = 560;
-export const CHART_HEIGHT = 200;
-export const PLOT_LEFT = 6;
-export const PLOT_RIGHT = 554;
-export const PLOT_TOP = 6;
-export const PLOT_BOTTOM = 164;
+interface NiceStep {
+  size: number;
+  penalty: number;
+}
 
-const LABEL_WIDTH = 70;
-const LABEL_HEIGHT = 16;
-const LABEL_ABOVE = -6;
-const LABEL_BELOW = 19;
-const LOWEST_LABEL = PLOT_BOTTOM + 8;
+interface RatedAxis extends ValueAxis {
+  rating: number;
+}
 
-const NICE_STEPS = [5, 2.5, 2, 1];
+export const AXIS_HEIGHT = 26;
+export const PLOT_TOP = 10;
+export const BAND_TOP = 24;
+
+const NICE_STEPS: readonly NiceStep[] = [
+  { size: 1, penalty: 0 },
+  { size: 2, penalty: 0 },
+  { size: 2.5, penalty: 0.2 },
+  { size: 5, penalty: 0 },
+];
+const MIN_STEPS = 3;
+const MAX_STEPS = 4;
+const TICK_AT_BOTTOM = 0.12;
+const ZERO_AT_BOTTOM = 0.05;
+const ROUNDING = 1e-9;
 const FLAT_RANGE_PADDING = 0.5;
-const MIN_YEARS_BEFORE_LAST = 3;
+const YEAR_STEPS = [5, 10, 20];
+const YEAR_LABEL_GAP = 38;
 const MAX_YEARLY_LABELS = 5;
-const HALF_YEAR_LABEL = 20;
 
 function isKnown(value: SeriesValue): value is number {
   return value !== null;
@@ -77,119 +91,115 @@ export function getValueRange(values: readonly SeriesValue[]): Range {
   return min === max ? [min - FLAT_RANGE_PADDING, max + FLAT_RANGE_PADDING] : [min, max];
 }
 
-export function pickGridValues([min, max]: Range): [number, number] {
-  let magnitude = 10 ** Math.ceil(Math.log10(max - min));
-  for (;;) {
-    for (const step of NICE_STEPS.map((nice) => nice * magnitude)) {
-      const first = Math.ceil(min / step);
-      const last = Math.floor(max / step);
-      if (last > first) return [first * step, last * step];
-    }
-    magnitude /= 10;
-  }
+function multiply(step: number, count: number): number {
+  return Number((step * count).toPrecision(12));
 }
 
-export function getX(index: number, count: number): number {
-  const share = count > 1 ? index / (count - 1) : 1;
-  return PLOT_LEFT + share * (PLOT_RIGHT - PLOT_LEFT);
+function rateAxis([min, max]: Range, step: number, low: number, high: number): RatedAxis {
+  const first = Math.ceil(low - ROUNDING);
+  const count = Math.floor(high + ROUNDING) - first + 1;
+  const isTickAtBottom = first === low;
+  return {
+    low: multiply(step, low),
+    high: multiply(step, high),
+    ticks: Array.from({ length: Math.max(0, count) }, (_, index) => multiply(step, first + index)),
+    rating:
+      (max - min) / ((high - low) * step) +
+      (isTickAtBottom ? TICK_AT_BOTTOM : 0) +
+      (low === 0 ? ZERO_AT_BOTTOM : 0),
+  };
 }
 
-export function getY(value: number, [min, max]: Range): number {
-  return PLOT_BOTTOM - ((value - min) / (max - min)) * (PLOT_BOTTOM - PLOT_TOP);
+function listAxes(range: Range, step: number): RatedAxis[] {
+  const [min, max] = range.map((value) => value / step);
+  const lows = new Set([Math.floor(min + ROUNDING), Math.floor(min * 2 + ROUNDING) / 2]);
+  const highs = new Set([Math.ceil(max - ROUNDING), Math.ceil(max * 2 - ROUNDING) / 2]);
+  return [...lows].flatMap((low) => [...highs].map((high) => rateAxis(range, step, low, high)));
 }
 
-export function findNearestIndex(share: number, count: number): number {
-  const plotShare = (share * CHART_WIDTH - PLOT_LEFT) / (PLOT_RIGHT - PLOT_LEFT);
-  return Math.min(count - 1, Math.max(0, Math.round(plotShare * (count - 1))));
+export function pickValueAxis(range: Range): ValueAxis {
+  const magnitude = Math.floor(Math.log10(range[1] - range[0]));
+  const rated = [magnitude - 1, magnitude]
+    .flatMap((power) =>
+      NICE_STEPS.flatMap(({ size, penalty }) =>
+        listAxes(range, multiply(size, 10 ** power)).map((axis) => ({
+          ...axis,
+          rating: axis.rating - penalty,
+        })),
+      ),
+    )
+    .filter(({ ticks }) => ticks.length > MIN_STEPS && ticks.length <= MAX_STEPS + 1)
+    .toSorted((a, b) => b.rating - a.rating);
+  const [{ low, high, ticks }] = rated;
+  return { low, high, ticks };
 }
 
-export function placeGridLabel(y: number, points: readonly ChartPoint[]): number {
-  const countCovered = (baseline: number) =>
-    points.filter(
-      (point) =>
-        point.y !== null &&
-        point.x <= PLOT_LEFT + LABEL_WIDTH &&
-        point.y >= baseline - LABEL_HEIGHT &&
-        point.y <= baseline,
-    ).length;
-  const above = y + LABEL_ABOVE;
-  const below = y + LABEL_BELOW;
-  if (above - LABEL_HEIGHT < 0) return below;
-  if (below > LOWEST_LABEL) return above;
-  return countCovered(below) < countCovered(above) ? below : above;
+export function getX(index: number, count: number, { left, right }: ChartArea): number {
+  return left + (count > 1 ? index / (count - 1) : 1) * (right - left);
 }
 
-function isDrawn(point: PlotPoint): point is DrawnPoint {
-  return point.y !== null;
+export function getY(value: number, { low, high }: ValueAxis, { top, bottom }: ChartArea): number {
+  return bottom - ((value - low) / (high - low)) * (bottom - top);
 }
 
-function describePosition({ x, y }: DrawnPoint): string {
-  return `${x.toFixed(1)} ${y.toFixed(1)}`;
+export function findNearestIndex(x: number, { left, right }: ChartArea, count: number): number {
+  const share = Math.min(1, Math.max(0, (x - left) / (right - left)));
+  return Math.round(share * (count - 1));
 }
 
-export function buildLinePath(points: readonly PlotPoint[]): string {
-  return points
-    .map((point, index) => {
-      if (!isDrawn(point)) return '';
-      const isStart = index === 0 || !isDrawn(points[index - 1]);
-      return `${isStart ? 'M' : 'L'}${describePosition(point)}`;
-    })
-    .join('');
+export function placePoints(
+  entries: readonly PeriodValue[],
+  axis: ValueAxis,
+  area: ChartArea,
+  count: number,
+): ChartPoint[] {
+  return entries.map((entry, index) => ({
+    ...entry,
+    x: getX(index, count, area),
+    y: entry.value === null ? null : getY(entry.value, axis, area),
+  }));
 }
 
-export function buildBridgePath(points: readonly PlotPoint[]): string {
-  return points
-    .map((point, index) => {
-      if (!isDrawn(point) || index === 0 || isDrawn(points[index - 1])) return '';
-      const start = points.slice(0, index).findLast(isDrawn);
-      return start ? `M${describePosition(start)}L${describePosition(point)}` : '';
-    })
-    .join('');
+export function placeGridLines(axis: ValueAxis, area: ChartArea): GridLine[] {
+  return axis.ticks.map((value) => ({ value, y: getY(value, axis, area) }));
 }
 
-export function hasBridges(points: readonly PlotPoint[]): boolean {
-  return buildBridgePath(points) !== '';
+export function placeSpan(
+  { from, to }: ChangeSpan,
+  periods: readonly Period[],
+  area: ChartArea,
+): PlotSpan | null {
+  const [first, last] = [periods.indexOf(from), periods.indexOf(to)];
+  if (first === -1 || last === -1) return null;
+  return { from: getX(first, periods.length, area), to: getX(last, periods.length, area) };
 }
 
-export function findMarkedPoints<T extends PlotPoint>(points: readonly T[]): (T & DrawnPoint)[] {
-  const drawn = points.filter((point): point is T & DrawnPoint => isDrawn(point));
-  return drawn.length === 1 || hasBridges(points) ? drawn : [];
-}
+export const listYearTicks: ListTicks = (periods, area) => {
+  const last = periods.length - 1;
+  const xOf = (index: number) => getX(index, periods.length, area);
+  const yearWidth = last === 0 ? Infinity : (area.right - area.left) / last;
+  const step =
+    YEAR_STEPS.find((years) => years * yearWidth >= YEAR_LABEL_GAP) ?? YEAR_STEPS[YEAR_STEPS.length - 1];
+  const round = periods.flatMap((period, index) => (getYear(period) % step === 0 ? [index] : []));
+  const ticks = round.length > 0 ? round : [0];
+  const lastTick = ticks[ticks.length - 1];
+  const hasRoom = xOf(last) - xOf(lastTick) >= YEAR_LABEL_GAP;
+  return (lastTick !== last && hasRoom ? [...ticks, last] : ticks).map((index) => ({
+    text: `${getYear(periods[index])}`,
+    x: xOf(index),
+  }));
+};
 
-function getAnchor(x: number): LabelAnchor {
-  if (x < PLOT_LEFT + HALF_YEAR_LABEL) return 'start';
-  return x > PLOT_RIGHT - HALF_YEAR_LABEL ? 'end' : 'middle';
-}
-
-function placeLabels(indexes: readonly number[], periods: readonly Period[]): AxisLabel[] {
-  return indexes.map((index) => {
-    const x = getX(index, periods.length);
-    return { text: `${getYear(periods[index])}`, x, anchor: getAnchor(x) };
-  });
-}
-
-export function listLabelledYears(years: readonly Period[]): number[] {
-  const first = getYear(years[0]);
-  const last = getYear(years[years.length - 1]);
-  return years.flatMap((period, index) => {
-    const year = getYear(period);
-    const isDecade = year % 10 === 0 && last - year >= MIN_YEARS_BEFORE_LAST;
-    return year === first || year === last || isDecade ? [index] : [];
-  });
-}
-
-export function getYearLabels(years: readonly Period[]): AxisLabel[] {
-  return placeLabels(listLabelledYears(years), years);
-}
-
-export function getQuarterLabels(quarters: readonly Period[]): AxisLabel[] {
+export const listQuarterTicks: ListTicks = (quarters, area) => {
   const starts = quarters.flatMap((quarter, index) => (quarter.endsWith('Q1') ? [index] : []));
   const step = starts.length > MAX_YEARLY_LABELS ? 2 : 1;
-  return placeLabels(
-    starts.filter((_, order) => order % step === 0),
-    quarters,
-  );
-}
+  return starts
+    .filter((_, order) => order % step === 0)
+    .map((index) => ({
+      text: `${getYear(quarters[index])}`,
+      x: getX(index, quarters.length, area),
+    }));
+};
 
 export function plotHistory(history: CountryHistory): Chart | null {
   const knownPeriods = [...history.country, ...history.world]
@@ -201,23 +211,10 @@ export function plotHistory(history: CountryHistory): Chart | null {
   const country = trimToKnown(history.country, lastPeriod);
   const world = trimToKnown(history.world, lastPeriod);
   const range = getValueRange([...country, ...world].map(({ value }) => value));
-  const place = (entry: PeriodValue, index: number): ChartPoint => ({
-    ...entry,
-    x: getX(index, country.length),
-    y: entry.value === null ? null : getY(entry.value, range),
-  });
-
-  const countryPoints = country.map(place);
-  const worldPoints = world.map(place);
-  const allPoints = [...countryPoints, ...worldPoints];
-
   return {
-    country: countryPoints,
-    world: worldPoints,
-    gridLines: pickGridValues(range).map((value) => {
-      const y = getY(value, range);
-      return { value, y, labelY: placeGridLabel(y, allPoints) };
-    }),
+    country,
+    world,
+    axis: pickValueAxis(range),
     highest: range[1],
     periods: country.map(({ period }) => period),
   };

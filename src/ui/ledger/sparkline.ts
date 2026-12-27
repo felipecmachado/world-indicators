@@ -5,7 +5,7 @@ import {
   findMarkedPoints,
   type DrawnPoint,
   type PlotPoint,
-} from '../chart/chartScale';
+} from '../chart/linePath';
 
 export interface Sparkline {
   path: string;

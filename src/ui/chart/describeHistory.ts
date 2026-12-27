@@ -8,15 +8,15 @@ import {
   type Period,
   type PeriodValue,
 } from '../../indicators';
-import type { Chart, ChartPoint } from './chartScale';
+import type { Chart } from './chartScale';
 
-interface KnownPoint extends ChartPoint {
+interface KnownPoint extends PeriodValue {
   value: number;
 }
 
 export type FormatSeriesValue = (value: number) => string;
 
-function isKnown(point: ChartPoint): point is KnownPoint {
+function isKnown(point: PeriodValue): point is KnownPoint {
   return point.value !== null;
 }
 
@@ -29,14 +29,17 @@ export function describeChartTitle(
   return [title, name, years].filter((part) => part !== null).join(', ');
 }
 
-export function findLastKnown(points: readonly ChartPoint[], lastIndex: number): ChartPoint | null {
+export function findLastKnown<T extends PeriodValue>(
+  points: readonly T[],
+  lastIndex: number,
+): T | null {
   return points.findLast((point, index) => index <= lastIndex && isKnown(point)) ?? null;
 }
 
 export function describeLine(
   messages: Messages,
   name: string,
-  points: readonly ChartPoint[],
+  points: readonly PeriodValue[],
   format: FormatSeriesValue,
 ): string {
   const known = points.filter(isKnown);

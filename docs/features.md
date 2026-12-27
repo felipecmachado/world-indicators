@@ -74,7 +74,7 @@ The source of undernourishment gives no exact figure below 2.5%. On its change m
 Click any country to open its sheet:
 
 - its figure in one sentence, and its rank among the countries that can be compared
-- its history since 2000 against the world
+- its history since 2000 against the world. On Change, a shaded band marks the years of the change, and inside it the country's line has the colour of its verdict
 - its neighbours
 - a short list of its other main indicators, each with the year of its figure
 
@@ -97,7 +97,7 @@ The lists overlap, as the G7 and the G20 do: Brazil is both a middle and an emer
 Choosing a place opens its sheet:
 
 - its latest figure, how far it moved, and a verdict in one sentence that compares the change with the one before it
-- its history since 2000 against the world, when the two can be compared
+- its history since 2000 against the world, when the two can be compared, with the years of the change shaded and the place's line in the colour of its verdict there
 - how many members are improving, steady and worsening
 - a table of the members, which you can sort. Click one to open the country, and the button at the top of its sheet brings you back
 
@@ -151,7 +151,7 @@ The expand button next to the × gives the table the whole page, with the countr
 
 There are three ways to start a comparison: hold Shift and click a country, turn on *Compare countries* in the Tools menu, or press the compare button in a country sheet. Then click the others on the map or add them by name, up to ten.
 
-The tray draws their histories in one chart and puts their figures side by side: the indicator and its change, GDP per capita, inflation, life expectancy, fertility, median age and population. On the map, each country is outlined in the colour of its line.
+The tray draws their histories in one chart and puts their figures side by side: the indicator and its change, GDP per capita, inflation, life expectancy, fertility, median age and population. On the map, each country is outlined in the colour of its line. The end of each line has the name and the latest figure of its country, and on Change a shaded band marks the years of the change.
 
 ![Brazil, Argentina and Mexico compared in the tray](screenshots/compare.jpg)
 
@@ -165,7 +165,7 @@ The expand button opens the comparison as a full page. The chart is on top and s
 
 - At the left is the figure of the World, how far it moved and the verdict in a sentence.
 - The squares are the countries, one each, grouped by verdict with the count above and the largest change first. The filled ones have a better side: improving, slowing, steady and worsening. When the indicator has none, a sign says rising, steady or falling. Pale squares are countries below what the source reports in both years. Point at a square, or reach it with the keyboard, for the country, its change and its verdict, and click it to open that country on the map. The line under the squares counts the estimates and the countries without a square.
-- The chart follows the World, the thick line, and the regions, the blocs, the powers or none of them since 2000. The dotted line is the year where the change starts. Totals such as GDP are drawn as 2000 = 100, so that the World and its groups share a scale. A place without enough data has no line, and the title of the chart names it.
+- The chart follows the World, the thick line, and the regions, the blocs, the powers or none of them since 2000. The shaded band is the years of the change. Inside it each line has the colour of its verdict, and a key below the chart has the sign and the word of each colour. Point at the chart to bring the nearest line forward and read every figure of that year. Totals such as GDP are drawn as 2000 = 100, so that the World and its groups share a scale. A place without enough data has no line, and the title of the chart names it.
 - The table has the World and its twelve groups: the latest figure, the change, the verdict, and how many countries are improving, steady and worsening. Click a row to open that place on the map.
 - Beside it are the five countries that moved most on each side, and a link to all of them in the ledger.
 
@@ -196,7 +196,7 @@ In these two views quarterly unemployment is left out, because few countries rep
 
 Poverty, inequality and homicide figures do not come out every year in every country. On those maps each country shows its latest figure from the few years up to the one you picked. The legend states the span, and the country sheet states the year.
 
-In the charts, a dotted line joins two figures across the years without one, and dots mark the years that have a figure.
+In the charts, the lines are smoothed: they go through every figure and never above or below two neighbouring ones, but the shape between two years is drawn, not measured. A dotted line joins two figures across the years without one, and dots mark the years that have a figure.
 
 ![Poverty in Brazil, India and Nigeria: dotted lines join the years with a figure](screenshots/gaps.jpg)
 

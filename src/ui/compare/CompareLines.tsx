@@ -1,115 +1,116 @@
-import { useMessages } from '../../i18n';
-import { formatAxisValue, type AxisUnit, type ValueStyle } from '../../indicators';
-import { buildBridgePath, buildLinePath, findMarkedPoints } from '../chart/chartScale';
-import type { ChartArea, CompareChart, ComparedLine } from './compareScale';
+import { ChartAxes } from '../chart/ChartAxes';
+import { ChartLine } from '../chart/ChartLine';
+import type { FormatSeriesValue } from '../chart/describeHistory';
+import { isDrawn, type DrawnPoint } from '../chart/linePath';
+import type { CompareChart, ComparedLine } from './compareScale';
+import { LABEL_FONT_SIZE } from './endLabels';
 
 export interface CompareLinesProps {
   chart: CompareChart;
-  area: ChartArea;
-  width: number;
-  valueStyle: ValueStyle;
-  unit: AxisUnit;
+  labels: readonly string[];
   summary: string;
+  mainId: string | null;
+  isYearMarked: boolean;
   activeIndex: number | null;
   emphasised: string | null;
+  formatAxis: FormatSeriesValue;
 }
 
-interface CountryLineProps {
+interface EndLabelProps {
   line: ComparedLine;
-  area: ChartArea;
-  width: number;
-  fontSize: number;
-  shownIndex: number | null;
-  isDimmed: boolean;
+  chart: CompareChart;
+  text: string;
+  isBold: boolean;
+  isFaded: boolean;
 }
 
-export const AXIS_HEIGHT = 24;
-export const LABEL_SPACE = 36;
-export const CHARACTER_WIDTH = 7.4;
+const SWATCH_SIZE = 10;
+export const SWATCH_SPACE = 15;
+const LEADER_GAP = 5;
 
-const LABEL_FONT_SIZE = 15;
-const SWATCH_SIZE = 9;
-const SWATCH_GAP = 6;
-const LEADER_GAP = 4;
-
-function shorten(name: string, width: number, fontSize: number): string {
-  const room = Math.floor(((width + 1) * LABEL_FONT_SIZE) / (CHARACTER_WIDTH * fontSize));
-  return name.length > room ? `${name.slice(0, room - 1).trimEnd()}…` : name;
-}
-
-function CountryLine({ line, area, width, fontSize, shownIndex, isDimmed }: CountryLineProps) {
-  const { name, color, points, end, labelY } = line;
-  const labelX = area.right + LABEL_SPACE;
-  const swatchX = labelX - SWATCH_GAP - SWATCH_SIZE;
-  const shown = shownIndex === null ? undefined : points[shownIndex];
+function EndLabel({ line, chart, text, isBold, isFaded }: EndLabelProps) {
+  const { color, end, labelY, isLabelMoved } = line;
+  const { area, labelX, labelGap } = chart;
   return (
-    <g className="compare-country" data-dimmed={isDimmed}>
-      <path className="compare-bridge" stroke={color} d={buildBridgePath(points)} />
-      <path className="compare-line" stroke={color} d={buildLinePath(points)} />
-      {findMarkedPoints(points).map(({ period, x, y }) => (
-        <circle key={period} cx={x} cy={y} r="2.4" fill={color} />
-      ))}
-      {shown && shown.y !== null && (
-        <circle className="compare-dot" cx={shown.x} cy={shown.y} r="4.5" fill={color} />
+    <g className="chart-end" data-bold={isBold} data-faded={isFaded}>
+      {isLabelMoved && (
+        <path
+          className="chart-leader"
+          d={`M${area.right + LEADER_GAP + 1} ${end.y}L${labelX - LEADER_GAP} ${labelY}`}
+        />
       )}
-      <path
-        className="compare-leader"
-        stroke={color}
-        d={`M${area.right + LEADER_GAP} ${end.y}L${swatchX - LEADER_GAP} ${labelY}`}
-      />
-      <rect
-        x={swatchX}
-        y={labelY - SWATCH_SIZE / 2}
-        width={SWATCH_SIZE}
-        height={SWATCH_SIZE}
-        fill={color}
-      />
-      <text x={labelX} y={labelY} dy="0.32em" fontSize={fontSize}>
-        {shorten(name, width - labelX, fontSize)}
+      {color !== null && (
+        <rect
+          x={labelX}
+          y={labelY - SWATCH_SIZE / 2}
+          width={SWATCH_SIZE}
+          height={SWATCH_SIZE}
+          fill={color}
+        />
+      )}
+      <text
+        x={color === null ? labelX : labelX + SWATCH_SPACE}
+        y={labelY}
+        dy="0.32em"
+        style={{ fontSize: Math.min(LABEL_FONT_SIZE, labelGap) }}
+      >
+        {text}
       </text>
     </g>
   );
 }
 
 export function CompareLines(props: CompareLinesProps) {
-  const { chart, area, width, valueStyle, unit, summary, activeIndex, emphasised } = props;
-  const messages = useMessages();
-  const { left, right, top, bottom } = area;
-  const { lines, gridLines, years, labelGap, chosenIndex, chosenX } = chart;
-  const fontSize = Math.min(LABEL_FONT_SIZE, labelGap);
-  const activeX = activeIndex === null ? undefined : lines[0].points[activeIndex]?.x;
-  const ordered = lines.toSorted(
-    (a, b) => Number(a.iso3 === emphasised) - Number(b.iso3 === emphasised),
-  );
+  const { chart, labels, summary, mainId, isYearMarked } = props;
+  const { activeIndex, emphasised, formatAxis } = props;
+  const { lines, area, gridLines, ticks, band, chosenIndex } = chart;
+  const markedIndex = activeIndex ?? (isYearMarked ? chosenIndex : null);
+  const isFaded = (iso3: string) => emphasised !== null && emphasised !== iso3;
+  const getRank = ({ iso3 }: ComparedLine) =>
+    Number(iso3 === mainId) + 2 * Number(iso3 === emphasised);
+  const listDots = ({ points, end }: ComparedLine): DrawnPoint[] => {
+    const marked = markedIndex === null ? undefined : points.at(markedIndex);
+    return marked && isDrawn(marked) ? [end, marked] : [end];
+  };
 
   return (
-    <svg role="img" aria-label={summary}>
-      {gridLines.map(({ value, y }) => (
-        <g key={value}>
-          <path className="compare-grid" d={`M${left} ${y}H${right}`} />
-          <text x={left - 8} y={y} dy="0.32em" textAnchor="end">
-            {formatAxisValue(messages, value, valueStyle, unit)}
-          </text>
-        </g>
-      ))}
-      {years.map(({ period, x }) => (
-        <text key={period} x={x} y={bottom + AXIS_HEIGHT - 4} textAnchor="middle">
-          {period}
-        </text>
-      ))}
-      {chosenX !== null && <path className="compare-chosen" d={`M${chosenX} ${top}V${bottom}`} />}
-      {activeX !== undefined && (
-        <path className="chart-cursor" d={`M${activeX} ${top}V${bottom}`} />
+    <svg className="line-plot" role="img" aria-label={summary}>
+      <ChartAxes
+        area={area}
+        gridLines={gridLines}
+        ticks={ticks}
+        band={band}
+        formatAxis={formatAxis}
+      />
+      {markedIndex !== null && (
+        <path
+          className="chart-cursor"
+          d={`M${lines[0].points[markedIndex].x} ${area.top}V${area.bottom}`}
+        />
       )}
-      {ordered.map((line) => (
-        <CountryLine
+      {lines
+        .toSorted((a, b) => getRank(a) - getRank(b))
+        .map((line) => (
+          <ChartLine
+            key={line.iso3}
+            points={line.points}
+            dots={listDots(line)}
+            color={line.color ?? undefined}
+            isMain={line.iso3 === mainId}
+            isStrong={line.iso3 === mainId || line.iso3 === emphasised}
+            isFaded={isFaded(line.iso3)}
+            judged={line.judged}
+            washBottom={line.iso3 === mainId && emphasised === null ? area.bottom : undefined}
+          />
+        ))}
+      {lines.map((line, index) => (
+        <EndLabel
           key={line.iso3}
           line={line}
-          area={area}
-          width={width}
-          fontSize={fontSize}
-          shownIndex={activeIndex ?? chosenIndex}
-          isDimmed={emphasised !== null && emphasised !== line.iso3}
+          chart={chart}
+          text={labels[index]}
+          isBold={line.iso3 === mainId || line.iso3 === emphasised}
+          isFaded={line.iso3 !== mainId && isFaded(line.iso3)}
         />
       ))}
     </svg>

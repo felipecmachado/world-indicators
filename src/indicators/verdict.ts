@@ -1,7 +1,14 @@
 import { getBandIndex } from './bands';
-import { hidesChange, type EstimateMarks, type Figure, type FloorMarks } from './measurements';
+import {
+  hidesChange,
+  measureYear,
+  type EstimateMarks,
+  type Figure,
+  type FloorMarks,
+  type Measurement,
+} from './measurements';
 import { getYear, type Period } from './periods';
-import type { ChangeWindow, Indicator } from './types';
+import type { ChangeWindow, Indicator, IndicatorLens, Series } from './types';
 
 export type JudgedVerdict = 'improving' | 'slowing' | 'steady' | 'worsening';
 
@@ -12,6 +19,16 @@ export type Verdict = JudgedVerdict | UnjudgedVerdict;
 export interface DatedChange extends Figure, EstimateMarks, FloorMarks {
   period: Period;
   basePeriod: Period | null;
+}
+
+export interface ChangeSpan {
+  from: Period;
+  to: Period;
+}
+
+export interface JudgedSpan {
+  span: ChangeSpan;
+  verdict: Verdict | null;
 }
 
 export function hasKnownPace({ flooredPeriods }: DatedChange): boolean {
@@ -48,4 +65,16 @@ export function judgeChange(
   const sign = isUp ? 1 : -1;
   const paceBefore = getPace(before) * sign;
   return paceBefore > 0 && getPace(now) * sign < paceBefore / 2 ? 'slowing' : 'improving';
+}
+
+export function judgeMeasurement(
+  lens: IndicatorLens,
+  series: Series,
+  code: string,
+  change: Measurement | null,
+): Verdict | null {
+  const { indicator, windowYears } = lens;
+  if (windowYears === null || change === null || change.basePeriod === null) return null;
+  const before = measureYear(lens, series, code, change.basePeriod);
+  return judgeChange(indicator, windowYears, change, before);
 }
