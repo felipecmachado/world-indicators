@@ -97,6 +97,7 @@ const LINKED_IDS: readonly string[] = [
   'scientific-articles',
   'same-sex-marriage',
   'cannabis',
+  'medical-cannabis',
   'older-people-with-pension',
   'public-employees',
   'pension-spending',

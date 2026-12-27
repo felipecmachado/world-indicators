@@ -36,7 +36,9 @@ export function getRunBackground(indicator: Indicator, { status }: StatusRun): s
 
 export function describeRun({ statuses, noData }: Messages, run: StatusRun): string {
   const name = run.status === null ? noData : statuses.names[run.status];
-  return statuses.describeRun(name, run.from, run.to);
+  const text = statuses.describeRun(name, run.from, run.to);
+  if (run.isStartUnconfirmed) return `${text} (${statuses.startNotConfirmed})`;
+  return run.isEndUnconfirmed ? `${text} (${statuses.endNotConfirmed})` : text;
 }
 
 export function StatusStrip({ indicator, series, iso3, name, chosenYear }: StatusStripProps) {

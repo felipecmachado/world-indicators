@@ -64,6 +64,7 @@ export const PENSION_SPENDING_SERIES_CODE = 'pension-spending';
 export const HEALTH_COVERAGE_SERIES_CODE = 'health-coverage';
 export const SAME_SEX_MARRIAGE_SERIES_CODE = 'same-sex-marriage';
 export const CANNABIS_SERIES_CODE = 'cannabis';
+export const MEDICAL_CANNABIS_SERIES_CODE = 'medical-cannabis';
 export const GOVERNMENT_HEALTH_SPENDING_SERIES_CODE = 'SH.XPD.GHED.CH.ZS';
 export const OUT_OF_POCKET_HEALTH_SPENDING_SERIES_CODE = 'SH.XPD.OOPC.CH.ZS';
 export const DRINKING_WATER_SERIES_CODE = 'SH.H2O.BASW.ZS';
@@ -1860,6 +1861,25 @@ export const INDICATORS: readonly Indicator[] = [
     valueStyle: 'percent',
     scale: { type: 'status', ramp: 'green', thresholds: [1, 2, 3, 4] },
     statuses: ['legal', 'court-ruling', 'parts', 'tolerated', 'not-legal'],
+    change: {
+      valueStyle: 'percent',
+      goodDirection: null,
+      thresholds: {
+        1: mirror(0.25, 1, 3),
+        3: mirror(0.5, 2, 5),
+        5: mirror(1, 3, 8),
+        10: mirror(1, 5, 15),
+      },
+    },
+  },
+  {
+    id: 'medical-cannabis',
+    category: 'laws',
+    seriesCode: MEDICAL_CANNABIS_SERIES_CODE,
+    timing: { type: 'yearly' },
+    valueStyle: 'percent',
+    scale: { type: 'status', ramp: 'green', thresholds: [1, 2, 3] },
+    statuses: ['prescription', 'parts', 'products', 'no-programme'],
     change: {
       valueStyle: 'percent',
       goodDirection: null,

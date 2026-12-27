@@ -349,6 +349,10 @@ const CANNABIS: Grammar = {
   subject: 'The share of people who live where cannabis for adult use is legal',
   moves: RISE_AND_FALL,
 };
+const MEDICAL_CANNABIS: Grammar = {
+  subject: 'The share of people who live where cannabis is legal by prescription',
+  moves: RISE_AND_FALL,
+};
 const SCIENTIFIC_ARTICLES: Grammar = {
   subject: 'The output of scientific articles',
   moves: RISE_AND_FALL,
@@ -462,6 +466,7 @@ const GRAMMAR: Record<IndicatorId, Grammar> = {
   'scientific-articles': SCIENTIFIC_ARTICLES,
   'same-sex-marriage': SAME_SEX_MARRIAGE,
   cannabis: CANNABIS,
+  'medical-cannabis': MEDICAL_CANNABIS,
 };
 const CHANGE_GRAMMAR: Record<IndicatorId, Grammar> = {
   ...GRAMMAR,
@@ -1458,6 +1463,13 @@ export const en = {
       high: 'More permissive',
       keywords: 'marijuana weed pot drugs recreational legalisation legalization law',
     },
+    'medical-cannabis': {
+      name: 'Medical cannabis',
+      unit: '% of people who live where it is legal by prescription',
+      low: 'Less permissive',
+      high: 'More permissive',
+      keywords: 'medicinal marijuana weed prescription patients medicine thc cbd dronabinol law',
+    },
   } as Record<IndicatorId, IndicatorWords>,
   categories: {
     labour: 'Labour',
@@ -1778,6 +1790,8 @@ export const en = {
     velasco:
       'Kristopher Velasco, LGBTI National Policy Dataset, Version 3.0 (2026), CC BY 4.0, with some years changed and territories added by hand for this app',
     'compiled-laws': 'Compiled for this app from the laws and court rulings of each country',
+    'compiled-medical-rules':
+      'Compiled for this app from the laws and official agency pages of each country',
   } as Record<SeriesSource, string>,
 
   places: PLACES_EN,

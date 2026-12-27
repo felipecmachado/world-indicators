@@ -95,6 +95,7 @@
 }
 
 .sheet-swatch {
+  flex: none;
   align-self: center;
   width: 16px;
   height: 16px;
@@ -105,6 +106,10 @@
   font-size: 44px;
   font-weight: 500;
   line-height: 1;
+}
+
+.sheet-swatch + .sheet-value {
+  max-width: calc(100% - 26px);
 }
 
 .sheet-caption {

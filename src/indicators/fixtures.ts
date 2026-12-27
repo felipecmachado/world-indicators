@@ -10,7 +10,10 @@ import type {
   SeriesValue,
 } from './types';
 
-export type SeriesMarks = Pick<Series, 'estimates' | 'breaks' | 'surveys' | 'euroArea'>;
+export type SeriesMarks = Pick<
+  Series,
+  'estimates' | 'breaks' | 'surveys' | 'euroArea' | 'unconfirmedStarts'
+>;
 
 export const NO_SOURCE: FigureSource = { allSeries: new Map(), spans: new Map() };
 
@@ -31,6 +34,7 @@ export function makeSeries(
     breaks: {},
     surveys: {},
     euroArea: {},
+    unconfirmedStarts: {},
     ...marks,
   };
 }

@@ -18,9 +18,18 @@ export type OutputKind = 'production' | 'total';
 
 export type BalanceId = 'current-account' | 'net-migration' | 'temperature-against-average';
 
-export type StatusIndicatorId = 'same-sex-marriage' | 'cannabis';
+export type StatusIndicatorId = 'same-sex-marriage' | 'cannabis' | 'medical-cannabis';
 
-export type StatusId = 'legal' | 'court-ruling' | 'parts' | 'unions' | 'tolerated' | 'not-legal';
+export type StatusId =
+  | 'legal'
+  | 'court-ruling'
+  | 'parts'
+  | 'unions'
+  | 'tolerated'
+  | 'not-legal'
+  | 'prescription'
+  | 'products'
+  | 'no-programme';
 
 export type NotAveragedId =
   | 'inequality'
@@ -319,7 +328,8 @@ export type SeriesSource =
   | 'economist'
   | 'economist-per-gdp'
   | 'velasco'
-  | 'compiled-laws';
+  | 'compiled-laws'
+  | 'compiled-medical-rules';
 
 export interface Series {
   code: string;
@@ -333,6 +343,7 @@ export interface Series {
   breaks: Record<string, string>;
   surveys: Record<string, string>;
   euroArea: Record<string, string>;
+  unconfirmedStarts: Record<string, string>;
 }
 
 export type SeriesByCode = ReadonlyMap<string, Series>;

@@ -18,7 +18,10 @@ const STATUS_COLORS: Readonly<Record<StatusRamp, readonly (readonly string[])[]>
     ['#573413', '#835624', '#c79f5e', '#ecdcb8'],
     ['#573413', '#835624', '#a97a3c', '#c79f5e', '#ecdcb8'],
   ],
-  green: [['#08432d', '#1e6d4d', '#489974', '#7ec2a1', STATUS_NEUTRAL]],
+  green: [
+    ['#08432d', '#297d5a', '#7ec2a1', STATUS_NEUTRAL],
+    ['#08432d', '#1e6d4d', '#489974', '#7ec2a1', STATUS_NEUTRAL],
+  ],
 };
 const NEUTRAL = '#d8d2c4';
 const IMPROVING: SideColors = { strong: '#2e5a07', middle: '#5d8d40', weak: '#96bf82' };

@@ -437,6 +437,11 @@ const CANNABIS: Grammar = {
   subject: 'parcela das pessoas que vivem onde a cannabis para uso adulto é legal',
   moves: RISE_AND_FALL,
 };
+const MEDICAL_CANNABIS: Grammar = {
+  article: 'a',
+  subject: 'parcela das pessoas que vivem onde a cannabis é legal com receita médica',
+  moves: RISE_AND_FALL,
+};
 const SCIENTIFIC_ARTICLES: Grammar = {
   article: 'a',
   subject: 'produção de artigos científicos',
@@ -553,6 +558,7 @@ const GRAMMAR: Record<IndicatorId, Grammar> = {
   'scientific-articles': SCIENTIFIC_ARTICLES,
   'same-sex-marriage': SAME_SEX_MARRIAGE,
   cannabis: CANNABIS,
+  'medical-cannabis': MEDICAL_CANNABIS,
 };
 const CHANGE_GRAMMAR: Record<IndicatorId, Grammar> = {
   ...GRAMMAR,
@@ -1627,6 +1633,13 @@ export const ptBR: Messages = {
       high: 'Mais permissivo',
       keywords: 'maconha marijuana drogas recreativo legalização legalizada lei',
     },
+    'medical-cannabis': {
+      name: 'Cannabis medicinal',
+      unit: '% das pessoas que vivem onde é legal com receita médica',
+      low: 'Menos permissivo',
+      high: 'Mais permissivo',
+      keywords: 'maconha marijuana medicinal receita pacientes remédio medicamento thc cbd canabidiol lei',
+    },
   },
   categories: {
     labour: 'Trabalho',
@@ -1924,6 +1937,8 @@ export const ptBR: Messages = {
     velasco:
       'Kristopher Velasco, LGBTI National Policy Dataset, Version 3.0 (2026), CC BY 4.0, com alguns anos alterados e territórios acrescentados à mão para este app',
     'compiled-laws': 'Compilado para este app a partir das leis e decisões judiciais de cada país',
+    'compiled-medical-rules':
+      'Compilado para este app a partir das leis e das páginas de órgãos oficiais de cada país',
   },
 
   places: PLACES_PT_BR,

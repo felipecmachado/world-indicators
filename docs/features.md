@@ -25,7 +25,7 @@ Press the button at the top, or the `/` key. Groups are on the left and the indi
   A star marks the main indicators, such as GDP, inflation and life expectancy. They come first in each theme, before the sub-headings.
 - **Main** has the starred ones only.
 - **Recent** has the last five indicators you opened from the list. The app remembers them in your browser and never puts them in a link.
-- **All** has the ninety-nine.
+- **All** has the hundred.
 
 Type a few letters to search all of them, by name, theme, unit, description or related words. Each group then shows how many hits it has. Press a group to keep only its hits.
 
@@ -63,7 +63,7 @@ Temperature against 1991–2020 has the level only. Its change would be the same
 
 Three indicators have no change anywhere: older people with a pension, public employees, and government or compulsory health cover. Their figures come from different years and surveys, or almost never move, so a change would say little. Each country shows its latest figure, a place counts its countries by level instead of by verdict, and the World report shows the highest and the lowest figures.
 
-Same-sex marriage and cannabis for adult use give each country a status, such as *Legal* or *Not legal*, instead of a figure. They have one view, the status on 31 December of the year, and no change.
+Same-sex marriage, cannabis for adult use and medical cannabis give each country a status, such as *Legal* or *Not legal*, instead of a figure. They have one view, the status on 31 December of the year, and no change.
 
 ## The legend
 
@@ -77,7 +77,7 @@ Click a colour of the legend, a status or a bar to keep its countries in colour 
 
 Production indicators (oil, gas, coal, wheat, rice, soybeans, coffee and beef) are painted by each country's share of world output. A country that produces none has its own pale colour, *None*, so it is never confused with a country without data. GDP, population, air passengers, CO2 emissions and scientific articles are painted by share of the world too.
 
-For the two indicators about laws, the legend lists the statuses, the most permissive one darkest, with the number of countries in each. A darker colour is not a better one. Same-sex marriage is brown. Cannabis is green, a cooler green than the one that means improving, and *not legal* is a sand colour.
+For the three indicators about laws, the legend lists the statuses, the most permissive one darkest, with the number of countries in each. A darker colour is not a better one. Same-sex marriage is brown. The two about cannabis are green, a cooler green than the one that means improving, and *not legal* or *no programme found* is a sand colour. Where the year a status began is not confirmed, the app says so in place of the year.
 
 The source of undernourishment gives no exact figure below 2.5%. On its change map, a country below that level in both years has a pale colour of its own, *Below 2.5% in both years*, because a change there would not show.
 

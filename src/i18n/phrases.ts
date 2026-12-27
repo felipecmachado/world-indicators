@@ -320,6 +320,9 @@ export interface StatusWords {
   since: (year: string) => string;
   sinceOrEarlier: (year: string) => string;
   orEarlier: (year: string) => string;
+  startNotConfirmed: string;
+  endNotConfirmed: string;
+  notConfirmed: string;
   onLastDay: (year: string) => string;
   showSource: string;
   statusByYear: string;
@@ -328,14 +331,14 @@ export interface StatusWords {
   describeRun: (status: string, from: string, to: string) => string;
   countLegal: Record<StatusIndicatorId, (count: number) => string>;
   shareTitles: Record<StatusIndicatorId, string>;
-  ofPeople: string;
+  ofPeople: Record<StatusIndicatorId, string>;
   ofWorldPeople: string;
   recentChanges: string;
   year: string;
   describeChange: (from: string, to: string) => string;
   noChanges: string;
   rules: Record<StatusIndicatorId, string>;
-  reading: string;
+  describeReading: (firstStatus: string) => string;
   describePace: (first: string, last: string, count: number) => string;
   updates: Record<StatusIndicatorId, (month: string) => string>;
 }

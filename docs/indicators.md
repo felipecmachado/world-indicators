@@ -1,10 +1,11 @@
 # Indicators and sources
 
-The ninety-nine indicators of the app, what each one measures, and where the figures come from. Every indicator can be seen as a level or as a change over time, except temperature against 1991–2020, the two about laws, and three that only have a latest figure (older people with a pension, public employees, and government or compulsory health cover): see [Features](features.md#level-or-change).
+The hundred indicators of the app, what each one measures, and where the figures come from. Every indicator can be seen as a level or as a change over time, except temperature against 1991–2020, the three about laws, and three that only have a latest figure (older people with a pension, public employees, and government or compulsory health cover): see [Features](features.md#level-or-change).
 
 - [The indicators](#the-indicators)
 - [How to read some of them](#how-to-read-some-of-them)
 - [Cannabis for adult use, country by country](#cannabis-for-adult-use-country-by-country)
+- [Medical cannabis, country by country](#medical-cannabis-country-by-country)
 - [Sources and licences](#sources-and-licences)
 
 ## The indicators
@@ -165,12 +166,13 @@ Figures are yearly and start in 2000, unless the table says otherwise. The app e
 
 ### Laws
 
-These two give each country a status instead of a figure.
+These three give each country a status instead of a figure.
 
 | Indicator | What it says | Source |
 | --- | --- | --- |
 | Same-sex marriage | Legal, legal in parts of the country, civil unions only, or not legal, on 31 December of each year | LGBTI National Policy Dataset (Kristopher Velasco), territories added by hand |
 | Cannabis for adult use | Legal, allowed by a court ruling, legal in parts of the country, tolerated or in trials, or not legal, on 31 December of each year | Compiled for this app from the laws and court rulings |
+| Medical cannabis | Legal by prescription, legal in parts of the country, specific products only, or no programme found, on 31 December of each year | Compiled for this app from the laws and official agency pages |
 
 ## How to read some of them
 
@@ -265,7 +267,9 @@ The world figure is Ember's own estimate, scaled up from the countries it covers
 
 **Cannabis for adult use.** *Legal* takes a law in force under which an adult pays no fine of any kind for having a set amount, and has a lawful way to get it: growing it at home or buying it. Medical use only, fines, tickets and "not prosecuted" are all *not legal*. *Allowed by a court ruling* means that a top court struck down the ban and no such law exists yet. *Legal in parts* is a law of a state or territory. *Tolerated or in trials* means it is illegal but not prosecuted by official policy, or sold in official trials. The map is green, from dark for *legal* to pale for *tolerated or in trials*, and *not legal* is a sand colour. No status is shown as better.
 
-**Laws in groups.** The figure of a group is the share of its people who live where the status is *Legal*. The other statuses count as not legal there, so the United States adds nothing to the share for cannabis.
+**Medical cannabis.** *Legal by prescription* means that patients can get cannabis, or preparations with THC, with a doctor's prescription or authorisation through a regulated route, and not only one or two licensed medicines. *Legal in parts* is a programme of states, as in the United States. *Specific products only* means licensed medicines such as nabiximols or dronabinol, or products with CBD alone. It is recorded only as a country's current status: Germany had such products before 2017, and shows *no programme found* there. CBD sold without prescription, hemp, closed trials and permits granted case by case do not count. The year is when the rules for patients took effect, not the first sale. *No programme found* says what the search found, not that the law was read in each of those places. No status is shown as better.
+
+**Laws in groups.** The figure of a group is the share of its people who live where the first status holds: *legal*, or *legal by prescription* for medical cannabis. The other statuses count as not legal there, so the United States adds nothing to the share for cannabis. India has no data for medical cannabis, so the countries with a status hold too few people for a figure of the World.
 
 ## Cannabis for adult use, country by country
 
@@ -291,6 +295,90 @@ Compiled by hand in December 2026. Every country and territory that is not in th
 | United States | Legal in parts of the country | 2012 to 2025 | Colorado first, on 10 December 2012. The federal ban remains | [Source](https://www.kunc.org/politics/2012-12-10/governor-signs-recreational-marijuana-into-colorado-law-read-it-here) |
 | Switzerland | Tolerated or in trials | 2023 to 2025 | Trial sales since January 2023 | [Source](https://www.swissinfo.ch/eng/sci-tech/high-times-in-basel--swiss-city-experiments-with-recreational-cannabis/48928032) |
 | Netherlands | Tolerated or in trials | 2000 or earlier, to 2025 | The policy is older than 2000 | [Source](https://www.government.nl/themes/family-health-and-care/drugs/toleration-policy-regarding-soft-drugs-and-coffee-shops) |
+
+## Medical cannabis, country by country
+
+Compiled by hand in December 2026. The year is the first one with rules for patients in force on 31 December, and each status holds until 2025. A country or territory that is in neither table has *no programme found* in every year. The table was built from the texts of the places that have something, so the others were not each confirmed.
+
+Two start years are not confirmed, Austria's and Costa Rica's, and the table says so. The app shows their status, writes that the start year is not confirmed, and leaves that change out of the most recent changes of status in the World report.
+
+| Country | Status | Since | What happened | Source |
+| --- | --- | --- | --- | --- |
+| Argentina | Legal by prescription | 2020 | Decree 883/2020 (Nov 2020): patient register (REPROCANN), own or shared growing with a medical indication, pharmacy preparations | [Source](https://www.argentina.gob.ar/normativa/nacional/decreto-883-2020-344131/texto) |
+| Australia | Legal by prescription | 2016 | Narcotic Drugs Amendment Act 2016, main part in force by 29 Oct 2016; prescription through the unapproved-medicines routes | [Source](https://www.legislation.gov.au/C2016A00012/asmade/2016-02-29/text/original/epub/OEBPS/document_1/document_1.html) |
+| Barbados | Legal by prescription | 2020 | Medicinal Cannabis Industry Act 2019-44, s. 25 (use only when prescribed by a doctor), and its Regulations, S.I. 2020 No. 72. The Act began by proclamation; that notice was not found, so the year is that of the regulations | [Source](https://oag.gov.bb/attachments/Medicinal%20Cannabis%20Industry%20Regulations,%202020%20No%2072.pdf) |
+| Brazil | Legal by prescription | 2015 | Personal import by prescription since Anvisa RDC 17/2015 (6 May 2015), now RDC 660/2022, art. 3; pharmacy products since RDC 327/2019 (THC up to 0.2%, above that only for palliative or terminal patients). Strict reading: *specific products only* until 2019, as the first rule covered CBD-led products with some THC | [Source](https://www.in.gov.br/en/web/dou/-/resolucao-rdc-n-660-de-30-de-marco-de-2022-389908959) |
+| Canada | Legal by prescription | 2001 | INCB Report 2018, para. 51: legislation of 2001 allowing patients access to cannabis (Marihuana Medical Access Regulations, SOR/2001-227) | [Source](https://www.incb.org/documents/Publications/AnnualReports/AR2018/Annual_Report/Annual_Report_2018_E_.pdf) |
+| Cayman Islands | Legal by prescription | 2016 | Law 41 of 2016 (24 Oct 2016), section 2A of the Misuse of Drugs Law: cannabis extracts and tinctures by prescription (copy of the 2017 Revision) | [Source](https://caymancompass.s3.amazonaws.com/wp-content/uploads/2023/09/Misuse-of-Drugs-Act-2017.pdf) |
+| Chile | Legal by prescription | 2015 | INCB Report 2016: decree 84 adopted on 7 Dec 2015, medicines derived from cannabis; supply on retained prescription is in the decree, seen only in a search extract of bcn.cl | [Source](https://www.incb.org/documents/Publications/AnnualReports/AR2016/English/AR2016_E_ebook.pdf) |
+| Colombia | Legal by prescription | 2017 | Decree 613 of 10 Apr 2017, art. 2.8.11.3.1: compounded cannabis preparations by medical prescription; framework law 1787 of July 2016 | [Source](https://www.minsalud.gov.co/Normatividad_Nuevo/Decreto%20613%20de%202017.pdf) |
+| Cook Islands | Legal by prescription | 2024 | In effect 2 Jul 2024: personal import of up to one month's supply prescribed abroad | [Source](https://www.health.gov.ck/wp-content/uploads/2024/07/Minister-MEDIA-RELEASE-MEDICINAL-CANNABIS.pdf) |
+| Costa Rica | Legal by prescription | 2024 (not confirmed) | **Start year not confirmed.** Law 10113 of Mar 2022 needs a regulation; the ministry guide names it (Decree 44695, medicinal and therapeutic use). Its year rests on a trade notification summary (29 Aug 2024) and press (in force 18 Oct 2024); the decree text was not read | [Source](https://www.ministeriodesalud.go.cr/index.php/biblioteca-de-archivos-left/documentos-ministerio-de-salud/tramites/ley-10113-cannabis/licencias/8507-guia-de-usuario/file) |
+| Croatia | Legal by prescription | 2015 | Ordinance NN 107/2015 in force 15 Oct 2015: medicines containing THC, dronabinol or nabilone by prescription, compounded ones included | [Source](https://narodne-novine.nn.hr/clanci/sluzbeni/2015_10_107_2092.html) |
+| Cyprus | Legal by prescription | 2019 | INCB Report 2020: since March 2019 doctors may prescribe cannabis; regulations gazetted 6 Mar 2019 (date read in a parliament document). Press reports say patients still had no supply in 2022 | [Source](https://www.incb.org/documents/Publications/AnnualReports/AR2020/Annual_Report/E_INCB_2020_1_eng.pdf) |
+| Czechia | Legal by prescription | 2013 | Act 50/2013 in force 1 Apr 2013: individually prepared medicines containing cannabis | [Source](https://www.zakonyprolidi.cz/cs/2013-50) |
+| Denmark | Legal by prescription | 2018 | Pilot programme in force 1 Jan 2018, open to any patient with a prescription, so counted | [Source](https://laegemiddelstyrelsen.dk/en/special/medicinal-cannabis-/medicinal-cannabis-programme/) |
+| Ecuador | Legal by prescription | 2021 | Ministerial Agreement 148-2021, Registro Oficial 15 Mar 2021 (in force on publication): prescription of cannabinoid products below and above 1% THC | [Source](https://faolex.fao.org/docs/pdf/ecu201556.pdf) |
+| Faroe Islands | Legal by prescription | 2019 | Allowed since April 2019 under a trial scheme open to any patient with a prescription | [Source](https://da.landslaeknin.stps.dk/Media/638229533811850523/Medicinsk%20cannabis%20-%20Vejledning%20til%20brug%20p%C3%A5%20F%C3%A6r%C3%B8erne.pdf) |
+| Germany | Legal by prescription | 2017 | Law "Cannabis als Medizin" in force 10 Mar 2017: flowers and extracts by prescription | [Source](https://www.bundesgesundheitsministerium.de/ministerium/meldungen/2017/maerz/cannabis-als-medizin-inkrafttreten.html) |
+| Greece | Legal by prescription | 2018 | Law 4523/2018 (7 Mar 2018) and Decision D3(g)52588/2018, art. 11: finished products on prescription; both texts read at a legal publisher, since the official copies refused. The ministry's price list of Jun 2024 shows when products began to arrive | [Source](https://www.moh.gov.gr/articles/times-farmakwn/deltia-timwn/12518-deltio-timwn-newn-telikwn-proiontwn-farmakeytikhs-kannabhs?fdl=27383) |
+| Guam | Legal by prescription | 2018 | Health department report for 2023: referendum in 2014, programme rules adopted in 2018 (P.L. 34-80); doctor's certification, patient card and home growing permits | [Source](https://archives.guamlegislature.gov/37th_Guam_Legislature/Mess_Comms_37th/Doc.%20No.%2037GL-24-2738.pdf) |
+| Ireland | Legal by prescription | 2019 | S.I. 262/2019 (June 2019), Medical Cannabis Access Programme | [Source](https://www.irishstatutebook.ie/eli/2019/si/262/made/en/print) |
+| Isle of Man | Legal by prescription | 2022 | From 1 Dec 2022 an island pharmacy fills private prescriptions; a pilot, but open to any patient with a prescription. Wider pharmacy licensing from Jul 2024 | [Source](https://www.gov.im/news/2022/nov/30/medicinal-cannabis-dispensing-service-launch) |
+| Israel | Legal by prescription | 2001 | INCB Report 2018, para. 41: since 2001, Health Ministry permits on a doctor's recommendation | [Source](https://www.incb.org/documents/Publications/AnnualReports/AR2018/Annual_Report/Annual_Report_2018_E_.pdf) |
+| Italy | Legal by prescription | 2013 | Irish medicines agency review (2017): available since 2013, on prescription, from pharmacies. The Italian decree of 2013 was not read; compounded THC may be older | [Source](https://www.drugsandalcohol.ie/26784/1/HPRA-Report-FINAL.pdf) |
+| Jamaica | Legal by prescription | 2015 | Dangerous Drugs (Amendment) Act 2015, in operation 15 Apr 2015: use as recommended or prescribed by a registered doctor | [Source](https://moj.gov.jm/sites/default/files/pdf/Dangerous%20Drugs%20Act%20Fact%20Sheet%20Booklet.pdf) |
+| Jersey | Legal by prescription | 2019 | Misuse of Drugs Order 2009 as amended by R&O.147/2018, in force 1 Jan 2019, and widened by R&O.49/2019; flower and oils by private prescription | [Source](https://www.jerseylaw.je/laws/current/PDFs/RO_23_2009.pdf) |
+| Luxembourg | Legal by prescription | 2018 | Law of 20 Jul 2018 in force 5 Aug 2018; supply from Feb 2019 | [Source](https://sante.public.lu/fr/espace-professionnel/domaines/pharmacies-et-medicaments/cannabis-medicinal.html) |
+| Malta | Legal by prescription | 2018 | Act V of 2018, published 9 Mar 2018 | [Source](https://superintendencepublichealth.gov.mt/en/?p=5326) |
+| Mexico | Legal by prescription | 2021 | Regulation published 12 Jan 2021, in force the next day: cannabis medicines, THC included, by special prescription from pharmacies. Strict reading: *specific products only*, since only registered medicines are covered and pharmacy compounding is not named | [Source](https://sidof.segob.gob.mx/notas/docFuente/5609709) |
+| Netherlands | Legal by prescription | 2003 | INCB Report 2018, para. 44: legislation of 2003, prescription, supply by pharmacists | [Source](https://www.incb.org/documents/Publications/AnnualReports/AR2018/Annual_Report/Annual_Report_2018_E_.pdf) |
+| New Zealand | Legal by prescription | 2020 | Medicinal Cannabis Scheme in force 1 Apr 2020 | [Source](https://www.health.govt.nz/regulation-legislation/medicinal-cannabis/about-the-medicinal-cannabis-scheme) |
+| Northern Mariana Islands | Legal by prescription | 2018 | Public Law 20-66 (2018) | [Source](https://cnmilaw.org/pdf/public_laws/20/pl20-66.pdf) |
+| Panama | Legal by prescription | 2022 | Law 242 of 13 Oct 2021, regulated by Executive Decree 121 of 1 Sep 2022 (dates from the ministry's document; decree text not read), replaced by Decree 6 of 2025. Press reports say no patient had been supplied by 2025 | [Source](https://minsa.gob.pa/sites/default/files/publicaciones/bases_de_seleccion_empresa_que_brinden_capacitacion_para_el_uso_de_cannabis_medicinal_0.pdf) |
+| Paraguay | Legal by prescription | 2018 | Decree 9303/2018, quoted by the medicines agency: rules for prescription and dispensing, patient access (art. 2 and 7), under Law 6007 of 2017 | [Source](https://dinavisa.gov.py/wp-content/uploads/2025/12/PROYECTO-DE-RESOLUCION-REQUISITOS-PRODUCTOS-PSICOTROPICOS-THC-CONVINADO-CON-CBD.docx) |
+| Peru | Legal by prescription | 2019 | Supreme Decree 005-2019-SA, published 23 Feb 2019, in force the next day; it regulates Law 30681 of Nov 2017 | [Source](https://faolex.fao.org/docs/pdf/per187048.pdf) |
+| Poland | Legal by prescription | 2017 | Act of 7 Jul 2017, published 31 Jul, in force three months later: herb, extracts and resin as pharmacy raw material | [Source](https://eli.gov.pl/api/acts/DU/2017/1458/text.html) |
+| Portugal | Legal by prescription | 2019 | Law 33/2018 and Decree-Law 8/2019 of 15 Jan 2019, which made it workable | [Source](https://www.infarmed.pt/web/infarmed/canabis-medicinal) |
+| Puerto Rico | Legal by prescription | 2016 | Regulation 8766 of 8 Jul 2016 (dispensing to patients), after Executive Order 2015-010 of 3 May 2015; now Act 42-2017. An earlier Health Department regulation (no. 155) was not read, so patients may have had access before 2016 | [Source](https://hacienda.pr.gov/node/3484) |
+| Rwanda | Legal by prescription | 2021 | INCB Report 2021: the order of 2021 allows cannabis products only on prescription by a specialist doctor | [Source](https://www.incb.org/documents/Publications/AnnualReports/AR2021/Annual_Report/E_INCB_2021_1_eng.pdf) |
+| Saint Kitts and Nevis | Legal by prescription | 2023 | Cannabis Act 8 of 2020; the parts on patient access took effect by order on 20 Apr 2023 | [Source](https://www.sknis.gov.kn/2023/04/21/cannabis-act-now-fully-activated/) |
+| Saint Vincent and the Grenadines | Legal by prescription | 2020 | Medicinal Cannabis Industry Act 2018 and Patient Access to Medicinal Cannabis Regulations 2020 (listed by the authority; the texts were not read) | [Source](https://mca.vc/) |
+| San Marino | Legal by prescription | 2021 | Law 113 of 23 Jun 2021, in force 15 days after publication: State pharmacies, by prescription | [Source](https://www.consigliograndeegenerale.sm/on-line/documento17136319.html) |
+| Slovenia | Legal by prescription | 2017 | National drug report 2017: decree change in Official Gazette 14/17 moved cannabis to group II, so doctors can prescribe medicinal cannabis. Compounded THC may date from the 2014 decree. New Act in 2025 (Uradni list 60/25) | [Source](https://nijz.si/wp-content/uploads/2022/07/np_2017_zadnja.pdf) |
+| Spain | Legal by prescription | 2025 | Royal Decree 903/2025 in force 10 Oct 2025: standardised cannabis preparations compounded by hospital pharmacies on specialist prescription | [Source](https://www.boe.es/eli/es/rd/2025/10/07/903/con) |
+| Switzerland | Legal by prescription | 2022 | Narcotics Act change in force 1 Aug 2022 | [Source](https://www.bag.admin.ch/de/gesetzesaenderung-cannabisarzneimittel) |
+| Thailand | Legal by prescription | 2019 | INCB Report 2019: Narcotics Act (No. 7) B.E. 2562, 19 Feb 2019, medical use for patients. Cannabis left the narcotics list in 2022; sale without prescription banned again in June 2025 (INCB Report 2025) | [Source](https://www.incb.org/documents/Publications/AnnualReports/AR2019/Annual_Report_Chapters/English_ebook_AR2019.pdf) |
+| U.S. Virgin Islands | Legal by prescription | 2024 | Rules signed by the governor in May 2024 (year from the page's context); until then medicinal use stayed prohibited (Government House notice, Mar 2023), although the patient act is of Jan 2019. No dispensary open by early 2026 | [Source](https://www.vi.gov/vi-cannabis-program-rules-and-regulations-completed/) |
+| Ukraine | Legal by prescription | 2024 | Law 3528-IX in force 16 Feb 2024, applied six months later (Aug 2024): electronic prescription | [Source](https://moz.gov.ua/en/president-signed-the-law-on-the-circulation-of-medical-cannabis-in-ukraine) |
+| United Kingdom | Legal by prescription | 2018 | S.I. 2018/1055 in force 1 Nov 2018: specialist prescription | [Source](https://www.gov.uk/government/publications/circular-0182018-rescheduling-of-cannabis-based-products-for-medicinal-use-in-humans/rescheduling-of-cannabis-based-products-for-medicinal-use-in-humans-accessible-version) |
+| Uruguay | Legal by prescription | 2015 | Decree 46/2015, published 10 Feb 2015: pharmacies, official prescription; replaced by Decree 246/2021 | [Source](https://www.impo.com.uy/bases/decretos-originales/46-2015) |
+| United States | Legal in parts of the country | 2000 or earlier | California Compassionate Use Act (Proposition 215, Nov 1996), on a physician's recommendation; not allowed by federal law | [Source](https://vigarchive.sos.ca.gov/1996/general/pamphlet/215text.htm) |
+| Austria | Specific products only | 2004 (not confirmed) | **Start year not confirmed.** The Health Ministry report to Parliament confirms the status: Sativex (authorised since 2011), nabilone, and dronabinol compounded by pharmacies; flowers not allowed. The start, 2004, rests on a law-firm guide and market reports; held at the latest in 2011 | [Source](https://www.parlament.gv.at/dokument/XXVI/III/233/imfname_728963.pdf) |
+| Belgium | Specific products only | 2015 | Royal Decree of 11 Jun 2015; only Sativex, pharmacies may not compound THC | [Source](https://www.fagg-afmps.be/en/node/106730) |
+| Finland | Specific products only | 2012 | Sativex authorised in 2012 (stated by the Danish agency); other preparations only by special permit | [Source](https://laegemiddelstyrelsen.dk/en/news/2015/updated-memo-on-medicinal-use-of-cannabis/~/media/CA79D52432AC4045A999C6C183FB173B.ashx) |
+| France | Specific products only | 2013 | Minister's reply of 28 Jun 2016: decree 2013-473 of 5 Jun 2013 lifted the ban on cannabis medicines; Sativex was authorised in 2014 but not sold. The trial that began in 2021 is closed to new patients and is not counted | [Source](http://questions.assemblee-nationale.fr/q14/14-91928QE.htm) |
+| Iceland | Specific products only | 2012 | Sativex in the EMA list of national authorisations; the year is read from the number, IS/1/12/067/01. The agency says specialists prescribe it and other products need a permit per patient | [Source](https://www.ema.europa.eu/en/documents/psusa/dronabinol-cannabidiol-list-nationally-authorised-medicinal-products-psusa-00010844-202304_en.pdf) |
+| Japan | Specific products only | 2024 | Law 84 of 2023, first stage in force 12 Dec 2024: ban on medicines made from cannabis lifted; only licensed medicines | [Source](https://www.mhlw.go.jp/content/11120000/001373930.pdf) |
+| Norway | Specific products only | 2012 | Sativex authorised in 2012; other preparations only by named-patient permit | [Source](https://www.nyemetoder.no/492aba/siteassets/documents/rapporter/id2020_094_cannabidiol-tetrahydrocannabidiol_sativex_-ved-spastisitet-grunnet-ms_mv_kun-offentlig.pdf) |
+| Slovakia | Specific products only | 2012 | Sativex in the EMA list of national authorisations; the year is read from the Slovak number, 63/0251/12-S | [Source](https://www.ema.europa.eu/en/documents/psusa/dronabinol-cannabidiol-list-nationally-authorised-medicinal-products-psusa-00010844-202304_en.pdf) |
+| South Korea | Specific products only | 2019 | Ministry notice: from 12 Mar 2019 patients may apply to import cannabis medicines licensed abroad | [Source](https://www.mfds.go.kr/brd/m_74/view.do?seq=43233&itm_seq_1=0&itm_seq_2=0&multi_itm_seq=0&page=1) |
+| Sweden | Specific products only | 2011 | Sativex authorised in 2011 (stated by the Danish agency); other preparations only by individual licence | [Source](https://laegemiddelstyrelsen.dk/en/news/2015/updated-memo-on-medicinal-use-of-cannabis/~/media/CA79D52432AC4045A999C6C183FB173B.ashx) |
+
+Ten places have *no data* in every year, because no official text that could be read settles their status:
+
+| Country | Why |
+| --- | --- |
+| Andorra | A secondary guide says one licensed cannabis medicine is available; no official source found |
+| Antigua and Barbuda | Cannabis Act 2018 provides patient cards and a medicinal cannabis authority, but its text and the regional drug report on it refused automated reading; neither the rule nor its start was read |
+| Bahamas | Cannabis Act 2024 and draft 2024 regulations provide supply by prescription; press quotes the Attorney General that only the part creating the authority is in force. No commencement notice found |
+| French Polynesia | Loi du pays 2024-19 of 23 Aug 2024 covers medicines containing cannabis; the official text did not open, so prescription and supply rules are unknown |
+| Greenland | Two-year trial scheme with prescription from 16 Mar 2023, running in Sep 2024 but hardly used (report to parliament); no source says whether it went on after Mar 2025. *legal by prescription* for 2023 and 2024 |
+| Guernsey | Official pages, seen only as search extracts, say specialists may prescribe since 2019 and imports are licensed since about 2020; the government and law sites refuse automated reading. Likely *legal by prescription* from 2019 |
+| India | Licensed Ayurvedic, Siddha and Unani medicines may contain cannabis leaf, which the narcotics act leaves out, and must be labelled to be taken under medical supervision; a prescription is asked for only in a 2022 advisory on online sales. No official text states THC content or gives a patient route for other cannabis preparations |
+| Morocco | Law 13-21 allows medical use under the medicines rules; press reports say one CBD medicine was authorised in Sep 2024 and reached pharmacies later, but no official confirmation was read. Likely *specific products only* |
+| North Macedonia | The narcotics law, as amended in 2016 and 2017, defines cannabis for medical purposes (read); no official text on prescription or pharmacy supply was found, only cultivation rules |
+| Sri Lanka | Cannabis is commonly used in Ayurvedic medicines (INCB Report 2018); the rule on supply and prescription was not reached in an official text |
 
 ## Sources and licences
 
@@ -350,6 +438,7 @@ Compiled by hand in December 2026. Every country and territory that is not in th
 | Median age | UN World Population Prospects 2024, via [Our World in Data](https://ourworldindata.org/grapher/median-age), estimates up to 2023 |
 | Same-sex marriage | Velasco, Kristopher. 2026. "LGBTI National Policy Dataset, Version 3.0." [https://doi.org/10.17605/OSF.IO/WTA9P](https://doi.org/10.17605/OSF.IO/WTA9P), CC BY 4.0. Changed here: one status a year, some years set to when the law took effect, and the territories added by hand, each with its source in [`same-sex-marriage-territories.csv`](../scripts/legal-status/same-sex-marriage-territories.csv) |
 | Cannabis for adult use | Compiled for this app from the laws and court rulings, with a source for [each row](#cannabis-for-adult-use-country-by-country) |
+| Medical cannabis | Compiled for this app from the laws and official agency pages, with a source for [each row](#medical-cannabis-country-by-country) |
 | Country shapes and names | [Natural Earth](https://www.naturalearthdata.com/), public domain |
 
 The Economist's licence covers only the data it generates itself. The file also has columns from other organisations, such as the GDP per person of the International Monetary Fund and the exchange rates, and columns worked out from them. The app does not use or store any of those.

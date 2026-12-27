@@ -64,7 +64,9 @@ function describeLevelColors(messages: Messages, indicator: Indicator): string {
 
 function describeReading(messages: Messages, indicator: Indicator): string {
   if (isStatusIndicatorId(indicator.id)) {
-    return `${messages.statuses.rules[indicator.id]} ${messages.statuses.reading}`;
+    const { rules, names, describeReading: describeFirst } = messages.statuses;
+    const first = indicator.statuses?.[0] ?? 'legal';
+    return `${rules[indicator.id]} ${describeFirst(names[first])}`;
   }
   const { goodDirection, valueStyle } = indicator.change;
   const side = goodDirection ?? 'neither';

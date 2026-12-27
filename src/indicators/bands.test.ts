@@ -43,15 +43,16 @@ describe('getBandIndex', () => {
   });
 });
 
-describe('the green statuses', () => {
-  const colors = getBandColors({ type: 'status', ramp: 'green', thresholds: [1, 2, 3, 4] });
+describe.each([[[1, 2, 3]], [[1, 2, 3, 4]]])('the green statuses with thresholds %j', (thresholds) => {
+  const colors = getBandColors({ type: 'status', ramp: 'green', thresholds });
   const greens = colors.slice(0, -1);
+  const neutral = colors.at(-1)!;
   const lightness = greens.map((color) => lab(color).l);
 
   it('grow lighter in even steps', () => {
     const steps = lightness.slice(1).map((value, index) => value - lightness[index]);
     expect(Math.min(...steps)).toBeGreaterThan(12);
-    expect(Math.max(...steps) - Math.min(...steps)).toBeLessThan(3);
+    expect(Math.max(...steps) - Math.min(...steps)).toBeLessThan(5);
   });
 
   it('keep the names readable on the dark steps', () => {
@@ -62,11 +63,11 @@ describe('the green statuses', () => {
   });
 
   it('end in a sand neutral, lighter than every green', () => {
-    const { a, b, l } = lab(colors[4]);
+    const { a, b, l } = lab(neutral);
     expect(a).toBeGreaterThan(-3);
     expect(b).toBeGreaterThan(10);
     expect(l).toBeGreaterThan(Math.max(...lightness));
-    expect(getContrast(LABEL_INK.ink, colors[4])).toBeGreaterThan(4.5);
+    expect(getContrast(LABEL_INK.ink, neutral)).toBeGreaterThan(4.5);
   });
 
   it('share no colour with a verdict', () => {

@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { readCountry } from './extract-marriage-laws.mjs';
-import { readCannabis, readMarriage } from './legal-statuses.mjs';
+import {
+  markUnconfirmedStarts,
+  readCannabis,
+  readMarriage,
+  readMedicalCannabis,
+} from './legal-statuses.mjs';
 
 const YEARS = ['2012', '2013', '2014'];
 const MAP_CODES = new Set(['BMU', 'BRA', 'NCL', 'URY']);
@@ -52,6 +57,40 @@ describe('readCannabis', () => {
     expect(read({ category: 'unions' })).toThrow('unknown status "unions"');
     expect(read({ first_year: '1999' })).toThrow('bad first year "1999"');
     expect(read({ last_year: '2013' })).toThrow('bad last year "2013"');
+  });
+});
+
+describe('readMedicalCannabis', () => {
+  const uruguay = { iso3: 'URY', category: 'prescription', first_year: '2013', last_year: '' };
+
+  it('tells a place without data from one without a programme', () => {
+    expect(readMedicalCannabis([uruguay], [{ iso3: 'BMU' }], YEARS, MAP_CODES)).toEqual({
+      BMU: [null, null, null],
+      BRA: [3, 3, 3],
+      NCL: [3, 3, 3],
+      URY: [3, 0, 0],
+    });
+  });
+
+  it('rejects a place off the map or in both tables', () => {
+    const read = (iso3) => () => readMedicalCannabis([uruguay], [{ iso3 }], YEARS, MAP_CODES);
+    expect(read('XYZ')).toThrow('"XYZ" is not on the map');
+    expect(read('URY')).toThrow('URY is in both tables');
+  });
+});
+
+describe('markUnconfirmedStarts', () => {
+  const mark = (confirmed) =>
+    markUnconfirmedStarts(
+      'test',
+      [{ iso3: 'BRA', first_year: '2013', first_year_confirmed: confirmed }],
+      YEARS,
+    );
+
+  it('marks the first year of a row that is not confirmed', () => {
+    expect(mark('no')).toEqual({ BRA: '010' });
+    expect(mark('yes')).toEqual({});
+    expect(() => mark('')).toThrow('bad "" for BRA');
   });
 });
 

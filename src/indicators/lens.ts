@@ -67,6 +67,7 @@ const NOT_AVERAGED_IDS: readonly IndicatorId[] = [
 const STATUS_INDICATOR_IDS: readonly IndicatorId[] = [
   'same-sex-marriage',
   'cannabis',
+  'medical-cannabis',
 ] satisfies StatusIndicatorId[];
 
 export function isOutputStyle(style: ValueStyle): style is OutputStyle {

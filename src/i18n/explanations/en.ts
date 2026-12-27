@@ -694,4 +694,11 @@ export const EXPLANATIONS_EN: Explanations = {
     keepInMind:
       "Compiled by hand. Three rows rest on weaker sources: Australia's Capital Territory, Thailand in 2022–2024 and the start year of the Northern Mariana Islands. Czechia's law took effect in January 2026, after the last year shown.",
   },
+  'medical-cannabis': {
+    line: 'Where patients can get cannabis with a prescription, by year',
+    measures:
+      'Whether patients can get cannabis medicines with a prescription, under the rules in force on 31 December of each year.',
+    keepInMind:
+      'The year is when the rules for patients took effect, not the first sale. The places with “no programme found” were not each confirmed. Ten places have no data, and the start years of Austria and Costa Rica are not confirmed.',
+  },
 };

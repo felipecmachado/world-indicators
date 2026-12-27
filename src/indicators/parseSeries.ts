@@ -54,6 +54,7 @@ const SOURCES: readonly unknown[] = [
   'economist-per-gdp',
   'velasco',
   'compiled-laws',
+  'compiled-medical-rules',
 ] satisfies SeriesSource[];
 
 function isRecord(value: unknown): value is UnknownRecord {
@@ -102,6 +103,7 @@ export function parseSeries(data: unknown): Series | null {
   if (!isRecord(data)) return null;
   const { code, name, source, edition = null, updated, periods, values } = data;
   const { estimates = {}, breaks = {}, surveys = {}, euroArea = {} } = data;
+  const { unconfirmedStarts = {} } = data;
   if (typeof code !== 'string' || typeof name !== 'string') return null;
   if (!isSource(source) || !isEdition(edition) || typeof updated !== 'string') return null;
   if (!isPeriods(periods) || !isValues(values, periods.length)) return null;
@@ -109,6 +111,7 @@ export function parseSeries(data: unknown): Series | null {
   if (!isMarks(breaks, periods.length, FLAGS)) return null;
   if (!isMarks(surveys, periods.length, SURVEYS)) return null;
   if (!isMarks(euroArea, periods.length, FLAGS)) return null;
+  if (!isMarks(unconfirmedStarts, periods.length, FLAGS)) return null;
   return {
     code,
     name,
@@ -121,5 +124,6 @@ export function parseSeries(data: unknown): Series | null {
     breaks,
     surveys,
     euroArea,
+    unconfirmedStarts,
   };
 }

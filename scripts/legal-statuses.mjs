@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import {
   CANNABIS_SERIES_CODE,
   INDICATORS,
+  MEDICAL_CANNABIS_SERIES_CODE,
   SAME_SEX_MARRIAGE_SERIES_CODE,
 } from '../src/indicators/catalogue.ts';
 import { parseCsv, requireShape } from './downloads.mjs';
@@ -11,9 +12,14 @@ import { parseCsv, requireShape } from './downloads.mjs';
 const TABLES_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), 'legal-status');
 const STATUS_LETTERS = { L: 'legal', P: 'parts', U: 'unions', N: 'not-legal' };
 const DEFAULT_STATUS = 'not-legal';
+const NO_PROGRAMME = 'no-programme';
 const TERRITORIES_WITHOUT_EARLY_DATA = ['NCL', 'PYF', 'WLF', 'SPM', 'MAF', 'BLM'];
 
-export const LEGAL_STATUS_CODES = [SAME_SEX_MARRIAGE_SERIES_CODE, CANNABIS_SERIES_CODE];
+export const LEGAL_STATUS_CODES = [
+  SAME_SEX_MARRIAGE_SERIES_CODE,
+  CANNABIS_SERIES_CODE,
+  MEDICAL_CANNABIS_SERIES_CODE,
+];
 
 function getStatuses(code) {
   return INDICATORS.find(({ seriesCode }) => seriesCode === code).statuses;
@@ -68,6 +74,31 @@ export function readCannabis(rows, years, mapCodes) {
   return sortByCode(values);
 }
 
+export function readMedicalCannabis(rows, unsettled, years, mapCodes) {
+  const code = MEDICAL_CANNABIS_SERIES_CODE;
+  const position = getPosition(code, NO_PROGRAMME);
+  const values = new Map([...mapCodes].map((iso3) => [iso3, years.map(() => position)]));
+  applyRows(code, rows, years, values);
+  for (const { iso3 } of unsettled) {
+    requireShape(mapCodes.has(iso3), code, `"${iso3}" is not on the map`);
+    requireShape(!rows.some((row) => row.iso3 === iso3), code, `${iso3} is in both tables`);
+    values.set(iso3, years.map(() => null));
+  }
+  return sortByCode(values);
+}
+
+export function markUnconfirmedStarts(code, rows, years) {
+  const marks = new Map();
+  for (const { iso3, first_year: first, first_year_confirmed: confirmed } of rows) {
+    requireShape(['yes', 'no'].includes(confirmed), code, `bad "${confirmed}" for ${iso3}`);
+    if (confirmed === 'yes') continue;
+    const flags = marks.get(iso3) ?? years.map(() => '0').join('');
+    const index = years.indexOf(first);
+    marks.set(iso3, `${flags.slice(0, index)}1${flags.slice(index + 1)}`);
+  }
+  return sortByCode(marks);
+}
+
 async function readTable(name) {
   return parseCsv(await readFile(path.join(TABLES_DIR, name), 'utf8'));
 }
@@ -76,6 +107,8 @@ export async function buildLegalStatusSeries(years, mapCodes) {
   const countries = await readTable('same-sex-marriage.csv');
   const territories = await readTable('same-sex-marriage-territories.csv');
   const cannabis = await readTable('cannabis.csv');
+  const medical = await readTable('medical-cannabis.csv');
+  const unsettled = await readTable('medical-cannabis-unsettled.csv');
   return [
     {
       code: SAME_SEX_MARRIAGE_SERIES_CODE,
@@ -92,6 +125,15 @@ export async function buildLegalStatusSeries(years, mapCodes) {
       updated: '2026-12-27',
       periods: years,
       values: readCannabis(cannabis, years, mapCodes),
+    },
+    {
+      code: MEDICAL_CANNABIS_SERIES_CODE,
+      name: 'Legal status of medical cannabis on 31 December',
+      source: 'compiled-medical-rules',
+      updated: '2026-12-27',
+      periods: years,
+      values: readMedicalCannabis(medical, unsettled, years, mapCodes),
+      unconfirmedStarts: markUnconfirmedStarts(MEDICAL_CANNABIS_SERIES_CODE, medical, years),
     },
   ];
 }

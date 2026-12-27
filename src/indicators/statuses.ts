@@ -10,6 +10,8 @@ export interface StatusRun {
   from: Period;
   to: Period;
   years: number;
+  isStartUnconfirmed: boolean;
+  isEndUnconfirmed: boolean;
 }
 
 export interface StatusSpan extends StatusRun {
@@ -40,6 +42,7 @@ export function getStatusColor(indicator: Indicator, status: StatusId): string {
 
 export function listStatusRuns(indicator: Indicator, series: Series, iso3: string): StatusRun[] {
   const runs: StatusRun[] = [];
+  const unconfirmed = series.unconfirmedStarts[iso3] ?? '';
   for (const { period, value } of getHistory(series, iso3)) {
     const status = getStatus(indicator, value);
     const last = runs.at(-1);
@@ -47,7 +50,16 @@ export function listStatusRuns(indicator: Indicator, series: Series, iso3: strin
       last.to = period;
       last.years += 1;
     } else {
-      runs.push({ status, from: period, to: period, years: 1 });
+      const isStartUnconfirmed = unconfirmed[series.periods.indexOf(period)] === '1';
+      if (last) last.isEndUnconfirmed = isStartUnconfirmed;
+      runs.push({
+        status,
+        from: period,
+        to: period,
+        years: 1,
+        isStartUnconfirmed,
+        isEndUnconfirmed: false,
+      });
     }
   }
   return runs;
@@ -90,7 +102,7 @@ export function listStatusChanges(
     .flatMap((iso3) =>
       listStatusRuns(indicator, series, iso3).flatMap((run, index, runs): StatusChange[] => {
         const before = runs[index - 1]?.status ?? null;
-        return before === null || run.status === null
+        return before === null || run.status === null || run.isStartUnconfirmed
           ? []
           : [{ iso3, period: run.from, from: before, to: run.status }];
       }),

@@ -694,4 +694,11 @@ export const EXPLANATIONS_PT_BR: Explanations = {
     keepInMind:
       'Lista feita à mão. Três linhas têm fontes mais fracas: o Território da Capital da Austrália, a Tailândia em 2022–2024 e o ano inicial das Marianas do Norte. A lei da Tchéquia só entrou em vigor em janeiro de 2026, após o último ano.',
   },
+  'medical-cannabis': {
+    line: 'Onde pacientes conseguem cannabis com receita médica, ano a ano',
+    measures:
+      'Se pacientes conseguem medicamentos de cannabis com receita, pelas regras em vigor em 31 de dezembro de cada ano.',
+    keepInMind:
+      'O ano é o da entrada em vigor das regras para pacientes, não o da primeira venda. Os lugares com “nenhum programa encontrado” não foram confirmados um a um. Dez não têm dados, e o início na Áustria e na Costa Rica não está confirmado.',
+  },
 };

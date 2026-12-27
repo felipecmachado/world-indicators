@@ -84,6 +84,8 @@ describe('an indicator of statuses', () => {
     ['same-sex-marriage', '2010', [10, 2, 17, 198], 12],
     ['cannabis', '2025', [10, 3, 2, 2, 222], 0],
     ['cannabis', '2010', [0, 0, 0, 1, 238], 0],
+    ['medical-cannabis', '2025', [49, 1, 10, 169], 10],
+    ['medical-cannabis', '2000', [0, 1, 0, 228], 10],
   ])('counts the countries of %s in %s by status', (id, year, counts, withoutData) => {
     const shown = view(id, year);
     const positions = [...shown.measurements.values()].map(({ value }) => value);
@@ -104,6 +106,9 @@ describe('the history of a country', () => {
     ['cannabis', 'THA', ['not-legal 2000-2021', 'legal 2022-2024', 'not-legal 2025-2025']],
     ['cannabis', 'NLD', ['tolerated 2000-2025']],
     ['cannabis', 'CZE', ['not-legal 2000-2025']],
+    ['medical-cannabis', 'BRA', ['no-programme 2000-2014', 'prescription 2015-2025']],
+    ['medical-cannabis', 'USA', ['parts 2000-2025']],
+    ['medical-cannabis', 'IND', ['null 2000-2025']],
   ])('has the statuses of %s in %s', (id, iso3, runs) => {
     expect(readStatuses(id, iso3)).toEqual(runs);
   });
@@ -142,6 +147,28 @@ describe('the words of a status', () => {
     expect(describeSheet('cannabis', 'BRA').headline).toMatchObject({
       text: 'Not legal',
       caption: 'since 2000 or earlier',
+    });
+  });
+
+  it('never gives a start year that is not confirmed', () => {
+    expect(describeSheet('medical-cannabis', 'AUT').headline).toMatchObject({
+      text: 'Specific products only',
+      caption: 'start year not confirmed',
+    });
+    const entries = buildLedger(EN, view('medical-cannabis'));
+    const sinceOf = (iso3: string) => entries.find((entry) => entry.iso3 === iso3)!.since;
+    expect(['AUT', 'CRI', 'BRA', 'USA'].map(sinceOf)).toEqual([
+      'Not confirmed',
+      'Not confirmed',
+      '2015',
+      '2000 or earlier',
+    ]);
+  });
+
+  it('gives no start year where no programme was found', () => {
+    expect(describeSheet('medical-cannabis', 'KEN').headline).toMatchObject({
+      text: 'No programme found',
+      caption: '',
     });
   });
 
@@ -185,6 +212,14 @@ describe('the figure of a group', () => {
     expect(world.change!.value).toBeCloseTo(now - before, 1);
   });
 
+  it('is missing for the World when the countries with a status hold too few people', () => {
+    const { figure, gap, coverage } = report('medical-cannabis', 'world');
+    expect(figure).toBeNull();
+    expect(gap).not.toBeNull();
+    expect(coverage.share).toBeLessThan(0.85);
+    expect(report('medical-cannabis', 'eu').figure).not.toBeNull();
+  });
+
   it('adds nothing for a country where it is legal only in parts', () => {
     const { figure, rows } = report('cannabis', 'g7');
     const people = seriesByCode.get(POPULATION_SERIES_CODE)!;
@@ -214,5 +249,14 @@ describe('listStatusChanges', () => {
       'THA',
     ]);
     expect(changes.some(({ iso3 }) => iso3 === 'NCL')).toBe(false);
+  });
+
+  it('leaves out a change whose year is not confirmed', () => {
+    const medical = findIndicator('medical-cannabis')!;
+    const changes = listStatusChanges(medical, readSeries('medical-cannabis'), countryCodes);
+    const codes = changes.map(({ iso3 }) => iso3);
+    expect(codes).toContain('ESP');
+    expect(codes).not.toContain('AUT');
+    expect(codes).not.toContain('CRI');
   });
 });
