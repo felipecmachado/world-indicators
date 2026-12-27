@@ -1,6 +1,6 @@
 # Indicators and sources
 
-The hundred and one indicators of the app, what each one measures, and where the figures come from. Every indicator can be seen as a level or as a change over time, except real house prices, which have the change only, temperature against 1991–2020, the three about laws, and three that only have a latest figure (older people with a pension, public employees, and government or compulsory health cover): see [Features](features.md#level-or-change).
+The hundred and two indicators of the app, what each one measures, and where the figures come from. Every indicator can be seen as a level or as a change over time, except real house prices and house prices against incomes, which have the change only, temperature against 1991–2020, the three about laws, and three that only have a latest figure (older people with a pension, public employees, and government or compulsory health cover): see [Features](features.md#level-or-change).
 
 - [The indicators](#the-indicators)
 - [How to read some of them](#how-to-read-some-of-them)
@@ -35,6 +35,7 @@ Figures are yearly and start in 2000, unless the table says otherwise. The app e
 | Big Mac price | US$ at market exchange rates, one edition a year | The Economist |
 | GDP per person in Big Macs | Big Macs a year that GDP per person would buy | World Bank, and The Economist for the price |
 | Real house prices | Home prices after inflation, index, 2010 = 100, 57 countries. Painted by the change only | Bank for International Settlements (BIS) |
+| House prices against incomes | Home prices divided by income per person, index, 2015 = 100, 37 countries. Painted by the change only | OECD |
 | Household consumption per person | Constant 2015 US$, from 2005 | World Bank |
 | Investment | Gross capital formation, % of GDP | World Bank and OECD |
 | Savings | Gross savings, % of GDP, 2005 to 2024 | World Bank |
@@ -188,6 +189,8 @@ These three give each country a status instead of a figure.
 **GDP per person in Big Macs.** GDP per person in current US dollars, divided by the price of a Big Mac in the same year. GDP per person is not a salary: it is the size of the economy divided by the number of people. The figure is a rough measure of how far an average share of the economy goes, not of what a worker earns. In the euro area each country's own GDP per person is divided by the shared price, so the members are ranked one by one. Taiwan has a price but no figure here, because the World Bank does not publish its GDP.
 
 **Real house prices.** The price of homes divided by consumer prices, as an index that is 100 in 2010 in each country. The index has no size that two countries share: 150 in one and 120 in another says that prices rose more in the first since 2010, not that homes cost more there. So the map paints only how far the index moved, in percent, and no country is ranked by the index. The BIS publishes quarters, and the figure of a year is the mean of its four quarters; a year with a quarter missing has no figure. The BIS chooses one series for each country, as comparable as it can: most cover new and existing homes in the whole country, and some cover only large cities or existing homes. The world figure is the BIS's own average, from 2008. The other groups have none, because indexes with different starting prices cannot be averaged by population. No direction is shown as better: a rise is good for an owner and bad for a buyer.
+
+**House prices against incomes.** The price of homes divided by the disposable income of households per person, as an index that is 100 in 2015 in each country. Like real house prices it has no level map, and for the same reason: it says whether homes got dearer or cheaper against incomes since a year, not where they are easier to buy. 37 countries have a figure for 2024 or 2025, almost all of them members of the OECD; Iceland, Israel and Russia are in the file but stop earlier. Interest rates, which decide what a loan costs, are not in the ratio. The app shows a fall as better, because homes then cost less of an income. That is the app's own reading and not the OECD's, and *How to read it* says so: people who own a home may see it the other way. There is no world figure, and groups have none, because an average of indexes would not compare homes with incomes in the group.
 
 **Air passengers.** Passengers count for the country where the airline is registered, not for the country they fly from or to. Ireland is high for that reason. The map is painted by the share of the world total. Norway and Denmark have no figure since 2004.
 
@@ -393,6 +396,7 @@ Ten places have *no data* in every year, because no official text that could be 
 | Public employees | ILOSTAT, International Labour Organization, employment by sex and public or private sector (`EMP_TEMP_SEX_INS_NB_A`), CC BY 4.0. The share is computed for this app |
 | Public spending on old-age pensions | OECD (2026), [Social Expenditure Database (SOCX)](https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_SOCX_AGG%40DF_SOCX_AGG&df[ag]=OECD.ELS.SPD), accessed on 27 December 2026, [OECD terms](https://www.oecd.org/en/about/terms-conditions.html) |
 | Government or compulsory health cover | OECD (2026), [Healthcare coverage](https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_HEALTH_PROT%40DF_HEALTH_PROT&df[ag]=OECD.ELS.HD), accessed on 27 December 2026, [OECD terms](https://www.oecd.org/en/about/terms-conditions.html) |
+| House prices against incomes | OECD (2026), [Analytical house prices indicators](https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_AN_HOUSE_PRICES%40DF_HOUSE_PRICES&df[ag]=OECD.ECO.MPD), accessed on 27 December 2026, [OECD terms](https://www.oecd.org/en/about/terms-conditions.html) |
 | Electric and plug-in hybrid car sales | Ember (2026), [Monthly EV sales](https://ember-energy.org/data/monthly-ev-sales-data/), [CC BY 4.0](https://ember-energy.org/creative-commons/). The yearly share is computed for this app |
 | Real house prices | BIS (2026), [Selected residential property prices](https://data.bis.org/topics/RPP), [BIS terms](https://data.bis.org/help/legal). The yearly mean is computed for this app |
 | GDP per capita, GDP growth, inflation, life expectancy, poverty, inequality, fertility | [World Bank, World Development Indicators](https://data.worldbank.org/), CC BY 4.0 |

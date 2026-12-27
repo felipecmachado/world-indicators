@@ -1,5 +1,6 @@
 import {
   HEALTH_COVERAGE_SERIES_CODE,
+  HOUSE_PRICES_TO_INCOME_SERIES_CODE,
   PENSION_SPENDING_SERIES_CODE,
 } from '../src/indicators/catalogue.ts';
 import { parseCsv, requireShape } from './downloads.mjs';
@@ -37,12 +38,26 @@ const TABLES = [
       INSURANCE_TYPE: 'COVGCMED',
     },
   },
+  {
+    code: HOUSE_PRICES_TO_INCOME_SERIES_CODE,
+    name: 'House price-to-income ratio (index, 2015 = 100)',
+    source: 'oecd-house-prices',
+    agency: 'OECD.ECO.MPD',
+    flow: 'DSD_AN_HOUSE_PRICES@DF_HOUSE_PRICES',
+    version: '1.0',
+    key: {
+      FREQ: 'A',
+      MEASURE: 'HPI_YDH',
+      UNIT_MEASURE: 'IX',
+    },
+  },
 ];
 const STATUS_COLUMNS = ['OBS_STATUS', 'OBS_STATUS2', 'OBS_STATUS3', 'OBS_STATUS4'];
 const ESTIMATED = 'E';
 const PROVISIONAL = 'P';
 const IMPUTED = 'I';
 const SERIES_BREAK = 'B';
+const DECIMALS = 4;
 const TIMEOUT_MS = 90_000;
 
 export const OECD_CODES = TABLES.map(({ code }) => code);
@@ -91,7 +106,7 @@ export function readTable({ code, key }, text, years, mapCodes) {
     values[row.REF_AREA] ??= years.map(() => null);
     flags[row.REF_AREA] ??= years.map(() => []);
     requireShape(values[row.REF_AREA][index] === null, code, 'two figures for one year');
-    values[row.REF_AREA][index] = value;
+    values[row.REF_AREA][index] = Number(value.toFixed(DECIMALS));
     flags[row.REF_AREA][index] = readFlags(row);
   }
   requireShape(Object.keys(values).length > 0, code, 'no countries');

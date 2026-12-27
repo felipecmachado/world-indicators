@@ -167,6 +167,11 @@ const REAL_HOUSE_PRICES: Grammar = {
   subject: 'precio real de la vivienda',
   moves: RISE_AND_FALL,
 };
+const HOUSE_PRICES_TO_INCOME: Grammar = {
+  article: 'el',
+  subject: 'precio de la vivienda frente a los ingresos',
+  moves: RISE_AND_FALL,
+};
 const HOUSEHOLD_CONSUMPTION: Grammar = {
   article: 'el',
   subject: 'consumo de los hogares por persona',
@@ -482,6 +487,7 @@ const GRAMMAR: Record<IndicatorId, Grammar> = {
   'big-mac-price': BIG_MAC_PRICE,
   'big-macs-per-gdp-per-person': BIG_MACS_PER_GDP,
   'real-house-prices': REAL_HOUSE_PRICES,
+  'house-prices-to-income': HOUSE_PRICES_TO_INCOME,
   'household-consumption': HOUSEHOLD_CONSUMPTION,
   investment: INVESTMENT,
   savings: SAVINGS,
@@ -748,6 +754,7 @@ const VALUE_UNITS: Record<ValueStyle, string> = {
   price: '',
   index: '',
   'index-2010': '(2010 = 100)',
+  'index-2015': '(2015 = 100)',
   'per-100k': 'por cada 100.000 habitantes',
   'per-100k-adults': 'por cada 100.000 adultos',
   'per-1000-births': 'por cada 1000 nacidos vivos',
@@ -774,6 +781,7 @@ const CHANGE_UNITS: Record<ValueStyle, string> = {
   degrees: '°C',
   index: 'puntos',
   'index-2010': 'puntos',
+  'index-2015': 'puntos',
 };
 const LIST = new Intl.ListFormat('es');
 
@@ -998,6 +1006,13 @@ export const es: Messages = {
       low: 'Menor',
       high: 'Mayor',
       keywords: 'casa casas inmuebles piso departamento inmobiliario residencial costo de vida',
+    },
+    'house-prices-to-income': {
+      name: 'Precio de la vivienda frente a los ingresos',
+      unit: 'índice del precio de la vivienda dividido entre los ingresos por persona, 2015 = 100',
+      low: 'Menor',
+      high: 'Mayor',
+      keywords: 'casa casas inmuebles piso departamento asequible renta salario costo de vida',
     },
     'household-consumption': {
       name: 'Consumo de los hogares por persona',
@@ -1633,6 +1648,7 @@ export const es: Messages = {
     degrees: '°C',
     index: 'puntos',
     'index-2010': 'puntos',
+    'index-2015': 'puntos',
     'per-100k': 'por cada 100.000 habitantes',
     'per-100k-adults': 'por cada 100.000 adultos',
     'per-1000-births': 'muertes por cada 1000 nacidos vivos',
@@ -1655,6 +1671,7 @@ export const es: Messages = {
   },
   axisUnits: {
     'index-2010': 'índice, 2010 = 100',
+    'index-2015': 'índice, 2015 = 100',
   },
   population: 'Población',
   continents: {
@@ -1870,6 +1887,8 @@ export const es: Messages = {
     'oecd-social-spending':
       'OCDE (2026), Social Expenditure Database (SOCX), data-explorer.oecd.org',
     'oecd-health': 'OCDE (2026), Healthcare coverage, data-explorer.oecd.org',
+    'oecd-house-prices':
+      'OCDE (2026), Analytical house prices indicators, data-explorer.oecd.org',
     ember: 'Ember (2026), Monthly EV sales, ember-energy.org',
     bis: 'BIS (2026), Selected residential property prices, data.bis.org',
     'un-population': 'World Population Prospects 2024 de la ONU, vía Our World in Data',
@@ -1962,6 +1981,10 @@ export const es: Messages = {
     `En Variación, ${CHANGE_COLORS[side]}${isPercent ? ', en %' : ''}.`,
   describeOnlyChangeColors: (side, isPercent) =>
     `${CHANGE_COLORS[side]}${isPercent ? ', en %' : ''}.`,
+  readingNotes: {
+    'house-prices-to-income':
+      'Una bajada quiere decir que la vivienda se abarató frente a los ingresos. Llamar a eso mejor es una lectura de esta app, no de la OCDE.',
+  },
   noLevelMap:
     'Aquí no hay Nivel: todos los países están en 100 en el mismo año, y el índice no dice cuál es mayor.',
   onlyDarkerIsHigher: 'Un color más oscuro es una cifra mayor.',

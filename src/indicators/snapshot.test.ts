@@ -19,6 +19,7 @@ import {
   findIndicator,
   FOREST_AREA_SERIES_CODE,
   GDP_PER_CAPITA_SERIES_CODE,
+  HOUSE_PRICES_TO_INCOME_SERIES_CODE,
   INDICATORS,
   MEDICAL_CANNABIS_SERIES_CODE,
   GINI_SERIES_CODE,
@@ -91,6 +92,7 @@ const CODES_WITHOUT_WORLD: readonly string[] = [
   PUBLIC_EMPLOYEES_SERIES_CODE,
   PENSION_SPENDING_SERIES_CODE,
   HEALTH_COVERAGE_SERIES_CODE,
+  HOUSE_PRICES_TO_INCOME_SERIES_CODE,
 ];
 const CODES_WITH_LATE_WORLD: readonly string[] = [
   HOUSEHOLD_CONSUMPTION_SERIES_CODE,
@@ -180,6 +182,7 @@ const FEWER_COUNTRIES: Partial<Record<IndicatorId, number>> = {
   'health-coverage': 43,
   'electric-car-sales': 23,
   'real-house-prices': 57,
+  'house-prices-to-income': 37,
 };
 const MAX_EMPTY_BANDS: Partial<Record<IndicatorId, number>> = { 'temperature-against-average': 2 };
 const MAX_CHANGE_BAND_SHARES: Partial<Record<IndicatorId, number>> = {
@@ -421,7 +424,11 @@ describe('generated snapshot', () => {
     const { periods, values, estimates } = readSeries(HEALTH_COVERAGE_SERIES_CODE);
     expect(estimates.MEX[periods.indexOf('2024')]).toBe('1');
     expect(values.USA[periods.indexOf('2024')]).toBe(39.2);
-    for (const code of [HEALTH_COVERAGE_SERIES_CODE, PENSION_SPENDING_SERIES_CODE]) {
+    for (const code of [
+      HEALTH_COVERAGE_SERIES_CODE,
+      HOUSE_PRICES_TO_INCOME_SERIES_CODE,
+      PENSION_SPENDING_SERIES_CODE,
+    ]) {
       expect(Object.keys(readSeries(code).values).every((iso3) => countryCodes.includes(iso3))).toBe(true);
     }
   });
@@ -433,6 +440,13 @@ describe('generated snapshot', () => {
     expect(values.WLD[periods.indexOf('2007')]).toBeNull();
     expect(values.WLD[periods.indexOf('2008')]).toBeCloseTo(101.4, 1);
     expect(values.USA[periods.indexOf('2025')]).toBeGreaterThan(100);
+  });
+
+  it('reads the house prices against incomes from 100 in 2015', () => {
+    const { periods, values } = readSeries(HOUSE_PRICES_TO_INCOME_SERIES_CODE);
+    expect(Object.values(values).every((row) => row[periods.indexOf('2015')] === 100)).toBe(true);
+    expect(values.PRT[periods.indexOf('2025')]).toBeGreaterThan(150);
+    expect(values.ROU[periods.indexOf('2025')]).toBeLessThan(70);
   });
 
   it('shares the car sales of whole years only, and marks what the source estimates', () => {
@@ -585,6 +599,7 @@ describe('generated snapshot', () => {
     ['health-coverage', '2025', 43],
     ['electric-car-sales', '2025', 59],
     ['real-house-prices', '2025', 57],
+    ['house-prices-to-income', '2025', 37],
   ])('shows %s in its latest well-covered year', (id, year, minCountries) => {
     const { span, withData } = viewLevel(id);
     expect(getYear(span.to)).toBeGreaterThanOrEqual(Number(year));

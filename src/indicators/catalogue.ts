@@ -97,6 +97,7 @@ export const SCIENTIFIC_ARTICLES_SERIES_CODE = 'IP.JRN.ARTC.SC';
 export const WORKING_AGE_POPULATION_SERIES_CODE = 'SP.POP.1564.TO.ZS';
 export const OLD_AGE_DEPENDENCY_SERIES_CODE = 'SP.POP.DPND.OL';
 export const REAL_HOUSE_PRICES_SERIES_CODE = 'real-house-prices';
+export const HOUSE_PRICES_TO_INCOME_SERIES_CODE = 'house-prices-to-income';
 export const BIG_MAC_PRICE_SERIES_CODE = 'big-mac-price';
 export const BIG_MACS_PER_GDP_SERIES_CODE = 'big-macs-per-gdp-per-person';
 
@@ -357,6 +358,25 @@ export const INDICATORS: readonly Indicator[] = [
         3: mirror(3, 10, 20),
         5: mirror(5, 15, 30),
         10: mirror(10, 25, 50),
+      },
+    },
+  },
+  {
+    id: 'house-prices-to-income',
+    category: 'economy',
+    seriesCode: HOUSE_PRICES_TO_INCOME_SERIES_CODE,
+    timing: { type: 'sparse', spanYears: 2 },
+    valueStyle: 'index-2015',
+    scale: INDEX_SCALE,
+    isChangeOnly: true,
+    change: {
+      valueStyle: 'percent-change',
+      goodDirection: 'down',
+      thresholds: {
+        1: mirror(1.5, 3, 6),
+        3: mirror(3, 10, 15),
+        5: mirror(5, 10, 20),
+        10: mirror(10, 20, 30),
       },
     },
   },

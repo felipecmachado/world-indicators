@@ -23,6 +23,7 @@ const DECIMALS: Record<Exclude<ValueStyle, OutputStyle>, number> = {
   degrees: 1,
   index: 1,
   'index-2010': 1,
+  'index-2015': 1,
   'per-100k': 1,
   'per-100k-adults': 1,
   'per-1000-births': 1,

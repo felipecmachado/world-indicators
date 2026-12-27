@@ -63,6 +63,7 @@ const NOT_AVERAGED_IDS: readonly IndicatorId[] = [
   'temperature-against-average',
   'electric-car-sales',
   'real-house-prices',
+  'house-prices-to-income',
 ] satisfies NotAveragedId[];
 
 const STATUS_INDICATOR_IDS: readonly IndicatorId[] = [

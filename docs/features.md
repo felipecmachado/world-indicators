@@ -25,7 +25,7 @@ Press the button at the top, or the `/` key. Groups are on the left and the indi
   A star marks the main indicators, such as GDP, inflation and life expectancy. They come first in each theme, before the sub-headings.
 - **Main** has the starred ones only.
 - **Recent** has the last five indicators you opened from the list. The app remembers them in your browser and never puts them in a link.
-- **All** has the hundred and one.
+- **All** has the hundred and two.
 
 Type a few letters to search all of them, by name, theme, unit, description or related words. Each group then shows how many hits it has. Press a group to keep only its hits.
 
@@ -59,7 +59,7 @@ The app opens on the change in unemployment over three years, and your choice st
 
 A few indicators do not offer every span. The quarterly figures always compare with the same quarter a year earlier. Women in parliament has no one-year change, because most parliaments hold no election in a given year. Population growth, measles immunisation, drinking water, sanitation, forest area, protected areas and agricultural land have none either, because many countries hardly move from one year to the next. Access to electricity, freshwater withdrawals and arable land offer ten years only, for the same reason.
 
-Real house prices have the change only. The figure is an index, which is 100 in 2010 in every country, so it says how far prices moved and never where homes cost more. The legend has no switch, and the map, the ledger and the report rank the countries by the change. The chart of a country draws the index itself.
+Real house prices, and house prices against incomes, have the change only. The figure is an index, which is 100 in the same year in every country, so it says how far prices moved and never where homes cost more. The legend has no switch, and the map, the ledger and the report rank the countries by the change. The chart of a country draws the index itself.
 
 Temperature against 1991–2020 has the level only. Its change would be the same map as the change in temperature, because the average that is taken away does not move. The sheet of the World and the World report still show how far it moved.
 

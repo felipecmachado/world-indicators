@@ -139,6 +139,8 @@ export const PLACES_ES: PlaceWords = {
     'temperature-against-average': TEMPERATURE_NOT_AVERAGED,
     'real-house-prices':
       'Sin promedio. Un índice solo sigue a cada país desde su propio punto de partida: el promedio de varios no sería el precio de la vivienda en el grupo.',
+    'house-prices-to-income':
+      'Sin promedio. Un índice solo sigue a cada país desde su propio punto de partida: el promedio de varios no diría cómo se compara la vivienda con los ingresos en el grupo.',
     'electric-car-sales':
       'Sin promedio. La cifra es una parte de los automóviles vendidos: los países tendrían que pesar por sus ventas, no por su población.',
   },

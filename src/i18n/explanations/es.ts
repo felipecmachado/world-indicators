@@ -99,6 +99,13 @@ export const EXPLANATIONS_ES: Explanations = {
     keepInMind:
       'No dice dónde cuesta más la vivienda, solo cuánto cambió el precio en cada país. La mayoría de las series cubre viviendas nuevas y usadas de todo el país, pero no todas. El Mundo es un promedio hecho por el BIS.',
   },
+  'house-prices-to-income': {
+    line: 'Si la vivienda subió más o menos que los ingresos',
+    measures:
+      'El precio de la vivienda dividido entre los ingresos que tiene cada persona después de impuestos. El índice es 100 en 2015 en todos los países.',
+    keepInMind:
+      'No dice cuántos años de ingresos cuesta una vivienda ni dónde es más fácil comprarla. No incluye los intereses ni los alquileres, y el promedio oculta grandes diferencias entre ciudades y entre personas.',
+  },
   'household-consumption': {
     line: 'Cuánto gastan los hogares al año por persona, en US$ de 2015',
     measures:

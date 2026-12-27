@@ -168,6 +168,10 @@ const BIG_MACS_PER_GDP: Grammar = {
   moves: RISE_AND_FALL,
 };
 const REAL_HOUSE_PRICES: Grammar = { subject: 'The real price of homes', moves: RISE_AND_FALL };
+const HOUSE_PRICES_TO_INCOME: Grammar = {
+  subject: 'The price of homes against incomes',
+  moves: RISE_AND_FALL,
+};
 const HOUSEHOLD_CONSUMPTION: Grammar = {
   subject: 'Household consumption per person',
   moves: RISE_AND_FALL,
@@ -382,6 +386,7 @@ const GRAMMAR: Record<IndicatorId, Grammar> = {
   'big-mac-price': BIG_MAC_PRICE,
   'big-macs-per-gdp-per-person': BIG_MACS_PER_GDP,
   'real-house-prices': REAL_HOUSE_PRICES,
+  'house-prices-to-income': HOUSE_PRICES_TO_INCOME,
   'household-consumption': HOUSEHOLD_CONSUMPTION,
   investment: INVESTMENT,
   savings: SAVINGS,
@@ -583,6 +588,7 @@ const VALUE_UNITS: Record<ValueStyle, string> = {
   price: '',
   index: '',
   'index-2010': '(2010 = 100)',
+  'index-2015': '(2015 = 100)',
   'per-100k': 'per 100,000 people',
   'per-100k-adults': 'per 100,000 adults',
   'per-1000-births': 'per 1,000 live births',
@@ -617,6 +623,7 @@ const CHANGE_UNITS: Record<ValueStyle, string> = {
   degrees: '°C',
   index: 'points',
   'index-2010': 'points',
+  'index-2015': 'points',
 };
 const LIST = new Intl.ListFormat('en-US');
 
@@ -871,6 +878,13 @@ export const en = {
       low: 'Lower',
       high: 'Higher',
       keywords: 'housing home property real estate dwellings residential flat apartment cost of living',
+    },
+    'house-prices-to-income': {
+      name: 'House prices against incomes',
+      unit: 'index of home prices divided by income per person, 2015 = 100',
+      low: 'Lower',
+      high: 'Higher',
+      keywords: 'housing home property affordability affordable real estate price-to-income ratio cost of living',
     },
     'household-consumption': {
       name: 'Household consumption per person',
@@ -1506,6 +1520,7 @@ export const en = {
     degrees: '°C',
     index: 'points',
     'index-2010': 'points',
+    'index-2015': 'points',
     'per-100k': 'per 100,000 people',
     'per-100k-adults': 'per 100,000 adults',
     'per-1000-births': 'deaths per 1,000 live births',
@@ -1535,6 +1550,7 @@ export const en = {
   } as Record<ValueStyle, string>,
   axisUnits: {
     'index-2010': 'index, 2010 = 100',
+    'index-2015': 'index, 2015 = 100',
   } as Partial<Record<ValueStyle, string>>,
   population: 'Population',
   continents: {
@@ -1760,6 +1776,8 @@ export const en = {
     'oecd-social-spending':
       'OECD (2026), Social Expenditure Database (SOCX), data-explorer.oecd.org',
     'oecd-health': 'OECD (2026), Healthcare coverage, data-explorer.oecd.org',
+    'oecd-house-prices':
+      'OECD (2026), Analytical house prices indicators, data-explorer.oecd.org',
     ember: 'Ember (2026), Monthly EV sales, ember-energy.org',
     bis: 'BIS (2026), Selected residential property prices, data.bis.org',
     'un-population': 'UN World Population Prospects 2024, via Our World in Data',
@@ -1851,6 +1869,10 @@ export const en = {
     `On Change, ${CHANGE_COLORS[side]}${isPercent ? ', in %' : ''}.`,
   describeOnlyChangeColors: (side: BetterSide, isPercent: boolean) =>
     `${CHANGE_COLORS[side]}${isPercent ? ', in %' : ''}.`,
+  readingNotes: {
+    'house-prices-to-income':
+      "A fall means that homes got cheaper against incomes. Calling that better is this app's reading, not the OECD's.",
+  } as Partial<Record<IndicatorId, string>>,
   noLevelMap:
     'There is no Level here: every country is at 100 in the same year, so the index cannot say which one is higher.',
   onlyDarkerIsHigher: 'A darker colour is a higher figure.',

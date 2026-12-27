@@ -438,10 +438,10 @@ describe('a figure behind the map', () => {
     const { gaps, withoutVerdict } = tallyVerdicts(
       PLACE_INDICATORS.map(({ id }) => report(id, 'world')),
     );
-    expect(gaps).toMatchObject({ 'no-recent-figure': 1, 'not-averaged': 1 });
+    expect(gaps).toMatchObject({ 'no-recent-figure': 1, 'not-averaged': 2 });
     const { 'not-averaged': notAveraged, ...others } = gaps;
     const unjudged = Object.values(others).reduce((sum, count) => sum + count, 0);
-    expect(notAveraged).toBe(1);
+    expect(notAveraged).toBe(2);
     expect(unjudged).toBe(withoutVerdict);
   });
 });

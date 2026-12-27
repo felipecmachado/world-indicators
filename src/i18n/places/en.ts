@@ -134,6 +134,8 @@ export const PLACES_EN: PlaceWords = {
     'temperature-against-average': TEMPERATURE_NOT_AVERAGED,
     'real-house-prices':
       'Not averaged. An index only follows each country from its own starting point, so an average of several would not be the price of homes in the group.',
+    'house-prices-to-income':
+      'Not averaged. An index only follows each country from its own starting point, so an average of several would not say how homes compare with incomes in the group.',
     'electric-car-sales':
       'Not averaged. The figure is a share of cars sold, so the countries would have to be weighted by their sales, not by their people.',
   },

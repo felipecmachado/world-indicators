@@ -99,6 +99,13 @@ export const EXPLANATIONS_PT_BR: Explanations = {
     keepInMind:
       'Não diz onde morar custa mais, só quanto os preços mudaram em cada país. A maioria das séries cobre imóveis novos e usados do país inteiro, mas não todas. O Mundo é uma média feita pelo BIS.',
   },
+  'house-prices-to-income': {
+    line: 'Se o preço da moradia subiu mais ou menos que a renda',
+    measures:
+      'O preço da moradia dividido pela renda que as pessoas têm depois dos impostos, por pessoa. O índice é 100 em 2015 em todos os países.',
+    keepInMind:
+      'Não diz quantos anos de renda custa uma casa, nem onde é mais fácil comprar. Os juros e os aluguéis não entram, e a média esconde grandes diferenças entre cidades e entre pessoas.',
+  },
   'household-consumption': {
     line: 'Quanto as famílias gastam por ano por pessoa, em US$ de 2015',
     measures:

@@ -80,6 +80,8 @@ function describeReading(messages: Messages, indicator: Indicator): string {
   const side = goodDirection ?? 'neither';
   const isPercent = valueStyle === 'percent-change';
   const sentences = [messages.betterSides[side]];
+  const note = messages.readingNotes[indicator.id];
+  if (note !== undefined) sentences.push(note);
   if (hasModeSwitch(indicator)) {
     sentences.push(messages.describeChangeColors(side, isPercent));
   } else if (hasChangeMap(indicator)) {

@@ -36,7 +36,8 @@ export type NotAveragedId =
   | 'temperature'
   | 'temperature-against-average'
   | 'electric-car-sales'
-  | 'real-house-prices';
+  | 'real-house-prices'
+  | 'house-prices-to-income';
 
 export type IndicatorId =
   | OutputId
@@ -194,6 +195,7 @@ export type ValueStyle =
   | 'degrees'
   | 'index'
   | 'index-2010'
+  | 'index-2015'
   | 'per-100k'
   | 'per-100k-adults'
   | 'per-1000-births'
@@ -292,6 +294,7 @@ export type SeriesSource =
   | 'ilostat-public-sector'
   | 'oecd-social-spending'
   | 'oecd-health'
+  | 'oecd-house-prices'
   | 'ember'
   | 'bis'
   | 'un-population'

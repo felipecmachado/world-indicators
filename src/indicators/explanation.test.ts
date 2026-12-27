@@ -124,6 +124,15 @@ describe('how to read it', () => {
       },
     ],
     [
+      'house-prices-to-income',
+      {
+        en: "Lower is better. A fall means that homes got cheaper against incomes. Calling that better is this app's reading, not the OECD's. Green is a fall and red is a rise, in %. There is no Level here: every country is at 100 in the same year, so the index cannot say which one is higher.",
+        'pt-BR':
+          'Menor é melhor. Uma queda quer dizer que os imóveis ficaram mais baratos frente à renda. Chamar isso de melhor é uma leitura deste app, não da OCDE. Verde é queda e vermelho é alta, em %. Aqui não há Nível: todos os países estão em 100 no mesmo ano, e o índice não diz qual deles é maior.',
+        es: 'Menor es mejor. Una bajada quiere decir que la vivienda se abarató frente a los ingresos. Llamar a eso mejor es una lectura de esta app, no de la OCDE. El verde es una bajada y el rojo es una subida, en %. Aquí no hay Nivel: todos los países están en 100 en el mismo año, y el índice no dice cuál es mayor.',
+      },
+    ],
+    [
       'public-employees',
       {
         en: 'Neither side is better. A darker colour is a higher figure.',

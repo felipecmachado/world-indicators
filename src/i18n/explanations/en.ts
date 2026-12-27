@@ -99,6 +99,13 @@ export const EXPLANATIONS_EN: Explanations = {
     keepInMind:
       'It does not say where homes cost more, only how far prices moved in each country. Most series cover new and existing homes in the whole country, but not all do. The World is an average made by the BIS.',
   },
+  'house-prices-to-income': {
+    line: 'Whether home prices grew faster or slower than incomes',
+    measures:
+      'The price of homes divided by the income people have after taxes, per person. The index is 100 in 2015 in every country.',
+    keepInMind:
+      'It does not say how many years of income a home costs, nor where homes are more affordable. Interest rates and rents are not in it, and an average hides large gaps between cities and between people.',
+  },
   'household-consumption': {
     line: 'What households spend in a year per person, in US$ at 2015 prices',
     measures:
