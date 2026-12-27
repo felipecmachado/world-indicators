@@ -1,8 +1,8 @@
 import { useEffect, useRef } from 'react';
 import { useMessages, type Messages } from '../../i18n';
-import { getPeriodLabel, listKinds, type Indicator, type SeriesFacts } from '../../indicators';
+import { getPeriodLabel, isMainIndicator, listKinds, type Indicator, type SeriesFacts } from '../../indicators';
 import { KindMarks } from '../explanation/KindMarks';
-import { InfoIcon } from '../icons';
+import { InfoIcon, StarIcon } from '../icons';
 
 export interface SearchResultProps {
   indicator: Indicator;
@@ -15,18 +15,21 @@ export interface SearchResultProps {
   onExplain: (button: HTMLElement) => void;
 }
 
+const WORD_JOINER = '\u2060';
+
 export function getResultId({ id }: Indicator): string {
   return `indicator-${id}`;
 }
 
 function describeRow(
-  { indicators, explanations, categories, kindDetails, onTheMap }: Messages,
+  { indicators, explanations, categories, kindDetails, mainIndicator, onTheMap }: Messages,
   indicator: Indicator,
   hasTheme: boolean,
   isCurrent: boolean,
 ): string {
   const parts = [
     indicators[indicator.id].name,
+    isMainIndicator(indicator) && mainIndicator,
     explanations[indicator.id].line,
     ...listKinds(indicator).map((mark) => kindDetails[mark]),
     hasTheme && categories[indicator.category],
@@ -63,7 +66,15 @@ export function SearchResult(props: SearchResultProps) {
         aria-current={isCurrent}
         onClick={onPick}
       >
-        <span className="search-result-name">{name}</span>
+        <span className="search-result-name">
+          {name}
+          {isMainIndicator(indicator) && (
+            <span className="search-result-star" title={messages.mainIndicator}>
+              {WORD_JOINER}
+              <StarIcon />
+            </span>
+          )}
+        </span>
         <span className="search-result-line">{messages.explanations[indicator.id].line}</span>
         {hasTheme && (
           <span className="search-result-category">{messages.categories[indicator.category]}</span>

@@ -175,6 +175,18 @@ const MARK_SHAPES: Record<KindMark, ReactNode> = {
   quarterly: <path d="M2.5 2.5h11v11h-11zM8 2.5v11M2.5 8h11" strokeWidth="1.3" />,
 };
 
+export function StarIcon() {
+  return (
+    <svg className="icon" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
+      <path
+        d="M8 1.2l2.1 4.4 4.8.6-3.5 3.3.9 4.8L8 12l-4.3 2.3.9-4.8L1.1 6.2l4.8-.6z"
+        fill="currentColor"
+        stroke="none"
+      />
+    </svg>
+  );
+}
+
 export function MarkIcon({ mark }: MarkIconProps) {
   return (
     <svg className="icon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">

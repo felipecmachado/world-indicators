@@ -1358,6 +1358,7 @@ export const INDICATORS: readonly Indicator[] = [
     estimates: 'all',
     valueStyle: 'degrees',
     scale: { type: 'diverging', thresholds: mirror(0.25, 0.6, 1), goodDirection: null },
+    isLevelOnly: true,
     change: {
       valueStyle: 'degrees',
       goodDirection: null,

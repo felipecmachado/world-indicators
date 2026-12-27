@@ -3,7 +3,7 @@ import {
   CHANGE_WINDOWS,
   createChangeLens,
   createLevelLens,
-  hasStatuses,
+  hasChangeMap,
   INDICATORS,
   LINE_SETS,
   PLACE_IDS,
@@ -174,7 +174,7 @@ describe('parseViewLink', () => {
       const { link, lens, pastYear, iso3, panel, isFullPage, compared, place } = linked;
       const choice = parseViewLink(link);
       const resolved = resolveView(choice, { years: { first: 2000, last: 2025 }, windows });
-      expect(resolved.lens, link).toEqual(hasStatuses(indicator) ? createLevelLens(indicator) : lens);
+      expect(resolved.lens, link).toEqual(hasChangeMap(indicator) ? lens : createLevelLens(indicator));
       expect(choice, link).toMatchObject({
         year: pastYear,
         iso3,
@@ -187,6 +187,16 @@ describe('parseViewLink', () => {
       expect(link).toMatch(/^[a-z0-9-]+$/);
       expect(link).not.toMatch(RESERVED);
     }
+  });
+
+  it('opens the level of an indicator without a change map when a link asks for its change', () => {
+    const choice = parseViewLink('temperature-against-average-change-5y');
+    const coverage = { years: { first: 2000, last: 2025 }, windows: CHANGE_WINDOWS };
+    expect(choice).toMatchObject({ mode: 'change', windowYears: 5 });
+    expect(resolveView(choice, coverage)).toMatchObject({
+      lens: { indicator: { id: 'temperature-against-average' }, windowYears: null },
+      changeWindow: 5,
+    });
   });
 
   it('opens the first view without a link or with an unknown indicator', () => {

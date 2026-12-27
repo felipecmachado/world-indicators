@@ -1,6 +1,6 @@
 # Indicators and sources
 
-The ninety-four indicators of the app, what each one measures, and where the figures come from. Every indicator can be seen as a level or as a change over time, except the two about laws: see [Features](features.md#level-or-change).
+The ninety-four indicators of the app, what each one measures, and where the figures come from. Every indicator can be seen as a level or as a change over time, except temperature against 1991–2020 and the two about laws: see [Features](features.md#level-or-change).
 
 - [The indicators](#the-indicators)
 - [How to read some of them](#how-to-read-some-of-them)
@@ -222,7 +222,7 @@ Measles immunisation, drinking water and sanitation are also estimates, made by 
 
 **Temperature.** The average over the whole year and all the land of a country, so empty deserts and ice count as much as cities. It comes from ERA5, a computer model that fills the whole globe from the readings that exist: every figure is an estimate. It is least reliable for very small islands, and 45 small countries and territories of the map have no figure, Singapore, Malta and Taiwan among them. The world figure is the one of the source and includes the oceans. Blocs, regions and lists of powers have no figure, because an average weighted by population would not be the temperature of the whole.
 
-**Temperature against 1991–2020.** How far a year was above or below the country's own average of 1991 to 2020. Warmer and colder are the two sides of the scale, and neither one is shown as better. One year is partly weather. The 1991–2020 average already contains earlier warming, so the figure shows less than the warming since the nineteenth century. The source, the countries and the rule for groups are those of temperature. In 2025 almost every country was above its average, so the colder side of the map is nearly empty. A change over the same years is the same number in both indicators, because the average that is taken away does not move.
+**Temperature against 1991–2020.** How far a year was above or below the country's own average of 1991 to 2020. Warmer and colder are the two sides of the scale, and neither one is shown as better. One year is partly weather. The 1991–2020 average already contains earlier warming, so the figure shows less than the warming since the nineteenth century. The source, the countries and the rule for groups are those of temperature. In 2025 almost every country was above its average, so the colder side of the map is nearly empty. A change over the same years is the same number in both indicators, because the average that is taken away does not move, so this one has no change map.
 
 **Air pollution.** The Institute for Health Metrics and Evaluation estimates the average that people are exposed to, for every country, with a model. The first bands of the scale follow the guideline of the World Health Organization, 5, and its interim targets, 10, 15, 25 and 35.
 

@@ -1,6 +1,6 @@
 import { useMessages } from '../../i18n';
 import { KEY_MARKS } from '../../indicators';
-import { MarkIcon } from '../icons';
+import { MarkIcon, StarIcon } from '../icons';
 
 export interface FinderFooterProps {
   isSearching: boolean;
@@ -14,6 +14,10 @@ export function FinderFooter({ isSearching }: FinderFooterProps) {
   return (
     <div className="search-hints" data-searching={isSearching}>
       <ul className="finder-key">
+        <li className="finder-main-key">
+          <StarIcon />
+          {messages.mainIndicator}
+        </li>
         {KEY_MARKS.map((mark) => (
           <li key={mark}>
             <MarkIcon mark={mark} />

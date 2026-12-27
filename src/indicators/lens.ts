@@ -104,6 +104,10 @@ export function hasStatuses({ statuses }: Indicator): boolean {
   return statuses !== undefined;
 }
 
+export function hasChangeMap(indicator: Indicator): boolean {
+  return !hasStatuses(indicator) && !indicator.isLevelOnly;
+}
+
 export function isGrowth({ scale }: Indicator): boolean {
   return scale.type === 'diverging';
 }

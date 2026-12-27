@@ -245,6 +245,7 @@ export interface Indicator {
   valueStyle: ValueStyle;
   scale: IndicatorScale;
   statuses?: readonly StatusId[];
+  isLevelOnly?: true;
   reportingFloor?: number;
   fullFrom?: number;
   change: IndicatorChange;

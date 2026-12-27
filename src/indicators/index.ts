@@ -13,6 +13,7 @@ export {
   createLevelLens,
   getMode,
   getOutputKind,
+  hasChangeMap,
   hasStatuses,
   isGrowth,
   isOutput,
@@ -35,6 +36,7 @@ export { getHistory, hasProduced } from './series';
 export { getCoverage } from './coverage';
 export type { Coverage, YearRange } from './coverage';
 export { searchIndicators } from './searchIndicators';
+export { isMainIndicator } from './collections';
 export { KEY_MARKS, listKinds } from './kinds';
 export { countThemes, listGroups, listSections, stepGroup } from './finder';
 export type { FinderGroup, FinderGroupId, FinderSection } from './finder';

@@ -1,8 +1,9 @@
 import type { Messages } from '../i18n/messages';
+import type { TwoSidesPhrase } from '../i18n/phrases';
 import { formatFloor, getPeriodLabel } from './format';
 import type { IndicatorView } from './indicatorView';
 import { listKinds } from './kinds';
-import { getOutputKind, isGrowth, isOutput, isStatusIndicatorId } from './lens';
+import { getOutputKind, hasChangeMap, isGrowth, isOutput, isStatusIndicatorId } from './lens';
 import type { Period, PeriodSpan } from './periods';
 import { WORLD_CODE } from './series';
 import type { Indicator, KindMark, Series } from './types';
@@ -49,11 +50,14 @@ function describeLevelColors(messages: Messages, indicator: Indicator): string {
   if (isOutput(indicator)) return messages.shareColors[getOutputKind(indicator)];
   if (!isGrowth(indicator)) return messages.darkerIsHigher;
   const { low, high } = messages.indicators[indicator.id];
-  return messages.describeTwoSides({
+  const sides: TwoSidesPhrase = {
     side: indicator.change.goodDirection ?? 'neither',
     low: low.toLowerCase(),
     high: high.toLowerCase(),
-  });
+  };
+  return hasChangeMap(indicator)
+    ? messages.describeTwoSides(sides)
+    : messages.describeOnlySides(sides);
 }
 
 function describeReading(messages: Messages, indicator: Indicator): string {
@@ -62,11 +66,11 @@ function describeReading(messages: Messages, indicator: Indicator): string {
   }
   const { goodDirection, valueStyle } = indicator.change;
   const side = goodDirection ?? 'neither';
-  const sentences = [
-    messages.betterSides[side],
-    messages.describeChangeColors(side, valueStyle === 'percent-change'),
-    describeLevelColors(messages, indicator),
-  ];
+  const sentences = [messages.betterSides[side]];
+  if (hasChangeMap(indicator)) {
+    sentences.push(messages.describeChangeColors(side, valueStyle === 'percent-change'));
+  }
+  sentences.push(describeLevelColors(messages, indicator));
   if (indicator.reportingFloor !== undefined) {
     sentences.push(messages.describeFloorReading(formatFloor(messages, indicator)));
   }
@@ -99,7 +103,8 @@ function describeOrigin(messages: Messages, indicator: Indicator, facts: SeriesF
       messages.statuses.updates[indicator.id](formatMonth(messages, series.updated)),
     ].join(' ');
   }
-  return [
+  const notice = messages.sourceNotices[series.source];
+  const sentences = [
     source,
     describePace(messages, indicator, facts),
     messages.describeLatestMap({
@@ -109,7 +114,8 @@ function describeOrigin(messages: Messages, indicator: Indicator, facts: SeriesF
       isEuroAreaOnce: hasSharedPrice,
     }),
     messages.describeUpdate(formatMonth(messages, series.updated)),
-  ].join(' ');
+  ];
+  return (notice === undefined ? sentences : [...sentences, notice]).join(' ');
 }
 
 export function explainIndicator(

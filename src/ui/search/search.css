@@ -193,7 +193,7 @@
 .search-result-option {
   flex: 1;
   display: grid;
-  grid-template: 'name line theme marks' auto / 236px minmax(0, 1fr) auto auto;
+  grid-template: 'name line theme marks' auto / 256px minmax(0, 1fr) auto auto;
   align-items: center;
   column-gap: 14px;
   min-width: 0;
@@ -204,13 +204,23 @@
 
 .search-result-name {
   grid-area: name;
+  font-weight: 600;
   line-height: 1.2;
+}
+
+.search-result-star {
+  margin-left: 6px;
+  white-space: nowrap;
+}
+
+.search-result-star .icon {
+  vertical-align: -1px;
 }
 
 .search-result-line {
   grid-area: line;
   color: var(--ink-soft);
-  font-size: 15px;
+  font-size: 14px;
   font-style: italic;
   line-height: 1.2;
 }
@@ -364,7 +374,7 @@
   }
 
   .search-result-line {
-    font-size: 14px;
+    font-size: 13.5px;
   }
 }
 
@@ -456,7 +466,7 @@
   }
 
   .search-result-year,
-  .finder-key,
+  .finder-key li:not(.finder-main-key),
   .finder-keys {
     display: none;
   }

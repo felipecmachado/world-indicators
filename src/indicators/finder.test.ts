@@ -1,8 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { getMessages } from '../i18n/messages';
-import { INDICATORS } from './catalogue';
-import { MAX_WITHOUT_SECTIONS, SECTIONS } from './collections';
-import { countThemes, listGroups, listSections, stepGroup, type FinderGroup } from './finder';
+import { findIndicator, INDICATORS } from './catalogue';
+import { isMainIndicator, MAIN_INDICATOR_IDS, MAX_WITHOUT_SECTIONS, SECTIONS } from './collections';
+import {
+  countThemes,
+  listGroups,
+  listSections,
+  listThemeGroups,
+  stepGroup,
+  type FinderGroup,
+} from './finder';
 import { searchIndicators } from './searchIndicators';
 import type { Indicator } from './types';
 
@@ -72,6 +79,31 @@ describe('listGroups', () => {
   });
 });
 
+describe('the main indicators', () => {
+  it('are in the catalogue, once each', () => {
+    expect(MAIN_INDICATOR_IDS.filter((id) => !findIndicator(id))).toEqual([]);
+    expect(new Set(MAIN_INDICATOR_IDS).size).toBe(MAIN_INDICATOR_IDS.length);
+    expect(INDICATORS.filter(isMainIndicator)).toHaveLength(14);
+  });
+
+  it.each(EVERYTHING)('come first in each theme of $id', (group) => {
+    const listed = listSections(group).flatMap(({ indicators }) => indicators);
+    for (const theme of listThemeGroups(listed)) {
+      const marks = theme.indicators.map(isMainIndicator);
+      expect(marks, theme.id).toEqual(marks.toSorted((a, b) => Number(b) - Number(a)));
+    }
+    const themes = listed.map(({ category }) => category);
+    expect(themes.filter((theme, index) => theme !== themes[index - 1])).toEqual([
+      ...new Set(themes),
+    ]);
+  });
+
+  it('do not reorder the recent ones', () => {
+    const recent = find(listGroups(INDICATORS, ['savings', 'gdp']), 'recent');
+    expect(getIds(listSections(recent)[0].indicators)).toEqual(['savings', 'gdp']);
+  });
+});
+
 describe('listSections', () => {
   it.each(EVERYTHING)('shows every indicator of $id once', (group) => {
     const listed = listSections(group).flatMap(({ indicators }) => getIds(indicators));
@@ -86,6 +118,7 @@ describe('listSections', () => {
     expect(Object.keys(SECTIONS)).toEqual(['economy', 'health', 'population']);
     expect(listSections(find(EVERYTHING, 'trade')).map(({ id }) => id)).toEqual([null]);
     expect(listSections(find(EVERYTHING, 'health')).map(({ id }) => id && EN.sections[id])).toEqual([
+      null,
       'Length of life and deaths',
       'Illness and prevention',
       'Food, weight and alcohol',

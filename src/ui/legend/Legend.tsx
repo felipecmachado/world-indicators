@@ -3,6 +3,7 @@ import type { ChangeView } from '../../app/useAtlas';
 import { useMessages } from '../../i18n';
 import {
   getMode,
+  hasChangeMap,
   hasStatuses,
   isQuarterly,
   type ChangeWindow,
@@ -63,7 +64,7 @@ export function Legend(props: LegendProps) {
             <ChevronIcon />
           </button>
         </div>
-        {!isStatus && (
+        {hasChangeMap(indicator) && (
           <ModeSwitch mode={getMode(view.lens)} onChange={(mode) => onChangeView({ mode })} />
         )}
         {windowYears !== null && !isQuarterly(indicator) && (

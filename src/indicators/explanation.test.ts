@@ -37,6 +37,21 @@ function explain(id: IndicatorId, part: 'reading' | 'origin'): ByLanguage {
   return Object.fromEntries(texts) as ByLanguage;
 }
 
+describe('the notice of a source', () => {
+  it.each<IndicatorId>(['temperature', 'temperature-against-average'])('ends the origin of %s', (id) => {
+    const origin = explain(id, 'origin');
+    expect(origin.en).toMatch(
+      / Contains modified Copernicus Climate Change Service information 2026\. Neither the European Commission nor ECMWF is responsible for any use made of it\.$/,
+    );
+    expect(origin['pt-BR']).toMatch(/ Nem a Comissão Europeia nem o ECMWF são responsáveis pelo uso que se faça delas\.$/);
+    expect(origin.es).toMatch(/ Ni la Comisión Europea ni el ECMWF son responsables del uso que se haga de ella\.$/);
+  });
+
+  it('is absent from the other sources', () => {
+    expect(explain('life-expectancy', 'origin').en).not.toContain('Copernicus');
+  });
+});
+
 describe('how to read it', () => {
   it.each<[IndicatorId, ByLanguage]>([
     [
@@ -82,6 +97,14 @@ describe('how to read it', () => {
         'pt-BR':
           'Nenhum dos lados é melhor. Em Variação, ocre é alta e azul é queda, em %. Em Nível, a cor é a parcela do total mundial: quanto mais escura, maior a parcela.',
         es: 'Ninguno de los lados es mejor. En Variación, el ocre es una subida y el azul es una bajada, en %. En Nivel, el color es la cuota del total mundial: cuanto más oscuro, mayor la cuota.',
+      },
+    ],
+    [
+      'temperature-against-average',
+      {
+        en: 'Neither side is better. The colours have two sides: blue (colder) and ochre (warmer).',
+        'pt-BR': 'Nenhum dos lados é melhor. As cores têm dois lados: azul (mais frio) e ocre (mais quente).',
+        es: 'Ninguno de los lados es mejor. Los colores tienen dos lados: azul (más frío) y ocre (más cálido).',
       },
     ],
     [

@@ -22,12 +22,13 @@ What you can do in the app, part by part. The [README](../README.md) has the sho
 Press the button at the top, or the `/` key. Groups are on the left and the indicators of the chosen group are on the right, each with one line about what it is and its latest year. The list opens on the theme of the indicator on the map.
 
 - **Themes** hold every indicator once, in twelve groups. Economy, health and population have sub-headings, because they are long.
+  A star marks the main indicators, such as GDP, inflation and life expectancy. They come first in each theme, before the sub-headings.
 - **Recent** has the last five indicators you opened from the list. The app remembers them in your browser and never puts them in a link.
 - **All** has the ninety-four.
 
 Type a few letters to search all of them, by name, theme, unit, description or related words. Each group then shows how many hits it has. Press a group to keep only its hits.
 
-Small marks beside a name say what kind of indicator it is: higher is better, lower is better, painted by share of the world, estimates, not measured every year, or quarterly. The key is at the bottom of the list, and pointing at a mark says it in words.
+Small marks at the end of a row say what kind of indicator it is: higher is better, lower is better, painted by share of the world, estimates, not measured every year, or quarterly. The key is at the bottom of the list, and pointing at a mark says it in words.
 
 With the keyboard, ↑ and ↓ move through the indicators, ← and → change the group while the search field is empty, and Enter opens the highlighted indicator. Esc clears the search first and closes the list next. On a phone the groups are a row of buttons to swipe, and the *i* button of each row says in words what its marks mean.
 
@@ -54,6 +55,8 @@ Every indicator has two views, chosen in the legend:
 The app opens on the change in unemployment over three years, and your choice stays when you move to another indicator.
 
 A few indicators do not offer every span. The quarterly figures always compare with the same quarter a year earlier. Women in parliament has no one-year change, because most parliaments hold no election in a given year. Population growth, measles immunisation, drinking water, sanitation, forest area, protected areas and agricultural land have none either, because many countries hardly move from one year to the next. Access to electricity, freshwater withdrawals and arable land offer ten years only, for the same reason.
+
+Temperature against 1991–2020 has the level only. Its change would be the same map as the change in temperature, because the average that is taken away does not move. The sheet of the World and the World report still show how far it moved.
 
 Same-sex marriage and cannabis for adult use give each country a status, such as *Legal* or *Not legal*, instead of a figure. They have one view, the status on 31 December of the year, and no change.
 

@@ -1,5 +1,5 @@
 import { INDICATORS } from './catalogue';
-import { SECTIONS } from './collections';
+import { isMainIndicator, SECTIONS } from './collections';
 import type { Indicator, IndicatorCategory, IndicatorId, SectionId } from './types';
 
 export interface AllGroup {
@@ -27,6 +27,11 @@ export type FinderGroupId = FinderGroup['id'];
 export interface FinderSection {
   id: SectionId | null;
   indicators: readonly Indicator[];
+}
+
+interface MainSplit {
+  main: readonly Indicator[];
+  others: readonly Indicator[];
 }
 
 const THEMES: readonly IndicatorCategory[] = [
@@ -59,13 +64,35 @@ export function listGroups(
   return [{ type: 'all', id: 'all', indicators: hits }, ...recent, ...listThemeGroups(hits)];
 }
 
+function splitMain(indicators: readonly Indicator[]): MainSplit {
+  return {
+    main: indicators.filter(isMainIndicator),
+    others: indicators.filter((indicator) => !isMainIndicator(indicator)),
+  };
+}
+
+function putMainFirst(indicators: readonly Indicator[]): Indicator[] {
+  const { main, others } = splitMain(indicators);
+  return [...main, ...others];
+}
+
+function orderIndicators(group: FinderGroup): readonly Indicator[] {
+  const { type, indicators } = group;
+  if (type === 'recent') return indicators;
+  return listThemeGroups(indicators).flatMap((theme) => putMainFirst(theme.indicators));
+}
+
 export function listSections(group: FinderGroup): FinderSection[] {
   const sections = group.type === 'theme' ? SECTIONS[group.id] : undefined;
-  if (!sections) return [{ id: null, indicators: group.indicators }];
-  return sections.map(({ id, indicatorIds }) => ({
-    id,
-    indicators: pickIndicators(group.indicators, indicatorIds),
-  }));
+  if (!sections) return [{ id: null, indicators: orderIndicators(group) }];
+  const { main, others } = splitMain(group.indicators);
+  return [
+    { id: null, indicators: main },
+    ...sections.map(({ id, indicatorIds }) => ({
+      id,
+      indicators: pickIndicators(others, indicatorIds),
+    })),
+  ];
 }
 
 export function countThemes(indicators: readonly Indicator[]): number {

@@ -1,4 +1,4 @@
-import type { CollectionId, IndicatorCategory, IndicatorId, SectionId } from './types';
+import type { CollectionId, Indicator, IndicatorCategory, IndicatorId, SectionId } from './types';
 
 export interface Collection {
   id: CollectionId;
@@ -81,6 +81,27 @@ export const COLLECTIONS: readonly Collection[] = [
     ],
   },
 ];
+
+export const MAIN_INDICATOR_IDS: readonly IndicatorId[] = [
+  'unemployment',
+  'gdp',
+  'gdp-per-capita',
+  'gdp-growth',
+  'inflation',
+  'life-expectancy',
+  'child-mortality',
+  'poverty',
+  'inequality',
+  'homicide-rate',
+  'population',
+  'fertility',
+  'co2-per-person',
+  'internet-users',
+];
+
+export function isMainIndicator({ id }: Indicator): boolean {
+  return MAIN_INDICATOR_IDS.includes(id);
+}
 
 export const MAX_WITHOUT_SECTIONS = 10;
 

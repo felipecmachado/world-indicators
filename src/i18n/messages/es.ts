@@ -1743,6 +1743,10 @@ export const es: Messages = {
     `Zona del euro: un solo precio para ${countryCount} países, contado una vez`,
   countNoData: (withoutData) => `Sin datos: ${withoutData} países y territorios`,
   describeSource: (source) => `Fuente: ${source}`,
+  sourceNotices: {
+    copernicus:
+      'Contiene información modificada del Copernicus Climate Change Service 2026. Ni la Comisión Europea ni el ECMWF son responsables del uso que se haga de ella.',
+  },
   sources: {
     'world-bank': 'Banco Mundial',
     'ilo-modelled': 'estimaciones modeladas de la OIT',
@@ -1841,6 +1845,10 @@ export const es: Messages = {
     const [lowColor, highColor] = SIDE_COLORS[side];
     return `En Nivel, los colores tienen dos lados: ${lowColor} (${low}) y ${highColor} (${high}).`;
   },
+  describeOnlySides: ({ side, low, high }) => {
+    const [lowColor, highColor] = SIDE_COLORS[side];
+    return `Los colores tienen dos lados: ${lowColor} (${low}) y ${highColor} (${high}).`;
+  },
   describeFloorReading: (floor) =>
     `Los países por debajo ${withArticle('de', floor)} aparecen como <${floor}, porque la fuente no da la cifra exacta. En Variación, los que están por debajo en ambos años tienen un color claro propio.`,
   describeSparsePace: (first) =>
@@ -1891,6 +1899,7 @@ export const es: Messages = {
     return `${indicators} en ${themeCount === 1 ? '1 tema' : `${themeCount} temas`}.`;
   },
   keepGroupHint: 'Elige un tema para quedarte solo con sus resultados.',
+  mainIndicator: 'Indicador principal',
   onTheMap: 'ahora en el mapa',
   clearSearch: 'Borrar la búsqueda',
   closeFinder: 'Cerrar',
