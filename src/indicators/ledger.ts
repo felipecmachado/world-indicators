@@ -3,7 +3,7 @@ import type { RankEnd } from '../i18n/phrases';
 import { getChangeEnds, type DatedText } from './countryView';
 import { formatMeasurement, formatShare } from './format';
 import type { IndicatorView } from './indicatorView';
-import { hasStatuses, isQuarterly, isSparse } from './lens';
+import { hasLevelMap, hasStatuses, isQuarterly, isSparse } from './lens';
 import {
   dropEuroAreaRepeats,
   hasFlooredEnd,
@@ -52,6 +52,10 @@ export function hasOwnPeriods(indicator: Indicator): boolean {
   return isSparse(indicator) || isQuarterly(indicator);
 }
 
+export function hasChangeEnds({ lens }: IndicatorView): boolean {
+  return lens.windowYears !== null && hasLevelMap(lens.indicator);
+}
+
 export function describeLedgerPeriod(messages: Messages, { lens, span }: IndicatorView): string {
   const { indicator, windowYears } = lens;
   if (isQuarterly(indicator)) {
@@ -91,9 +95,10 @@ function getWorldShare(messages: Messages, { output }: Measurement): string | nu
 export function buildLedger(messages: Messages, view: IndicatorView): LedgerEntry[] {
   const sign = getFirstRank(view) === 'lowest' ? 1 : -1;
   const counted = new Set(dropEuroAreaRepeats(view.measurements.values()));
+  const hasEnds = hasChangeEnds(view);
   const entries = [...view.measurements]
     .map(([iso3, measurement]): LedgerEntry => {
-      const ends = getChangeEnds(messages, view, iso3, measurement);
+      const ends = hasEnds ? getChangeEnds(messages, view, iso3, measurement) : null;
       const { period, value } = measurement;
       const status = findStatusSpan(view.lens.indicator, view.series, iso3, period);
       return {

@@ -137,6 +137,8 @@ export const PLACES_PT_BR: PlaceWords = {
       'Sem média. O índice de Gini descreve como a renda se distribui dentro de um país, e a média de vários não seria a desigualdade do conjunto.',
     temperature: TEMPERATURE_NOT_AVERAGED,
     'temperature-against-average': TEMPERATURE_NOT_AVERAGED,
+    'real-house-prices':
+      'Sem média. Um índice só acompanha cada país a partir do seu próprio ponto de partida: a média de vários não seria o preço da moradia no grupo.',
     'electric-car-sales':
       'Sem média. O número é uma parcela dos carros vendidos: os países teriam de pesar pelas vendas, não pela população.',
   },

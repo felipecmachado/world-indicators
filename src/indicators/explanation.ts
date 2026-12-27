@@ -3,7 +3,15 @@ import type { TwoSidesPhrase } from '../i18n/phrases';
 import { formatFloor, getPeriodLabel } from './format';
 import type { IndicatorView } from './indicatorView';
 import { listKinds } from './kinds';
-import { getOutputKind, hasChangeMap, isGrowth, isOutput, isStatusIndicatorId } from './lens';
+import {
+  getOutputKind,
+  hasChangeMap,
+  hasLevelMap,
+  hasModeSwitch,
+  isGrowth,
+  isOutput,
+  isStatusIndicatorId,
+} from './lens';
 import type { Period, PeriodSpan } from './periods';
 import { WORLD_CODE } from './series';
 import type { Indicator, KindMark, Series } from './types';
@@ -49,7 +57,7 @@ export function getSeriesFacts({
 function describeLevelColors(messages: Messages, indicator: Indicator): string {
   if (isOutput(indicator)) return messages.shareColors[getOutputKind(indicator)];
   if (!isGrowth(indicator)) {
-    return hasChangeMap(indicator) ? messages.darkerIsHigher : messages.onlyDarkerIsHigher;
+    return hasModeSwitch(indicator) ? messages.darkerIsHigher : messages.onlyDarkerIsHigher;
   }
   const { low, high } = messages.indicators[indicator.id];
   const sides: TwoSidesPhrase = {
@@ -57,7 +65,7 @@ function describeLevelColors(messages: Messages, indicator: Indicator): string {
     low: low.toLowerCase(),
     high: high.toLowerCase(),
   };
-  return hasChangeMap(indicator)
+  return hasModeSwitch(indicator)
     ? messages.describeTwoSides(sides)
     : messages.describeOnlySides(sides);
 }
@@ -70,11 +78,16 @@ function describeReading(messages: Messages, indicator: Indicator): string {
   }
   const { goodDirection, valueStyle } = indicator.change;
   const side = goodDirection ?? 'neither';
+  const isPercent = valueStyle === 'percent-change';
   const sentences = [messages.betterSides[side]];
-  if (hasChangeMap(indicator)) {
-    sentences.push(messages.describeChangeColors(side, valueStyle === 'percent-change'));
+  if (hasModeSwitch(indicator)) {
+    sentences.push(messages.describeChangeColors(side, isPercent));
+  } else if (hasChangeMap(indicator)) {
+    sentences.push(capitalize(messages.describeOnlyChangeColors(side, isPercent)));
   }
-  sentences.push(describeLevelColors(messages, indicator));
+  sentences.push(
+    hasLevelMap(indicator) ? describeLevelColors(messages, indicator) : messages.noLevelMap,
+  );
   if (indicator.reportingFloor !== undefined) {
     sentences.push(messages.describeFloorReading(formatFloor(messages, indicator)));
   }

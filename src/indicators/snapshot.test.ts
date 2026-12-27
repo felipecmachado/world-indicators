@@ -38,6 +38,7 @@ import {
   PRIVATE_CREDIT_SERIES_CODE,
   PUBLIC_EMPLOYEES_SERIES_CODE,
   QUARTERLY_UNEMPLOYMENT_SERIES_CODE,
+  REAL_HOUSE_PRICES_SERIES_CODE,
   SAME_SEX_MARRIAGE_SERIES_CODE,
   SERIES_CODES,
   SERVICES_SHARE_SERIES_CODE,
@@ -47,7 +48,14 @@ import {
   YOUTH_UNEMPLOYMENT_SERIES_CODE,
 } from './catalogue';
 import { buildIndicatorView, type IndicatorView } from './indicatorView';
-import { CHANGE_WINDOWS, createChangeLens, createLevelLens, hasStatuses, isOutput } from './lens';
+import {
+  CHANGE_WINDOWS,
+  createChangeLens,
+  createLevelLens,
+  hasLevelMap,
+  hasStatuses,
+  isOutput,
+} from './lens';
 import { getCoverage } from './coverage';
 import { buildNeighbourIndex, getCountryCodes } from './neighbours';
 import { parseSeries } from './parseSeries';
@@ -171,6 +179,7 @@ const FEWER_COUNTRIES: Partial<Record<IndicatorId, number>> = {
   'pension-spending': 42,
   'health-coverage': 43,
   'electric-car-sales': 23,
+  'real-house-prices': 57,
 };
 const MAX_EMPTY_BANDS: Partial<Record<IndicatorId, number>> = { 'temperature-against-average': 2 };
 const MAX_CHANGE_BAND_SHARES: Partial<Record<IndicatorId, number>> = {
@@ -254,9 +263,12 @@ describe('generated snapshot', () => {
     expect(view.worldOutput !== null).toBe(isOutput(indicator));
   });
 
-  it.each(MEASURED)('spreads the level and every change of $id', ({ id, change }) => {
+  it.each(MEASURED.filter(hasLevelMap))('spreads the level of $id', ({ id }) => {
     const maxLevelShare = MAX_LEVEL_BAND_SHARES[id] ?? MAX_BAND_SHARE;
-    expect(getLargestBandShare(viewLevel(id)), 'level').toBeLessThanOrEqual(maxLevelShare);
+    expect(getLargestBandShare(viewLevel(id))).toBeLessThanOrEqual(maxLevelShare);
+  });
+
+  it.each(MEASURED)('spreads every change of $id', ({ id, change }) => {
     const maxChangeShare = MAX_CHANGE_BAND_SHARES[id] ?? MAX_BAND_SHARE;
     for (const windowYears of CHANGE_WINDOWS.filter((window) => change.thresholds[window])) {
       const view = viewChange(id, windowYears);
@@ -414,6 +426,15 @@ describe('generated snapshot', () => {
     }
   });
 
+  it('averages the house prices of whole years only, and keeps the World of the source', () => {
+    const { periods, values } = readSeries(REAL_HOUSE_PRICES_SERIES_CODE);
+    const year2010 = periods.indexOf('2010');
+    expect(Object.values(values).every((row) => Math.abs((row[year2010] ?? 0) - 100) < 0.2)).toBe(true);
+    expect(values.WLD[periods.indexOf('2007')]).toBeNull();
+    expect(values.WLD[periods.indexOf('2008')]).toBeCloseTo(101.4, 1);
+    expect(values.USA[periods.indexOf('2025')]).toBeGreaterThan(100);
+  });
+
   it('shares the car sales of whole years only, and marks what the source estimates', () => {
     const { periods, values, estimates } = readSeries(ELECTRIC_CAR_SALES_SERIES_CODE);
     expect(values.NOR[periods.indexOf('2025')]).toBeGreaterThan(95);
@@ -563,6 +584,7 @@ describe('generated snapshot', () => {
     ['pension-spending', '2021', 42],
     ['health-coverage', '2025', 43],
     ['electric-car-sales', '2025', 59],
+    ['real-house-prices', '2025', 57],
   ])('shows %s in its latest well-covered year', (id, year, minCountries) => {
     const { span, withData } = viewLevel(id);
     expect(getYear(span.to)).toBeGreaterThanOrEqual(Number(year));
@@ -670,7 +692,7 @@ describe('searchIndicators', () => {
     const [portuguese, spanish] = [getMessages('pt-BR'), getMessages('es')];
     const find = (messages: Messages, query: string) =>
       searchIndicators(messages, query).map(({ id }) => id);
-    const inflation = ['inflation', 'gdp-per-capita-growth', 'gdp-growth'];
+    const inflation = ['inflation', 'gdp-per-capita-growth', 'gdp-growth', 'real-house-prices'];
     expect(find(portuguese, 'inflacao')).toEqual(inflation);
     expect(find(portuguese, 'INFLAÇÃO')).toEqual(inflation);
     expect(find(spanish, 'inflacion')).toEqual(inflation);

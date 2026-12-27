@@ -70,6 +70,12 @@ describe('buildComparison', () => {
     expect(read(rows, 'gdp-per-capita')).toEqual(['GDP per capita, 2024', 'US$200', 'US$200', null]);
   });
 
+  it('compares an index by its change only', () => {
+    const rows = compare(makeIndicator({ isChangeOnly: true }), SERIES);
+    expect(rows.map(({ id }) => id)).not.toContain('level');
+    expect(rows[0].id).toBe('change');
+  });
+
   it('does not repeat the indicator on the map', () => {
     const wealth = makeIndicator({ id: 'gdp-per-capita', seriesCode: 'NY.GDP.PCAP.CD', valueStyle: 'money' });
     expect(compare(wealth, SERIES).map(({ id }) => id)).not.toContain('gdp-per-capita');

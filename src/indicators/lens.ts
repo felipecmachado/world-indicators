@@ -62,6 +62,7 @@ const NOT_AVERAGED_IDS: readonly IndicatorId[] = [
   'temperature',
   'temperature-against-average',
   'electric-car-sales',
+  'real-house-prices',
 ] satisfies NotAveragedId[];
 
 const STATUS_INDICATOR_IDS: readonly IndicatorId[] = [
@@ -116,6 +117,14 @@ export function hasChange({ change }: Indicator): boolean {
 
 export function hasChangeMap(indicator: Indicator): boolean {
   return hasChange(indicator) && !hasStatuses(indicator) && !indicator.isLevelOnly;
+}
+
+export function hasLevelMap({ isChangeOnly }: Indicator): boolean {
+  return !isChangeOnly;
+}
+
+export function hasModeSwitch(indicator: Indicator): boolean {
+  return hasLevelMap(indicator) && hasChangeMap(indicator);
 }
 
 export function isGrowth({ scale }: Indicator): boolean {

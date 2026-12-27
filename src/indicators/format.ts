@@ -22,6 +22,7 @@ const DECIMALS: Record<Exclude<ValueStyle, OutputStyle>, number> = {
   years: 1,
   degrees: 1,
   index: 1,
+  'index-2010': 1,
   'per-100k': 1,
   'per-100k-adults': 1,
   'per-1000-births': 1,
@@ -232,7 +233,7 @@ export function formatTick(messages: Messages, lens: IndicatorLens, threshold: n
 }
 
 export function getAxisUnit(messages: Messages, style: ValueStyle, highest: number): AxisUnit {
-  if (!isOutputStyle(style)) return PLAIN_UNIT;
+  if (!isOutputStyle(style)) return { ...PLAIN_UNIT, name: messages.axisUnits[style] ?? null };
   const scales = messages.outputScales[style];
   const divisor = findScale(scales, highest)?.divisor;
   const plural = scales.find((scale) => scale.divisor === divisor);

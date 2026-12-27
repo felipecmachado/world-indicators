@@ -3,6 +3,7 @@ import {
   countFirstStatus,
   formatPlaceChange,
   formatPlaceFigure,
+  hasLevelMap,
   hasMarkedEstimates,
   isEstimate,
   isOutput,
@@ -26,6 +27,14 @@ export function ReportHeadline({ report }: ReportPartProps) {
   const changeUnit = change && messages.getChangeUnit(indicator.change.valueStyle, change.value);
   const level = figure && formatPlaceFigure(messages, indicator, figure.value).value;
   const caption = figure && (isOutput(indicator) ? figure.period : `${unit}, ${figure.period}`);
+  const hasLevel = hasLevelMap(indicator);
+  const moved =
+    change &&
+    markEstimate(
+      messages,
+      `${formatPlaceChange(messages, indicator, change)} ${changeUnit}`.trim(),
+      isEstimate(change),
+    );
   return (
     <div className="indicator-headline">
       {isStatusIndicatorId(indicator.id) && figure && (
@@ -39,20 +48,19 @@ export function ReportHeadline({ report }: ReportPartProps) {
           </p>
         </>
       )}
-      {!isStatus && figure && caption && <p className="sheet-value">{level}</p>}
-      {!isStatus && figure && caption && (
+      {!hasLevel && change && (
+        <>
+          <p className="sheet-value">{moved}</p>
+          <p className="sheet-caption">{messages.sincePeriod(change.basePeriod)}</p>
+        </>
+      )}
+      {hasLevel && !isStatus && figure && caption && <p className="sheet-value">{level}</p>}
+      {hasLevel && !isStatus && figure && caption && (
         <p className="sheet-caption">{figure.isEstimate ? estimatedCaption(caption) : caption}</p>
       )}
-      {change && (
+      {hasLevel && change && (
         <p className="sheet-caption">
-          <strong>
-            {markEstimate(
-              messages,
-              `${formatPlaceChange(messages, indicator, change)} ${changeUnit}`.trim(),
-              isEstimate(change),
-            )}
-          </strong>{' '}
-          {messages.sincePeriod(change.basePeriod)}
+          <strong>{moved}</strong> {messages.sincePeriod(change.basePeriod)}
         </p>
       )}
       <PlaceMove report={report} />

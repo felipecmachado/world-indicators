@@ -7,6 +7,7 @@ import {
   describeHeadline,
   getHeadline,
   getHistoryCodes,
+  getMode,
   WORLD_PLACE,
   type ChangeWindow,
   type ComparisonRow,
@@ -305,7 +306,8 @@ export function useAtlas(world: World | null): Atlas {
   const openReport = (view: ReportView, place: PlaceId) => {
     stop();
     setChoice(collapsePanel);
-    reportState.open(view, place, mode === 'change' || places.isOpen ? places.windowYears : null);
+    const isChangeShown = resolved !== null && getMode(resolved.lens) === 'change';
+    reportState.open(view, place, isChangeShown || places.isOpen ? places.windowYears : null);
   };
   const leaveReport = useCallback(
     (open: (current: ViewChoice, windowYears: ChangeWindow) => ViewChoice) => {

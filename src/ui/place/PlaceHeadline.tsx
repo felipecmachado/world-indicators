@@ -4,6 +4,7 @@ import {
   describePlaceMove,
   formatPlaceChange,
   formatPlaceFigure,
+  hasLevelMap,
   hasMarkedEstimates,
   hasStatuses,
   isEstimate,
@@ -37,9 +38,19 @@ export function PlaceHeadline({ report }: PlaceHeadlineProps) {
     method === 'source'
       ? messages.estimatedCaption(caption, hasMarkedEstimates(indicator))
       : messages.places.estimatedCaption(caption);
+  const hasLevel = hasLevelMap(indicator);
+  const moved =
+    change &&
+    markEstimate(messages, formatPlaceChange(messages, indicator, change), isEstimate(change));
   return (
     <div>
-      {figure && text && caption && (
+      {!hasLevel && change && (
+        <p className="sheet-headline">
+          <span className="sheet-value">{moved}</span>
+          <span className="sheet-caption">{messages.sincePeriod(change.basePeriod)}</span>
+        </p>
+      )}
+      {hasLevel && figure && text && caption && (
         <p className="sheet-headline" data-statuses={hasStatuses(indicator)}>
           <span className="sheet-value">{text.value}</span>
           <span className="sheet-caption">
@@ -47,14 +58,7 @@ export function PlaceHeadline({ report }: PlaceHeadlineProps) {
           </span>
           {change && (
             <span className="place-headline-change">
-              <strong>
-                {markEstimate(
-                  messages,
-                  formatPlaceChange(messages, indicator, change),
-                  isEstimate(change),
-                )}
-              </strong>{' '}
-              {messages.sincePeriod(change.basePeriod)}
+              <strong>{moved}</strong> {messages.sincePeriod(change.basePeriod)}
             </span>
           )}
         </p>

@@ -162,6 +162,11 @@ const BIG_MACS_PER_GDP: Grammar = {
   subject: 'PIB per capita medido em Big Macs',
   moves: RISE_AND_FALL,
 };
+const REAL_HOUSE_PRICES: Grammar = {
+  article: 'o',
+  subject: 'preço real dos imóveis',
+  moves: RISE_AND_FALL,
+};
 const HOUSEHOLD_CONSUMPTION: Grammar = {
   article: 'o',
   subject: 'consumo das famílias por pessoa',
@@ -472,6 +477,7 @@ const GRAMMAR: Record<IndicatorId, Grammar> = {
   inflation: INFLATION,
   'big-mac-price': BIG_MAC_PRICE,
   'big-macs-per-gdp-per-person': BIG_MACS_PER_GDP,
+  'real-house-prices': REAL_HOUSE_PRICES,
   'household-consumption': HOUSEHOLD_CONSUMPTION,
   investment: INVESTMENT,
   savings: SAVINGS,
@@ -742,6 +748,7 @@ const SINGULAR_UNITS: Record<ValueStyle, string> = {
   'international-dollars': '',
   price: '',
   index: 'ponto',
+  'index-2010': '(2010 = 100)',
   'per-100k': PER_100K,
   'per-100k-adults': PER_100K_ADULTS,
   'per-1000-births': PER_1000_BIRTHS,
@@ -770,6 +777,7 @@ const PLURAL_UNITS: Record<ValueStyle, string> = {
   'international-dollars': '',
   price: '',
   index: 'pontos',
+  'index-2010': '(2010 = 100)',
   'per-100k': PER_100K,
   'per-100k-adults': PER_100K_ADULTS,
   'per-1000-births': PER_1000_BIRTHS,
@@ -790,6 +798,7 @@ const PLURAL_UNITS: Record<ValueStyle, string> = {
   ...OUTPUT_UNITS,
 };
 const STYLES_WITH_VALUE_UNIT: readonly ValueStyle[] = [
+  'index-2010',
   'per-100k',
   'per-100k-adults',
   'per-1000-births',
@@ -1030,6 +1039,13 @@ export const ptBR: Messages = {
       low: 'Menos',
       high: 'Mais',
       keywords: "McDonald's hambúrguer lanche poder de compra",
+    },
+    'real-house-prices': {
+      name: 'Preço real dos imóveis',
+      unit: 'índice do preço da moradia, descontada a inflação, 2010 = 100',
+      low: 'Menor',
+      high: 'Maior',
+      keywords: 'casa casas moradia habitação apartamento imobiliário residencial custo de vida',
     },
     'household-consumption': {
       name: 'Consumo das famílias por pessoa',
@@ -1664,6 +1680,7 @@ export const ptBR: Messages = {
     years: 'anos',
     degrees: '°C',
     index: 'pontos',
+    'index-2010': 'pontos',
     'per-100k': PER_100K,
     'per-100k-adults': 'por 100 mil adultos',
     'per-1000-births': 'mortes por mil nascidos vivos',
@@ -1683,6 +1700,9 @@ export const ptBR: Messages = {
     burgers: 'hambúrgueres por ano',
     ...OUTPUT_UNITS,
     'us-dollars': 'US$ correntes',
+  },
+  axisUnits: {
+    'index-2010': 'índice, 2010 = 100',
   },
   population: 'População',
   continents: {
@@ -1879,6 +1899,7 @@ export const ptBR: Messages = {
   countNoData: (withoutData) => `Sem dados: ${withoutData} países e territórios`,
   describeSource: (source) => `Fonte: ${source}`,
   sourceNotices: {
+    bis: 'A tradução destes textos não é uma tradução oficial do BIS.',
     copernicus:
       'Contém informações modificadas do Copernicus Climate Change Service 2026. Nem a Comissão Europeia nem o ECMWF são responsáveis pelo uso que se faça delas.',
   },
@@ -1892,6 +1913,7 @@ export const ptBR: Messages = {
       'OCDE (2026), Social Expenditure Database (SOCX), data-explorer.oecd.org',
     'oecd-health': 'OCDE (2026), Healthcare coverage, data-explorer.oecd.org',
     ember: 'Ember (2026), Monthly EV sales, ember-energy.org',
+    bis: 'BIS (2026), Selected residential property prices, data.bis.org',
     'un-population': 'World Population Prospects 2024 da ONU, via Our World in Data',
     'world-bank-child-mortality':
       'Grupo Interagencial da ONU para Estimativas da Mortalidade Infantil, via Banco Mundial',
@@ -1980,6 +2002,10 @@ export const ptBR: Messages = {
   },
   describeChangeColors: (side, isPercent) =>
     `Em Variação, ${CHANGE_COLORS[side]}${isPercent ? ', em %' : ''}.`,
+  describeOnlyChangeColors: (side, isPercent) =>
+    `${CHANGE_COLORS[side]}${isPercent ? ', em %' : ''}.`,
+  noLevelMap:
+    'Aqui não há Nível: todos os países estão em 100 no mesmo ano, e o índice não diz qual deles é maior.',
   onlyDarkerIsHigher: 'Uma cor mais escura é um número maior.',
   darkerIsHigher: 'Em Nível, uma cor mais escura é um número maior.',
   shareColors: {

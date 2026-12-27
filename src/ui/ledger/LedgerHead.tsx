@@ -2,6 +2,7 @@ import { useMessages, type Messages } from '../../i18n';
 import {
   getFirstRank,
   getYear,
+  hasChangeEnds,
   hasOwnPeriods,
   hasStatuses,
   isOutput,
@@ -65,7 +66,7 @@ export function LedgerHead(props: LedgerHeadProps) {
   const messages = useMessages();
   const { lens, span } = view;
   const isOwnPeriod = hasOwnPeriods(lens.indicator);
-  const isChange = lens.windowYears !== null;
+  const hasEnds = hasChangeEnds(view);
   const shared = { sort, onSort };
 
   if (hasStatuses(lens.indicator)) {
@@ -93,14 +94,14 @@ export function LedgerHead(props: LedgerHeadProps) {
         />
         <SortHeader column="country" label={messages.country} {...shared} />
         <SortHeader column="region" label={messages.region} {...shared} />
-        {!isChange && isOwnPeriod && (
+        {!hasEnds && isOwnPeriod && (
           <SortHeader
             column="period"
             label={isQuarterly(lens.indicator) ? messages.quarter : messages.year}
             {...shared}
           />
         )}
-        {isChange && (
+        {hasEnds && (
           <>
             <SortHeader
               column="from"

@@ -92,6 +92,13 @@ export const EXPLANATIONS_EN: Explanations = {
     keepInMind:
       'GDP per person is not a salary, so this is not what a worker can buy, and it does not show how income is shared. Euro countries all use the same euro-area price, not their own.',
   },
+  'real-house-prices': {
+    line: 'How much home prices moved, once inflation is taken out',
+    measures:
+      'The price of homes in each country, divided by consumer prices. The index is 100 in 2010, and each year is the mean of its four quarters.',
+    keepInMind:
+      'It does not say where homes cost more, only how far prices moved in each country. Most series cover new and existing homes in the whole country, but not all do. The World is an average made by the BIS.',
+  },
   'household-consumption': {
     line: 'What households spend in a year per person, in US$ at 2015 prices',
     measures:

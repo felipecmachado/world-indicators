@@ -9,7 +9,14 @@ import { formatMeasurement, getPeriodLabel } from './format';
 import type { FigureSource } from './figures';
 import type { IndicatorView } from './indicatorView';
 import { INDICATORS, POPULATION_SERIES_CODE } from './catalogue';
-import { createChangeLens, createLevelLens, hasStatuses, isOutput, isQuarterly } from './lens';
+import {
+  createChangeLens,
+  createLevelLens,
+  hasLevelMap,
+  hasStatuses,
+  isOutput,
+  isQuarterly,
+} from './lens';
 import { isEstimate, planMeasure, type Measurement } from './measurements';
 import { describeStatus } from './statusWording';
 import type { ChangeWindow, Indicator, IndicatorId, IndicatorLens } from './types';
@@ -130,7 +137,16 @@ export function buildComparison(messages: Messages, request: ComparisonRequest):
     ({ id, seriesCode }) => COMPARED_LEVELS.includes(id) && seriesCode !== indicator.seriesCode,
   );
   return [
-    buildRow('level', codes, labelLevel(nameLevel(messages, indicator)), createMeasureCell(messages, level, request)),
+    ...(hasLevelMap(indicator)
+      ? [
+          buildRow(
+            'level',
+            codes,
+            labelLevel(nameLevel(messages, indicator)),
+            createMeasureCell(messages, level, request),
+          ),
+        ]
+      : []),
     ...(change && changeWindow !== null
       ? [
           buildRow(

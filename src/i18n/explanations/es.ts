@@ -92,6 +92,13 @@ export const EXPLANATIONS_ES: Explanations = {
     keepInMind:
       'El PIB per cápita no es un salario, así que esto no es lo que puede comprar un trabajador. Los países del euro usan todos el mismo precio de la zona del euro. La cifra no muestra cómo se reparten los ingresos.',
   },
+  'real-house-prices': {
+    line: 'Cuánto cambió el precio de la vivienda, sin la inflación',
+    measures:
+      'El precio de la vivienda en cada país, dividido entre los precios al consumo. El índice es 100 en 2010 y cada año es la media de sus cuatro trimestres.',
+    keepInMind:
+      'No dice dónde cuesta más la vivienda, solo cuánto cambió el precio en cada país. La mayoría de las series cubre viviendas nuevas y usadas de todo el país, pero no todas. El Mundo es un promedio hecho por el BIS.',
+  },
   'household-consumption': {
     line: 'Cuánto gastan los hogares al año por persona, en US$ de 2015',
     measures:

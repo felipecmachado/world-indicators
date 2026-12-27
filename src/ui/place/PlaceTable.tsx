@@ -20,6 +20,7 @@ export interface PlaceTableProps {
   basePeriod: string | null;
   figureLabel: string;
   changeLabel: string;
+  hasFigure: boolean;
   hasChange: boolean;
   onOpen: (id: string) => void;
 }
@@ -75,7 +76,7 @@ function FigureCell({ cell, headPeriod }: FigureCellProps) {
 
 export function PlaceTable(props: PlaceTableProps) {
   const { title, nameLabel, rows, openingSort, period, basePeriod } = props;
-  const { figureLabel, changeLabel, hasChange, onOpen } = props;
+  const { figureLabel, changeLabel, hasFigure, hasChange, onOpen } = props;
   const messages = useMessages();
   const [sort, setSort] = useState(openingSort);
   const { locale } = messages;
@@ -94,7 +95,7 @@ export function PlaceTable(props: PlaceTableProps) {
           <thead>
             <tr>
               <ColumnHead column="name" label={nameLabel} {...shared} />
-              <ColumnHead column="figure" label={figureLabel} {...shared} />
+              {hasFigure && <ColumnHead column="figure" label={figureLabel} {...shared} />}
               {hasChange && (
                 <>
                   <ColumnHead column="change" label={changeLabel} {...shared} />
@@ -111,9 +112,11 @@ export function PlaceTable(props: PlaceTableProps) {
                     {name}
                   </button>
                 </th>
-                <td className="place-figure">
-                  <FigureCell cell={figure} headPeriod={period} />
-                </td>
+                {hasFigure && (
+                  <td className="place-figure">
+                    <FigureCell cell={figure} headPeriod={period} />
+                  </td>
+                )}
                 {hasChange && (
                   <>
                     <td className="place-change">

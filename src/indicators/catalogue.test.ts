@@ -14,6 +14,7 @@ const LINKED_IDS: readonly string[] = [
   'inflation',
   'big-mac-price',
   'big-macs-per-gdp-per-person',
+  'real-house-prices',
   'household-consumption',
   'investment',
   'savings',

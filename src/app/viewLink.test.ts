@@ -4,6 +4,7 @@ import {
   createChangeLens,
   createLevelLens,
   hasChangeMap,
+  hasLevelMap,
   INDICATORS,
   LINE_SETS,
   PLACE_IDS,
@@ -174,7 +175,11 @@ describe('parseViewLink', () => {
       const { link, lens, pastYear, iso3, panel, isFullPage, compared, place } = linked;
       const choice = parseViewLink(link);
       const resolved = resolveView(choice, { years: { first: 2000, last: 2025 }, windows });
-      expect(resolved.lens, link).toEqual(hasChangeMap(indicator) ? lens : createLevelLens(indicator));
+      const isShown = lens.windowYears === null ? hasLevelMap(indicator) : hasChangeMap(indicator);
+      const other = hasLevelMap(indicator)
+        ? createLevelLens(indicator)
+        : createChangeLens(indicator, OPENING_VIEW.windowYears);
+      expect(resolved.lens, link).toEqual(isShown ? lens : other);
       expect(choice, link).toMatchObject({
         year: pastYear,
         iso3,

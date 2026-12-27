@@ -39,6 +39,11 @@ describe('buildLedger', () => {
     const [first] = build(makeTrend());
     expect([first.from?.text, first.to?.text, first.text]).toEqual(['9.0%', '4.0%', '−5.0']);
   });
+
+  it('leaves out the ends of an index, which only its change can rank', () => {
+    const [first] = build(makeTrend({ isChangeOnly: true }));
+    expect([first.iso3, first.from, first.to, first.text]).toEqual(['BBB', null, null, '−5.0']);
+  });
 });
 
 describe('describeLedgerPeriod', () => {

@@ -35,7 +35,8 @@ export type NotAveragedId =
   | 'inequality'
   | 'temperature'
   | 'temperature-against-average'
-  | 'electric-car-sales';
+  | 'electric-car-sales'
+  | 'real-house-prices';
 
 export type IndicatorId =
   | OutputId
@@ -192,6 +193,7 @@ export type ValueStyle =
   | 'years'
   | 'degrees'
   | 'index'
+  | 'index-2010'
   | 'per-100k'
   | 'per-100k-adults'
   | 'per-1000-births'
@@ -267,6 +269,7 @@ export interface Indicator {
   scale: IndicatorScale;
   statuses?: readonly StatusId[];
   isLevelOnly?: true;
+  isChangeOnly?: true;
   reportingFloor?: number;
   fullFrom?: number;
   change: IndicatorChange;
@@ -290,6 +293,7 @@ export type SeriesSource =
   | 'oecd-social-spending'
   | 'oecd-health'
   | 'ember'
+  | 'bis'
   | 'un-population'
   | 'world-bank-child-mortality'
   | 'world-bank-who'

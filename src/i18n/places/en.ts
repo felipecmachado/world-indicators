@@ -132,6 +132,8 @@ export const PLACES_EN: PlaceWords = {
       'Not averaged. The Gini index describes how income is spread inside one country, and an average of several would not be the inequality of the whole.',
     temperature: TEMPERATURE_NOT_AVERAGED,
     'temperature-against-average': TEMPERATURE_NOT_AVERAGED,
+    'real-house-prices':
+      'Not averaged. An index only follows each country from its own starting point, so an average of several would not be the price of homes in the group.',
     'electric-car-sales':
       'Not averaged. The figure is a share of cars sold, so the countries would have to be weighted by their sales, not by their people.',
   },

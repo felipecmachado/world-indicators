@@ -137,6 +137,8 @@ export const PLACES_ES: PlaceWords = {
       'Sin promedio. El índice de Gini describe cómo se reparte el ingreso dentro de un país, y el promedio de varios no sería la desigualdad del conjunto.',
     temperature: TEMPERATURE_NOT_AVERAGED,
     'temperature-against-average': TEMPERATURE_NOT_AVERAGED,
+    'real-house-prices':
+      'Sin promedio. Un índice solo sigue a cada país desde su propio punto de partida: el promedio de varios no sería el precio de la vivienda en el grupo.',
     'electric-car-sales':
       'Sin promedio. La cifra es una parte de los automóviles vendidos: los países tendrían que pesar por sus ventas, no por su población.',
   },

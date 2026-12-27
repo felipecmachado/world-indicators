@@ -72,6 +72,7 @@ import {
 } from '../src/indicators/catalogue.ts';
 import { listYears } from '../src/indicators/periods.ts';
 import { BIG_MAC_CODES, buildBigMacSeries } from './big-mac.mjs';
+import { BIS_CODES, buildBisSeries } from './bis.mjs';
 import { requireShape } from './downloads.mjs';
 import { buildEiaSeries, EIA_CODES } from './eia.mjs';
 import { buildEmberSeries, EMBER_CODES } from './ember.mjs';
@@ -190,6 +191,7 @@ const OTHER_SOURCE_CODES = [
   ...EIA_CODES,
   ...OECD_CODES,
   ...EMBER_CODES,
+  ...BIS_CODES,
   ...BIG_MAC_CODES,
   ...LEGAL_STATUS_CODES,
 ];
@@ -281,6 +283,7 @@ const allSeries = [
   ...(await buildOurWorldInDataSeries(YEARS, mapCodes)),
   ...(await buildOecdSeries(YEARS, mapCodes)),
   ...(await buildEmberSeries(YEARS, mapCodes)),
+  ...(await buildBisSeries(YEARS, mapCodes)),
 ];
 for (const code of SERIES_CODES) {
   if (OTHER_SOURCE_CODES.includes(code) || DERIVED_CODES.includes(code)) continue;

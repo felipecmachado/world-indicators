@@ -1,4 +1,4 @@
-import type { ChangeThresholds, Indicator } from './types';
+import type { ChangeThresholds, Indicator, SequentialScale } from './types';
 
 export interface HistoryCodes {
   annual: string;
@@ -96,6 +96,7 @@ export const SECURE_SERVERS_SERIES_CODE = 'IT.NET.SECR.P6';
 export const SCIENTIFIC_ARTICLES_SERIES_CODE = 'IP.JRN.ARTC.SC';
 export const WORKING_AGE_POPULATION_SERIES_CODE = 'SP.POP.1564.TO.ZS';
 export const OLD_AGE_DEPENDENCY_SERIES_CODE = 'SP.POP.DPND.OL';
+export const REAL_HOUSE_PRICES_SERIES_CODE = 'real-house-prices';
 export const BIG_MAC_PRICE_SERIES_CODE = 'big-mac-price';
 export const BIG_MACS_PER_GDP_SERIES_CODE = 'big-macs-per-gdp-per-person';
 
@@ -115,6 +116,8 @@ const TEMPERATURE_CHANGE_THRESHOLDS: ChangeThresholds = {
   5: mirror(0.15, 0.5, 1),
   10: mirror(0.2, 0.5, 1),
 };
+
+const INDEX_SCALE: SequentialScale = { type: 'sequential', thresholds: [80, 100, 120, 150, 200] };
 
 function mirror(...steps: readonly number[]): readonly number[] {
   return [...steps.toReversed().map((step) => -step), ...steps];
@@ -335,6 +338,25 @@ export const INDICATORS: readonly Indicator[] = [
         3: mirror(5, 15, 30),
         5: mirror(5, 15, 30),
         10: mirror(5, 15, 30),
+      },
+    },
+  },
+  {
+    id: 'real-house-prices',
+    category: 'economy',
+    seriesCode: REAL_HOUSE_PRICES_SERIES_CODE,
+    timing: { type: 'sparse', spanYears: 1 },
+    valueStyle: 'index-2010',
+    scale: INDEX_SCALE,
+    isChangeOnly: true,
+    change: {
+      valueStyle: 'percent-change',
+      goodDirection: null,
+      thresholds: {
+        1: mirror(1, 4, 8),
+        3: mirror(3, 10, 20),
+        5: mirror(5, 15, 30),
+        10: mirror(10, 25, 50),
       },
     },
   },

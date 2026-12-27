@@ -92,6 +92,13 @@ export const EXPLANATIONS_PT_BR: Explanations = {
     keepInMind:
       'O PIB per capita não é um salário, então isto não é o que um trabalhador pode comprar. Os países do euro usam todos o mesmo preço da zona do euro. O número não mostra como a renda é repartida.',
   },
+  'real-house-prices': {
+    line: 'Quanto o preço da moradia mudou, descontada a inflação',
+    measures:
+      'O preço da moradia em cada país, dividido pelos preços ao consumidor. O índice é 100 em 2010, e cada ano é a média dos seus quatro trimestres.',
+    keepInMind:
+      'Não diz onde morar custa mais, só quanto os preços mudaram em cada país. A maioria das séries cobre imóveis novos e usados do país inteiro, mas não todas. O Mundo é uma média feita pelo BIS.',
+  },
   'household-consumption': {
     line: 'Quanto as famílias gastam por ano por pessoa, em US$ de 2015',
     measures:

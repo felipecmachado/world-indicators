@@ -47,6 +47,13 @@ describe('the notice of a source', () => {
     expect(origin.es).toMatch(/ Ni la Comisión Europea ni el ECMWF son responsables del uso que se haga de ella\.$/);
   });
 
+  it('says in the translations that the BIS did not make them', () => {
+    const origin = explain('real-house-prices', 'origin');
+    expect(origin.en).toContain('BIS (2026), Selected residential property prices');
+    expect(origin['pt-BR']).toMatch(/ não é uma tradução oficial do BIS\.$/);
+    expect(origin.es).toMatch(/ no es una traducción oficial del BIS\.$/);
+  });
+
   it('is absent from the other sources', () => {
     expect(explain('life-expectancy', 'origin').en).not.toContain('Copernicus');
   });
@@ -105,6 +112,15 @@ describe('how to read it', () => {
         en: 'Neither side is better. The colours have two sides: blue (colder) and ochre (warmer).',
         'pt-BR': 'Nenhum dos lados é melhor. As cores têm dois lados: azul (mais frio) e ocre (mais quente).',
         es: 'Ninguno de los lados es mejor. Los colores tienen dos lados: azul (más frío) y ocre (más cálido).',
+      },
+    ],
+    [
+      'real-house-prices',
+      {
+        en: 'Neither side is better. Ochre is a rise and blue is a fall, in %. There is no Level here: every country is at 100 in the same year, so the index cannot say which one is higher.',
+        'pt-BR':
+          'Nenhum dos lados é melhor. Ocre é alta e azul é queda, em %. Aqui não há Nível: todos os países estão em 100 no mesmo ano, e o índice não diz qual deles é maior.',
+        es: 'Ninguno de los lados es mejor. El ocre es una subida y el azul es una bajada, en %. Aquí no hay Nivel: todos los países están en 100 en el mismo año, y el índice no dice cuál es mayor.',
       },
     ],
     [

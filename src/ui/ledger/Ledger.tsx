@@ -17,6 +17,7 @@ import {
   describeLedgerPeriod,
   formatFloor,
   getHistory,
+  hasChangeEnds,
   hasOwnPeriods,
   hasProduced,
   hasMarkedEstimates,
@@ -223,7 +224,9 @@ export function Ledger(props: LedgerProps) {
     () => buildSparklines(isStatus ? null : annualSeries, hasOutput),
     [annualSeries, hasOutput, isStatus],
   );
-  const isSortShown = windowYears === null ? sort.key !== 'from' && sort.key !== 'to' : sort.key !== 'period';
+  const isSortShown = hasChangeEnds(view)
+    ? sort.key !== 'period'
+    : sort.key !== 'from' && sort.key !== 'to';
   const shownContinent = group ? null : continent;
   const openingSort = isStatus ? STATUS_SORT : RANK_SORT;
   const shownSort = isSortShown && sort.key !== 'rank' ? sort : openingSort;

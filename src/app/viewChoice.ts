@@ -2,6 +2,7 @@ import {
   createChangeLens,
   createLevelLens,
   hasChangeMap,
+  hasLevelMap,
   INDICATORS,
   WORLD_PLACE,
   type ChangeWindow,
@@ -68,7 +69,8 @@ export function pickWindow(windows: readonly ChangeWindow[], wanted: ChangeWindo
 }
 
 function pickLens({ indicator, mode }: MapChoice, window: ChangeWindow | null): IndicatorLens {
-  return mode === 'level' || window === null || !hasChangeMap(indicator)
+  const isLevel = mode === 'level' && hasLevelMap(indicator);
+  return isLevel || window === null || !hasChangeMap(indicator)
     ? createLevelLens(indicator)
     : createChangeLens(indicator, window);
 }

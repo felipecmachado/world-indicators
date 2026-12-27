@@ -15,6 +15,8 @@ export {
   getOutputKind,
   hasChange,
   hasChangeMap,
+  hasLevelMap,
+  hasModeSwitch,
   hasMarkedEstimates,
   hasStatuses,
   isGrowth,
@@ -104,6 +106,7 @@ export {
   buildLedger,
   describeLedgerPeriod,
   getFirstRank,
+  hasChangeEnds,
   hasOwnPeriods,
   LEDGER_GROUPS,
 } from './ledger';

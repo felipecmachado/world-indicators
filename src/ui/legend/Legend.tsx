@@ -4,7 +4,7 @@ import type { BandSelection } from '../../app/useBandSelection';
 import { useMessages } from '../../i18n';
 import {
   getMode,
-  hasChangeMap,
+  hasModeSwitch,
   hasStatuses,
   isQuarterly,
   type ChangeWindow,
@@ -75,7 +75,7 @@ export function Legend(props: LegendProps) {
             <ChevronIcon />
           </button>
         </div>
-        {hasChangeMap(indicator) && (
+        {hasModeSwitch(indicator) && (
           <ModeSwitch mode={getMode(view.lens)} onChange={(mode) => onChangeView({ mode })} />
         )}
         {windowYears !== null && !isQuarterly(indicator) && (

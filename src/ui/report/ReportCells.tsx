@@ -16,13 +16,16 @@ import { describeLevelCounts } from '../place/LevelCounts';
 import { VerdictWord } from '../place/VerdictMark';
 import { describeStatusCounts, StatusBar, type StatusBarProps } from '../status/StatusCounts';
 
+const MOVE_COLUMN_COUNT = 2;
+
 export interface ReportPartProps {
   report: PlaceReport;
 }
 
 export interface FigureCellsProps extends ReportPartProps {
   hasYear: boolean;
-  isLevelOnly?: boolean;
+  hasLevel?: boolean;
+  hasMove?: boolean;
 }
 
 export interface MemberCellProps extends ReportPartProps {
@@ -33,29 +36,33 @@ interface CountsCellProps extends StatusBarProps {
   description: string;
 }
 
-export function FigureCells({ report, hasYear, isLevelOnly = false }: FigureCellsProps) {
+export function FigureCells(props: FigureCellsProps) {
+  const { report, hasYear, hasLevel = true, hasMove = true } = props;
   const messages = useMessages();
   const { indicator, figure, change, verdict } = report;
   if (figure === null) {
     return (
-      <td className="report-gap" colSpan={isLevelOnly ? 1 : 3}>
+      <td
+        className="report-gap"
+        colSpan={Number(hasLevel) + (hasMove ? MOVE_COLUMN_COUNT : 0)}
+      >
         {describeGap(messages, report)}
       </td>
     );
   }
   const { value, unit } = formatPlaceFigure(messages, indicator, figure.value);
-  const figureCell = (
+  const figureCell = hasLevel && (
     <td className="report-figure">
       {markEstimate(messages, `${value} ${unit}`.trim(), figure.isEstimate)}
       {hasYear && <small> {figure.period}</small>}
     </td>
   );
-  if (isLevelOnly) return figureCell;
+  if (!hasMove) return figureCell;
   return (
     <>
       {figureCell}
       {change === null || verdict === null ? (
-        <td className="report-gap" colSpan={2}>
+        <td className="report-gap" colSpan={MOVE_COLUMN_COUNT}>
           {describeGap(messages, report)}
         </td>
       ) : (

@@ -21,6 +21,18 @@ describe('resolveView', () => {
     expect(resolveYear({ year: 2090 })).toMatchObject({ year: 2025, isLatest: true });
   });
 
+  it('opens an index on its change, and keeps the choice for the next indicator', () => {
+    const choice: MapChoice = {
+      ...OPENING_VIEW,
+      indicator: findIndicator('real-house-prices')!,
+      mode: 'level',
+      windowYears: 5,
+    };
+    expect(resolveView(choice, COVERAGE).lens.windowYears).toBe(5);
+    const next = { ...choice, indicator: findIndicator('inflation')! };
+    expect(resolveView(next, COVERAGE).lens.windowYears).toBeNull();
+  });
+
   it('falls back to a window the series supports', () => {
     const indicator = findIndicator('unemployment-quarterly')!;
     const view = resolveView(

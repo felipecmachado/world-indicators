@@ -28,11 +28,11 @@ Settle these six points for each indicator:
 | World figure | Note whether the source has one, and whether it comes out later than the countries. |
 | Estimates | Does the source model the figure for every country (`estimates: 'all'`), only for countries without a survey (`'some'`), or does it mark single figures as estimated (`'marked'`)? An estimate is never shown as a measured figure. |
 | Direction | `goodDirection` is `'up'` or `'down'` only when one side is plainly better. Use `null` when it is arguable (fertility, trade as a share of GDP): green and red are a claim. |
-| Kind | A rate or level; a total, painted as a share of the world; or a level with two sides, such as the current account. |
+| Kind | A rate or level; a total, painted as a share of the world; a level with two sides, such as the current account; or an index, which has the change only (see below). |
 
 Known outcomes, so they are not checked twice:
 
-- Fine: World Bank series marked CC BY-4.0, EIA and USGS (US public domain), FAO and FAOSTAT (CC BY 4.0), The Economist's Big Mac index (CC BY 4.0, its own columns only), ILOSTAT (CC BY 4.0), OECD data (its own terms: any use with credit, unless the table's metadata says otherwise), Ember (CC BY 4.0).
+- Fine: World Bank series marked CC BY-4.0, EIA and USGS (US public domain), FAO and FAOSTAT (CC BY 4.0), The Economist's Big Mac index (CC BY 4.0, its own columns only), ILOSTAT (CC BY 4.0), OECD data (its own terms: any use with credit, unless the table's metadata says otherwise), Ember (CC BY 4.0), BIS statistics (its own terms: any use that cites the BIS, and a translation must say that the BIS did not make it).
 - Left out: military spending `MS.MIL.XPND.GD.ZS` (SIPRI terms), clean cooking `EG.CFT.ACCS.ZS` (IEA, non-commercial), the British Geological Survey's mineral statistics (permission needed).
 - A relay such as Our World in Data is credited together with the original source, and the original's licence is the one that counts.
 
@@ -57,6 +57,17 @@ Work on one indicator at a time, so a failing test points at one cause. The sure
 7. **Finder and report.** In `src/indicators/collections.ts`, add the id to a section when its theme has sub-headings, which the finder shows. Add it to a collection when it answers that collection's question: collections are a filter of the World report, not of the finder.
 8. **Tests.** `src/indicators/snapshot.test.ts` checks the spread of the level and of every change for each indicator by itself, and keeps lists by id: the latest well-covered year with its minimum of countries, and the special cases. Add the new id wherever a similar one appears, and in `FEWER_COUNTRIES` when fewer countries report than the tests ask for. A series that ends before 2023 goes in `EARLIER_LATEST_YEARS` with its year. Add the id to the list in `src/indicators/catalogue.test.ts` too.
 9. **Docs.** A row in its theme and a row for its source and licence in `docs/indicators.md`; the data table of `docs/development.md` when the source or the series is of a new kind. The count of indicators is written in words in `README.md`, `docs/features.md` and `docs/indicators.md`: update all three.
+
+### When the figure is an index
+
+An index is 100 in a base year in every country, so a level map would compare numbers that share no size. Give the entry `isChangeOnly: true` and read *No level map* in `docs/development.md` first. What differs from the steps above:
+
+- **Before any code.** If the source also has the figure in a unit countries share, prefer that one. Note the base year.
+- **Bands.** The level takes `INDEX_SCALE`, which nothing paints. The change is `percent-change`: run `spread.mjs` and set only its thresholds.
+- **Words.** The `ValueStyle` names the base year (`index-2010`), and its words in each language say *2010 = 100*: `VALUE_UNITS`, `CHANGE_UNITS`, and `axisUnits` for the chart.
+- **Groups.** Decide whether an average by population means anything. When it does not, add the id to `NOT_AVERAGED_IDS` with its reason in `src/i18n/places/`.
+- **Explanation.** `keepInMind` starts with what the index cannot tell: where the figure is higher.
+- **Look at.** The legend has no switch, a link that ends in a year still opens the change, and the ledger, the report and the comparison never rank by the index.
 
 ### When the indicator is a status, not a number
 

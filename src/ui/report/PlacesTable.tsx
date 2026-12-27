@@ -4,6 +4,7 @@ import {
   getPlaceName,
   hasChange,
   hasGoodDirection,
+  hasLevelMap,
   hasStatuses,
   isPlaceId,
   PLACE_SETS,
@@ -46,9 +47,10 @@ export function PlacesTable({ indicator, reports, windowYears, onOpen }: PlacesT
   const messages = useMessages();
   const words = messages.report;
   const hasFigures = reports.some(({ method }) => method !== 'not-averaged');
+  const hasLevels = hasFigures && hasLevelMap(indicator);
   const hasMoves = hasFigures && hasChange(indicator);
   const columnCount =
-    PLAIN_COLUMN_COUNT + Number(hasFigures) + (hasMoves ? CHANGE_COLUMN_COUNT : 0);
+    PLAIN_COLUMN_COUNT + Number(hasLevels) + (hasMoves ? CHANGE_COLUMN_COUNT : 0);
   const figureYear = findShared(reports.map(({ figure }) => figure?.period));
   const baseYear = findShared(reports.map(({ change }) => change?.basePeriod));
 
@@ -72,7 +74,7 @@ export function PlacesTable({ indicator, reports, windowYears, onOpen }: PlacesT
           <th scope="col" className="report-name">
             {words.place}
           </th>
-          {hasFigures && (
+          {hasLevels && (
             <th scope="col" className="report-figure">
               {words.nowIn(figureYear)}
             </th>
@@ -124,7 +126,8 @@ export function PlacesTable({ indicator, reports, windowYears, onOpen }: PlacesT
                     <FigureCells
                       report={report}
                       hasYear={figureYear === null}
-                      isLevelOnly={!hasMoves}
+                      hasLevel={hasLevels}
+                      hasMove={hasMoves}
                     />
                   )}
                   <td className="report-members">

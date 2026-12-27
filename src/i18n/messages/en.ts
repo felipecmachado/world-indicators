@@ -167,6 +167,7 @@ const BIG_MACS_PER_GDP: Grammar = {
   subject: 'GDP per person, measured in Big Macs,',
   moves: RISE_AND_FALL,
 };
+const REAL_HOUSE_PRICES: Grammar = { subject: 'The real price of homes', moves: RISE_AND_FALL };
 const HOUSEHOLD_CONSUMPTION: Grammar = {
   subject: 'Household consumption per person',
   moves: RISE_AND_FALL,
@@ -380,6 +381,7 @@ const GRAMMAR: Record<IndicatorId, Grammar> = {
   inflation: INFLATION,
   'big-mac-price': BIG_MAC_PRICE,
   'big-macs-per-gdp-per-person': BIG_MACS_PER_GDP,
+  'real-house-prices': REAL_HOUSE_PRICES,
   'household-consumption': HOUSEHOLD_CONSUMPTION,
   investment: INVESTMENT,
   savings: SAVINGS,
@@ -580,6 +582,7 @@ const VALUE_UNITS: Record<ValueStyle, string> = {
   'international-dollars': '',
   price: '',
   index: '',
+  'index-2010': '(2010 = 100)',
   'per-100k': 'per 100,000 people',
   'per-100k-adults': 'per 100,000 adults',
   'per-1000-births': 'per 1,000 live births',
@@ -613,6 +616,7 @@ const CHANGE_UNITS: Record<ValueStyle, string> = {
   years: 'years',
   degrees: '°C',
   index: 'points',
+  'index-2010': 'points',
 };
 const LIST = new Intl.ListFormat('en-US');
 
@@ -860,6 +864,13 @@ export const en = {
       low: 'Fewer',
       high: 'More',
       keywords: "McDonald's hamburger burger purchasing power capita",
+    },
+    'real-house-prices': {
+      name: 'Real house prices',
+      unit: 'index of home prices after inflation, 2010 = 100',
+      low: 'Lower',
+      high: 'Higher',
+      keywords: 'housing home property real estate dwellings residential flat apartment cost of living',
     },
     'household-consumption': {
       name: 'Household consumption per person',
@@ -1494,6 +1505,7 @@ export const en = {
     years: 'years',
     degrees: '°C',
     index: 'points',
+    'index-2010': 'points',
     'per-100k': 'per 100,000 people',
     'per-100k-adults': 'per 100,000 adults',
     'per-1000-births': 'deaths per 1,000 live births',
@@ -1521,6 +1533,9 @@ export const en = {
     'co2-tonnes': 'tonnes',
     articles: 'articles',
   } as Record<ValueStyle, string>,
+  axisUnits: {
+    'index-2010': 'index, 2010 = 100',
+  } as Partial<Record<ValueStyle, string>>,
   population: 'Population',
   continents: {
     Africa: 'Africa',
@@ -1746,6 +1761,7 @@ export const en = {
       'OECD (2026), Social Expenditure Database (SOCX), data-explorer.oecd.org',
     'oecd-health': 'OECD (2026), Healthcare coverage, data-explorer.oecd.org',
     ember: 'Ember (2026), Monthly EV sales, ember-energy.org',
+    bis: 'BIS (2026), Selected residential property prices, data.bis.org',
     'un-population': 'UN World Population Prospects 2024, via Our World in Data',
     'world-bank-child-mortality':
       'UN Inter-agency Group for Child Mortality Estimation, via World Bank',
@@ -1833,6 +1849,10 @@ export const en = {
   } as Record<BetterSide, string>,
   describeChangeColors: (side: BetterSide, isPercent: boolean) =>
     `On Change, ${CHANGE_COLORS[side]}${isPercent ? ', in %' : ''}.`,
+  describeOnlyChangeColors: (side: BetterSide, isPercent: boolean) =>
+    `${CHANGE_COLORS[side]}${isPercent ? ', in %' : ''}.`,
+  noLevelMap:
+    'There is no Level here: every country is at 100 in the same year, so the index cannot say which one is higher.',
   onlyDarkerIsHigher: 'A darker colour is a higher figure.',
   darkerIsHigher: 'On Level, a darker colour is a higher figure.',
   shareColors: {
