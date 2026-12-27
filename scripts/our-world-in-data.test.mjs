@@ -46,6 +46,15 @@ describe('readColumn', () => {
     expect(() => read('Brazil,BRA,2023,n/a,')).toThrow('bad value "n/a"');
     expect(() => read('Brazil,BRA,2023,-1,')).toThrow('bad value "-1"');
   });
+
+  it('keeps a figure below zero only for a chart that allows it', () => {
+    const text = [HEADER, 'Brazil,BRA,2023,-2.5,', 'World,OWID_WRL,2023,15,'].join('\n');
+    const values = readColumn({ ...CHART, allowsNegative: true }, text, YEARS, MAP_CODES);
+    expect(values.BRA).toEqual([null, -2.5, null]);
+    expect(() =>
+      readColumn({ ...CHART, allowsNegative: true }, text.replace('-2.5', 'n/a'), YEARS, MAP_CODES),
+    ).toThrow('bad value "n/a"');
+  });
 });
 
 describe('fillNonProducers', () => {

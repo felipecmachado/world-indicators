@@ -281,6 +281,13 @@ export const EXPLANATIONS_ES: Explanations = {
     keepInMind:
       'Construir hospitales y comprar equipos no se incluye. La proporción puede subir solo porque la economía se redujo. No muestra cuánto se gasta por persona ni la calidad de la atención.',
   },
+  'government-health-spending': {
+    line: 'Lo que paga el gobierno, % de todo el gasto en salud',
+    measures:
+      'De cada US$ 100 gastados en salud en el país, cuánto se paga con impuestos y con cotizaciones a la seguridad social.',
+    keepInMind:
+      'Dice quién paga, no quién está cubierto ni la calidad de la atención. El seguro obligatorio de empresas privadas, como en Suiza, no cuenta como público. En países más pobres, la ayuda externa puede pagar buena parte del resto.',
+  },
   'out-of-pocket-health-spending': {
     line: 'Lo que las familias pagan de su bolsillo, % del gasto en salud',
     measures:
@@ -407,6 +414,13 @@ export const EXPLANATIONS_ES: Explanations = {
     keepInMind:
       'La migración es difícil de medir. Son estimaciones, y los años más recientes son proyecciones: un gran cambio tras una guerra puede ser una suposición sobre el regreso de personas. Una cifra cercana a cero puede ocultar mucho movimiento.',
   },
+  immigrants: {
+    line: 'Personas nacidas en el extranjero, con refugiados, % de la población',
+    measures:
+      'De cada 100 personas que viven en el país, cuántas nacieron en otro, incluidos los refugiados. Todas las cifras son estimaciones de la ONU.',
+    keepInMind:
+      'Algunos países, como China, India, Japón y los del Golfo, cuentan a los ciudadanos extranjeros: el extranjero nacido allí entra, el inmigrante naturalizado no. Solo hay cifras cada cinco años.',
+  },
   'median-age': {
     line: 'La edad que divide la población en dos mitades iguales, en años',
     measures:
@@ -462,6 +476,20 @@ export const EXPLANATIONS_ES: Explanations = {
       'CO2, metano y otros gases que calientan el clima, emitidos en el país en un año, divididos entre el número de personas y sumados como si todos fueran CO2.',
     keepInMind:
       'Incluye el metano del ganado, que no aparece en la cifra de solo CO2. La deforestación y otros usos de la tierra no se incluyen. Las cifras se calculan, y las de la agricultura son menos seguras que las de los combustibles.',
+  },
+  temperature: {
+    line: 'Temperatura media del aire en el año, en °C',
+    measures:
+      'La temperatura media del aire cerca del suelo, en todo el año y en todo el territorio del país, de día y de noche, en verano y en invierno.',
+    keepInMind:
+      'Ningún país mide todos los lugares: un modelo informático completa el mapa con las mediciones que existen. Los desiertos y el hielo pesan tanto como las ciudades. La cifra mundial incluye los océanos. Es menos fiable en islas muy pequeñas.',
+  },
+  'temperature-against-average': {
+    line: 'Cuánto más cálido o frío fue el año que la media de 1991–2020, en °C',
+    measures:
+      'Cuánto estuvo la temperatura media del año por encima o por debajo de la media del propio país de 1991 a 2020. En cero, el año fue igual a esa media.',
+    keepInMind:
+      'Un año es en parte el tiempo que hizo. La media de 1991–2020 ya contiene el calentamiento anterior, así que esto muestra menos que el calentamiento desde el siglo XIX. Las cifras vienen de un modelo, menos fiable en islas muy pequeñas.',
   },
   'air-pollution': {
     line: 'Partículas finas en el aire que se respira, microgramos por m³',

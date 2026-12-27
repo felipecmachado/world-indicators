@@ -27,6 +27,9 @@ function describeMembers({ count, of, share, estimates, hasMembers }: CoveragePh
   return `${members}, ${share} of the group's population`;
 }
 
+const TEMPERATURE_NOT_AVERAGED =
+  'Not averaged. An average weighted by population would not be the temperature of the whole.';
+
 export const PLACES_EN: PlaceWords = {
   names: {
     world: 'World',
@@ -124,8 +127,12 @@ export const PLACES_EN: PlaceWords = {
   },
   estimatedCaption: (caption) => `${caption}, mostly from estimates`,
   overYears: (years) => `in ${countYearsEn(years)}`,
-  notAveraged:
-    'Not averaged. The Gini index describes how income is spread inside one country, and an average of several would not be the inequality of the whole.',
+  notAveraged: {
+    inequality:
+      'Not averaged. The Gini index describes how income is spread inside one country, and an average of several would not be the inequality of the whole.',
+    temperature: TEMPERATURE_NOT_AVERAGED,
+    'temperature-against-average': TEMPERATURE_NOT_AVERAGED,
+  },
   notEnoughData: (share, needed) =>
     `Not enough data. The countries with a figure hold ${share} of the population, and it takes ${needed} to speak for them all.`,
   notEnoughForChange: (needed) =>

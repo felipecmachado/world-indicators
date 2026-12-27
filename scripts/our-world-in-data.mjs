@@ -4,6 +4,8 @@ import {
   MEDIAN_AGE_SERIES_CODE,
   RICE_SERIES_CODE,
   SOYBEAN_SERIES_CODE,
+  TEMPERATURE_AGAINST_AVERAGE_SERIES_CODE,
+  TEMPERATURE_SERIES_CODE,
   WHEAT_SERIES_CODE,
 } from '../src/indicators/catalogue.ts';
 import { parseCsv, requireShape } from './downloads.mjs';
@@ -48,6 +50,22 @@ const FARM_CHARTS = [
     column: 'meat__beef_and_buffalo__00001806__production__005510__tonnes',
   },
 ];
+const TEMPERATURE_CHARTS = [
+  {
+    code: TEMPERATURE_SERIES_CODE,
+    source: 'copernicus',
+    slug: 'average-annual-surface-temperature',
+    column: 'temperature_2m',
+    allowsNegative: true,
+  },
+  {
+    code: TEMPERATURE_AGAINST_AVERAGE_SERIES_CODE,
+    source: 'copernicus',
+    slug: 'annual-temperature-anomalies',
+    column: 'temperature_anomaly',
+    allowsNegative: true,
+  },
+];
 const WORLD_CODE = 'WLD';
 const TIMEOUT_MS = 90_000;
 const MAP_CODES = new Map([
@@ -55,7 +73,11 @@ const MAP_CODES = new Map([
   ['OWID_KOS', 'XKX'],
 ]);
 
-export const OUR_WORLD_IN_DATA_CODES = [MEDIAN_AGE_CHART, ...FARM_CHARTS].map(({ code }) => code);
+export const OUR_WORLD_IN_DATA_CODES = [
+  MEDIAN_AGE_CHART,
+  ...FARM_CHARTS,
+  ...TEMPERATURE_CHARTS,
+].map(({ code }) => code);
 
 async function download({ code, slug }, extension) {
   const signal = AbortSignal.timeout(TIMEOUT_MS);
@@ -76,7 +98,7 @@ function sortByCode(values) {
   return Object.fromEntries([...values].sort(([a], [b]) => (a < b ? -1 : 1)));
 }
 
-export function readColumn({ code, column }, text, years, mapCodes) {
+export function readColumn({ code, column, allowsNegative = false }, text, years, mapCodes) {
   const rows = parseCsv(text);
   requireShape(rows[0]?.[column] !== undefined, code, `no column "${column}"`);
   const values = new Map();
@@ -85,7 +107,8 @@ export function readColumn({ code, column }, text, years, mapCodes) {
     if (figure === '' || !years.includes(year)) continue;
     if (!(mapCodes.has(iso3) || iso3 === WORLD_CODE)) continue;
     const value = Number(figure);
-    requireShape(Number.isFinite(value) && value >= 0, code, `bad value "${figure}"`);
+    const isAllowed = Number.isFinite(value) && (value >= 0 || allowsNegative);
+    requireShape(isAllowed, code, `bad value "${figure}"`);
     if (!values.has(iso3)) values.set(iso3, years.map(() => null));
     values.get(iso3)[years.indexOf(year)] = value;
   }
@@ -127,5 +150,8 @@ export async function buildOurWorldInDataSeries(years, mapCodes) {
   return [
     await buildChart(MEDIAN_AGE_CHART, years, mapCodes),
     ...(await buildFarmSeries(years, mapCodes)),
+    ...(await Promise.all(
+      TEMPERATURE_CHARTS.map((chart) => buildChart(chart, years, mapCodes)),
+    )),
   ];
 }

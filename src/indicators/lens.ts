@@ -5,6 +5,7 @@ import type {
   IndicatorId,
   IndicatorLens,
   IndicatorMode,
+  NotAveragedId,
   OutputId,
   OutputKind,
   OutputStyle,
@@ -52,7 +53,14 @@ const TOTAL_IDS: readonly IndicatorId[] = [
 const BALANCE_IDS: readonly IndicatorId[] = [
   'current-account',
   'net-migration',
+  'temperature-against-average',
 ] satisfies BalanceId[];
+
+const NOT_AVERAGED_IDS: readonly IndicatorId[] = [
+  'inequality',
+  'temperature',
+  'temperature-against-average',
+] satisfies NotAveragedId[];
 
 export function isOutputStyle(style: ValueStyle): style is OutputStyle {
   return OUTPUT_STYLES.includes(style);
@@ -76,6 +84,10 @@ export function getOutputKind({ id }: Indicator): OutputKind {
 
 export function isBalanceId(id: IndicatorId): id is BalanceId {
   return BALANCE_IDS.includes(id);
+}
+
+export function isNotAveragedId(id: IndicatorId): id is NotAveragedId {
+  return NOT_AVERAGED_IDS.includes(id);
 }
 
 export function isGrowth({ scale }: Indicator): boolean {

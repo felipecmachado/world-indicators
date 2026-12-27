@@ -164,6 +164,19 @@ describe('createPlaceReader', () => {
     expect(report('big-mac-price', 'africa').gap).toBe('not-enough-data');
   });
 
+  it.each<[IndicatorId, number]>([
+    ['temperature', 14.96],
+    ['temperature-against-average', 0.59],
+  ])('gives the World the figure of the source for %s, and the groups none', (id, figure) => {
+    const world = report(id, 'world');
+    expect(world).toMatchObject({ method: 'source', gap: null, figure: { period: '2025' } });
+    expect(world.figure?.value).toBeCloseTo(figure, 2);
+    const groups = PLACE_IDS.filter((placeId) => placeId !== 'world');
+    for (const placeId of groups) {
+      expect(report(id, placeId)).toMatchObject({ gap: 'not-averaged', figure: null });
+    }
+  });
+
   it('answers a quarterly indicator with its yearly one', () => {
     expect(getPlaceIndicator(getIndicator('unemployment-quarterly')).id).toBe('unemployment');
     expect(PLACE_INDICATORS.some(({ timing }) => timing.type === 'quarterly')).toBe(false);

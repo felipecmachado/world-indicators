@@ -35,11 +35,14 @@ interface MoveWords extends NounWords {
   verb: string;
 }
 
+interface BalanceSide extends MoveWords {
+  measure: string;
+}
+
 interface BalanceWords {
   subject: string;
-  measure: string;
   evenly: string;
-  sides: Record<Direction, MoveWords>;
+  sides: Record<Direction, BalanceSide>;
 }
 
 interface Grammar {
@@ -273,6 +276,11 @@ const OVERWEIGHT: Grammar = {
   subject: 'proporção de adultos com excesso de peso',
   moves: RISE_AND_FALL,
 };
+const GOVERNMENT_HEALTH_SPENDING: Grammar = {
+  article: 'o',
+  subject: 'gasto público como proporção do gasto com saúde',
+  moves: RISE_AND_FALL,
+};
 const OUT_OF_POCKET_HEALTH_SPENDING: Grammar = {
   article: 'o',
   subject: 'gasto direto das famílias como proporção do gasto com saúde',
@@ -312,6 +320,11 @@ const ADOLESCENT_FERTILITY: Grammar = {
 const BIRTH_RATE: Grammar = { article: 'a', subject: 'taxa de natalidade', moves: RISE_AND_FALL };
 const DEATH_RATE: Grammar = { article: 'a', subject: 'taxa de mortalidade', moves: RISE_AND_FALL };
 const NET_MIGRATION: Grammar = { article: 'o', subject: 'saldo migratório', moves: RISE_AND_FALL };
+const IMMIGRANTS: Grammar = {
+  article: 'a',
+  subject: 'proporção de imigrantes na população',
+  moves: RISE_AND_FALL,
+};
 const AGED_0_TO_14: Grammar = {
   article: 'a',
   subject: 'proporção de pessoas de 0 a 14 anos',
@@ -326,6 +339,16 @@ const CO2_EMISSIONS: Grammar = { article: 'a', subject: 'emissão de CO2', moves
 const GREENHOUSE_GASES: Grammar = {
   article: 'a',
   subject: 'emissão de gases de efeito estufa por pessoa, em CO2 equivalente,',
+  moves: RISE_AND_FALL,
+};
+const TEMPERATURE: Grammar = {
+  article: 'a',
+  subject: 'temperatura média',
+  moves: RISE_AND_FALL,
+};
+const TEMPERATURE_AGAINST_AVERAGE: Grammar = {
+  article: 'a',
+  subject: 'diferença em relação à temperatura média de 1991–2020',
   moves: RISE_AND_FALL,
 };
 const AIR_POLLUTION: Grammar = {
@@ -435,6 +458,7 @@ const GRAMMAR: Record<IndicatorId, Grammar> = {
   undernourishment: UNDERNOURISHMENT,
   overweight: OVERWEIGHT,
   'health-spending': HEALTH_SPENDING,
+  'government-health-spending': GOVERNMENT_HEALTH_SPENDING,
   'out-of-pocket-health-spending': OUT_OF_POCKET_HEALTH_SPENDING,
   'drinking-water': DRINKING_WATER,
   sanitation: SANITATION,
@@ -453,6 +477,7 @@ const GRAMMAR: Record<IndicatorId, Grammar> = {
   'birth-rate': BIRTH_RATE,
   'death-rate': DEATH_RATE,
   'net-migration': NET_MIGRATION,
+  immigrants: IMMIGRANTS,
   'median-age': MEDIAN_AGE,
   'aged-0-to-14': AGED_0_TO_14,
   'working-age-population': WORKING_AGE_POPULATION,
@@ -461,6 +486,8 @@ const GRAMMAR: Record<IndicatorId, Grammar> = {
   'co2-emissions': CO2_EMISSIONS,
   'co2-per-person': CO2,
   'greenhouse-gases-per-person': GREENHOUSE_GASES,
+  temperature: TEMPERATURE,
+  'temperature-against-average': TEMPERATURE_AGAINST_AVERAGE,
   'air-pollution': AIR_POLLUTION,
   'freshwater-withdrawals': FRESHWATER_WITHDRAWALS,
   'forest-area': FOREST_AREA,
@@ -598,20 +625,36 @@ const TAKES_DE = /lh(ão|ões)$/;
 const BALANCE_WORDS: Record<BalanceId, BalanceWords> = {
   'current-account': {
     subject: 'A conta corrente',
-    measure: 'do PIB',
     evenly: 'A conta corrente ficou equilibrada',
     sides: {
-      rise: { verb: 'teve superávit de', noun: 'superávit', article: 'o' },
-      fall: { verb: 'teve déficit de', noun: 'déficit', article: 'o' },
+      rise: { verb: 'teve superávit de', measure: 'do PIB', noun: 'superávit', article: 'o' },
+      fall: { verb: 'teve déficit de', measure: 'do PIB', noun: 'déficit', article: 'o' },
     },
   },
   'net-migration': {
     subject: 'O saldo migratório',
-    measure: 'por mil habitantes',
     evenly: 'As chegadas e as saídas ficaram praticamente iguais',
     sides: {
-      rise: { verb: 'foi positivo em', noun: 'ganho', article: 'o' },
-      fall: { verb: 'foi negativo em', noun: 'perda', article: 'a' },
+      rise: { verb: 'foi positivo em', measure: 'por mil habitantes', noun: 'ganho', article: 'o' },
+      fall: { verb: 'foi negativo em', measure: 'por mil habitantes', noun: 'perda', article: 'a' },
+    },
+  },
+  'temperature-against-average': {
+    subject: 'A temperatura',
+    evenly: 'A temperatura ficou praticamente igual à média de 1991–2020',
+    sides: {
+      rise: {
+        verb: 'ficou',
+        measure: 'acima da média de 1991–2020',
+        noun: 'desvio para cima',
+        article: 'o',
+      },
+      fall: {
+        verb: 'ficou',
+        measure: 'abaixo da média de 1991–2020',
+        noun: 'desvio para baixo',
+        article: 'o',
+      },
     },
   },
 };
@@ -645,6 +688,7 @@ const SINGULAR_UNITS: Record<ValueStyle, string> = {
   percent: 'ponto',
   'percent-change': '',
   years: 'ano',
+  degrees: '°C',
   money: '',
   'international-dollars': '',
   price: '',
@@ -672,6 +716,7 @@ const PLURAL_UNITS: Record<ValueStyle, string> = {
   percent: 'pontos',
   'percent-change': '',
   years: 'anos',
+  degrees: '°C',
   money: '',
   'international-dollars': '',
   price: '',
@@ -830,6 +875,7 @@ export const ptBR: Messages = {
     internationalCurrency: 'Int$\u00a0',
     percent: '%', thousand: '\u00a0mil',
     years: ' anos',
+    degrees: '\u00a0°C',
   },
   getValueUnit: nameValueUnit,
   getChangeUnit: agreeUnit,
@@ -1117,6 +1163,13 @@ export const ptBR: Messages = {
       high: 'Maior',
       keywords: 'despesas médicos hospitais',
     },
+    'government-health-spending': {
+      name: 'Gasto público com saúde',
+      unit: 'pago com impostos e seguridade social, % do gasto corrente com saúde',
+      low: 'Menor',
+      high: 'Maior',
+      keywords: 'despesas governo estado sistema público SUS médicos hospitais',
+    },
     'out-of-pocket-health-spending': {
       name: 'Gastos das famílias com saúde',
       unit: 'pagos diretamente pelas famílias, % do gasto corrente com saúde',
@@ -1243,6 +1296,13 @@ export const ptBR: Messages = {
       high: 'Mais chegadas',
       keywords: 'migração imigração emigração migrantes taxa',
     },
+    immigrants: {
+      name: 'Imigrantes',
+      unit: '% da população, estimativas da ONU',
+      low: 'Menor',
+      high: 'Maior',
+      keywords: 'migrantes estrangeiros nascidos no exterior imigração migração',
+    },
     'median-age': {
       name: 'Idade mediana',
       unit: 'anos',
@@ -1298,6 +1358,20 @@ export const ptBR: Messages = {
       low: 'Menor',
       high: 'Maior',
       keywords: 'dióxido de carbono metano óxido nitroso clima GEE per capita',
+    },
+    temperature: {
+      name: 'Temperatura',
+      unit: 'média do ano em °C, estimativas de um modelo',
+      low: 'Mais frio',
+      high: 'Mais quente',
+      keywords: 'clima tempo calor frio aquecimento graus Celsius',
+    },
+    'temperature-against-average': {
+      name: 'Temperatura em relação a 1991–2020',
+      unit: '°C acima ou abaixo da média de 1991–2020, estimativas de um modelo',
+      low: 'Mais frio',
+      high: 'Mais quente',
+      keywords: 'anomalia mudança climática aquecimento global clima calor normal graus Celsius',
     },
     'air-pollution': {
       name: 'Poluição do ar (PM2,5)',
@@ -1474,6 +1548,7 @@ export const ptBR: Messages = {
     'international-dollars': 'dólares internacionais correntes',
     price: 'US$ correntes',
     years: 'anos',
+    degrees: '°C',
     index: 'pontos',
     'per-100k': PER_100K,
     'per-100k-adults': 'por 100 mil adultos',
@@ -1578,9 +1653,9 @@ export const ptBR: Messages = {
   describeStandstill: (indicatorId, period) =>
     `${openSentence(GRAMMAR[indicatorId])} ficou praticamente estável em ${period}.`,
   describeBalance: ({ indicatorId, direction, value, period, rank }) => {
-    const { subject, measure, sides } = BALANCE_WORDS[indicatorId];
+    const { subject, sides } = BALANCE_WORDS[indicatorId];
     const side = sides[direction];
-    const balance = `${subject} ${side.verb} ${value} ${measure} em ${period}`;
+    const balance = `${subject} ${side.verb} ${value} ${side.measure} em ${period}`;
     return `${balance}, ${describeMoveRank(rank, side)}.`;
   },
   describeEvenBalance: (indicatorId, period) =>
@@ -1693,6 +1768,7 @@ export const ptBR: Messages = {
     'world-bank-edgar': 'EDGAR, JRC da Comissão Europeia, via Banco Mundial',
     'world-bank-ipu': 'União Interparlamentar, via Banco Mundial',
     'world-bank-un-population': 'World Population Prospects da ONU, via Banco Mundial',
+    'world-bank-un-migrant-stock': 'International Migrant Stock da ONU (DESA), via Banco Mundial',
     'world-bank-oecd': 'Banco Mundial e OCDE, contas nacionais',
     'world-bank-ppp':
       'Programa de Comparação Internacional, Eurostat, OCDE e FMI, via Banco Mundial',
@@ -1720,6 +1796,7 @@ export const ptBR: Messages = {
       'National Science Foundation dos EUA, Science and Engineering Indicators, via Banco Mundial',
     'world-bank-unodc':
       'Escritório da ONU sobre Drogas e Crime (UNODC), via Banco Mundial',
+    copernicus: 'Copernicus Climate Change Service (ERA5), adaptado por Our World in Data',
     eia: 'U.S. Energy Information Administration',
     'eia-per-person': 'Banco Mundial (população); U.S. Energy Information Administration',
     fao: 'FAO, FAOSTAT (Crops and livestock products), via Our World in Data',

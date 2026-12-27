@@ -4,6 +4,8 @@ import { makeLevel, makeSeries, makeTrend, TREND_SCALE } from './fixtures';
 import {
   formatAxisValue,
   formatChange,
+  formatChangeSize,
+  formatRangeStart,
   formatShownValue,
   formatPopulation,
   formatSource,
@@ -95,6 +97,19 @@ describe('format', () => {
     expect(format(emissions, 1.99)).toEqual(['1.99 tonnes', '1,99 tonelada', '1,99 toneladas']);
     expect(format(emissions, 1.996)[1]).toBe('2,00 toneladas');
     expect(format(makeLevel({ valueStyle: 'index' }), 50.3)).toEqual(['50.3', '50,3', '50,3']);
+  });
+
+  it('shows degrees in every language, below zero too', () => {
+    expect(LANGUAGES.map((messages) => formatValue(messages, -2.38, 'degrees'))).toEqual([
+      '−2.4\u00a0°C',
+      '−2,4\u00a0°C',
+      '−2,4\u00a0°C',
+    ]);
+    const twoSided = makeLevel({ valueStyle: 'degrees', scale: TREND_SCALE });
+    expect(formatShownValue(EN, twoSided, 1.12)).toBe('+1.1\u00a0°C');
+    expect(formatRangeStart(EN, 14.63, 'degrees')).toBe('14.6');
+    expect(formatChange(EN, 0.36, 'degrees')).toBe('+0.4');
+    expect(formatChangeSize(EN, -0.36, 'degrees')).toBe('0.4 °C');
   });
 
   it('signs changes and never signs a zero', () => {

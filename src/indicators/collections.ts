@@ -39,6 +39,8 @@ export const COLLECTIONS: readonly Collection[] = [
       'co2-per-person',
       'co2-emissions',
       'greenhouse-gases-per-person',
+      'temperature',
+      'temperature-against-average',
       'coal-production',
       'oil-production',
       'gas-production',
@@ -132,6 +134,7 @@ export const SECTIONS: Partial<Record<IndicatorCategory, readonly Section[]>> = 
       id: 'care',
       indicatorIds: [
         'health-spending',
+        'government-health-spending',
         'out-of-pocket-health-spending',
         'drinking-water',
         'sanitation',
@@ -145,7 +148,14 @@ export const SECTIONS: Partial<Record<IndicatorCategory, readonly Section[]>> = 
     },
     {
       id: 'births-and-migration',
-      indicatorIds: ['fertility', 'adolescent-fertility', 'birth-rate', 'death-rate', 'net-migration'],
+      indicatorIds: [
+        'fertility',
+        'adolescent-fertility',
+        'birth-rate',
+        'death-rate',
+        'net-migration',
+        'immigrants',
+      ],
     },
     {
       id: 'ages',

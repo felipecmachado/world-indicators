@@ -22,6 +22,7 @@ import {
   GOVERNMENT_CONSUMPTION_SERIES_CODE,
   GREENHOUSE_GASES_SERIES_CODE,
   HOUSEHOLD_CONSUMPTION_SERIES_CODE,
+  IMMIGRANTS_SERIES_CODE,
   INVESTMENT_SERIES_CODE,
   MANUFACTURING_SHARE_SERIES_CODE,
   MEDIAN_AGE_SERIES_CODE,
@@ -130,6 +131,8 @@ const ENVIRONMENT: readonly IndicatorId[] = [
   'co2-emissions',
   'co2-per-person',
   'greenhouse-gases-per-person',
+  'temperature',
+  'temperature-against-average',
   'air-pollution',
   'freshwater-withdrawals',
   'forest-area',
@@ -147,6 +150,7 @@ const MAX_LEVEL_BAND_SHARES: Partial<Record<IndicatorId, number>> = {
   'soybean-production': 0.5,
   'electricity-access': 0.6,
 };
+const MAX_EMPTY_BANDS: Partial<Record<IndicatorId, number>> = { 'temperature-against-average': 2 };
 const MAX_CHANGE_BAND_SHARES: Partial<Record<IndicatorId, number>> = {
   'freshwater-withdrawals': 0.5,
 };
@@ -164,6 +168,7 @@ const FEWER_WINDOWS: Partial<Record<IndicatorId, readonly ChangeWindow[]>> = {
   'protected-areas': [3, 5, 10],
   'agricultural-land': [3, 5, 10],
   'arable-land': [10],
+  immigrants: [5, 10],
 };
 const RECENT_YEAR = 2023;
 const EARLIER_LATEST_YEARS: Partial<Record<IndicatorId, number>> = {
@@ -211,7 +216,9 @@ describe('generated snapshot', () => {
     );
     expect(view.withData).toBeGreaterThan(countryCodes.length * minShare);
     expect(view.withData + view.withoutData).toBe(countryCodes.length);
-    expect(view.bands.filter((band) => band.countryCount === 0).length).toBeLessThanOrEqual(1);
+    expect(view.bands.filter((band) => band.countryCount === 0).length).toBeLessThanOrEqual(
+      MAX_EMPTY_BANDS[indicator.id] ?? 1,
+    );
     const hasWorldFigure = ![...CODES_WITHOUT_WORLD, ...CODES_WITH_LATE_WORLD].includes(
       indicator.seriesCode,
     );
@@ -319,6 +326,10 @@ describe('generated snapshot', () => {
     expect(Math.max(...figures)).toBeLessThan(400);
   });
 
+  it('leaves out the share of immigrants too low to be real', () => {
+    expect(readSeries(IMMIGRANTS_SERIES_CODE).values.MAF).toBeUndefined();
+  });
+
   it.each(INDICATORS)('supports every window the catalogue gives $id', (indicator) => {
     const { windows } = getCoverage(indicator, readSeries(indicator.seriesCode), countryCodes);
     expect(windows).toEqual(FEWER_WINDOWS[indicator.id] ?? CHANGE_WINDOWS);
@@ -339,6 +350,7 @@ describe('generated snapshot', () => {
     ['poverty', { from: '2019', to: '2025' }],
     ['inequality', { from: '2019', to: '2025' }],
     ['homicide-rate', { from: '2020', to: '2023' }],
+    ['immigrants', { from: '2020', to: '2024' }],
   ])('shows the latest figure of most countries for %s', (id, span) => {
     const view = viewLevel(id);
     expect(view.span).toEqual(span);
@@ -446,6 +458,7 @@ describe('generated snapshot', () => {
     ['tuberculosis', '2024', 200],
     ['undernourishment', '2024', 160],
     ['overweight', '2022', 190],
+    ['government-health-spending', '2023', 185],
     ['out-of-pocket-health-spending', '2023', 185],
     ['drinking-water', '2024', 195],
     ['sanitation', '2024', 185],
@@ -458,10 +471,13 @@ describe('generated snapshot', () => {
     ['birth-rate', '2024', 210],
     ['death-rate', '2024', 210],
     ['net-migration', '2025', 210],
+    ['immigrants', '2024', 210],
     ['aged-0-to-14', '2025', 210],
     ['electricity-access', '2024', 210],
     ['co2-emissions', '2024', 190],
     ['greenhouse-gases-per-person', '2024', 190],
+    ['temperature', '2025', 190],
+    ['temperature-against-average', '2025', 190],
     ['air-pollution', '2023', 195],
     ['freshwater-withdrawals', '2022', 170],
     ['forest-area', '2024', 205],
@@ -518,6 +534,7 @@ describe('searchIndicators', () => {
       'undernourishment',
       'overweight',
       'health-spending',
+      'government-health-spending',
       'out-of-pocket-health-spending',
       'drinking-water',
       'sanitation',
@@ -540,6 +557,7 @@ describe('searchIndicators', () => {
       'birth-rate',
       'death-rate',
       'net-migration',
+      'immigrants',
       'median-age',
       'aged-0-to-14',
       'working-age-population',

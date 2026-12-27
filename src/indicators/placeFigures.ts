@@ -1,4 +1,4 @@
-import { createChangeLens, isAtFloor, isOutput } from './lens';
+import { createChangeLens, isAtFloor, isNotAveragedId, isOutput } from './lens';
 import {
   compareOutput,
   compareRates,
@@ -87,7 +87,6 @@ type TestFigures = (figures: readonly MemberFigure[]) => boolean;
 
 export const MIN_POPULATION_SHARE = 0.85;
 
-const NOT_AVERAGED: readonly IndicatorId[] = ['inequality'];
 const DENSITIES: readonly IndicatorId[] = ['population-density'];
 
 export function hasWorldFigure({ values }: Series): boolean {
@@ -95,8 +94,8 @@ export function hasWorldFigure({ values }: Series): boolean {
 }
 
 export function getPlaceMethod(indicator: Indicator, series: Series, { id }: Place): PlaceMethod {
-  if (NOT_AVERAGED.includes(indicator.id)) return 'not-averaged';
   if (id === WORLD_PLACE && hasWorldFigure(series)) return 'source';
+  if (isNotAveragedId(indicator.id)) return 'not-averaged';
   if (isOutput(indicator)) return 'sum';
   return DENSITIES.includes(indicator.id) ? 'density' : 'average';
 }

@@ -1,6 +1,6 @@
 # Indicators and sources
 
-The eighty-eight indicators of the app, what each one measures, and where the figures come from. Every indicator can be seen as a level or as a change over time: see [Features](features.md#level-or-change).
+The ninety-two indicators of the app, what each one measures, and where the figures come from. Every indicator can be seen as a level or as a change over time: see [Features](features.md#level-or-change).
 
 - [The indicators](#the-indicators)
 - [How to read some of them](#how-to-read-some-of-them)
@@ -74,6 +74,7 @@ Figures are yearly and start in 2000, unless the table says otherwise. The app e
 | Undernourishment | % of the population, FAO estimates, 2001 to 2024 | FAO, via the World Bank |
 | Overweight adults | % of adults with a body mass index above 25, WHO estimates, up to 2022 | World Health Organization, via the World Bank |
 | Health spending | Current spending, buildings and equipment left out, % of GDP | World Health Organization, via the World Bank |
+| Government health spending | Paid from taxes and social insurance, % of current health spending, up to 2023 | World Health Organization, via the World Bank |
 | Out-of-pocket health spending | Paid directly by households, % of current health spending, up to 2023 | World Health Organization, via the World Bank |
 | Drinking water | % of the population using at least basic services, up to 2024 | WHO and UNICEF, via the World Bank |
 | Sanitation | % of the population using at least basic services, up to 2024 | WHO and UNICEF, via the World Bank |
@@ -102,6 +103,7 @@ Figures are yearly and start in 2000, unless the table says otherwise. The app e
 | Birth rate | Births per 1,000 people, up to 2024 | UN World Population Prospects, via the World Bank |
 | Death rate | Deaths per 1,000 people, not adjusted for age, up to 2024 | UN World Population Prospects, via the World Bank |
 | Net migration | Arrivals minus departures, per 1,000 people, UN estimates and projections | UN World Population Prospects, via the World Bank |
+| Immigrants | People born abroad, refugees included, % of the population, UN estimates, every five years up to 2020 and then 2024 | UN DESA, via the World Bank |
 | Median age | Years, up to 2023 | UN World Population Prospects, via Our World in Data |
 | Population aged 0 to 14 | % of the population | UN World Population Prospects, via the World Bank |
 | Population aged 15 to 64 | % of the population | UN World Population Prospects, via the World Bank |
@@ -115,6 +117,8 @@ Figures are yearly and start in 2000, unless the table says otherwise. The app e
 | CO2 emissions | Tonnes a year, excluding land use, painted as a share of world emissions, up to 2024 | EDGAR, via the World Bank |
 | CO2 emissions per person | Tonnes a year, excluding land use | EDGAR, via the World Bank |
 | Greenhouse gas emissions per person | Tonnes of CO2 equivalent a year, excluding land use, up to 2024 | EDGAR, via the World Bank |
+| Temperature | Yearly average of the air near the ground, °C, model estimates | Copernicus Climate Change Service (ERA5), via Our World in Data |
+| Temperature against 1991–2020 | °C above or below the country's own average of 1991 to 2020, model estimates | Copernicus Climate Change Service (ERA5), via Our World in Data |
 | Air pollution (PM2.5) | Micrograms per cubic metre, yearly average, IHME estimates, up to 2023 | Institute for Health Metrics and Evaluation, via the World Bank |
 | Freshwater withdrawals | % of the country's own renewable water, up to 2022 | FAO, via the World Bank |
 | Forest area | % of land area, up to 2024 | FAO, via the World Bank |
@@ -173,7 +177,11 @@ Figures are yearly and start in 2000, unless the table says otherwise. The app e
 
 **Net migration.** The people who arrived minus the people who left in a year, divided by the population. More arriving and more leaving are the two sides of the scale, and neither one is shown as better. The source's figures are estimates, and the ones for the latest years are projections, so a large movement after a war can be an assumption about people returning. There is no world figure, because arrivals and departures cancel out.
 
+**Immigrants.** The people who were born in another country, refugees included, as a share of everyone who lives there. For some countries the source counts foreign citizens instead, because that is what their records have: China, India, Japan and the Gulf states are among them. There, foreigners born in the country are counted and immigrants who became citizens are not, so compare them with other countries with care. The UN estimates every figure. They exist for 2000, 2005, 2010, 2015, 2020 and 2024 only, so just the changes over 5 and 10 years are offered, and from 2024 they reach back to 2020 and 2015. Saint Martin (French part) is shown without data, because its published share is zero in every year. No direction is shown as better.
+
 **Death rate.** It depends on the age of the population: a country with many older people has a high rate even when people live long. For that reason no direction is shown as better.
+
+**Government health spending.** It says who pays for health care, not who is covered or how good the care is. Taxes and contributions to social insurance count as government. Compulsory insurance bought from private insurers, as in Switzerland, does not. What families pay directly, private insurance and foreign aid make up the rest. In a few small countries, such as Vanuatu and the Marshall Islands, the share jumps from one year to the next; those figures are kept as published. No direction is shown as better.
 
 **Health figures that come from a model.** Many countries do not count these directly, so an organisation estimates them for every country. The unit of each one says so. The source does not mark which countries have a direct count, so nothing is hatched and every country is ranked. Read small differences between countries with care.
 
@@ -201,6 +209,10 @@ Measles immunisation, drinking water and sanitation are also estimates, made by 
 **Zeros that stand for a gap.** In investment, government consumption, trade, exports, fixed broadband and the shares of agriculture, manufacturing and services, a few published figures are exactly zero for years with no data. They are shown as no data. Syria is left out of the credit to the private sector, because its published figures are far too high to be real.
 
 **CO2 and greenhouse gases.** Land use, such as cutting down forests, is not included. Nine small islands and territories are shown without data, because their published figures are far too low to be real. The total is painted by each country's share of the world's emissions, and the countries add up to about 96% of them. A change in the total has no better or worse side, as with every total; the figures per person do, and a fall is better.
+
+**Temperature.** The average over the whole year and all the land of a country, so empty deserts and ice count as much as cities. It comes from ERA5, a computer model that fills the whole globe from the readings that exist: every figure is an estimate. It is least reliable for very small islands, and 45 small countries and territories of the map have no figure, Singapore, Malta and Taiwan among them. The world figure is the one of the source and includes the oceans. Blocs, regions and lists of powers have no figure, because an average weighted by population would not be the temperature of the whole.
+
+**Temperature against 1991–2020.** How far a year was above or below the country's own average of 1991 to 2020. Warmer and colder are the two sides of the scale, and neither one is shown as better. One year is partly weather. The 1991–2020 average already contains earlier warming, so the figure shows less than the warming since the nineteenth century. The source, the countries and the rule for groups are those of temperature. In 2025 almost every country was above its average, so the colder side of the map is nearly empty. A change over the same years is the same number in both indicators, because the average that is taken away does not move.
 
 **Air pollution.** The Institute for Health Metrics and Evaluation estimates the average that people are exposed to, for every country, with a model. The first bands of the scale follow the guideline of the World Health Organization, 5, and its interim targets, 10, 15, 25 and 35.
 
@@ -246,7 +258,7 @@ Measles immunisation, drinking water and sanitation are also estimates, made by 
 | Tuberculosis | World Health Organization, Global Tuberculosis Report, via the [World Bank](https://data.worldbank.org/indicator/SH.TBS.INCD), CC BY 4.0 |
 | Undernourishment | FAO, FAOSTAT, via the [World Bank](https://data.worldbank.org/indicator/SN.ITK.DEFC.ZS), CC BY 4.0 |
 | Overweight adults, suicide rate, alcohol consumption | World Health Organization, Global Health Observatory, via the World Bank ([overweight](https://data.worldbank.org/indicator/SH.STA.OWAD.ZS), [suicide](https://data.worldbank.org/indicator/SH.STA.SUIC.P5), [alcohol](https://data.worldbank.org/indicator/SH.ALC.PCAP.LI)), CC BY 4.0 |
-| Health spending, out-of-pocket health spending | World Health Organization, Global Health Expenditure Database, via the World Bank ([health spending](https://data.worldbank.org/indicator/SH.XPD.CHEX.GD.ZS), [out-of-pocket](https://data.worldbank.org/indicator/SH.XPD.OOPC.CH.ZS)), CC BY 4.0 |
+| Health spending, government health spending, out-of-pocket health spending | World Health Organization, Global Health Expenditure Database, via the World Bank ([health spending](https://data.worldbank.org/indicator/SH.XPD.CHEX.GD.ZS), [government](https://data.worldbank.org/indicator/SH.XPD.GHED.CH.ZS), [out-of-pocket](https://data.worldbank.org/indicator/SH.XPD.OOPC.CH.ZS)), CC BY 4.0 |
 | Drinking water, sanitation | WHO/UNICEF Joint Monitoring Programme, via the World Bank ([drinking water](https://data.worldbank.org/indicator/SH.H2O.BASW.ZS), [sanitation](https://data.worldbank.org/indicator/SH.STA.BASS.ZS)), CC BY 4.0 |
 | Women in parliament | Inter-Parliamentary Union, via the [World Bank](https://data.worldbank.org/indicator/SG.GEN.PARL.ZS), CC BY 4.0 |
 | Population, population growth | UN World Population Prospects, via the World Bank ([population](https://data.worldbank.org/indicator/SP.POP.TOTL), [growth](https://data.worldbank.org/indicator/SP.POP.GROW)), CC BY 4.0 |
@@ -254,9 +266,11 @@ Measles immunisation, drinking water and sanitation are also estimates, made by 
 | Birth rate, death rate, adolescent fertility | UN World Population Prospects, via the World Bank ([births](https://data.worldbank.org/indicator/SP.DYN.CBRT.IN), [deaths](https://data.worldbank.org/indicator/SP.DYN.CDRT.IN), [adolescent fertility](https://data.worldbank.org/indicator/SP.ADO.TFRT)), CC BY 4.0 |
 | Population aged 15 to 64, old-age dependency | UN World Population Prospects, via the World Bank ([15 to 64](https://data.worldbank.org/indicator/SP.POP.1564.TO.ZS), [dependency](https://data.worldbank.org/indicator/SP.POP.DPND.OL)), CC BY 4.0 |
 | Net migration | UN World Population Prospects, via the [World Bank](https://data.worldbank.org/indicator/SM.POP.NETM), divided by the population, CC BY 4.0 |
+| Immigrants | UN DESA, Population Division, International Migrant Stock, via the [World Bank](https://data.worldbank.org/indicator/SM.POP.TOTL.ZS), CC BY 4.0 |
 | Population density | FAO and World Bank, via the [World Bank](https://data.worldbank.org/indicator/EN.POP.DNST), CC BY 4.0 |
 | Urban population | UN World Urbanization Prospects, via the [World Bank](https://data.worldbank.org/indicator/SP.URB.TOTL.IN.ZS), CC BY 4.0 |
 | CO2 emissions, CO2 emissions per person, greenhouse gas emissions per person | EDGAR, European Commission Joint Research Centre, and International Energy Agency, via the World Bank ([CO2](https://data.worldbank.org/indicator/EN.GHG.CO2.MT.CE.AR5), [CO2 per person](https://data.worldbank.org/indicator/EN.GHG.CO2.PC.CE.AR5), [greenhouse gases](https://data.worldbank.org/indicator/EN.GHG.ALL.PC.CE.AR5)), CC BY 4.0 |
+| Temperature, temperature against 1991–2020 | Copernicus Climate Change Service, [ERA5 monthly averaged data on single levels](https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels-monthly-means), averaged by country and year by Our World in Data ([temperature](https://ourworldindata.org/grapher/average-annual-surface-temperature), [against 1991–2020](https://ourworldindata.org/grapher/annual-temperature-anomalies)), CC BY 4.0. Contains modified Copernicus Climate Change Service information 2026 |
 | Air pollution (PM2.5) | Institute for Health Metrics and Evaluation (IHME), Global Burden of Disease Study 2023, via the [World Bank](https://data.worldbank.org/indicator/EN.ATM.PM25.MC.M3), CC BY 4.0 |
 | Freshwater withdrawals | FAO, AQUASTAT, via the [World Bank](https://data.worldbank.org/indicator/ER.H2O.FWTL.ZS), CC BY 4.0 |
 | Forest area, agricultural land, arable land, cereal yield | FAO, FAOSTAT, via the World Bank ([forest](https://data.worldbank.org/indicator/AG.LND.FRST.ZS), [agricultural land](https://data.worldbank.org/indicator/AG.LND.AGRI.ZS), [arable land](https://data.worldbank.org/indicator/AG.LND.ARBL.ZS), [cereal yield](https://data.worldbank.org/indicator/AG.YLD.CREL.KG)), CC BY 4.0 |
@@ -272,6 +286,8 @@ Measles immunisation, drinking water and sanitation are also estimates, made by 
 | Country shapes and names | [Natural Earth](https://www.naturalearthdata.com/), public domain |
 
 The Economist's licence covers only the data it generates itself. The file also has columns from other organisations, such as the GDP per person of the International Monetary Fund and the exchange rates, and columns worked out from them. The app does not use or store any of those.
+
+Neither the European Commission nor ECMWF is responsible for any use that may be made of the Copernicus information or of the data it contains.
 
 The figures are a snapshot stored with the app, last refreshed in December 2026. The app does not call any data provider while you use it.
 

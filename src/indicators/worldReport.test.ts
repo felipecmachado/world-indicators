@@ -110,6 +110,14 @@ describe('buildPlaceLines', () => {
     expect(readLines('inequality', 'regions').lines).toEqual([]);
   });
 
+  it('tells the places that are not averaged from those without enough data', () => {
+    const { lines, missing, notAveraged } = readLines('temperature', 'regions');
+    expect(lines.map(({ placeId }) => placeId)).toEqual(['world']);
+    expect(notAveraged).toEqual(listLinePlaces('regions').slice(1));
+    expect(missing).toEqual([]);
+    expect(readLines('poverty', 'regions').notAveraged).toEqual([]);
+  });
+
   it('draws totals as 2000 = 100, and none for a place with nothing in 2000', () => {
     const { lines, isIndexed } = readLines('gdp', 'regions');
     expect(isIndexed).toBe(true);

@@ -281,6 +281,13 @@ export const EXPLANATIONS_EN: Explanations = {
     keepInMind:
       'Building hospitals and buying equipment are not included. The share can rise only because the economy shrank. It does not show how much is spent per person or how good the care is.',
   },
+  'government-health-spending': {
+    line: 'What government pays for, % of all health spending',
+    measures:
+      'Out of every US$100 spent on health in the country, how much is paid from taxes and from social insurance contributions.',
+    keepInMind:
+      'It says who pays, not who is covered or how good the care is. Compulsory insurance bought from private insurers, as in Switzerland, does not count as government. In poorer countries, foreign aid can pay for much of the rest.',
+  },
   'out-of-pocket-health-spending': {
     line: 'What families pay themselves for care, % of health spending',
     measures:
@@ -407,6 +414,13 @@ export const EXPLANATIONS_EN: Explanations = {
     keepInMind:
       'Migration is the hardest part of population change to measure. These are estimates, and the latest years are projections, so a big swing after a war can be an assumption about people returning. A figure near zero can hide many moves.',
   },
+  immigrants: {
+    line: 'People born abroad, refugees included, % of the population',
+    measures:
+      'Out of every 100 people living in the country, how many were born in another one, refugees included. Every figure is a UN estimate.',
+    keepInMind:
+      'Some countries, such as China, India, Japan and the Gulf states, count foreign citizens instead: foreigners born there are in, naturalised immigrants are not. There are figures only every five years.',
+  },
   'median-age': {
     line: 'The age that splits the population in two equal halves, in years',
     measures:
@@ -462,6 +476,20 @@ export const EXPLANATIONS_EN: Explanations = {
       'CO2, methane and other gases that warm the climate, released in the country in a year, divided by the number of people and shown as if all were CO2.',
     keepInMind:
       'It includes methane from cattle, which the CO2 figure leaves out. Clearing forests and other land use are not included. The figures are calculated, and those for farming are less certain than those for fuels.',
+  },
+  temperature: {
+    line: 'Average air temperature over the year, in °C',
+    measures:
+      'The average temperature of the air near the ground, over the whole year and all the land of the country, day and night, summer and winter.',
+    keepInMind:
+      'No country measures every place: a computer model fills the map from the readings that exist. Empty deserts and ice count as much as cities. The world figure includes the oceans. It is least reliable for very small islands.',
+  },
+  'temperature-against-average': {
+    line: 'How much warmer or colder than the 1991–2020 average, in °C',
+    measures:
+      "How far the year's average temperature was above or below the country's own average for 1991 to 2020. At zero, the year was like that average.",
+    keepInMind:
+      'One year is partly weather. The 1991–2020 average already contains earlier warming, so this shows less than the warming since the nineteenth century. A computer model makes the figures, least reliable for very small islands.',
   },
   'air-pollution': {
     line: 'Fine particles in the air people breathe, micrograms per cubic metre',

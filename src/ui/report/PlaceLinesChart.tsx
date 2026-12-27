@@ -150,7 +150,7 @@ export function PlaceLinesChart(props: PlaceLinesChartProps) {
   const { report: words, places: placeWords } = messages;
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const { ref, size } = useElementSize();
-  const { isIndexed, lines, missing, startless } = useMemo(
+  const { isIndexed, lines, notAveraged, missing, startless } = useMemo(
     () => buildPlaceLines(indicator, reports),
     [indicator, reports],
   );
@@ -170,6 +170,7 @@ export function PlaceLinesChart(props: PlaceLinesChartProps) {
   const title = `${words.lineTitles[lineSet]}, ${unitText}`;
   const caption = [
     title,
+    ...(notAveraged.length > 0 ? [`${listNames(notAveraged)}: ${words.notAveraged}`] : []),
     ...(missing.length > 0 ? [words.noDataForLines(listNames(missing))] : []),
     ...(startless.length > 0 ? [words.noStartForLines(listNames(startless))] : []),
   ].join('. ');

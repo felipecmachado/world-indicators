@@ -35,6 +35,7 @@ export interface PlaceLine {
 export interface PlaceLines {
   isIndexed: boolean;
   lines: readonly PlaceLine[];
+  notAveraged: readonly PlaceId[];
   missing: readonly PlaceId[];
   startless: readonly PlaceId[];
 }
@@ -102,6 +103,10 @@ export function listLinePlaces(lineSet: LineSet): PlaceId[] {
   return [WORLD_PLACE, ...(chosen?.placeIds ?? [])];
 }
 
+function isNotAveraged({ method }: PlaceReport): boolean {
+  return method === 'not-averaged';
+}
+
 function indexHistory(history: readonly PeriodValue[]): PeriodValue[] | null {
   const start = history.at(0)?.value;
   if (!start) return null;
@@ -117,6 +122,7 @@ export function buildPlaceLines(
 ): PlaceLines {
   const isIndexed = isOutput(indicator);
   const known = reports.filter(({ figure }) => figure !== null);
+  const unknown = reports.filter(({ figure }) => figure === null);
   const drawn = known.map(({ placeId, history }) => ({
     placeId,
     history: isIndexed ? indexHistory(history) : history,
@@ -124,7 +130,8 @@ export function buildPlaceLines(
   return {
     isIndexed,
     lines: drawn.flatMap(({ placeId, history }) => (history ? [{ placeId, history }] : [])),
-    missing: reports.filter(({ figure }) => figure === null).map(({ placeId }) => placeId),
+    notAveraged: unknown.filter(isNotAveraged).map(({ placeId }) => placeId),
+    missing: unknown.filter((report) => !isNotAveraged(report)).map(({ placeId }) => placeId),
     startless: drawn.filter(({ history }) => history === null).map(({ placeId }) => placeId),
   };
 }

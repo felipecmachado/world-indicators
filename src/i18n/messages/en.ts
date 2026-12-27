@@ -67,11 +67,11 @@ interface MoveWords extends RankedWords {
 
 interface BalanceSide extends RankedWords {
   verb: string;
+  measure: string;
 }
 
 interface BalanceWords {
   subject: string;
-  measure: string;
   evenly: string;
   sides: Record<Direction, BalanceSide>;
 }
@@ -231,6 +231,10 @@ const MEASLES_IMMUNISATION: Grammar = {
 const TUBERCULOSIS: Grammar = { subject: 'The incidence of tuberculosis', moves: RISE_AND_FALL };
 const UNDERNOURISHMENT: Grammar = { subject: 'Undernourishment', moves: RISE_AND_FALL };
 const OVERWEIGHT: Grammar = { subject: 'The share of overweight adults', moves: RISE_AND_FALL };
+const GOVERNMENT_HEALTH_SPENDING: Grammar = {
+  subject: 'Government spending as a share of health spending',
+  moves: RISE_AND_FALL,
+};
 const OUT_OF_POCKET_HEALTH_SPENDING: Grammar = {
   subject: 'Out-of-pocket spending as a share of health spending',
   moves: RISE_AND_FALL,
@@ -260,6 +264,10 @@ const ADOLESCENT_FERTILITY: Grammar = {
 const BIRTH_RATE: Grammar = { subject: 'The birth rate', moves: RISE_AND_FALL };
 const DEATH_RATE: Grammar = { subject: 'The death rate', moves: RISE_AND_FALL };
 const NET_MIGRATION: Grammar = { subject: 'Net migration', moves: RISE_AND_FALL };
+const IMMIGRANTS: Grammar = {
+  subject: 'The share of immigrants in the population',
+  moves: RISE_AND_FALL,
+};
 const AGED_0_TO_14: Grammar = {
   subject: 'The share of people aged 0 to 14',
   moves: RISE_AND_FALL,
@@ -271,6 +279,11 @@ const ELECTRICITY_ACCESS: Grammar = {
 const CO2_EMISSIONS: Grammar = { subject: 'The amount of CO2 emitted', moves: RISE_AND_FALL };
 const GREENHOUSE_GASES: Grammar = {
   subject: 'The amount of greenhouse gases emitted per person, in CO2 equivalent,',
+  moves: RISE_AND_FALL,
+};
+const TEMPERATURE: Grammar = { subject: 'The average temperature', moves: RISE_AND_FALL };
+const TEMPERATURE_AGAINST_AVERAGE: Grammar = {
+  subject: 'The gap to the 1991–2020 average temperature',
   moves: RISE_AND_FALL,
 };
 const AIR_POLLUTION: Grammar = {
@@ -361,6 +374,7 @@ const GRAMMAR: Record<IndicatorId, Grammar> = {
   undernourishment: UNDERNOURISHMENT,
   overweight: OVERWEIGHT,
   'health-spending': HEALTH_SPENDING,
+  'government-health-spending': GOVERNMENT_HEALTH_SPENDING,
   'out-of-pocket-health-spending': OUT_OF_POCKET_HEALTH_SPENDING,
   'drinking-water': DRINKING_WATER,
   sanitation: SANITATION,
@@ -379,6 +393,7 @@ const GRAMMAR: Record<IndicatorId, Grammar> = {
   'birth-rate': BIRTH_RATE,
   'death-rate': DEATH_RATE,
   'net-migration': NET_MIGRATION,
+  immigrants: IMMIGRANTS,
   'median-age': MEDIAN_AGE,
   'aged-0-to-14': AGED_0_TO_14,
   'working-age-population': WORKING_AGE_POPULATION,
@@ -387,6 +402,8 @@ const GRAMMAR: Record<IndicatorId, Grammar> = {
   'co2-emissions': CO2_EMISSIONS,
   'co2-per-person': CO2,
   'greenhouse-gases-per-person': GREENHOUSE_GASES,
+  temperature: TEMPERATURE,
+  'temperature-against-average': TEMPERATURE_AGAINST_AVERAGE,
   'air-pollution': AIR_POLLUTION,
   'freshwater-withdrawals': FRESHWATER_WITHDRAWALS,
   'forest-area': FOREST_AREA,
@@ -439,16 +456,17 @@ const OUTPUT_WORDS: Record<ProductId, OutputWords> = {
 const BALANCE_WORDS: Record<BalanceId, BalanceWords> = {
   'current-account': {
     subject: 'The current account',
-    measure: 'of GDP',
     evenly: 'The current account was in balance',
     sides: {
       rise: {
         verb: 'had a surplus of',
+        measure: 'of GDP',
         superlative: 'largest surplus',
         lesser: 'a smaller surplus',
       },
       fall: {
         verb: 'had a deficit of',
+        measure: 'of GDP',
         superlative: 'largest deficit',
         lesser: 'a smaller deficit',
       },
@@ -456,11 +474,38 @@ const BALANCE_WORDS: Record<BalanceId, BalanceWords> = {
   },
   'net-migration': {
     subject: 'Migration',
-    measure: 'people per 1,000',
     evenly: 'Arrivals and departures were about even',
     sides: {
-      rise: { verb: 'added', superlative: 'largest net gain', lesser: 'a smaller net gain' },
-      fall: { verb: 'took away', superlative: 'largest net loss', lesser: 'a smaller net loss' },
+      rise: {
+        verb: 'added',
+        measure: 'people per 1,000',
+        superlative: 'largest net gain',
+        lesser: 'a smaller net gain',
+      },
+      fall: {
+        verb: 'took away',
+        measure: 'people per 1,000',
+        superlative: 'largest net loss',
+        lesser: 'a smaller net loss',
+      },
+    },
+  },
+  'temperature-against-average': {
+    subject: 'The temperature',
+    evenly: 'The temperature was about the same as the 1991–2020 average',
+    sides: {
+      rise: {
+        verb: 'was',
+        measure: 'above the 1991–2020 average',
+        superlative: 'largest gap above the average',
+        lesser: 'a smaller gap',
+      },
+      fall: {
+        verb: 'was',
+        measure: 'below the 1991–2020 average',
+        superlative: 'largest gap below the average',
+        lesser: 'a smaller gap',
+      },
     },
   },
 };
@@ -489,6 +534,7 @@ const VALUE_UNITS: Record<ValueStyle, string> = {
   percent: '',
   'percent-change': '',
   years: '',
+  degrees: '',
   money: '',
   'international-dollars': '',
   price: '',
@@ -524,6 +570,7 @@ const CHANGE_UNITS: Record<ValueStyle, string> = {
   ...VALUE_UNITS,
   percent: 'points',
   years: 'years',
+  degrees: '°C',
   index: 'points',
 };
 const LIST = new Intl.ListFormat('en-US');
@@ -614,6 +661,7 @@ export const en = {
     percent: '%',
     thousand: 'k',
     years: ' years',
+    degrees: '\u00a0°C',
   } as UnitWords,
   getValueUnit: (style: ValueStyle, _value: number) => VALUE_UNITS[style],
   getChangeUnit: (style: ValueStyle, _value: number | null) => CHANGE_UNITS[style],
@@ -954,6 +1002,13 @@ export const en = {
       high: 'Higher',
       keywords: 'expenditure healthcare medical',
     },
+    'government-health-spending': {
+      name: 'Government health spending',
+      unit: 'paid from taxes and social insurance, % of current health spending',
+      low: 'Lower',
+      high: 'Higher',
+      keywords: 'public expenditure healthcare medical state system',
+    },
     'out-of-pocket-health-spending': {
       name: 'Out-of-pocket health spending',
       unit: 'paid directly by households, % of current health spending',
@@ -1080,6 +1135,13 @@ export const en = {
       high: 'More arriving',
       keywords: 'migrants immigration emigration balance rate',
     },
+    immigrants: {
+      name: 'Immigrants',
+      unit: '% of population, UN estimates',
+      low: 'Lower',
+      high: 'Higher',
+      keywords: 'migrants foreign born foreigners immigration migration stock',
+    },
     'median-age': {
       name: 'Median age',
       unit: 'years',
@@ -1135,6 +1197,20 @@ export const en = {
       low: 'Lower',
       high: 'Higher',
       keywords: 'carbon dioxide methane nitrous oxide climate GHG capita',
+    },
+    temperature: {
+      name: 'Temperature',
+      unit: 'yearly average in °C, model estimates',
+      low: 'Colder',
+      high: 'Warmer',
+      keywords: 'climate weather heat hot cold warming degrees Celsius',
+    },
+    'temperature-against-average': {
+      name: 'Temperature against 1991–2020',
+      unit: '°C above or below the average of 1991–2020, model estimates',
+      low: 'Colder',
+      high: 'Warmer',
+      keywords: 'anomaly climate change global warming weather heat normal degrees Celsius',
     },
     'air-pollution': {
       name: 'Air pollution (PM2.5)',
@@ -1311,6 +1387,7 @@ export const en = {
     'international-dollars': 'current international $',
     price: 'current US$',
     years: 'years',
+    degrees: '°C',
     index: 'points',
     'per-100k': 'per 100,000 people',
     'per-100k-adults': 'per 100,000 adults',
@@ -1427,9 +1504,9 @@ export const en = {
   describeStandstill: (indicatorId: IndicatorId, period: string) =>
     `${GRAMMAR[indicatorId].subject} barely changed in ${period}.`,
   describeBalance: ({ indicatorId, direction, value, period, rank }: BalancePhrase) => {
-    const { subject, measure, sides } = BALANCE_WORDS[indicatorId];
+    const { subject, sides } = BALANCE_WORDS[indicatorId];
     const side = sides[direction];
-    const balance = `${subject} ${side.verb} ${value} ${measure} in ${period}`;
+    const balance = `${subject} ${side.verb} ${value} ${side.measure} in ${period}`;
     return `${balance}, ${describeMoveRank(rank, side)}.`;
   },
   describeEvenBalance: (indicatorId: BalanceId, period: string) =>
@@ -1550,6 +1627,7 @@ export const en = {
     'world-bank-edgar': 'EDGAR, European Commission JRC, via World Bank',
     'world-bank-ipu': 'Inter-Parliamentary Union, via World Bank',
     'world-bank-un-population': 'UN World Population Prospects, via World Bank',
+    'world-bank-un-migrant-stock': 'UN DESA, International Migrant Stock, via World Bank',
     'world-bank-oecd': 'World Bank and OECD, national accounts',
     'world-bank-ppp': 'International Comparison Program, Eurostat, OECD and IMF, via World Bank',
     'world-bank-icao': 'ICAO, Civil Aviation Statistics of the World, via World Bank',
@@ -1575,6 +1653,7 @@ export const en = {
     'world-bank-nsf':
       'U.S. National Science Foundation, Science and Engineering Indicators, via World Bank',
     'world-bank-unodc': 'UN Office on Drugs and Crime (UNODC), via World Bank',
+    copernicus: 'Copernicus Climate Change Service (ERA5), adapted by Our World in Data',
     eia: 'U.S. Energy Information Administration',
     'eia-per-person':
       'World Bank (population); U.S. Energy Information Administration',

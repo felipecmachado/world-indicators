@@ -120,8 +120,8 @@ describe('listVerdictClusters', () => {
       ['slowing', 5],
       ['steady', 5],
       ['worsening', 3],
-      ['rising', 27],
-      ['steady', 13],
+      ['rising', 30],
+      ['steady', 14],
       ['falling', 7],
     ]);
     expect(clusters.map(({ isJudged }) => isJudged)).toEqual([true, true, true, true, false, false, false]);

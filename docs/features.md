@@ -23,7 +23,7 @@ Press the button at the top, or the `/` key. Groups are on the left and the indi
 
 - **Themes** hold every indicator once, in eleven groups. Economy, health and population have sub-headings, because they are long.
 - **Recent** has the last five indicators you opened from the list. The app remembers them in your browser and never puts them in a link.
-- **All** has the eighty-eight.
+- **All** has the ninety-two.
 
 Type a few letters to search all of them, by name, theme, unit, description or related words. Each group then shows how many hits it has. Press a group to keep only its hits.
 
@@ -115,6 +115,7 @@ For undernourishment the source gives no exact figure below 2.5%. A country or a
 - Totals, such as GDP or oil production, are added up.
 - Population density is all the people divided by all the land.
 - The Gini index is never averaged. It describes how income is spread inside one country.
+- The two temperature indicators are never averaged either: an average weighted by population would not be the temperature of the whole. For them the World shows the figure of the source.
 
 A group has a figure only when the members with data hold at least 85% of its population, and a change uses only the members with a figure in both years. Where countries report only in some years, as with poverty, a member counts in the change only when its own two figures are about as far apart as the years you chose, and the sentence gives the years the change really covers. The table of members is never newer than the group's figure. It uses the same year, or an earlier one when fewer than 60% of the members have reported that year. A figure more than two years behind the map is too old to stand for the place today, so the sheet names its year and shows none. Today's members count in every year. For the World the app uses the figure the source publishes, and computes one only when there is none. Quarterly unemployment shows the yearly figures here.
 
@@ -168,7 +169,7 @@ The expand button opens the comparison as a full page. The chart is on top and s
 - The table has the World and its twelve groups: the latest figure, the change, the verdict, and how many countries are improving, steady and worsening. Click a row to open that place on the map.
 - Beside it are the five countries that moved most on each side, and a link to all of them in the ledger.
 
-The Gini index is never averaged, so it has the squares and the countries of each group, with no figure and no chart. Quarterly unemployment shows the yearly figures here.
+The Gini index is never averaged, so it has the squares and the countries of each group, with no figure and no chart. The two temperature indicators have a figure and a line for the World alone. Quarterly unemployment shows the yearly figures here.
 
 Two more views show every indicator at once: one place, or all groups. The last button of a place's sheet opens the report of that place, and *Every indicator for the World*, at the end of the page, opens that of the World. There, the button at the top, like *Filter countries* on the map, opens the list of what it can show: one place, or all groups. In both you choose the years of the change (1, 3, 5 or 10) and which indicators to show: all, one theme or one collection. A collection gathers indicators that answer one question, from any theme: ageing, cost of living, climate and energy, digital life, work, and *Is AI improving society?*
 

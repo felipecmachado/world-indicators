@@ -1,6 +1,12 @@
 import type { GroupId, PlaceId, PowerId } from '../indicators/places';
 import type { LineSet } from '../indicators/worldReport';
-import type { BalanceId, GoodDirection, IndicatorId, OutputId } from '../indicators/types';
+import type {
+  BalanceId,
+  GoodDirection,
+  IndicatorId,
+  NotAveragedId,
+  OutputId,
+} from '../indicators/types';
 import type { Verdict } from '../indicators/verdict';
 
 export type Direction = 'rise' | 'fall';
@@ -55,6 +61,7 @@ export interface UnitWords {
   percent: string;
   thousand: string;
   years: string;
+  degrees: string;
 }
 
 export interface AmountScale {
@@ -277,7 +284,7 @@ export interface PlaceWords {
   counts: PlaceCountWords;
   estimatedCaption: (caption: string) => string;
   overYears: (years: number) => string;
-  notAveraged: string;
+  notAveraged: Record<NotAveragedId, string>;
   notEnoughData: (share: string, needed: string) => string;
   notEnoughForChange: (needed: string) => string;
   noRecentFigure: (period: string) => string;

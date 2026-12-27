@@ -56,7 +56,9 @@ export const ADOLESCENT_FERTILITY_SERIES_CODE = 'SP.ADO.TFRT';
 export const BIRTH_RATE_SERIES_CODE = 'SP.DYN.CBRT.IN';
 export const DEATH_RATE_SERIES_CODE = 'SP.DYN.CDRT.IN';
 export const NET_MIGRATION_SERIES_CODE = 'net-migration';
+export const IMMIGRANTS_SERIES_CODE = 'SM.POP.TOTL.ZS';
 export const AGED_0_TO_14_SERIES_CODE = 'SP.POP.0014.TO.ZS';
+export const GOVERNMENT_HEALTH_SPENDING_SERIES_CODE = 'SH.XPD.GHED.CH.ZS';
 export const OUT_OF_POCKET_HEALTH_SPENDING_SERIES_CODE = 'SH.XPD.OOPC.CH.ZS';
 export const DRINKING_WATER_SERIES_CODE = 'SH.H2O.BASW.ZS';
 export const SANITATION_SERIES_CODE = 'SH.STA.BASS.ZS';
@@ -71,6 +73,8 @@ export const OVERWEIGHT_SERIES_CODE = 'SH.STA.OWAD.ZS';
 export const ELECTRICITY_ACCESS_SERIES_CODE = 'EG.ELC.ACCS.ZS';
 export const CO2_EMISSIONS_SERIES_CODE = 'EN.GHG.CO2.MT.CE.AR5';
 export const GREENHOUSE_GASES_SERIES_CODE = 'EN.GHG.ALL.PC.CE.AR5';
+export const TEMPERATURE_SERIES_CODE = 'temperature';
+export const TEMPERATURE_AGAINST_AVERAGE_SERIES_CODE = 'temperature-against-average';
 export const AIR_POLLUTION_SERIES_CODE = 'EN.ATM.PM25.MC.M3';
 export const FRESHWATER_WITHDRAWALS_SERIES_CODE = 'ER.H2O.FWTL.ZS';
 export const FOREST_AREA_SERIES_CODE = 'AG.LND.FRST.ZS';
@@ -96,6 +100,12 @@ const GROWTH_CHANGE_THRESHOLDS: ChangeThresholds = {
   3: mirror(1, 2, 5),
   5: mirror(2, 5, 10),
   10: mirror(0.5, 2, 5),
+};
+const TEMPERATURE_CHANGE_THRESHOLDS: ChangeThresholds = {
+  1: mirror(0.25, 0.5, 1),
+  3: mirror(0.2, 0.5, 0.8),
+  5: mirror(0.15, 0.5, 1),
+  10: mirror(0.2, 0.5, 1),
 };
 
 function mirror(...steps: readonly number[]): readonly number[] {
@@ -819,6 +829,24 @@ export const INDICATORS: readonly Indicator[] = [
     },
   },
   {
+    id: 'government-health-spending',
+    category: 'health',
+    seriesCode: GOVERNMENT_HEALTH_SPENDING_SERIES_CODE,
+    timing: { type: 'yearly' },
+    valueStyle: 'percent',
+    scale: { type: 'sequential', thresholds: [25, 40, 55, 65, 75] },
+    change: {
+      valueStyle: 'percent',
+      goodDirection: null,
+      thresholds: {
+        1: mirror(1, 2.5, 5),
+        3: mirror(2, 5, 8),
+        5: mirror(2, 5, 10),
+        10: mirror(3, 7, 15),
+      },
+    },
+  },
+  {
     id: 'out-of-pocket-health-spending',
     category: 'health',
     seriesCode: OUT_OF_POCKET_HEALTH_SPENDING_SERIES_CODE,
@@ -1146,6 +1174,23 @@ export const INDICATORS: readonly Indicator[] = [
     },
   },
   {
+    id: 'immigrants',
+    category: 'population',
+    seriesCode: IMMIGRANTS_SERIES_CODE,
+    timing: { type: 'sparse', spanYears: 5 },
+    estimates: 'all',
+    valueStyle: 'percent',
+    scale: { type: 'sequential', thresholds: [1, 2, 5, 10, 25] },
+    change: {
+      valueStyle: 'percent',
+      goodDirection: null,
+      thresholds: {
+        5: mirror(0.15, 0.75, 2.5),
+        10: mirror(0.25, 1.25, 3.5),
+      },
+    },
+  },
+  {
     id: 'median-age',
     category: 'population',
     seriesCode: MEDIAN_AGE_SERIES_CODE,
@@ -1287,6 +1332,34 @@ export const INDICATORS: readonly Indicator[] = [
         5: mirror(0.1, 0.5, 1.5),
         10: mirror(0.1, 0.5, 2),
       },
+    },
+  },
+  {
+    id: 'temperature',
+    category: 'environment',
+    seriesCode: TEMPERATURE_SERIES_CODE,
+    timing: { type: 'yearly' },
+    estimates: 'all',
+    valueStyle: 'degrees',
+    scale: { type: 'sequential', thresholds: [5, 10, 15, 22, 26] },
+    change: {
+      valueStyle: 'degrees',
+      goodDirection: null,
+      thresholds: TEMPERATURE_CHANGE_THRESHOLDS,
+    },
+  },
+  {
+    id: 'temperature-against-average',
+    category: 'environment',
+    seriesCode: TEMPERATURE_AGAINST_AVERAGE_SERIES_CODE,
+    timing: { type: 'yearly' },
+    estimates: 'all',
+    valueStyle: 'degrees',
+    scale: { type: 'diverging', thresholds: mirror(0.25, 0.6, 1), goodDirection: null },
+    change: {
+      valueStyle: 'degrees',
+      goodDirection: null,
+      thresholds: TEMPERATURE_CHANGE_THRESHOLDS,
     },
   },
   {

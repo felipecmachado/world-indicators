@@ -31,6 +31,9 @@ function describeMembers({ count, of, share, estimates, hasMembers }: CoveragePh
   return `${members}, ${share} da população do grupo`;
 }
 
+const TEMPERATURE_NOT_AVERAGED =
+  'Sem média. Uma média ponderada pela população não seria a temperatura do conjunto.';
+
 export const PLACES_PT_BR: PlaceWords = {
   names: {
     world: 'Mundo',
@@ -129,8 +132,12 @@ export const PLACES_PT_BR: PlaceWords = {
   },
   estimatedCaption: (caption) => `${caption}, com dados em sua maioria estimados`,
   overYears: (years) => `em ${countYearsPtBR(years)}`,
-  notAveraged:
-    'Sem média. O índice de Gini descreve como a renda se distribui dentro de um país, e a média de vários não seria a desigualdade do conjunto.',
+  notAveraged: {
+    inequality:
+      'Sem média. O índice de Gini descreve como a renda se distribui dentro de um país, e a média de vários não seria a desigualdade do conjunto.',
+    temperature: TEMPERATURE_NOT_AVERAGED,
+    'temperature-against-average': TEMPERATURE_NOT_AVERAGED,
+  },
   notEnoughData: (share, needed) =>
     `Dados insuficientes. Os países com dados somam ${share} da população, e são precisos ${needed} para falar por todos.`,
   notEnoughForChange: (needed) =>

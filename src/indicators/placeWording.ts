@@ -10,7 +10,14 @@ import {
   formatWholeShare,
   formatWithUnit,
 } from './format';
-import { createChangeLens, getOutputKind, isGrowth, isOutput, isSparse } from './lens';
+import {
+  createChangeLens,
+  getOutputKind,
+  isGrowth,
+  isNotAveragedId,
+  isOutput,
+  isSparse,
+} from './lens';
 import { hidesChange, isEstimate, type Measurement } from './measurements';
 import { MIN_POPULATION_SHARE, type PlaceCoverage } from './placeFigures';
 import type { MemberCounts } from './placeMembers';
@@ -148,7 +155,8 @@ export function describeGap(messages: Messages, report: PlaceReport): string | n
   const { indicator, gap, method, figure, change, outdated, coverage } = report;
   const needed = formatWholeShare(messages, MIN_POPULATION_SHARE);
   const texts: Record<VerdictGap, () => string> = {
-    'not-averaged': () => places.notAveraged,
+    'not-averaged': () =>
+      isNotAveragedId(indicator.id) ? places.notAveraged[indicator.id] : '',
     'no-recent-figure': () => places.noRecentFigure(outdated?.period ?? ''),
     'window-not-offered': () => places.windowNotOffered,
     'no-output': () => places.noOutput,

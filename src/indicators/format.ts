@@ -11,6 +11,7 @@ const THOUSAND = 1e3;
 const THRESHOLD_DECIMALS = 3;
 export const SMALLEST_SHOWN_SHARE = 0.1;
 const DOLLAR_STYLES: readonly ValueStyle[] = ['money', 'price', 'us-dollars'];
+const STYLES_WITH_ONE_UNIT_A_RANGE: readonly ValueStyle[] = ['years', 'degrees'];
 const DECIMALS: Record<Exclude<ValueStyle, OutputStyle>, number> = {
   percent: 1,
   'percent-change': 1,
@@ -18,6 +19,7 @@ const DECIMALS: Record<Exclude<ValueStyle, OutputStyle>, number> = {
   'international-dollars': 0,
   price: 2,
   years: 1,
+  degrees: 1,
   index: 1,
   'per-100k': 1,
   'per-100k-adults': 1,
@@ -103,6 +105,7 @@ function formatStyledAbsolute(messages: Messages, value: number, style: ValueSty
 
 function getSuffix({ units }: Messages, style: ValueStyle): string {
   if (style === 'percent' || style === 'percent-change') return units.percent;
+  if (style === 'degrees') return units.degrees;
   return style === 'years' ? units.years : '';
 }
 
@@ -116,7 +119,7 @@ export function formatValue(messages: Messages, value: number, style: ValueStyle
 }
 
 export function formatRangeStart(messages: Messages, value: number, style: ValueStyle): string {
-  return style === 'years'
+  return STYLES_WITH_ONE_UNIT_A_RANGE.includes(style)
     ? formatPlain(messages, value, style)
     : formatValue(messages, value, style);
 }

@@ -16,11 +16,14 @@ export type OutputId = ProductId | TotalId;
 
 export type OutputKind = 'production' | 'total';
 
-export type BalanceId = 'current-account' | 'net-migration';
+export type BalanceId = 'current-account' | 'net-migration' | 'temperature-against-average';
+
+export type NotAveragedId = 'inequality' | 'temperature' | 'temperature-against-average';
 
 export type IndicatorId =
   | OutputId
   | BalanceId
+  | NotAveragedId
   | 'unemployment'
   | 'unemployment-quarterly'
   | 'youth-unemployment'
@@ -33,7 +36,6 @@ export type IndicatorId =
   | 'infant-mortality'
   | 'health-spending'
   | 'poverty'
-  | 'inequality'
   | 'homicide-rate'
   | 'women-in-parliament'
   | 'population-growth'
@@ -68,6 +70,7 @@ export type IndicatorId =
   | 'tuberculosis'
   | 'undernourishment'
   | 'overweight'
+  | 'government-health-spending'
   | 'out-of-pocket-health-spending'
   | 'drinking-water'
   | 'sanitation'
@@ -78,6 +81,7 @@ export type IndicatorId =
   | 'adolescent-fertility'
   | 'birth-rate'
   | 'death-rate'
+  | 'immigrants'
   | 'aged-0-to-14'
   | 'electricity-access'
   | 'greenhouse-gases-per-person'
@@ -162,6 +166,7 @@ export type ValueStyle =
   | 'international-dollars'
   | 'price'
   | 'years'
+  | 'degrees'
   | 'index'
   | 'per-100k'
   | 'per-100k-adults'
@@ -253,6 +258,7 @@ export type SeriesSource =
   | 'world-bank-edgar'
   | 'world-bank-ipu'
   | 'world-bank-un-population'
+  | 'world-bank-un-migrant-stock'
   | 'world-bank-oecd'
   | 'world-bank-ppp'
   | 'world-bank-icao'
@@ -276,6 +282,7 @@ export type SeriesSource =
   | 'world-bank-netcraft'
   | 'world-bank-nsf'
   | 'world-bank-unodc'
+  | 'copernicus'
   | 'eia'
   | 'eia-per-person'
   | 'fao'
