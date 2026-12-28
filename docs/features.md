@@ -307,10 +307,11 @@ With a single country picked, or with the expand button of its panel, the page i
 - The sentence gives its place among all countries, and a second one its place among the countries compared on the page. When there is nothing clear to say, the second one is left out.
 - A strip has one mark per ranked country, in the colours of the map. The country and each peer have a flag there, with their colour, name and figure. An estimate has no rank, so it has no flag, and a line under the strip names the countries left out for that.
 - *Its peers* has the same lists as the panel, and one colour per country, which the page keeps in every part. The list you choose in the panel is the one the page opens with. *See them in Over time* picks the country and the peers of the list, and opens their lines there.
+- You can change the list on the page, up to ten countries with the country itself. The × of a peer takes it out, and *+ Add country* adds one, which takes a free colour and says *added by you*. The buttons of the lists then give way to *Your list*, and *Back to the app's choice* brings the peers back. The panel always has the app's lists.
 - The chart has a line for the country, for each peer and for the World. For unemployment, *Quarterly* shows the ones that publish quarters. Beside it, a bar per country has its figure and the reason it is a peer.
 - Two tables follow: the main figures of the country and its peers, the same as in *Over time*, and the country beside its groups and the World.
 
-A peer without a figure keeps its row, with *no data*, and has no line. A country without a figure still shows its peers. One without peers has its own history and the last table. For a law, there is a strip of years and a row with the status for each country, in place of the lines and the bars. On a phone everything is in one column: the lines have no names at their ends, and the bars under them say which colour is which.
+A peer without a figure keeps its row, with *no data*, and has no line. A country without a figure still shows its peers. One without peers has its own history and the last table, and *+ Add country* starts a list. For a law, there is a strip of years and a row with the status for each country, in place of the lines and the bars. On a phone everything is in one column: the lines have no names at their ends, and the bars under them say which colour is which.
 
 When *when* is the figure of a year, the squares are grouped by the colours of the legend, the table has no change and no verdict, and the lists have the highest and the lowest figures.
 
@@ -332,7 +333,7 @@ In the charts, the lines are smoothed: they go through every figure and never ab
 
 ## Share a view
 
-*Copy link* copies the address of what is on screen: the indicator, the latest figure or the change, the year, the group or the countries you picked, the open country, the view and the lines of its chart. The button is in the bar at the top, left of the views, and on a phone in the ≡ menu. Whoever opens the link sees the same view. The panel has its own copy button. The colours pressed in the legend are not in the link.
+*Copy link* copies the address of what is on screen: the indicator, the latest figure or the change, the year, the group or the countries you picked, the open country, the view and the lines of its chart. The button is in the bar at the top, left of the views, and on a phone in the ≡ menu. The page of one country also has its list of peers in the link, when it is not the one the app opens with. Whoever opens the link sees the same view. The panel has its own copy button. The colours pressed in the legend are not in the link.
 
 Links copied from earlier versions still work, and open the view that took the place of the old page.
 

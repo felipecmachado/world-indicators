@@ -325,6 +325,8 @@ export function App() {
           onlyCountry={atlas.onlyCountry}
           peersPage={atlas.peersPage}
           onChoosePeerList={atlas.choosePeerList}
+          onAddPeer={atlas.addPeer}
+          onRemovePeer={atlas.removePeer}
           onSeePeersOverTime={atlas.seePeersOverTime}
           places={places}
           lineSet={atlas.lineSet}

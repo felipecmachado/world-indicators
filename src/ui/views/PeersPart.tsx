@@ -1,5 +1,6 @@
-import { useId, useState } from 'react';
+import { useId, useState, type MouseEvent } from 'react';
 import type { CountriesByCode } from '../../app/atlasData';
+import { isFull } from '../../app/comparison';
 import type { PeersPage } from '../../app/peersPage';
 import type { SelectedCountry } from '../../app/useAtlas';
 import type { ComparedCountry } from '../../app/useScope';
@@ -10,6 +11,7 @@ import {
   getComparisonPeriod,
   hasStatuses,
   listPeerNotes,
+  PEERS_LIST,
   WORLD_CODE,
   WORLD_PLACE,
   type CountryPeers,
@@ -22,6 +24,7 @@ import { FrequencySwitch, type ChartFrequency } from '../chart/HistoryChart';
 import { ComparedChips } from '../compare/ComparedChips';
 import { CompareHistory } from '../compare/CompareHistory';
 import { CompareTable } from '../compare/CompareTable';
+import { CountryPicker } from '../compare/CountryPicker';
 import { CountryRows } from '../compare/CountryRows';
 import type { Emphasise, OpenLine } from '../compare/emphasis';
 import '../compare/compare-page.css';
@@ -36,10 +39,12 @@ import { StatusRows } from '../status/StatusRows';
 export interface PeersPartProps {
   view: IndicatorView;
   selected: SelectedCountry;
-  peers: CountryPeers;
+  peers: CountryPeers | null;
   page: PeersPage;
   countries: CountriesByCode;
   onChooseList: (list: PeerListId) => void;
+  onAdd: (country: Country) => void;
+  onRemove: (country: Country) => void;
   onSeeOverTime: () => void;
   onOpen: OpenSquare;
   onOpenPlace: (place: PlaceId) => void;
@@ -90,13 +95,14 @@ function PeersHistory(props: PeersHistoryProps) {
 
 export function PeersPart(props: PeersPartProps) {
   const { view, selected, peers, page, countries } = props;
-  const { onChooseList, onSeeOverTime, onOpen, onOpenPlace } = props;
+  const { onChooseList, onAdd, onRemove, onSeeOverTime, onOpen, onOpenPlace } = props;
   const messages = useMessages();
   const titleId = useId();
   const [emphasised, setEmphasised] = useState<string | null>(null);
   const { country } = selected;
   const { iso3 } = country;
-  const { list, lines, rows } = page;
+  const { pageList, slots, lines, rows } = page;
+  const { list, edited } = pageList;
   const { lens, series, span } = view;
   const { indicator } = lens;
   const isStatus = hasStatuses(indicator);
@@ -112,25 +118,53 @@ export function PeersPart(props: PeersPartProps) {
   const openLine: OpenLine = (code, isAdding) =>
     code === WORLD_CODE ? onOpenPlace(WORLD_PLACE) : onOpen(code, isAdding);
 
+  const goBackToChoice = ({ currentTarget }: MouseEvent<HTMLElement>) => {
+    currentTarget.closest<HTMLElement>('.full-page')?.focus({ preventScroll: true });
+    onChooseList(PEERS_LIST);
+  };
+
   return (
     <>
       <section className="country-peers" aria-labelledby={titleId}>
         <h3 className="small-caps" id={titleId}>
           {messages.peers.itsPeers}
         </h3>
-        <PeerLists
-          peers={peers}
-          continent={country.continent}
-          chosen={list}
-          onChoose={onChooseList}
-        />
-        <PeerRule country={country} peers={peers} list={list} />
-        <div className="country-peer-picks">
-          <ComparedChips compared={peerLines} onEmphasise={setEmphasised} />
-          <button type="button" className="peers-over-time" onClick={onSeeOverTime}>
-            <ArrowIcon />
-            {messages.peers.seeOverTime}
+        {edited !== null && <span className="peers-own">{messages.peers.yourList}</span>}
+        {edited !== null && peers && (
+          <button type="button" className="peer-rule-button" onClick={goBackToChoice}>
+            {messages.peers.backToChoice}
           </button>
+        )}
+        {edited === null && peers && (
+          <>
+            <PeerLists
+              peers={peers}
+              continent={country.continent}
+              chosen={list}
+              onChoose={onChooseList}
+            />
+            <PeerRule country={country} peers={peers} list={list} />
+          </>
+        )}
+        <div className="country-peer-picks">
+          {peerLines.length > 0 && (
+            <ComparedChips
+              compared={peerLines}
+              onRemove={onRemove}
+              onEmphasise={setEmphasised}
+            />
+          )}
+          {isFull(slots) ? (
+            <span className="peers-limit">{messages.countryLimit}</span>
+          ) : (
+            <CountryPicker countries={countries} compared={lines} onPick={onAdd} />
+          )}
+          {peerLines.length > 0 && (
+            <button type="button" className="peers-over-time" onClick={onSeeOverTime}>
+              <ArrowIcon />
+              {messages.peers.seeOverTime}
+            </button>
+          )}
         </div>
       </section>
       <div className="country-peer-lines">

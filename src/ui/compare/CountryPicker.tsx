@@ -18,7 +18,7 @@ import './compare.css';
 
 export interface CountryPickerProps {
   countries: CountriesByCode;
-  compared: readonly ComparedCountry[];
+  compared: readonly Pick<ComparedCountry, 'iso3'>[];
   onPick: (country: Country) => void;
 }
 

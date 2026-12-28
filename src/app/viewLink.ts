@@ -5,6 +5,7 @@ import {
   isPlaceId,
   isQuarterly,
   LINE_SETS,
+  PEERS_LIST,
   PLACE_IDS,
   REPORT_GROUPS,
   WORLD_PLACE,
@@ -12,10 +13,12 @@ import {
   type Indicator,
   type IndicatorLens,
   type LineSet,
+  type OtherPeerListId,
   type PlaceId,
   type ReportFilter,
 } from '../indicators';
-import { toSlots } from './comparison';
+import { listCompared, toSlots } from './comparison';
+import type { PageList } from './pageList';
 import { OPENING_REPORT, REPORT_WINDOW, type ReportChoice } from './reportChoice';
 import {
   DEFAULT_WINDOW,
@@ -35,6 +38,7 @@ export interface LinkedView {
   compared: readonly string[];
   place: PlaceId | null;
   lineSet: LineSet;
+  pageList: PageList | null;
 }
 
 interface IndicatorReportLink {
@@ -45,12 +49,15 @@ interface IndicatorReportLink {
 interface LinkWords {
   shown: readonly string[];
   compared: readonly string[];
+  peers: readonly string[];
   isOldComparison: boolean;
 }
 
 const SEPARATOR = '-';
 const CHANGE_WORD = 'change';
 const COMPARED_WORD = 'picked';
+const PEERS_WORD = 'peers';
+const NO_PEERS_WORD = 'empty';
 const OLD_RANKING_WORD = 'ledger';
 const OLD_COMPARE_WORD = 'vs';
 const OLD_FULL_PAGE_WORD = 'full';
@@ -65,6 +72,18 @@ const NAMED_WORDS: readonly string[] = [
   OLD_RANKING_WORD,
   OLD_FULL_PAGE_WORD,
 ];
+const LIST_WORDS: Record<OtherPeerListId, string> = {
+  neighbours: 'neighbours',
+  similar: 'similar',
+  continent: 'continent',
+  g20: 'ing20',
+  g7: 'ing7',
+  eu: 'ineu',
+  brics: 'inbrics',
+  greatpowers: 'ingreatpowers',
+  middlepowers: 'inmiddlepowers',
+  emergingpowers: 'inemergingpowers',
+};
 const YEAR = /^20\d{2}$/;
 const COUNTRY = /^[a-z]{3}$/;
 
@@ -78,6 +97,17 @@ function getLinkedWindow({ lens, view, changeWindow, place }: LinkedView): Chang
   if (lens.windowYears !== null) return lens.windowYears;
   const hasChanges = view === 'time' || view === 'summary' || place !== null;
   return hasChanges && changeWindow !== DEFAULT_WINDOW ? changeWindow : null;
+}
+
+function listPeerWords({ view, compared, pageList }: LinkedView): string[] {
+  const isShown = view === 'summary' && compared.length === 1 && pageList?.iso3 === compared[0];
+  if (!isShown) return [];
+  const { iso3, list, edited } = pageList;
+  const listWords = list === PEERS_LIST ? [] : [LIST_WORDS[list]];
+  if (edited === null) return listWords.length > 0 ? [PEERS_WORD, ...listWords] : [];
+  const codes = listCompared(edited).filter((code) => code !== iso3);
+  if (codes.length === 0) return [PEERS_WORD, NO_PEERS_WORD];
+  return [PEERS_WORD, ...listWords, ...codes.map((code) => code.toLowerCase())];
 }
 
 export function formatViewLink(linked: LinkedView): string {
@@ -94,6 +124,7 @@ export function formatViewLink(linked: LinkedView): string {
     view !== OPENING_VIEW.view && view,
     hasLineSet(linked) && lineSet !== OPENING_LINES && lineSet,
     ...(compared.length > 0 ? [COMPARED_WORD, ...compared.map((code) => code.toLowerCase())] : []),
+    ...listPeerWords(linked),
   ];
   return words.filter(Boolean).join(SEPARATOR);
 }
@@ -169,14 +200,30 @@ function readCountry(word: string | undefined): string | null {
   return word !== undefined && COUNTRY.test(word) ? word.toUpperCase() : null;
 }
 
+function readPageList(iso3: string, words: readonly string[]): PageList | null {
+  const named = Object.keys(LIST_WORDS) as OtherPeerListId[];
+  const list = named.find((id) => words.includes(LIST_WORDS[id])) ?? PEERS_LIST;
+  const codes = words.map(readCountry).filter((code) => code !== null);
+  if (codes.length > 0 || words.includes(NO_PEERS_WORD)) {
+    return { iso3, list, edited: toSlots([iso3, ...codes]) };
+  }
+  return list === PEERS_LIST ? null : { iso3, list, edited: null };
+}
+
+function cutAt(words: readonly string[], word: string): [readonly string[], readonly string[]] {
+  const end = words.indexOf(word);
+  return end === -1 ? [words, []] : [words.slice(0, end), words.slice(end + 1)];
+}
+
 function splitWords(text: string): LinkWords {
   const [words] = `${text}${SEPARATOR}`.split(`${SEPARATOR}${END_WORD}${SEPARATOR}`);
-  const all = words.split(SEPARATOR).filter(Boolean);
+  const [all, peers] = cutAt(words.split(SEPARATOR).filter(Boolean), PEERS_WORD);
   const start = all.findIndex((word) => word === COMPARED_WORD || word === OLD_COMPARE_WORD);
-  if (start === -1) return { shown: all, compared: [], isOldComparison: false };
+  if (start === -1) return { shown: all, compared: [], peers, isOldComparison: false };
   return {
     shown: all.slice(0, start),
     compared: all.slice(start + 1),
+    peers,
     isOldComparison: all[start] === OLD_COMPARE_WORD,
   };
 }
@@ -219,6 +266,7 @@ export function parseViewLink(link: string): ViewChoice {
   const compared = toSlots(
     [isOldComparison ? country : null, ...codes].filter((iso3) => iso3 !== null),
   );
+  const only = compared.length === 1 ? compared[0] : null;
   const place = shown.find(isPlaceId);
   const isWorldNamed = place === WORLD_PLACE;
   const hasGroup = place !== undefined && !isWorldNamed && compared.length === 0;
@@ -233,5 +281,6 @@ export function parseViewLink(link: string): ViewChoice {
     place: hasGroup ? place : WORLD_PLACE,
     isPlaceOpen: isWorldNamed ? !isOldComparison : hasGroup && view === 'map',
     lineSet: findLineSet(shown),
+    pageList: view === 'summary' && only !== null ? readPageList(only, words.peers) : null,
   };
 }

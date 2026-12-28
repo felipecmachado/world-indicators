@@ -23,7 +23,7 @@ export const PEERS_ES: PeerWords = {
   notOnStrip: (names) =>
     `Fuera de la franja, porque una estimación no tiene puesto en el ranking: ${LIST.format(names)}.`,
   similarEconomies: 'Economías similares',
-  reasons: { neighbour: 'vecino', similar: 'ingreso y tamaño similares' },
+  reasons: { neighbour: 'vecino', similar: 'ingreso y tamaño similares', added: 'añadido por ti' },
   chooseList: 'Países para comparar',
   chooseGroup: 'Grupos a los que pertenece',
   howChosen: 'Cómo se eligieron',
@@ -44,5 +44,7 @@ export const PEERS_ES: PeerWords = {
   },
   seeOverTime: 'Ver en Evolución',
   pickPeers: (name) => `${name} y países comparables`,
+  yourList: 'Tu lista',
+  backToChoice: 'Volver a la elección de la aplicación',
   countPeers: (count) => `${count} ${count === 1 ? 'país' : 'países'} más`,
 };

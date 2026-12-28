@@ -15,6 +15,7 @@ import {
   type YearRange,
 } from '../indicators';
 import type { ComparedSlots } from './comparison';
+import type { PageList } from './pageList';
 
 export type ViewName = 'map' | 'ranking' | 'time' | 'summary';
 
@@ -34,6 +35,7 @@ export interface ViewChoice extends MapChoice {
   place: PlaceId;
   isPlaceOpen: boolean;
   lineSet: LineSet;
+  pageList: PageList | null;
 }
 
 export interface ChosenYear {
@@ -67,6 +69,7 @@ export const OPENING_VIEW: ViewChoice = {
   place: WORLD_PLACE,
   isPlaceOpen: false,
   lineSet: OPENING_LINES,
+  pageList: null,
 };
 
 export function pickWindow(windows: readonly ChangeWindow[], wanted: ChangeWindow): ChangeWindow | undefined {

@@ -1,4 +1,4 @@
-import type { PeerListId, PeerReason } from '../indicators/peers';
+import type { PeerListId, PeerNote } from '../indicators/peers';
 import type { GroupId, PlaceId, PowerId } from '../indicators/places';
 import type { LineSet } from '../indicators/worldReport';
 import type {
@@ -587,7 +587,7 @@ export interface PeerWords {
   mainFigures: (name: string) => string;
   notOnStrip: (names: readonly string[]) => string;
   similarEconomies: string;
-  reasons: Record<PeerReason, string>;
+  reasons: Record<PeerNote, string>;
   chooseList: string;
   chooseGroup: string;
   howChosen: string;
@@ -595,6 +595,8 @@ export interface PeerWords {
   basis: Record<PeerBasis, string>;
   seeOverTime: string;
   pickPeers: (name: string) => string;
+  yourList: string;
+  backToChoice: string;
   countPeers: (count: number) => string;
 }
 

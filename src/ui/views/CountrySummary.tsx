@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import type { CountriesByCode } from '../../app/atlasData';
 import type { PeersPage } from '../../app/peersPage';
 import type { SelectedCountry } from '../../app/useAtlas';
@@ -24,6 +25,7 @@ import {
   type PeerListId,
   type PlaceId,
 } from '../../indicators';
+import { CountryPicker } from '../compare/CountryPicker';
 import { CountryChart } from '../country/CountryChart';
 import '../country/country.css';
 import { buildGroupRow, buildMemberRows } from '../place/placeRows';
@@ -40,6 +42,8 @@ export interface CountrySummaryProps {
   countries: CountriesByCode;
   places: PlacesState;
   onChoosePeerList: (list: PeerListId) => void;
+  onAddPeer: (country: Country) => void;
+  onRemovePeer: (country: Country) => void;
   onSeePeersOverTime: () => void;
   onOpen: OpenSquare;
   onOpenPlace: (place: PlaceId) => void;
@@ -87,8 +91,10 @@ function CountryPlaces(props: CountryPlacesProps) {
 
 export function CountrySummary(props: CountrySummaryProps) {
   const { view, selected, peersPage, countries, places } = props;
-  const { onChoosePeerList, onSeePeersOverTime, onOpen, onOpenPlace } = props;
+  const { onChoosePeerList, onAddPeer, onRemovePeer, onSeePeersOverTime } = props;
+  const { onOpen, onOpenPlace } = props;
   const messages = useMessages();
+  const peersId = useId();
   const { country, view: countryView, peers, arePeersPending } = selected;
   const { iso3 } = country;
   const { indicator, windowYears } = view.lens;
@@ -122,7 +128,7 @@ export function CountrySummary(props: CountrySummaryProps) {
         lines={peersPage?.lines ?? NO_LINES}
         countries={countries}
       />
-      {peers && peersPage ? (
+      {peersPage ? (
         <PeersPart
           view={view}
           selected={selected}
@@ -130,14 +136,24 @@ export function CountrySummary(props: CountrySummaryProps) {
           page={peersPage}
           countries={countries}
           onChooseList={onChoosePeerList}
+          onAdd={onAddPeer}
+          onRemove={onRemovePeer}
           onSeeOverTime={onSeePeersOverTime}
           onOpen={onOpen}
           onOpenPlace={onOpenPlace}
         />
       ) : (
-        <div className="country-summary-chart">
-          <CountryChart view={view} selected={selected} />
-        </div>
+        <>
+          <section className="country-peers" aria-labelledby={peersId}>
+            <h3 className="small-caps" id={peersId}>
+              {messages.peers.itsPeers}
+            </h3>
+            <CountryPicker countries={countries} compared={[country]} onPick={onAddPeer} />
+          </section>
+          <div className="country-summary-chart">
+            <CountryChart view={view} selected={selected} />
+          </div>
+        </>
       )}
       {!hasStatuses(indicator) && (
         <div className="country-summary-tables">

@@ -13,8 +13,10 @@ import {
   isReportFilter,
   type IndicatorId,
   type IndicatorLens,
+  type PeerListId,
   type PlaceId,
 } from '../indicators';
+import type { PageList } from './pageList';
 import { OPENING_REPORT, type ReportChoice } from './reportChoice';
 import {
   OPENING_VIEW,
@@ -63,6 +65,7 @@ const PLAIN: ViewPart = {
   compared: [],
   place: null,
   lineSet: 'regions',
+  pageList: null,
 };
 const TEN = ['BRA', 'ARG', 'MEX', 'CHL', 'PER', 'BOL', 'URY', 'PRY', 'COL', 'ECU'];
 const SCOPES: Partial<ViewPart>[] = [
@@ -371,10 +374,94 @@ describe('parseViewLink', () => {
   });
 });
 
+describe('the list of peers of the page', () => {
+  const [unemployment] = INDICATORS;
+  const PAGE: LinkedView = {
+    lens: createChangeLens(unemployment, 3),
+    pastYear: null,
+    ...PLAIN,
+    view: 'summary',
+    compared: ['BRA'],
+  };
+  const LISTS: PeerListId[] = [
+    'peers',
+    'neighbours',
+    'similar',
+    'continent',
+    'g20',
+    'g7',
+    'eu',
+    'brics',
+    'greatpowers',
+    'middlepowers',
+    'emergingpowers',
+  ];
+  const START = 'unemployment-change-3y-summary-picked-bra';
+  const formatList = (pageList: PageList) => formatViewLink({ ...PAGE, pageList });
+
+  it.each<[string, Omit<PageList, 'iso3'>]>([
+    ['peers-similar', { list: 'similar', edited: null }],
+    ['peers-ing20', { list: 'g20', edited: null }],
+    ['peers-arg-zaf', { list: 'peers', edited: ['BRA', 'ARG', 'ZAF'] }],
+    ['peers-similar-mex-zaf', { list: 'similar', edited: ['BRA', 'MEX', 'ZAF'] }],
+    ['peers-empty', { list: 'peers', edited: ['BRA'] }],
+  ])('writes and reads %s', (words, part) => {
+    const pageList: PageList = { iso3: 'BRA', ...part };
+    expect(formatList(pageList)).toBe(`${START}-${words}`);
+    expect(parseViewLink(`${START}-${words}`)).toMatchObject({ compared: ['BRA'], pageList });
+  });
+
+  it('adds nothing for the peers of the app, the list of every link copied before', () => {
+    expect(formatList({ iso3: 'BRA', list: 'peers', edited: null })).toBe(START);
+    expect(parseViewLink(START).pageList).toBeNull();
+  });
+
+  it('is written only on the page of its country', () => {
+    const pageList: PageList = { iso3: 'BRA', list: 'similar', edited: null };
+    expect(formatViewLink({ ...PAGE, pageList, view: 'time' })).not.toContain('peers');
+    expect(formatViewLink({ ...PAGE, pageList, compared: ['BRA', 'ARG'] })).not.toContain('peers');
+    expect(formatViewLink({ ...PAGE, pageList, compared: ['ARG'] })).not.toContain('peers');
+  });
+
+  it('comes back the same for every list, edited or not', () => {
+    const lists = LISTS.flatMap((list): PageList[] => [
+      { iso3: 'BRA', list, edited: null },
+      { iso3: 'BRA', list, edited: TEN },
+    ]);
+    const links = lists.map(formatList);
+    const reopened = links.map((link) => parseViewLink(link).pageList);
+    expect(reopened).toEqual([null, ...lists.slice(1)]);
+    expect(new Set(links).size).toBe(lists.length);
+    expect(links.filter((link) => !/^[a-z0-9-]+$/.test(link))).toEqual([]);
+  });
+
+  it('closes the gap of a country taken out', () => {
+    const link = formatList({ iso3: 'BRA', list: 'peers', edited: ['BRA', null, 'MEX', null] });
+    expect(link).toBe(`${START}-peers-mex`);
+    expect(parseViewLink(link).pageList?.edited).toEqual(['BRA', 'MEX']);
+  });
+
+  it('ignores the words it does not know, and the names of the groups in “where”', () => {
+    expect(parseViewLink(`${START}-peers`).pageList).toBeNull();
+    expect(parseViewLink(`${START}-peers-closest`).pageList).toBeNull();
+    expect(parseViewLink(`${START}-peers-g20`)).toMatchObject({ place: 'world', pageList: null });
+    expect(parseViewLink(`${START}-peers-closest-arg`).pageList?.edited).toEqual(['BRA', 'ARG']);
+    expect(parseViewLink(START.replace('bra', 'bra-arg-peers-similar'))).toMatchObject({
+      compared: ['BRA', 'ARG'],
+      pageList: null,
+    });
+  });
+
+  it('holds each country once, and ten with the country of the page', () => {
+    const link = `${START}-peers-arg-bra-arg-${TEN.slice(2).join('-').toLowerCase()}-ven`;
+    expect(parseViewLink(link).pageList?.edited).toEqual(TEN);
+  });
+});
+
 describe('the words of the views', () => {
   it('are in no indicator, no place and no filter of the old report', () => {
     const words = [...INDICATORS, ...REPORT_GROUPS].flatMap(({ id }) => id.split('-'));
-    const named = [...VIEW_NAMES, ...LINE_SETS, 'picked', 'ledger', 'vs'];
+    const named = [...VIEW_NAMES, ...LINE_SETS, 'picked', 'peers', 'ledger', 'vs'];
     expect(named.filter((word) => words.includes(word))).toEqual([]);
     expect(PLACE_IDS.filter((place) => named.includes(place))).toEqual([]);
   });

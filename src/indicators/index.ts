@@ -149,7 +149,15 @@ export {
   PEERS_LIST,
   pickPeerList,
 } from './peers';
-export type { CountryPeers, Peer, PeerListId, PeerReason, PeersByCode } from './peers';
+export type {
+  CountryPeers,
+  OtherPeerListId,
+  Peer,
+  PeerListId,
+  PeerNote,
+  PeerReason,
+  PeersByCode,
+} from './peers';
 export { describePeerPlace } from './peerPlace';
 export { describePeerChoice, getPeerListName, listPeerNotes } from './peerWording';
 export type { PeerChoiceText, PeerNotes } from './peerWording';

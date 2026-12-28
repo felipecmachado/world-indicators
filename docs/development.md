@@ -273,8 +273,8 @@ The peers of a country are the ones that make sense to compare it with. The app 
 - **Build**: `scripts/peers.mjs` reads the map, the three series and the members of the groups (`groupMembers.ts`). `npm run build:data` runs it at the end. After changing the map, the rule or a group, run `npm run build:peers`: `peers.test.ts` fails while the file does not match the data.
 - **Reading** (`peers.ts`): `listPeers` gives a list, with the reason of each peer in the app's own choice, and `pickPeerList` goes back to that choice when a country does not have the chosen list. `peerWording.ts` writes *How these were chosen*, with the words of `src/i18n/peers/`. Change the rule and its text together.
 - **Loading** (`usePeers` in `src/app/`): the file loads when a country opens in the panel or is picked, or in the background once the map is drawn. If it fails, the country has no peers, and the next country that opens tries again.
-- **In the sheet** (`PeerSection` in `src/ui/country/`): `PeerLists` draws the chips, and the rows are `PeerTable`, or `StatusRows` for a law. `SidePanel` holds the chosen list, so it stays when another country or indicator opens. It is not in the link.
-- **In Summary** (`PeersPart` in `src/ui/views/`): `readPeersScope` in `src/app/peersPage.ts` gives the country the first of the compared colours and each peer the next one, and `useAtlas` adds the rows of `buildComparison`. The chart is `CompareHistory` and the table `CountryRows`, both from *Over time*: one series file has every country, so the peers need no file of their own. `useAtlas` holds the chosen list with its country, and the expand button hands over the one of the panel. `flagLayout.ts` places the flags of the strip, or gives up when they do not fit in one row, and then they are a list above it. `describePeerPlace` in `peerPlace.ts` writes the second sentence. It ranks only the countries that the ranking ranks, and says nothing for a law, a balance, a figure shared by the euro area, or fewer than three ranked countries.
+- **In the sheet** (`PeerSection` in `src/ui/country/`): `PeerLists` draws the chips, and the rows are `PeerTable`, or `StatusRows` for a law. `SidePanel` holds the chosen list, so it stays when another country or indicator opens. It is not in the link, and it always holds a list of the app.
+- **In Summary** (`PeersPart` in `src/ui/views/`): `readPeersScope` in `src/app/peersPage.ts` gives the country the first of the compared colours and each peer the next one, and `useAtlas` adds the rows of `buildComparison`. The chart is `CompareHistory` and the table `CountryRows`, both from *Over time*: one series file has every country, so the peers need no file of their own. `pageList` in the view choice has the chosen list with its country, and the expand button hands over the one of the panel. An edited list is in its `edited`, ten slots with the country in the first, so the colours stay. A country that is not in the list it started from has the reason `added`. `flagLayout.ts` places the flags of the strip, or gives up when they do not fit in one row, and then they are a list above it. `describePeerPlace` in `peerPlace.ts` writes the second sentence. It ranks only the countries that the ranking ranks, and says nothing for a law, a balance, a figure shared by the euro area, or fewer than three ranked countries.
 - **In the other views**: `openOverTime` in `scope.ts` turns the countries of the page into picked ones. `readPeerPicks` in `src/app/peerPicks.ts` compares the picked countries with the peers of the first one. When they are the same, `nameCountries` in `src/ui/bar/` writes *Brazil and 6 peers*. When some are missing and all fit in the ten, `CountryPicks` offers them.
 
 ## The sentence and the keys
@@ -333,7 +333,7 @@ What each one shows depends on the scope, which is the World, a group, the picke
 The part of the address after `#` holds the view (`src/app/viewLink.ts`):
 
 ```
-<indicator>[-change][-<1|3|5|10>y][-<year>][-<place>][-<country code>][-<view>][-<lines>][-picked-<country code>…]
+<indicator>[-change][-<1|3|5|10>y][-<year>][-<place>][-<country code>][-<view>][-<lines>][-picked-<country code>…][-peers[-<list>][-<country code>…]]
 ```
 
 | Link | Opens |
@@ -349,9 +349,14 @@ The part of the address after `#` holds the view (`src/app/viewLink.ts`):
 | `#unemployment-change-3y-2015-summary` | The summary of the change from 2012 to 2015 |
 | `#unemployment-change-3y-picked-bra-arg` | The map with Brazil and Argentina picked |
 | `#unemployment-change-3y-time-picked-bra-arg-mex` | Three countries over time |
+| `#unemployment-change-3y-summary-picked-bra` | The page of Brazil, with the peers the app chose |
+| `#unemployment-change-3y-summary-picked-bra-peers-similar` | The same with the similar economies |
+| `#unemployment-change-3y-summary-picked-bra-peers-arg-col-mex-rus-tur-zaf` | The same with a list edited by hand |
 | `#unemployment-quarterly-change-aus` | Quarterly unemployment on a year earlier, with Australia open |
 
 What is left out has a default: level, the latest year, the World with its sheet closed, no country, the map, the lines of the regions. The views are `ranking`, `time` and `summary`, and the lines `blocs`, `powers` and `none`, which only the World has, in *Over time* and *Summary*. The places are `world`, `g7`, `g20`, `eu`, `brics`, `greatpowers`, `middlepowers`, `emergingpowers`, `americas`, `africa`, `asia`, `europe` and `oceania`; `world` means that its sheet is open. A link to a group opens its sheet on the map only. A level carries the years of the change only in *Over time* and *Summary* or with a place in the link, and when they are not the usual three. An unknown word is ignored, a year out of range moves to the nearest one, and an unknown indicator opens the default view. Only ASCII letters, digits and hyphens are used. After `picked` come the first ten countries it knows, in order, and the first gets the first colour; a group in the same link is ignored. The word `panel` is reserved for a later section: the reader stops at it.
+
+`peers` is only for *Summary* with one picked country. After it come the name of a list, the codes of an edited list, or both when the edited list started from another one than the peers, so that the reasons come back too. The lists are `neighbours`, `similar`, `continent`, and `ing20`, `ing7`, `ineu`, `inbrics`, `ingreatpowers`, `inmiddlepowers` and `inemergingpowers` for the groups, because `g20` alone is the place in *where*. `empty` is an edited list with nothing left. Without a word it knows, or with a list the country does not have, the page opens with the peers of the app. A code that is not a country is dropped. The colours follow the order of the codes, so a gap left by a country taken out closes when the link opens.
 
 **Links from earlier versions** open the view that took the place of the old page. The app never writes them, and `viewLink.test.ts` has each one:
 

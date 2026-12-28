@@ -2,6 +2,8 @@ import type { ListedId } from './places';
 
 export type PeerReason = 'neighbour' | 'similar';
 
+export type PeerNote = PeerReason | 'added';
+
 export type OtherPeerListId = 'neighbours' | 'similar' | 'continent' | ListedId;
 
 export type PeerListId = 'peers' | OtherPeerListId;
@@ -15,7 +17,7 @@ export type PeersByCode = Readonly<Partial<Record<string, CountryPeers>>>;
 
 export interface Peer {
   iso3: string;
-  reason: PeerReason | null;
+  reason: PeerNote | null;
 }
 
 export const PEERS_LIST = 'peers';

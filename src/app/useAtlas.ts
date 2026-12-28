@@ -26,10 +26,16 @@ import { dimFill } from '../theme/fill';
 import { politicalFill } from '../theme/palette';
 import { readHash } from './address';
 import { buildView, createDataBuilder, indexCountries, type CountriesByCode, type FactsById } from './atlasData';
-import { listCompared, toSlots } from './comparison';
+import {
+  addToSlots,
+  listCompared,
+  removeFromSlots,
+  toSlots,
+  type ComparedSlots,
+} from './comparison';
 import { getPlaceCodes, isHistoryPending } from './loadOrder';
 import { readPeerPicks, type PeerPicks } from './peerPicks';
-import { readPeersScope, type PageList, type PeersPage } from './peersPage';
+import { readPeersScope, type PeersPage } from './peersPage';
 import {
   choosePlace,
   clearCompared,
@@ -120,6 +126,8 @@ export interface Atlas {
   compareCountry: (country: Country) => void;
   openCountrySummary: (country: Country, peerList: PeerListId) => void;
   choosePeerList: (list: PeerListId) => void;
+  addPeer: (country: Country) => void;
+  removePeer: (country: Country) => void;
   seePeersOverTime: () => void;
   hurryPlaces: () => void;
   retry: () => void;
@@ -155,7 +163,7 @@ export function useAtlas(world: World | null): Atlas {
   const { allSeries, failed, retry, loadRest, hurry: hurryFile } = useSeries(choice);
   const [isMapDrawn, setIsMapDrawn] = useState(false);
   const topology = world?.topology;
-  const { indicator: picked, mode, windowYears, year, iso3, view: shownView, lineSet } = choice;
+  const { indicator: picked, mode, windowYears, year, iso3, view: shownView, lineSet, pageList } = choice;
   const hasFailed = failed.has(picked.seriesCode);
   const isPickSettled = hasFailed || allSeries.has(picked.seriesCode);
   const [settled, setSettled] = useState(picked);
@@ -273,10 +281,8 @@ export function useAtlas(world: World | null): Atlas {
     const codes = (colours?.lines ?? compared).map(({ iso3: code }) => code);
     return buildComparison(messages, { view, codes, changeWindow, countryCodes, source });
   }, [messages, shownView, compared, colours, view, changeWindow, countryCodes, source]);
-  const [pageList, setPageList] = useState<PageList | null>(null);
-  const chosenList = pageList?.iso3 === onlyIso3 ? (pageList?.list ?? PEERS_LIST) : PEERS_LIST;
   const peersPage = useMemo((): PeersPage | null => {
-    const found = onlyCountry && readPeersScope(onlyCountry, chosenList, countries);
+    const found = onlyCountry && readPeersScope(onlyCountry, pageList, countries);
     if (!found || !yearlyView || !countryCodes || !source) return null;
     const codes = found.lines.map(({ iso3: code }) => code);
     const request = {
@@ -292,7 +298,7 @@ export function useAtlas(world: World | null): Atlas {
       rows: buildComparison(messages, request),
       quarterlySeries: (quarterly !== null && source.allSeries.get(quarterly)) || null,
     };
-  }, [messages, onlyCountry, chosenList, countries, yearlyView, changeWindow, countryCodes, source]);
+  }, [messages, onlyCountry, pageList, countries, yearlyView, changeWindow, countryCodes, source]);
   const chosenYear = resolved?.chosenYear ?? null;
   const last = chosenYear?.years.last;
   const showYear = useCallback(
@@ -349,12 +355,23 @@ export function useAtlas(world: World | null): Atlas {
       compared: compared.map(({ iso3: code }) => code),
       place: places.isOpen || places.place !== WORLD_PLACE ? places.place : null,
       lineSet,
+      pageList: peersPage?.pageList ?? pageList,
     });
   useViewAddress(isPickSettled ? link : null, playback.isPlaying, openLink);
   const closeSheet = useCallback(() => setChoice(closeSheets), []);
   const showView = (shown: ViewName) => {
     if (shown !== 'map') stop();
     setChoice((current) => openView(current, shown));
+  };
+  const editPeers = (edit: (slots: ComparedSlots) => ComparedSlots) => {
+    if (onlyIso3 === null) return;
+    const edited = edit(peersPage?.slots ?? toSlots([onlyIso3]));
+    const isEmpty = listCompared(edited).length === 1 && !onlyCountry?.peers;
+    const list = peersPage?.pageList.list ?? PEERS_LIST;
+    setChoice((current) => ({
+      ...current,
+      pageList: isEmpty ? null : { iso3: onlyIso3, list, edited },
+    }));
   };
   const isCountryOpen = iso3 !== null && (countries.size === 0 || countries.has(iso3));
   const hurryPlaces = () => getPlaceCodes(indicator).forEach(hurryFile);
@@ -424,16 +441,21 @@ export function useAtlas(world: World | null): Atlas {
       const opened = openCountrySummary(choice, country.iso3);
       stop();
       clearBands();
-      setChoice(opened);
-      setPageList({ iso3: country.iso3, list: peerList });
+      setChoice({
+        ...opened,
+        pageList: { iso3: country.iso3, list: peerList, edited: null },
+      });
       followView(opened);
     },
     choosePeerList: (list) => {
-      if (onlyIso3 !== null) setPageList({ iso3: onlyIso3, list });
+      if (onlyIso3 === null) return;
+      setChoice((current) => ({ ...current, pageList: { iso3: onlyIso3, list, edited: null } }));
     },
+    addPeer: (country) => editPeers((slots) => addToSlots(slots, country.iso3)),
+    removePeer: (country) => editPeers((slots) => removeFromSlots(slots, country.iso3)),
     seePeersOverTime: () => {
       if (!peersPage) return;
-      const opened = openOverTime(choice, toSlots(peersPage.lines.map(({ iso3: code }) => code)));
+      const opened = openOverTime(choice, peersPage.slots);
       stop();
       clearBands();
       setChoice(opened);

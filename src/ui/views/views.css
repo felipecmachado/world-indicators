@@ -294,6 +294,29 @@
   flex: 0 1 auto;
 }
 
+.country-peer-picks .compare-add,
+.country-peer-picks .panel-field {
+  height: 32px;
+  font-size: 16px;
+}
+
+.peers-own {
+  padding: 5px 10px;
+  border: 1px solid var(--frame);
+  background: var(--parchment-dark);
+  font-size: 15px;
+  line-height: 1.3;
+}
+
+.peers-own + .peer-rule-button {
+  margin-left: auto;
+}
+
+.peers-limit {
+  color: var(--ink-soft);
+  font-size: 15px;
+}
+
 .peers-over-time {
   display: flex;
   align-items: center;
@@ -403,6 +426,11 @@
 
   .country-peers .compare-chip {
     flex: none;
+  }
+
+  .country-peer-picks .compare-add,
+  .country-peer-picks .panel-field {
+    height: 44px;
   }
 
   .peers-over-time {

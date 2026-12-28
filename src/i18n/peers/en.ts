@@ -25,7 +25,7 @@ export const PEERS_EN: PeerWords = {
   notOnStrip: (names) =>
     `Not on the strip, because an estimate has no rank: ${LIST.format(names)}.`,
   similarEconomies: 'Similar economies',
-  reasons: { neighbour: 'neighbour', similar: 'similar income and size' },
+  reasons: { neighbour: 'neighbour', similar: 'similar income and size', added: 'added by you' },
   chooseList: 'Countries to compare with',
   chooseGroup: 'Groups it belongs to',
   howChosen: 'How these were chosen',
@@ -46,5 +46,7 @@ export const PEERS_EN: PeerWords = {
   },
   seeOverTime: 'See them in Over time',
   pickPeers: (name) => `The peers of ${name}`,
+  yourList: 'Your list',
+  backToChoice: "Back to the app's choice",
   countPeers: (count) => `${count} ${count === 1 ? 'country' : 'countries'}`,
 };

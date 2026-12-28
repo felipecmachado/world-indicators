@@ -87,7 +87,7 @@ function RankFlags({ iso3, marks, lines }: RankFlagsProps) {
 export function RankStrip({ view, iso3, name, lines, countries }: RankStripProps) {
   const messages = useMessages();
   const entries = buildLedger(messages, view);
-  const hasPeers = lines.length > 0;
+  const hasPeers = lines.length > 1;
   const codes = hasPeers ? lines.map((line) => line.iso3) : [iso3];
   const strip = buildRankStrip(view, entries, codes);
   if (strip === null) return null;
