@@ -107,3 +107,10 @@ export function buildPlaces(countries: readonly Country[], population: Series): 
     oceania: makeRegion('oceania'),
   };
 }
+
+export function listPlacesOf(places: PlacesById, iso3: string): GroupId[] {
+  return GROUP_IDS.filter((id) => {
+    const { members, uncounted } = places[id];
+    return members.includes(iso3) || uncounted.includes(iso3);
+  });
+}

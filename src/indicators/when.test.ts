@@ -11,7 +11,7 @@ import { hasChangeMap, hasLevelMap, isQuarterly } from './lens';
 import { parseSeries } from './parseSeries';
 import { PLACE_IDS, type PlaceId } from './places';
 import type { ChangeWindow, IndicatorId, Series } from './types';
-import { describeWhen } from './whenLabel';
+import { describeFigureOption, describeWhen } from './whenLabel';
 import { getWhenOptions, type NoChangeReason, type WhenOptions } from './whenOptions';
 
 const LANGUAGES = LANGUAGE_OPTIONS.map(({ language }) => language);
@@ -42,6 +42,13 @@ function getOptions(link: string): WhenOptions {
 
 function readWhen(link: string, language: Language = 'en'): string {
   return describeWhen(getMessages(language), show(link).view).text;
+}
+
+function readOption(link: string, language: Language = 'en'): string {
+  const { view } = show(link);
+  const { facts } = byIndicator.get(view.lens.indicator.id)!;
+  const { name, period } = describeFigureOption(getMessages(language), view, facts.span);
+  return period === null ? name : `${name}, ${period}`;
 }
 
 function listOffered(link: string): ChangeWindow[] {
@@ -127,7 +134,8 @@ describe('describeWhen', () => {
     ['unemployment', 'latest, 2025'],
     ['unemployment-change-3y-2020', 'in 2020, change since 2017'],
     ['unemployment-2020', 'in 2020'],
-    ['medical-cannabis', 'on 31 December 2025'],
+    ['medical-cannabis', 'latest, 31 December 2025'],
+    ['medical-cannabis-2020', 'on 31 December 2020'],
     ['freshwater-withdrawals-change-10y', 'in 2022, change since 2012'],
     ['poverty-change-3y', 'change over about 3 years'],
     ['poverty-change-3y-2015', 'in 2015, change over about 3 years'],
@@ -144,12 +152,14 @@ describe('describeWhen', () => {
   it.each<[Language, string, string]>([
     ['pt-BR', 'unemployment-change-3y', 'variação desde 2022'],
     ['pt-BR', 'unemployment-change-3y-2020', 'em 2020, variação desde 2017'],
-    ['pt-BR', 'unemployment', 'último dado, 2025'],
-    ['pt-BR', 'cannabis', 'em 31 de dezembro de 2025'],
+    ['pt-BR', 'unemployment', 'mais recente, 2025'],
+    ['pt-BR', 'cannabis', 'mais recente, 31 de dezembro de 2025'],
+    ['pt-BR', 'cannabis-2020', 'em 31 de dezembro de 2020'],
     ['es', 'unemployment-change-3y', 'variación desde 2022'],
     ['es', 'unemployment-change-3y-2020', 'en 2020, variación desde 2017'],
-    ['es', 'unemployment', 'último dato, 2025'],
-    ['es', 'cannabis', 'el 31 de diciembre de 2025'],
+    ['es', 'unemployment', 'más reciente, 2025'],
+    ['es', 'cannabis', 'más reciente, 31 de diciembre de 2025'],
+    ['es', 'cannabis-2020', 'el 31 de diciembre de 2020'],
   ])('reads in %s: %s', (language, link, text) => {
     expect(readWhen(link, language)).toBe(text);
   });
@@ -159,6 +169,39 @@ describe('describeWhen', () => {
     expect(LANGUAGES.map((language) => describeWhen(getMessages(language), view).short)).toEqual(
       LANGUAGES.map((language) => (language === 'en' ? 'since 2022' : 'desde 2022')),
     );
+  });
+});
+
+describe('describeFigureOption', () => {
+  it.each([
+    ['unemployment', 'The latest figure, 2025'],
+    ['unemployment-change-3y', 'The latest figure, 2025'],
+    ['unemployment-change-3y-2015', 'The latest figure, 2025'],
+    ['unemployment-2015', 'The figure of 2015'],
+    ['poverty-2015', 'The latest figure up to 2015'],
+    ['medical-cannabis', 'The latest status, 31 December 2025'],
+    ['medical-cannabis-2015', 'The law on 31 December 2015'],
+    ['real-house-prices', 'The latest figure'],
+    ['real-house-prices-change-3y-2015', 'The latest figure'],
+  ])('reads %s as "%s"', (link, text) => {
+    expect(readOption(link)).toBe(text);
+  });
+
+  it('gives the span of figures from different years and quarters', () => {
+    expect(readOption('poverty-change-3y')).toMatch(/^The latest figure, 20\d\d to 20\d\d$/);
+    expect(readOption('poverty-change-3y')).toBe(readOption('poverty'));
+    expect(readOption('unemployment-quarterly')).toMatch(/^The latest quarter, .*Q\d to .*Q\d$/);
+  });
+
+  it.each<[Language, string, string]>([
+    ['pt-BR', 'unemployment', 'O valor mais recente, 2025'],
+    ['pt-BR', 'unemployment-2015', 'O valor de 2015'],
+    ['pt-BR', 'cannabis', 'A situação mais recente, 31 de dezembro de 2025'],
+    ['es', 'unemployment', 'El valor más reciente, 2025'],
+    ['es', 'unemployment-2015', 'El valor de 2015'],
+    ['es', 'cannabis', 'La situación más reciente, 31 de diciembre de 2025'],
+  ])('reads in %s: %s', (language, link, text) => {
+    expect(readOption(link, language)).toBe(text);
   });
 });
 

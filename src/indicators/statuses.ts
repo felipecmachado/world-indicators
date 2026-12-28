@@ -1,8 +1,8 @@
 import { getBandColors } from './colors';
 import type { Period } from './periods';
 import type { PlaceReport } from './placeReport';
-import type { Place } from './places';
-import { getHistory } from './series';
+import { WORLD_PLACE, type Place } from './places';
+import { getHistory, getLatest } from './series';
 import type { Indicator, Series, SeriesValue, StatusId } from './types';
 
 export interface StatusRun {
@@ -114,7 +114,12 @@ export function listStatusChanges(
 
 export function listPlaceCountries(
   { statuses }: Indicator,
-  { members, uncounted }: Place,
+  { id, members, uncounted }: Place,
+  series: Series,
 ): readonly string[] {
-  return statuses === undefined ? members : [...members, ...uncounted];
+  const isEveryone = id === WORLD_PLACE || statuses !== undefined;
+  return [
+    ...members,
+    ...(isEveryone ? uncounted : uncounted.filter((iso3) => getLatest(series, iso3) !== null)),
+  ];
 }

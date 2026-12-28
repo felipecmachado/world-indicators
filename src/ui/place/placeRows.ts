@@ -10,6 +10,7 @@ import {
   isEstimate,
   markEstimate,
   type Indicator,
+  type MembersReport,
   type PlaceReport,
   type Verdict,
 } from '../../indicators';
@@ -59,7 +60,7 @@ export function toggleColumn(current: PlaceSort | null, column: PlaceColumn): Pl
 
 export function buildMemberRows(
   messages: Messages,
-  { indicator, windowYears, rows }: PlaceReport,
+  { indicator, windowYears, rows }: MembersReport,
   countries: CountriesByCode,
 ): PlaceRow[] {
   return rows.flatMap(({ iso3, level, change, verdict }): PlaceRow[] => {

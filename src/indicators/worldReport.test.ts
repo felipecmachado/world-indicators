@@ -2,19 +2,28 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { Country, WorldTopology } from '../data/types';
 import { findIndicator } from './catalogue';
-import { createLevelLens, hasChange, hasStatuses } from './lens';
+import { buildIndicatorView } from './indicatorView';
+import {
+  CHANGE_WINDOWS,
+  createChangeLens,
+  createLevelLens,
+  hasChange,
+  hasChangeMap,
+  hasLevelMap,
+  hasStatuses,
+} from './lens';
 import { getBandIndex } from './bands';
 import { isEstimate } from './measurements';
 import { parseSeries } from './parseSeries';
 import {
   createPlaceReader,
-  pickMembers,
   PLACE_INDICATORS,
+  readMembers,
   type PlaceReport,
   type PlaceReports,
 } from './placeReport';
 import { PLACE_IDS, type PlaceId } from './places';
-import type { Indicator, IndicatorId } from './types';
+import type { ChangeWindow, Indicator, IndicatorId } from './types';
 import {
   buildPlaceLines,
   listCountryClusters,
@@ -36,6 +45,7 @@ const topology: WorldTopology = readData('world.topo.json');
 const countries = topology.objects.countries.geometries.map(
   ({ properties }) => properties as Country,
 );
+const countryCodes = countries.map(({ iso3 }) => iso3);
 const allSeries = new Map(
   PLACE_INDICATORS.flatMap(({ seriesCode }) => {
     const series = parseSeries(readData(`indicators/${seriesCode}.json`));
@@ -62,7 +72,7 @@ describe('PLACE_SETS', () => {
 
 describe('listCountryClusters', () => {
   it.each<[IndicatorId, Partial<Record<CountryClusterId, number>>]>([
-    ['unemployment', { improving: 76, slowing: 13, steady: 52, worsening: 33 }],
+    ['unemployment', { improving: 76, slowing: 13, steady: 53, worsening: 33 }],
     ['fertility', { rising: 7, steady: 20, falling: 188 }],
     ['inequality', { improving: 63, slowing: 5, steady: 26, worsening: 20 }],
     [
@@ -199,11 +209,18 @@ describe('buildPlaceLines', () => {
   });
 });
 
-describe('pickMembers', () => {
+describe('readMembers', () => {
   const PICKED = ['BRA', 'ARG', 'AFG'];
+  const view = (id: IndicatorId, windowYears: ChangeWindow | null) => {
+    const indicator = findIndicator(id) as Indicator;
+    const lens = windowYears
+      ? createChangeLens(indicator, windowYears)
+      : createLevelLens(indicator);
+    return buildIndicatorView(lens, allSeries.get(indicator.seriesCode)!, countryCodes);
+  };
 
-  it('keeps the picked countries in their order and counts them again', () => {
-    const picked = pickMembers(read('unemployment'), PICKED);
+  it('keeps the asked countries in their order and counts them', () => {
+    const picked = readMembers(view('unemployment', 3), PICKED);
     expect(picked.rows.map(({ iso3 }) => iso3)).toEqual(PICKED);
     const { of, improving, steady, worsening, missing } = picked.members;
     expect([of, improving + steady + worsening + missing]).toEqual([3, 3]);
@@ -211,10 +228,27 @@ describe('pickMembers', () => {
     expect(listed).toHaveLength(of - missing);
   });
 
-  it('has a row without data for a country that the World does not count', () => {
-    const picked = pickMembers(read('big-mac-price'), ['BRA', 'ZZZ']);
+  it('has a row without data for a country that the map does not paint', () => {
+    const picked = readMembers(view('big-mac-price', 3), ['BRA', 'ZZZ']);
     expect(picked.rows[1]).toEqual({ iso3: 'ZZZ', level: null, change: null, verdict: null });
     expect(picked.members).toMatchObject({ of: 2, missing: 1 });
+  });
+
+  it('counts Taiwan, which has no population figure, as the map does', () => {
+    const { rows } = read('unemployment');
+    expect(rows.find(({ iso3 }) => iso3 === 'TWN')?.level).not.toBeNull();
+    expect(read('unemployment', 'asia').rows.map(({ iso3 }) => iso3)).toContain('TWN');
+    expect(read('poverty', 'asia').rows.map(({ iso3 }) => iso3)).not.toContain('TWN');
+  });
+
+  it.each(PLACE_INDICATORS.map(({ id }) => id))('has the countries of the map: %s', (id) => {
+    const indicator = findIndicator(id) as Indicator;
+    const windows = CHANGE_WINDOWS.filter((years) => hasChangeMap(indicator) && indicator.change.thresholds[years]);
+    for (const windowYears of [...(hasLevelMap(indicator) ? [null] : []), ...windows]) {
+      const shown = view(id, windowYears);
+      const { of, missing } = readMembers(shown, read(id).rows.map(({ iso3 }) => iso3)).members;
+      expect([of - missing, missing]).toEqual([shown.withData, shown.withoutData]);
+    }
   });
 
   it('counts by figure when no change is shown', () => {

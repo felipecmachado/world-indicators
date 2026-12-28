@@ -1,6 +1,6 @@
 import { lowerFirst } from '../i18n/lowerFirst';
 import type { Messages } from '../i18n/messages';
-import type { CountedNoun, CountriesPhrase, Direction } from '../i18n/phrases';
+import type { CountedNoun, CountriesLabel, CountriesPhrase, Direction } from '../i18n/phrases';
 import { getHeadline, needsBothPeriods } from './countryView';
 import {
   formatChangeSize,
@@ -52,11 +52,12 @@ export interface HeadlineRequest {
   view: IndicatorView;
   group: GroupId | null;
   members: readonly string[];
-  counted?: readonly string[];
   pressed: readonly number[];
   report: PlaceReport | null;
   getName: GetCountryName;
 }
+
+export type ColoursRequest = Pick<HeadlineRequest, 'view' | 'group' | 'members' | 'pressed'>;
 
 export interface HeadlineText {
   lead: string;
@@ -72,6 +73,8 @@ interface Scope extends HeadlineRequest {
   rows: readonly CountryRow[];
 }
 
+type NounScope = Pick<HeadlineRequest, 'view' | 'group' | 'members'>;
+
 interface ShownFigure {
   value: string;
   period: string;
@@ -85,18 +88,18 @@ function isWorld({ members }: Pick<HeadlineRequest, 'members'>): boolean {
   return members.length === 0;
 }
 
-function listRows({ view, members, counted: codes = members }: HeadlineRequest): CountryRow[] {
+function listRows({ view, members }: HeadlineRequest): CountryRow[] {
   const hasEveryone = isWorld({ members });
   const counted = new Set(
     hasEveryone ? dropEuroAreaRepeats(view.measurements.values()) : view.measurements.values(),
   );
-  const inside = codes.length === 0 ? null : new Set(codes);
+  const inside = hasEveryone ? null : new Set(members);
   return [...view.measurements]
     .filter(([iso3, measurement]) => counted.has(measurement) && (inside?.has(iso3) ?? true))
     .map(([iso3, measurement]) => ({ iso3, measurement }));
 }
 
-function getNoun({ view: { lens }, group, members }: Scope): CountedNoun {
+function getNoun({ view: { lens }, group, members }: NounScope): CountedNoun {
   if (hasStatuses(lens.indicator)) {
     return isWorld({ members }) || (group !== null && isRegionId(group)) ? 'territories' : 'countries';
   }
@@ -410,7 +413,7 @@ function describeStatus(messages: Messages, scope: Scope): HeadlineText | null {
   };
 }
 
-function describeBandName(messages: Messages, { lens, bands }: IndicatorView, index: number): string {
+export function describeBandName(messages: Messages, { lens, bands }: IndicatorView, index: number): string {
   const status = lens.indicator.statuses?.[index];
   if (status) return lowerFirst(messages.statuses.names[status]);
   const { from, to } = bands[index];
@@ -476,6 +479,19 @@ function describeBands(messages: Messages, scope: Scope): HeadlineText {
       describeEstimates(messages, rows),
     ]),
   };
+}
+
+export function describeColours(
+  messages: Messages,
+  { view, group, members, pressed }: ColoursRequest,
+  count: number,
+): CountriesLabel {
+  const noun = getNoun({ view, group, members });
+  return messages.bar.inColours({
+    countries: messages.headline.countPlaceCountries({ count, noun, place: group ?? WORLD_PLACE }),
+    count,
+    names: [...pressed].sort((a, b) => a - b).map((index) => describeBandName(messages, view, index)),
+  });
 }
 
 function describeOneCountry(

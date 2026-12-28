@@ -289,12 +289,23 @@ export interface HeadlineBandMovePhrase extends BandMovePhrase {
   when: string;
 }
 
-export interface HeadlineBandsPhrase {
+export interface PlaceCountPhrase {
   count: number;
   noun: CountedNoun;
   place: PlaceId;
+}
+
+export interface HeadlineBandsPhrase extends PlaceCountPhrase {
   names: readonly string[];
 }
+
+export interface ColoursPhrase {
+  countries: string;
+  count: number;
+  names: readonly string[];
+}
+
+export type RankOrder = 'lowest-level' | 'highest-level' | 'largest-fall' | 'largest-rise';
 
 export interface VerdictCountsPhrase {
   better: number;
@@ -349,6 +360,19 @@ export interface BarWords {
   views: ViewWords;
   menu: string;
   inCountries: (names: readonly string[]) => CountriesLabel;
+  inColours: (phrase: ColoursPhrase) => CountriesLabel;
+  whereTabs: string;
+  places: string;
+  colours: string;
+  placesTitle: string;
+  countriesTitle: string;
+  coloursTitle: string;
+  coloursNote: string;
+  firstLines: (shown: number, total: number) => string;
+  noColourCountries: string;
+  standing: (name: string, order: RankOrder) => string;
+  itsPlaces: (name: string) => string;
+  pressCountry: string;
   countries: string;
   countPicked: (count: number) => string;
   clearPicked: string;
@@ -365,6 +389,7 @@ export interface BarWords {
   inPlace: (place: PlaceId) => PlacePhrase;
   latestFigure: (period: string) => string;
   latestFigures: (from: string, to: string) => string;
+  shortLatestFigures: string;
   figureIn: (period: string) => string;
   figuresFrom: (from: string, to: string) => string;
   changeSince: (from: string) => string;
@@ -374,6 +399,7 @@ export interface BarWords {
   latestQuarter: (period: string) => string;
   changeOnYear: string;
   statusOn: (year: string) => string;
+  latestStatus: (year: string) => string;
   shortChange: (from: string) => string;
   shortPastChange: (from: string, to: string) => string;
   shortChangeOver: (years: number) => string;
@@ -385,10 +411,15 @@ export interface BarWords {
   quartersNote: string;
   play: string;
   whatToShow: string;
-  figureOfYear: string;
+  latest: string;
   latestFigureOnly: string;
-  figureOfQuarter: string;
-  lawOnLastDay: string;
+  latestQuarterOnly: string;
+  latestStatusOnly: string;
+  figureOfYear: (year: string) => string;
+  figureUpTo: (year: string) => string;
+  lawOnLastDay: (year: string) => string;
+  span: (from: string, to: string) => string;
+  lastDay: (year: string) => string;
   changeSinceYear: string;
   changeOverYears: string;
   changeOnYearEarlier: string;
@@ -431,6 +462,7 @@ export interface HeadlineWords {
   describePeopleShare: (place: PlaceId, share: string) => string;
   describeNoShare: (place: PlaceId, share: string, needed: string) => string;
   describeBandMove: (phrase: HeadlineBandMovePhrase) => string;
+  countPlaceCountries: (phrase: PlaceCountPhrase) => string;
   describeBands: (phrase: HeadlineBandsPhrase) => string;
   countVerdicts: (counts: VerdictCountsPhrase) => string;
   countMoves: (counts: MoveCountsPhrase) => string;

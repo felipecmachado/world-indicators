@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ChooserName, EscapeStep, Shortcut } from './app/shortcuts';
 import { useAtlas } from './app/useAtlas';
+import { useFirstVisit } from './app/useFirstVisit';
 import { useRecentIndicators } from './app/useRecentIndicators';
 import { useShortcuts } from './app/useShortcuts';
 import type { ViewName } from './app/viewChoice';
@@ -11,21 +12,19 @@ import { useMessages } from './i18n';
 import {
   getPlaceName,
   hasStatuses,
-  isQuarterly,
   WORLD_PLACE,
   type Indicator,
   type PlaceId,
 } from './indicators';
 import { WorldMap } from './map/WorldMap';
 import { BarSentence } from './ui/bar/BarSentence';
-import { CountrySheet } from './ui/country/CountrySheet';
 import { LanguageSelect } from './ui/language/LanguageSelect';
 import { Ledger } from './ui/ledger/Ledger';
 import { Legend } from './ui/legend/Legend';
 import { LegendStatus } from './ui/legend/LegendStatus';
 import { useLegendSwitch } from './ui/legend/useLegendSwitch';
 import { PlaceStatus } from './ui/place/PlaceHeadline';
-import { PlaceSheet } from './ui/place/PlaceSheet';
+import { SidePanel } from './ui/sheet/SidePanel';
 import { LinkButton } from './ui/share/LinkButton';
 import { ShareMessage } from './ui/share/ShareMessage';
 import { useCopyLink } from './ui/share/useCopyLink';
@@ -58,6 +57,7 @@ export function App() {
   const isPlayNext = useRef(false);
   const frame = useViewFocus(shownView, places.place);
   const legend = useLegendSwitch();
+  const isFirstVisit = useFirstVisit();
   const { recentIds, addRecent } = useRecentIndicators();
   const isOnMap = shownView === 'map';
   const isSheetOpen = selected !== null || isPlaceShown;
@@ -214,6 +214,8 @@ export function App() {
             places={places}
             countries={atlas.countries}
             compared={compared}
+            bands={bands}
+            colours={atlas.colours}
             isPlaying={playback.isPlaying}
             opened={opened}
             isAskingCountry={isAskingCountry}
@@ -246,6 +248,7 @@ export function App() {
               countries={atlas.countries}
               bands={bands}
               isOpen={legend.isOpen}
+              isFirstVisit={isFirstVisit}
               toggleRef={legend.toggleRef}
               onToggle={legend.toggle}
             />
@@ -291,6 +294,8 @@ export function App() {
           annualSeries={atlas.annualSeries}
           countries={atlas.countries}
           compared={compared}
+          bands={bands}
+          colours={atlas.colours}
           rows={atlas.comparison}
           places={places}
           lineSet={atlas.lineSet}
@@ -310,6 +315,9 @@ export function App() {
           countries={atlas.countries}
           compared={compared}
           members={members}
+          bands={bands}
+          colours={atlas.colours}
+          onlyCountry={atlas.onlyCountry}
           places={places}
           lineSet={atlas.lineSet}
           onChooseLines={atlas.chooseLines}
@@ -324,29 +332,19 @@ export function App() {
           <PlaceStatus hasFailed={atlas.hasFailed} onRetry={atlas.retry} />
         </ViewFrame>
       )}
-      {view && selected && (
-        <CountrySheet
+      {world && isSheetOpen && (
+        <SidePanel
           view={view}
           selected={selected}
-          countries={atlas.countries}
-          origin={
-            hasPlace && !hasCompared
-              ? { name: placeName, onBack: () => openPlace(places.place) }
-              : null
-          }
-          onCompare={() => compareCountry(selected.country)}
-          onCopyLink={copyLink}
-          onClose={closeSheet}
-        />
-      )}
-      {world && isPlaceShown && (
-        <PlaceSheet
+          indicator={indicator}
           places={places}
           countries={atlas.countries}
-          isQuarterlyShown={isQuarterly(indicator)}
-          onOpenCountry={(country) => pickCountry(country, false)}
-          onChoose={openPlace}
+          hasOrigin={hasPlace && !hasCompared}
+          onOpenCountry={pickCountry}
+          onOpenPlace={openPlace}
+          onOpenIndicator={openIndicator}
           onOpenLedger={openRanking}
+          onCompare={compareCountry}
           onCopyLink={copyLink}
           onRetry={atlas.retry}
           onClose={closeSheet}

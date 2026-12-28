@@ -159,6 +159,7 @@ describe('describeCountry', () => {
 describe('describeUnit', () => {
   it('puts the period where the measure needs it', () => {
     expect(describeUnit(EN, makeLevel({ id: 'gdp-per-capita' }), { from: null, to: '2025' })).toBe('Current US$, 2025');
+    expect(describeUnit(EN, makeLevel({ id: 'gdp-per-capita' }), { from: null, to: '2025' }, false, true)).toBe('Current US$, latest, 2025');
     const change = makeTrend({ valueStyle: 'years' }, 5);
     expect(describeUnit(EN, change, { from: '2019', to: '2024' })).toBe('Change since 2019, years');
     expect(describeUnit(EN, change, { from: '2019', to: '2024' }, true)).toBe(

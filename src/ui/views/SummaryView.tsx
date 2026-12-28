@@ -1,5 +1,8 @@
 import { useMemo, type Ref } from 'react';
 import type { CountriesByCode } from '../../app/atlasData';
+import type { ColourScope } from '../../app/colourScope';
+import type { SelectedCountry } from '../../app/useAtlas';
+import type { BandSelection } from '../../app/useBandSelection';
 import type { PlacesState } from '../../app/usePlaces';
 import type { ComparedCountry } from '../../app/useScope';
 import { getDisplayName } from '../../data/displayName';
@@ -14,8 +17,8 @@ import {
   hasStatuses,
   isQuarterly,
   listLinePlaces,
-  pickMembers,
   PLACE_IDS,
+  readMembers,
   WORLD_PLACE,
   type IndicatorView,
   type LineSet,
@@ -39,6 +42,8 @@ import { StatusChanges } from '../report/StatusChanges';
 import { VerdictSquares, type OpenSquare } from '../report/VerdictSquares';
 import '../report/report.css';
 import '../report/indicator-report.css';
+import { ColourChip } from './ColourChip';
+import { CountrySummary } from './CountrySummary';
 import { ViewFrame } from './ViewFrame';
 import './views.css';
 
@@ -49,6 +54,9 @@ export interface SummaryViewProps {
   countries: CountriesByCode;
   compared: readonly ComparedCountry[];
   members: readonly string[];
+  bands: BandSelection;
+  colours: ColourScope | null;
+  onlyCountry: SelectedCountry | null;
   places: PlacesState;
   lineSet: LineSet;
   onChooseLines: (lineSet: LineSet) => void;
@@ -74,7 +82,6 @@ interface CountryExtremesProps {
 }
 
 const NAMED_LIMIT = 30;
-const NO_CODES: readonly string[] = [];
 const NO_BANDS: readonly number[] = [];
 
 function CountrySquares({ report, countries, isNamed, onOpen }: CountrySquaresProps) {
@@ -124,31 +131,42 @@ function CountryExtremes(props: CountryExtremesProps) {
   );
 }
 
+function alignMembers(report: PlaceReport, view: IndicatorView | null): PlaceReport {
+  return view ? { ...report, ...readMembers(view, report.rows.map(({ iso3 }) => iso3)) } : report;
+}
+
 export function SummaryView(props: SummaryViewProps) {
   const { ref, view, yearlyView, countries, compared, members, places, lineSet } = props;
+  const { bands, colours, onlyCountry } = props;
   const { onChooseLines, onPick, onOpenPlace, onOpenRanking, onRetry } = props;
   const messages = useMessages();
   const { group, indicator, chosenYear, hasFailed, getShownReport } = places;
   const hasCompared = compared.length > 0;
-  const isWorld = group === null && !hasCompared;
-  const codes = hasCompared ? members : NO_CODES;
-  const report = useMemo(
-    () => getShownReport(places.place),
-    [places.place, getShownReport],
-  );
+  const isListed = hasCompared || colours !== null;
+  const isWorld = group === null && !isListed;
+  const codes = colours?.codes ?? (hasCompared ? members : null);
+  const report = useMemo(() => {
+    const found = getShownReport(places.place);
+    return found && alignMembers(found, yearlyView);
+  }, [places.place, getShownReport, yearlyView]);
   const shown = useMemo<MembersReport | null>(
-    () => (report && codes.length > 0 ? pickMembers(report, codes) : report),
-    [report, codes],
+    () => (codes && yearlyView ? readMembers(yearlyView, codes) : report),
+    [report, codes, yearlyView],
   );
-  const counted = useMemo(() => shown?.rows.map(({ iso3 }) => iso3), [shown]);
   const everyPlace = useMemo(
-    () => (isWorld ? PLACE_IDS.flatMap((placeId) => getShownReport(placeId) ?? []) : []),
-    [isWorld, getShownReport],
+    () =>
+      isWorld
+        ? PLACE_IDS.flatMap((placeId) => {
+            const found = getShownReport(placeId);
+            return found ? [alignMembers(found, yearlyView)] : [];
+          })
+        : [],
+    [isWorld, getShownReport, yearlyView],
   );
   const drawn = useMemo(() => {
     const ids: readonly PlaceId[] = group ? [WORLD_PLACE, group] : listLinePlaces(lineSet);
-    return hasCompared ? [] : ids.flatMap((id) => getShownReport(id) ?? []);
-  }, [group, hasCompared, lineSet, getShownReport]);
+    return isListed ? [] : ids.flatMap((id) => getShownReport(id) ?? []);
+  }, [group, isListed, lineSet, getShownReport]);
 
   const openCountry: OpenSquare = (iso3, isAdding) => {
     const country = countries.get(iso3);
@@ -156,7 +174,7 @@ export function SummaryView(props: SummaryViewProps) {
   };
 
   const describeNotes = (described: PlaceReport): string => {
-    if (hasCompared) return yearlyView ? describeSource(messages, yearlyView) : '';
+    if (isListed) return yearlyView ? describeSource(messages, yearlyView) : '';
     return isWorld
       ? describeReportBasis(messages, described)
       : describePlaceBasis(messages, described);
@@ -165,8 +183,9 @@ export function SummaryView(props: SummaryViewProps) {
   const { name } = messages.indicators[indicator.id];
   const isNamed = !isWorld && shown !== null && shown.rows.length <= NAMED_LIMIT;
   const hasFigures =
-    !hasCompared && (report?.figure !== null || !hasStatuses(indicator));
+    !isListed && (report?.figure !== null || !hasStatuses(indicator));
   const noLine = report && describeNoLine(messages, report);
+  const isOnScale = colours === null || yearlyView === view;
 
   return (
     <ViewFrame
@@ -177,6 +196,7 @@ export function SummaryView(props: SummaryViewProps) {
           <h2 className="page-heading">
             {name}, {describeLedgerPeriod(messages, yearlyView ?? view)}
           </h2>
+          <ColourChip bands={bands} />
           {isQuarterly(view.lens.indicator) && (
             <p className="view-note">{messages.places.yearlyFigures}</p>
           )}
@@ -187,63 +207,81 @@ export function SummaryView(props: SummaryViewProps) {
         {!(report && shown) && <PlaceStatus hasFailed={hasFailed} onRetry={onRetry} />}
         {report && shown && (
           <>
-            {yearlyView && (
+            {yearlyView && (isOnScale || shown.rows.length > 0) && (
               <LegendHeadline
                 view={yearlyView}
-                group={group}
-                members={members}
-                counted={counted}
-                pressed={NO_BANDS}
-                report={hasCompared ? null : report}
+                group={isOnScale ? group : null}
+                members={isOnScale ? members : shown.rows.map(({ iso3 }) => iso3)}
+                pressed={isOnScale ? bands.indexes : NO_BANDS}
+                report={isListed ? null : report}
                 countries={countries}
               />
             )}
-            <div key={indicator.id} className="indicator-summary" data-named={isNamed}>
-              {hasFigures && <ReportHeadline report={report} />}
-              <CountrySquares
-                report={shown}
+            {isListed && shown.rows.length === 0 && (
+              <p className="report-no-line">{messages.bar.noColourCountries}</p>
+            )}
+            {yearlyView && onlyCountry && (
+              <CountrySummary
+                view={yearlyView}
+                selected={onlyCountry}
                 countries={countries}
-                isNamed={isNamed}
+                places={places}
                 onOpen={openCountry}
+                onOpenPlace={onOpenPlace}
               />
-              {!hasCompared && noLine !== null && <p className="report-no-line">{noLine}</p>}
-              {!hasCompared && noLine === null && (
-                <PlaceLinesChart
-                  indicator={indicator}
-                  reports={drawn}
-                  group={group}
-                  lineSet={lineSet}
-                  chosenYear={chosenYear}
-                  onChange={onChooseLines}
-                  onOpen={onOpenPlace}
-                />
-              )}
-            </div>
-            <div className="indicator-details">
-              {isWorld && (
-                <PlacesTable
-                  indicator={indicator}
-                  reports={everyPlace}
-                  windowYears={report.windowYears}
-                  chosenYear={chosenYear}
-                  onOpen={onOpenPlace}
-                />
-              )}
-              <CountryExtremes
-                report={shown}
-                chosenYear={chosenYear}
-                countries={countries}
-                isNamed={isNamed}
-                onOpen={openCountry}
-              />
-            </div>
+            )}
+            {!onlyCountry && shown.rows.length > 0 && (
+              <>
+                <div key={indicator.id} className="indicator-summary" data-named={isNamed}>
+                  {hasFigures && <ReportHeadline report={report} />}
+                  <CountrySquares
+                    report={shown}
+                    countries={countries}
+                    isNamed={isNamed}
+                    onOpen={openCountry}
+                  />
+                  {!isListed && noLine !== null && <p className="report-no-line">{noLine}</p>}
+                  {!isListed && noLine === null && (
+                    <PlaceLinesChart
+                      indicator={indicator}
+                      reports={drawn}
+                      group={group}
+                      lineSet={lineSet}
+                      chosenYear={chosenYear}
+                      onChange={onChooseLines}
+                      onOpen={onOpenPlace}
+                    />
+                  )}
+                </div>
+                <div className="indicator-details">
+                  {isWorld && (
+                    <PlacesTable
+                      indicator={indicator}
+                      reports={everyPlace}
+                      windowYears={report.windowYears}
+                      chosenYear={chosenYear}
+                      onOpen={onOpenPlace}
+                    />
+                  )}
+                  <CountryExtremes
+                    report={shown}
+                    chosenYear={chosenYear}
+                    countries={countries}
+                    isNamed={isNamed}
+                    onOpen={openCountry}
+                  />
+                </div>
+              </>
+            )}
             <footer className="report-notes">
-              <button type="button" className="report-link" onClick={onOpenRanking}>
-                {isWorld
-                  ? messages.report.allInLedger
-                  : messages.places.openMembersInLedger(shown.members.of)}
-                <ArrowIcon />
-              </button>
+              {!onlyCountry && shown.rows.length > 0 && (
+                <button type="button" className="report-link" onClick={onOpenRanking}>
+                  {isWorld
+                    ? messages.report.allInLedger
+                    : messages.places.openMembersInLedger(shown.members.of)}
+                  <ArrowIcon />
+                </button>
+              )}
               <p>{describeNotes(report)}</p>
             </footer>
           </>

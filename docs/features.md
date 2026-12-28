@@ -10,6 +10,7 @@ What you can do in the app, part by part. The [README](../README.md) has the sho
 - [Open a country](#open-a-country)
 - [World and groups](#world-and-groups)
 - [Pick countries](#pick-countries)
+- [Countries of a colour](#countries-of-a-colour)
 - [The four views](#the-four-views)
 - [Timeline](#timeline)
 - [Ranking](#ranking)
@@ -21,19 +22,21 @@ What you can do in the app, part by part. The [README](../README.md) has the sho
 
 ## The sentence at the top
 
-The bar says what is on screen in one sentence, such as *Unemployment in the World, change since 2022*. Each of its three parts opens a list:
+The bar says what is on screen in one sentence, such as *Unemployment in the World, change since 2022* or *Life expectancy in the G20, latest, 2024*. Each of its three parts opens a list:
 
 | Part | Key | Chooses |
 | --- | --- | --- |
 | What | `/` | [The indicator](#choose-an-indicator) |
-| Where | `W` | [The World, a group](#world-and-groups) or [the countries you pick](#pick-countries) |
-| When | `T` | [The figure of a year or a change](#latest-or-change), and *Play* |
+| Where | `W` | [The World, a region or a group](#world-and-groups), [the countries you pick](#pick-countries) or [the countries of a colour](#countries-of-a-colour) |
+| When | `T` | [The latest figure, that of a past year or a change](#latest-or-change), and *Play* |
 
 Next to the sentence are [the four views](#the-four-views) of it: *Map*, *Ranking*, *Over time* and *Summary*.
 
-Unemployment also has *Annual* or *Quarterly* in *when*. The space bar plays and pauses while the years are on the map. Esc closes one thing at a time: the open list, then the sheet, then the colours pressed in the legend, then the countries you picked. A group stays until you choose the World.
+Unemployment also has *Annual* or *Quarterly* in *when*. The space bar plays and pauses while the years are on the map. Esc closes one thing at a time: the open list, then the panel at the side, then the colours, then the countries you picked. A group stays until you choose the World.
 
-On a narrow window the sentence takes two or three rows, and below 900 pixels the views move to the bottom of the screen. On a phone each list opens as a sheet from the bottom, and the ≡ button has the language and *Copy link*.
+On a narrow window the sentence takes two or three rows, and below 900 pixels the views move to the bottom of the screen. On a phone each list opens as a sheet from the bottom, *where* has its three parts in tabs, and the ≡ button has the language and *Copy link*.
+
+The first time you open the app, the sentence above the legend is larger and has one hint: press a country to see its story. Your first click or key brings it to its normal size, and the app remembers that. A link never opens this way.
 
 ## Choose an indicator
 
@@ -70,8 +73,20 @@ Press the *i* button beside the name in the legend to read it over the map. On a
 
 Every indicator has two views, chosen in the last part of the sentence, *when*:
 
-- **The figure of a year** paints the figure itself, the latest one or that of a past year. Drag the slider to choose the year.
+- **The latest figure** paints the figure itself, with its year beside the name. One press goes to the newest one, whatever year was on the map.
 - **The change since a year** paints how far it moved since the year you pick: one, three, five or ten years before.
+
+The slider above them goes to a past year. The first choice then reads as the figure of that year, and the *Latest* button under the slider goes back to the newest one. The sentence says the word too: *latest, 2025*, or *in 2015* for a past year.
+
+The first choice follows the kind of the indicator:
+
+| Indicator | Reads |
+| --- | --- |
+| With a figure every year | *The latest figure, 2025*, or *The figure of 2015* |
+| Not measured every year, such as poverty | *The latest figure, 2019 to 2025*, or *The latest figure up to 2015* |
+| Quarterly unemployment | *The latest quarter*, with the first and the last quarter on the map |
+| About a law | *The latest status, 31 December 2025*, or *The law on 31 December 2015* |
+| With a change only, such as real house prices | *The latest figure*, not here |
 
 What an indicator does not have stays in the list, marked *not here*, and a sentence says why.
 
@@ -83,7 +98,7 @@ A few indicators do not offer every span. The quarterly figures always compare w
 
 Real house prices, and house prices against incomes, have the change only. The figure is an index, which is 100 in the same year in every country, so it says how far prices moved and never where homes cost more. The map, *Ranking* and *Summary* rank the countries by the change. The charts draw the index itself.
 
-Temperature against 1991–2020 has the figure of the year only. Its change would be the same map as the change in temperature, because the average that is taken away does not move. The sheet of the World still shows how far it moved.
+Temperature against 1991–2020 has the figure of the year only. Its change would be the same map as the change in temperature, because the average that is taken away does not move. The panel of the World still shows how far it moved.
 
 Four indicators have no change anywhere: older people with a pension, public employees, jobs exposed to generative AI, and government or compulsory health cover. Their figures come from different years and surveys, or almost never move, so a change would say little. Each country shows its latest figure, a place counts its countries by the colours of the map instead of by verdict, and *Summary* shows the highest and the lowest figures.
 
@@ -107,7 +122,7 @@ Expand the legend to see how many countries fall in each band, where the world a
 
 ![Legend expanded, with the number of countries in each band](screenshots/legend.jpg)
 
-Click a colour of the legend, a status or a bar to keep its countries in colour on the map and dim the others. Click a second one to add it, and click it again to release it. *Clear the highlight*, in the legend, or the Esc key releases all of them. The bands stay when you change the year, so the countries follow, and go when you change the indicator, move between the figure and the change, or change its start. With a group chosen, only its members in those bands keep their colours. *Ranking* lists only the highlighted countries. A dimmed country still opens with a click, and the link does not hold the bands.
+Click a colour of the legend, a status or a bar to keep its countries in colour on the map and dim the others. Click a second one to add it, and click it again to release it. *Clear the highlight*, in the legend, or the Esc key releases all of them. A dimmed country still opens with a click. The other views follow the colour too: see [Countries of a colour](#countries-of-a-colour).
 
 Production indicators (oil, gas, coal, wheat, rice, soybeans, coffee and beef) are painted by each country's share of world output. A country that produces none has its own pale colour, *None*, so it is never confused with a country without data. GDP, population, air passengers, CO2 emissions and scientific articles are painted by share of the world too.
 
@@ -119,24 +134,26 @@ The source of undernourishment gives no exact figure below 2.5%. On its change m
 
 ## Open a country
 
-Click any country to open its sheet:
+Click any country to open it in the panel at the side:
 
 - its figure in one sentence, and its rank among the countries that can be compared
 - its history since 2000 against the world. On a change, a shaded band marks the years of the change, and inside it the country's line has the colour of its verdict
-- its neighbours
-- a short list of its other main indicators, each with the year of its figure
+- its neighbours. Click one to open it
+- a short list of its other main indicators, each with the year of its figure. Click one to put it on the map, with the country still open
 
-For a law, the sheet says the status and since when, and a strip coloured by status takes the place of the chart. *2000 or earlier* means the status was already there in the first year of the data. Each neighbour has its status and its year.
+For a law, the panel says the status and since when, and a strip coloured by status takes the place of the chart. *2000 or earlier* means the status was already there in the first year of the data. Each neighbour has its status and its year.
 
-Unemployment also has a quarterly chart for the countries that publish one. The map moves so the sheet never covers the country you picked.
+Unemployment also has a quarterly chart for the countries that publish one. The map moves so the panel never covers the country you picked. The same panel shows a group, so a country opened from a group has a button at the top, *Back to G20*.
 
 ![Brazil selected: headline figure, history, neighbours and other indicators](screenshots/country.jpg)
 
 ## World and groups
 
-The second part of the sentence, *where*, says which countries the views are about. It can be a group: a bloc (G7, G20, EU, BRICS), a list of powers (great, middle, emerging) or a region (Americas, Africa, Asia, Europe, Oceania). The list shows the figure of each one and how it is doing on the indicator of the map. The app starts with the World, which is every country. Choose the World again to leave a group.
+The second part of the sentence, *where*, says which countries the views are about. It has three columns: the places, [the countries you pick](#pick-countries) and [the countries of a colour](#countries-of-a-colour).
 
-**The powers.** No official list of great, middle or emerging powers exists, so these are the app's own lists. The sheet of each one gives its rule:
+A place can be the World, or a group: a bloc (G7, G20, EU, BRICS), a list of powers (great, middle, emerging) or a region (Americas, Africa, Asia, Europe, Oceania). The list shows the figure of each one and how it is doing on the indicator of the map. The app starts with the World, which is every country. Choose the World again to leave a group.
+
+**The powers.** No official list of great, middle or emerging powers exists, so these are the app's own lists. The panel of each one gives its rule:
 
 - *Great powers*: the United States, China, Russia, the United Kingdom, France, Germany and Japan. They are the five permanent members of the UN Security Council, Germany and Japan.
 - *Middle powers*: Argentina, Australia, Brazil, Canada, India, Indonesia, Italy, South Korea, Mexico, Saudi Arabia, South Africa, Türkiye and Spain. They are the G20 members that are not great powers here, and Spain, the G20's permanent guest.
@@ -144,48 +161,63 @@ The second part of the sentence, *where*, says which countries the views are abo
 
 The lists overlap, as the G7 and the G20 do: Brazil is both a middle and an emerging power, and China both a great and an emerging one.
 
-On the map, choosing a place opens its sheet. In the other views, choose it a second time to open the sheet. It has:
+On the map, choosing a place opens it in the panel. In the other views, choose it a second time to open the panel. It has:
 
 - its latest figure, how far it moved, and a verdict in one sentence that compares the change with the one before it
 - its history since 2000 against the world, when the two can be compared, with the years of the change shaded and the place's line in the colour of its verdict there
 - how many members are getting better, about the same and getting worse
-- a table of the members, which you can sort. Click one to open the country, and the button at the top of its sheet brings you back
+- a table of the members, which you can sort. Click one to open the country, and the button at the top brings you back
 
-With a group chosen, its members keep their colours on the map and the other countries fade. Closing the sheet keeps the group. *Ranking* lists only the members, with their world ranks, and *Show all countries* goes back to the World. The button at the end of the sheet opens the ranking of the members.
+With a group chosen, its members keep their colours on the map and the other countries fade. Closing the panel keeps the group. *Ranking* lists only the members, with their world ranks, and *Show all countries* goes back to the World. The button at the end of the panel opens the ranking of the members.
 
-![The G20 chosen: its members keep their colours on the map, and its sheet has the group's figure, its history against the world and a table of the members](screenshots/place.jpg)
+![The G20 chosen: its members keep their colours on the map, and its panel has the group's figure, its history against the world and a table of the members](screenshots/place.jpg)
 
 **The verdicts.** *Getting better*, *Better, but slower*, *About the same* and *Getting worse* when an indicator has a better side. *Better, but slower* means it moves at less than half the pace of the period before. When there is no better side, as with fertility, the words are *Rising*, *About the same* and *Falling*. *About the same* is the middle colour of the change legend. The change covers the years chosen in *when*, or ten when the indicator has no change for them.
 
-For undernourishment the source gives no exact figure below 2.5%. A country or a group below it in both years shows `<2.5%` and gets no verdict, and the sheet counts those countries on their own. With one year below it the direction still counts, but it is never called *Better, but slower*, because the full size of the change is not known.
+For undernourishment the source gives no exact figure below 2.5%. A country or a group below it in both years shows `<2.5%` and gets no verdict, and the panel counts those countries on their own. With one year below it the direction still counts, but it is never called *Better, but slower*, because the full size of the change is not known.
 
-**Where the figure of a group comes from.** The app computes it, and the end of the sheet says how:
+**Where the figure of a group comes from.** The app computes it, and the end of the panel says how:
 
 - Rates and averages are weighted by population, so a large country counts more than a small one.
 - Totals, such as GDP or oil production, are added up.
 - Population density is all the people divided by all the land.
 - The Gini index is never averaged. It describes how income is spread inside one country.
-- For a law, the figure is the share of the people who live where the status is *Legal*. The sheet counts the members by status, not by verdict.
+- For a law, the figure is the share of the people who live where the status is *Legal*. The panel counts the members by status, not by verdict.
 - The two temperature indicators are never averaged either: an average weighted by population would not be the temperature of the whole. For them the World shows the figure of the source.
 - Electric car sales are not averaged for the same kind of reason: the countries would have to be weighted by the cars they sell, not by their people. The World shows the figure of the source, marked as an estimate.
 
-A group has a figure only when the members with data hold at least 85% of its population, and a change uses only the members with a figure in both years. Where countries report only in some years, as with poverty, a member counts in the change only when its own two figures are about as far apart as the years you chose, and the sentence gives the years the change really covers. The table of members is never newer than the group's figure. It uses the same year, or an earlier one when fewer than 60% of the members have reported that year. A figure more than two years behind the map is too old to stand for the place today, so the sheet names its year and shows none. Today's members count in every year. For the World the app uses the figure the source publishes, and computes one only when there is none. Quarterly unemployment shows the yearly figures here.
+A group has a figure only when the members with data hold at least 85% of its population, and a change uses only the members with a figure in both years. Where countries report only in some years, as with poverty, a member counts in the change only when its own two figures are about as far apart as the years you chose, and the sentence gives the years the change really covers. The table of members is never newer than the group's figure. It uses the same year, or an earlier one when fewer than 60% of the members have reported that year. A figure more than two years behind the map is too old to stand for the place today, so the panel names its year and shows none. Today's members count in every year. For the World the app uses the figure the source publishes, and computes one only when there is none. Quarterly unemployment shows the yearly figures here.
 
 A weighted average of shares of GDP, such as trade or credit, is the figure of the average person's country. It is not the share of the group's whole economy.
 
-**Estimates in a group.** A country's change is marked *est.* when either of its two years is an estimate, and the counts say how many of the judged countries that is. The figure of a group is marked as *mostly from estimates* when the countries with an estimate hold more than half of the people it covers, and so is each year of its history. The end of the sheet says how many countries have one.
+**Estimates in a group.** A country's change is marked *est.* when either of its two years is an estimate, and the counts say how many of the judged countries that is. The figure of a group is marked as *mostly from estimates* when the countries with an estimate hold more than half of the people it covers, and so is each year of its history. The end of the panel says how many countries have one.
 
 ## Pick countries
 
 *Where* can also hold up to ten countries of your choice, in place of a group. There are three ways to pick them:
 
 - Hold Shift and click a country, on the map or in any other view. If a country is open, it joins the one you click.
-- Press the compare button in a country's sheet.
-- Open *where* and search for them by name.
+- Press the compare button in a country's panel.
+- Open *where* and tick them in the list. Each one has its figure and its verdict beside it, and the field above finds them by name.
 
-Each one has its own colour, which outlines it on the map and draws its line in *Over time*. The other countries fade. The chips in *where* take one out, and *Clear*, the Esc key or another place takes them all out.
+Each one has its own colour, which outlines it on the map and draws its line in *Over time*. The other countries fade. The chips in *where* take one out, and *Clear*, the Esc key, another place or a colour takes them all out.
 
-A plain click never picks a country. It only opens the sheet.
+A plain click never picks a country. It only opens it.
+
+## Countries of a colour
+
+A colour of the legend is a choice of *where* too. Press it in the legend, or in the third column of *where*, which has the name of each colour and how many countries have it. Press more than one to add them up. The sentence then reads, for example, *Unemployment in 12 countries: a fall of 1 to 2 points*.
+
+| View | Shows |
+| --- | --- |
+| Map | Those countries in colour and the others dimmed |
+| Ranking | Those countries only, with their ranks in the world |
+| Over time | One line for each of the first ten in the order of the ranking, and a note with the count |
+| Summary | Those countries only, in the squares and the lists |
+
+With a group chosen, the two work together: *3 countries of the G20: a rise of 1 to 2 points*. When no country has the colour, the view says so. For quarterly unemployment, *Summary* shows the yearly figures of the countries that have the colour in their latest quarter.
+
+The colours stay when you change the year, so the countries follow. They go when you change the indicator, move between the figure and the change, change its start, pick countries, or choose the World in *where*. *Only the highlighted*, in the three other views, and the Esc key clear them. The link does not hold them.
 
 ## The four views
 
@@ -198,11 +230,11 @@ The views show the same sentence in four ways. Press one in the bar, or its key:
 | Over time | `3` | [The history since 2000](#over-time), one line for each place or country |
 | Summary | `4` | [How many are getting better and worse](#summary), and which moved most |
 
-All of them follow *where* and *when*, so a view of the G20 in 2015 stays in the G20 in 2015 when you move to another. The sheet of a country or a group opens beside any view, and stays open when you change the view.
+All of them follow *where* and *when*, so a view of the G20 in 2015 stays in the G20 in 2015 when you move to another. The panel of a country or a group opens beside any view, and stays open when you change the view.
 
 ## Timeline
 
-Open *when* and press *Play*, in any view, to watch the map change year by year from the early 2000s. A strip with the years appears at the bottom of the map. Drag it to stop at a year, and press *Play* or *Pause*, or the space bar. On a change, the dark part of the strip marks the years of the change. The legend, the country sheet and the charts follow the year.
+Open *when* and press *Play*, in any view, to watch the map change year by year from the early 2000s. A strip with the years appears at the bottom of the map. Drag it to stop at a year, and press *Play* or *Pause*, or the space bar. On a change, the dark part of the strip marks the years of the change. The legend, the panel and the charts follow the year.
 
 The strip stays when it reaches the last year. Its × closes it and brings back the newest figures. A link to a past year opens with the strip.
 
@@ -224,7 +256,7 @@ For a law, the table has the status and the year it began, with no rank and no h
 
 - **The World**: the thick line is the World, and you choose the lines beside it: the regions, the blocs, the powers or none.
 - **A group**: its line against the World.
-- **Countries you picked**: one line each, in the colour of the country. A single country has the World beside it, when the two can be compared. A table below puts their figures side by side: the indicator and its change, GDP per capita, inflation, life expectancy, fertility, median age and population.
+- **Countries you picked or of a colour**: one line each, in the colour of the country. A single country has the World beside it, when the two can be compared. A table below puts their figures side by side: the indicator and its change, GDP per capita, inflation, life expectancy, fertility, median age and population.
 
 On a change, a shaded band marks the years of the change. The World and the groups have the colour of their verdict inside it, and a key below the chart has the sign and the word of each colour. Point at the chart to bring the nearest line forward and read every figure of that year. Click a line or its name to open that place or country.
 
@@ -236,14 +268,16 @@ For a law, there is one strip per picked country, coloured by status, in place o
 
 ## Summary
 
-*Summary* answers "how is it going?" for one indicator, in the countries of *where*.
+*Summary* answers "how is it going?" for one indicator, in the countries of *where*. It counts the same countries as the sentence above the legend, so the two always give the same number.
 
 - At the top is what the legend of the map says, in a sentence.
 - For the World or a group, the figure, how far it moved and the verdict in a sentence.
 - The squares are the countries, one each, grouped by verdict with the count above and the largest change first. The filled ones have a better side: getting better, better but slower, about the same and getting worse. When the indicator has none, a sign says rising, about the same or falling. Pale squares are countries below what the source reports in both years. Point at a square, or reach it with the keyboard, for the country, its change and its verdict, and click it to open that country. The line under the squares counts the estimates and the countries without a square. Up to thirty countries have their names and changes beside the squares.
-- The chart has the same lines as *Over time*. Picked countries have none here.
+- The chart has the same lines as *Over time*. Picked countries and those of a colour have none here.
 - For the World, a table has the World and its twelve groups: the latest figure, the change, the verdict, and how many countries are getting better, about the same and getting worse. Click a row to make that place the *where* of the sentence.
 - The five countries that moved most on each side, when the squares have no names, and a link to all of them in *Ranking*.
+
+With a single country picked, its place in the ranking takes the place of the squares: a strip with one mark per ranked country, in the colours of the map, and its own standing out. Below are its history, a table of the country beside its groups and the World, and one of its neighbours. An estimate has no strip, because estimates are not ranked. For a law there is the status by year and the neighbours.
 
 When *when* is the figure of a year, the squares are grouped by the colours of the legend, the table has no change and no verdict, and the lists have the highest and the lowest figures.
 
@@ -257,7 +291,7 @@ For a law, the page starts with the number of countries where it is legal and th
 - A **hatched colour** is an estimate: from the International Labour Organization's model, used where a country has no survey for that year, or a figure the source itself marks as estimated or provisional. Estimates are never ranked.
 - **Grey hatching** means no data.
 
-Poverty, inequality and homicide figures do not come out every year in every country. On those maps each country shows its latest figure from the few years up to the one you picked. The legend states the span, and the country sheet states the year.
+Poverty, inequality and homicide figures do not come out every year in every country. On those maps each country shows its latest figure from the few years up to the one you picked. The legend states the span, and the panel of the country states the year.
 
 In the charts, the lines are smoothed: they go through every figure and never above or below two neighbouring ones, but the shape between two years is drawn, not measured. A dotted line joins two figures across the years without one, and dots mark the years that have a figure.
 
@@ -265,7 +299,7 @@ In the charts, the lines are smoothed: they go through every figure and never ab
 
 ## Share a view
 
-*Copy link* copies the address of what is on screen: the indicator, the latest figure or the change, the year, the group or the countries you picked, the open country, the view and the lines of its chart. On the map the button is at the bottom right, in the other views at the end of the bar, and on a phone in the ≡ menu. Whoever opens the link sees the same view. The sheets have their own copy button. The colours pressed in the legend are not in the link.
+*Copy link* copies the address of what is on screen: the indicator, the latest figure or the change, the year, the group or the countries you picked, the open country, the view and the lines of its chart. On the map the button is at the bottom right, in the other views at the end of the bar, and on a phone in the ≡ menu. Whoever opens the link sees the same view. The panel has its own copy button. The colours pressed in the legend are not in the link.
 
 Links copied from earlier versions still work, and open the view that took the place of the old page.
 

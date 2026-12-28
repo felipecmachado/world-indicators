@@ -7,12 +7,12 @@ A world map, drawn like a 19th-century engraved atlas, that paints every country
 ## Main features
 
 - **A hundred and three indicators on one map.** Labour, economy, trade, finance, health, society, population, environment, energy, agriculture, technology and laws. Press `/` to pick one by theme or by typing a few letters, with a short explanation of each.
-- **Latest or change.** See the figure itself, or how far it moved since a year you pick, from the sentence at the top of the map. Green means getting better and red means getting worse, and a sentence above the legend says what the map shows.
+- **Latest or change.** See the latest figure, or how far it moved since a year you pick, from the sentence at the top of the map. Green means getting better and red means getting worse, and a sentence above the legend says what the map shows.
 - **A sheet for every country.** Click a country for its figure in one sentence, its rank, its history since 2000, its neighbours and its other main indicators.
 - **The World and twelve groups.** G7, G20, EU, BRICS, the great, middle and emerging powers and the regions, each with its figure, a verdict in words and how its members are doing.
 - **The years in motion.** Press play to watch the map change year by year.
 - **Four views of the same question.** The map, a ranking, the history since 2000 and a summary of who is getting better or worse, on the keys `1` to `4`.
-- **Your own countries.** Shift-click up to ten countries to see them side by side.
+- **Your own countries.** Shift-click up to ten countries to see them side by side, or press a colour of the legend to see only its countries.
 - **A link to any view.** *Copy link* gives the address of exactly what is on screen.
 - **Three languages.** English, Brazilian Portuguese and Spanish.
 

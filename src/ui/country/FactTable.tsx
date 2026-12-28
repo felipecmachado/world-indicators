@@ -1,15 +1,27 @@
 import { useMessages } from '../../i18n';
-import { getPeriodLabel, markEstimate, type CountryFact } from '../../indicators';
+import {
+  findIndicator,
+  getPeriodLabel,
+  markEstimate,
+  type CountryFact,
+  type Indicator,
+} from '../../indicators';
 import { PendingFigure, PendingPeriod } from '../pending/PendingFigure';
 
 export interface FactTableProps {
   facts: readonly CountryFact[];
+  onOpen: (indicator: Indicator) => void;
 }
 
-export function FactTable({ facts }: FactTableProps) {
+export function FactTable({ facts, onOpen }: FactTableProps) {
   const messages = useMessages();
   const shown = facts.filter(({ latest, isPending }) => latest !== null || isPending);
   if (shown.length === 0) return null;
+
+  const openFact = (id: string) => {
+    const indicator = findIndicator(id);
+    if (indicator) onOpen(indicator);
+  };
 
   return (
     <section className="sheet-section">
@@ -25,7 +37,9 @@ export function FactTable({ facts }: FactTableProps) {
           {shown.map(({ id, name, latest }) => (
             <tr key={id}>
               <th scope="row">
-                {name}
+                <button type="button" onClick={() => openFact(id)}>
+                  {name}
+                </button>
                 {latest ? `, ${getPeriodLabel(messages, latest.period)}` : <PendingPeriod />}
               </th>
               <td>

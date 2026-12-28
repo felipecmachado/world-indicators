@@ -29,12 +29,14 @@ import {
   choosePlace,
   clearCompared,
   closeSheets,
+  hasCompared,
   leaveGroup,
   openCountry,
   openPlace,
   openView,
 } from './scope';
 import { createIsHighlighted } from './bandSelection';
+import { readColourScope, type ColourScope } from './colourScope';
 import { useBandSelection, type BandSelection } from './useBandSelection';
 import { usePlaces, type PlacesState } from './usePlaces';
 import { usePlayback, type Playback } from './usePlayback';
@@ -51,7 +53,7 @@ import {
 import { formatViewLink, parseViewLink } from './viewLink';
 import { keepsStripOpen, leaveYears } from './yearStrip';
 
-export type ChangeView = (change: Partial<Pick<ViewChoice, 'indicator' | 'mode' | 'windowYears'>>) => void;
+export type ChangeView = (change: Partial<Pick<ViewChoice, 'indicator' | 'mode' | 'windowYears' | 'year'>>) => void;
 
 export interface SelectedCountry {
   country: Country;
@@ -80,6 +82,8 @@ export interface Atlas {
   isPlaceShown: boolean;
   lineSet: LineSet;
   bands: BandSelection;
+  colours: ColourScope | null;
+  onlyCountry: SelectedCountry | null;
   comparison: readonly ComparisonRow[];
   annualSeries: Series | null;
   focusIso3: string | null;
@@ -182,10 +186,16 @@ export function useAtlas(world: World | null): Atlas {
     );
     return buildView(yearly, yearlyData.series, countryCodes);
   }, [indicator, yearlyIndicator, view, yearlyData, countryCodes, mode, windowYears, year]);
+  const { indexes: bandIndexes, toggle: toggleBand, clear: clearBands } = useBandSelection(
+    resolved?.lens ?? null,
+  );
   const changeScope = useCallback(
-    ({ iso3, compared, place, isPlaceOpen }: ViewChoice) =>
-      setChoice((current) => ({ ...current, iso3, compared, place, isPlaceOpen })),
-    [],
+    (changed: ViewChoice) => {
+      const { iso3, compared, place, isPlaceOpen } = changed;
+      if (hasCompared(changed)) clearBands();
+      setChoice((current) => ({ ...current, iso3, compared, place, isPlaceOpen }));
+    },
+    [clearBands],
   );
   const scope = useScope(choice, countries, changeScope);
   const { compared, followView } = scope;
@@ -193,26 +203,48 @@ export function useAtlas(world: World | null): Atlas {
     () => (compared.length > 0 ? compared.map(({ iso3: code }) => code) : places.members),
     [compared, places.members],
   );
-  const bands = useBandSelection(resolved?.lens ?? null);
-  const { indexes: bandIndexes } = bands;
+  const bands = useMemo<BandSelection>(
+    () => ({
+      indexes: bandIndexes,
+      toggle: (index) => {
+        toggleBand(index);
+        setChoice(clearCompared);
+      },
+      clear: clearBands,
+    }),
+    [bandIndexes, toggleBand, clearBands],
+  );
+  const colours = useMemo(
+    () => view && readColourScope(messages, view, bandIndexes, members, countries),
+    [messages, view, bandIndexes, members, countries],
+  );
   const getFill = useMemo(
     () => createGetFill(view, bandIndexes, members),
     [view, bandIndexes, members],
   );
   const getDetail = useMemo(() => createGetDetail(messages, view), [messages, view]);
-  const selected = useMemo<SelectedCountry | null>(() => {
-    const country = iso3 === null ? undefined : countries.get(iso3);
-    if (!country || !view || !neighbours || !source) return null;
-    const countryView = buildCountryView(messages, view, country.iso3, neighbours, source);
-    return { country, view: countryView, isHistoryPending: isChartPending };
-  }, [messages, iso3, countries, view, neighbours, source, isChartPending]);
+  const readCountry = useCallback(
+    (code: string | null, shown: IndicatorView | null): SelectedCountry | null => {
+      const country = code === null ? undefined : countries.get(code);
+      if (!country || !shown || !neighbours || !source) return null;
+      const countryView = buildCountryView(messages, shown, country.iso3, neighbours, source);
+      return { country, view: countryView, isHistoryPending: isChartPending };
+    },
+    [messages, countries, neighbours, source, isChartPending],
+  );
+  const selected = useMemo(() => readCountry(iso3, view), [readCountry, iso3, view]);
+  const onlyIso3 = shownView === 'summary' && compared.length === 1 ? compared[0].iso3 : null;
+  const onlyCountry = useMemo(
+    () => readCountry(onlyIso3, yearlyView),
+    [readCountry, onlyIso3, yearlyView],
+  );
   const [isStripOpen, setIsStripOpen] = useState(() => keepsStripOpen(false, choice));
   const changeWindow = resolved?.changeWindow ?? null;
   const comparison = useMemo(() => {
     if (shownView !== 'time' || !view || !countryCodes || !source) return NO_ROWS;
-    const codes = compared.map(({ iso3: code }) => code);
+    const codes = (colours?.lines ?? compared).map(({ iso3: code }) => code);
     return buildComparison(messages, { view, codes, changeWindow, countryCodes, source });
-  }, [messages, shownView, compared, view, changeWindow, countryCodes, source]);
+  }, [messages, shownView, compared, colours, view, changeWindow, countryCodes, source]);
   const chosenYear = resolved?.chosenYear ?? null;
   const last = chosenYear?.years.last;
   const showYear = useCallback(
@@ -250,11 +282,12 @@ export function useAtlas(world: World | null): Atlas {
     (opening: string) => {
       stop();
       const opened = parseViewLink(opening);
+      if (hasCompared(opened)) clearBands();
       setChoice(opened);
       followView(opened);
       setIsStripOpen((shown) => keepsStripOpen(shown, opened));
     },
-    [stop, followView],
+    [stop, followView, clearBands],
   );
   const selectedIso3 = selected?.country.iso3 ?? null;
   const link =
@@ -307,6 +340,8 @@ export function useAtlas(world: World | null): Atlas {
     lineSet,
     isPlaceShown: places.isOpen && !isCountryOpen,
     bands,
+    colours,
+    onlyCountry,
     comparison,
     annualSeries: allSeries.get(getHistoryCodes(indicator).annual) ?? null,
     focusIso3: selectedIso3 ?? (compared.length > 0 ? scope.lastAdded : null),
@@ -323,7 +358,10 @@ export function useAtlas(world: World | null): Atlas {
     togglePlay,
     closeYears,
     closeSheet,
-    choosePlace: (place) => setChoice((current) => choosePlace(current, place)),
+    choosePlace: (place) => {
+      if (place === WORLD_PLACE) clearBands();
+      setChoice((current) => choosePlace(current, place));
+    },
     openPlace: (place) => setChoice((current) => openPlace(current, place)),
     openCountry: (code) => setChoice((current) => openCountry(current, code)),
     leaveGroup: () => setChoice(leaveGroup),

@@ -383,6 +383,7 @@ export function describeUnit(
   lens: IndicatorLens,
   span: PeriodSpan | null,
   hasBothPeriods = false,
+  isLatest = false,
 ): string {
   const { indicator, windowYears, valueStyle } = lens;
   const { unit: levelUnit } = messages.indicators[indicator.id];
@@ -390,8 +391,12 @@ export function describeUnit(
   const unit = windowYears === null ? levelUnit : changeUnit;
   if (span === null) return capitalize(unit);
   const to = getPeriodLabel(messages, span.to);
-  if (hasStatuses(indicator)) return messages.statuses.onLastDay(to);
-  if (span.from === null) return `${capitalize(unit)}, ${to}`;
+  if (hasStatuses(indicator)) {
+    return isLatest ? capitalize(messages.bar.latestStatus(to)) : messages.statuses.onLastDay(to);
+  }
+  if (span.from === null) {
+    return `${capitalize(unit)}, ${isLatest ? messages.bar.latestFigure(to) : to}`;
+  }
   const from = getPeriodLabel(messages, span.from);
   if (isQuarterly(indicator)) {
     const shownUnit = windowYears === null ? unit : messages.onYearEarlier(unit);

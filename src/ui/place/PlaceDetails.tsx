@@ -5,21 +5,18 @@ import { useMessages } from '../../i18n';
 import {
   describePlaceBasis,
   describePlaceSpan,
-  getPlaceName,
   GROUP_IDS,
   hasChange,
   hasLevelMap,
   hasStatuses,
   isPlaceId,
   isPowerId,
-  isRegionId,
   isSparse,
   WORLD_PLACE,
   type PlaceId,
   type PlaceReport,
 } from '../../indicators';
-import '../country/country.css';
-import { ArrowIcon, CloseIcon, LinkIcon, TableIcon } from '../icons';
+import { ArrowIcon, TableIcon } from '../icons';
 import { StatusTable } from '../status/StatusTable';
 import { MembersBar } from './MembersBar';
 import { PlaceChart } from './PlaceChart';
@@ -28,16 +25,14 @@ import { buildGroupRow, buildMemberRows, getBestFirst } from './placeRows';
 import { PlaceTable } from './PlaceTable';
 import './place.css';
 
-export interface PlaceSheetProps {
+export interface PlaceDetailsProps {
   places: PlacesState;
   countries: CountriesByCode;
   isQuarterlyShown: boolean;
   onOpenCountry: (country: Country) => void;
   onChoose: (place: PlaceId) => void;
   onOpenLedger: () => void;
-  onCopyLink: (() => void) | null;
   onRetry: () => void;
-  onClose: () => void;
 }
 
 interface PlaceListProps {
@@ -116,78 +111,41 @@ function PlaceList({ report, places, countries, onOpenCountry, onChoose }: Place
   );
 }
 
-export function PlaceSheet(props: PlaceSheetProps) {
+export function PlaceDetails(props: PlaceDetailsProps) {
   const { places, countries, isQuarterlyShown, onOpenCountry, onChoose } = props;
-  const { onOpenLedger, onCopyLink, onRetry, onClose } = props;
+  const { onOpenLedger, onRetry } = props;
   const messages = useMessages();
-  const { place, chosenYear, memberCount } = places;
+  const { place, chosenYear } = places;
   const report = places.getReport(place);
-  const name = getPlaceName(messages, place);
-  const isWorld = place === WORLD_PLACE;
-  const describeSize =
-    isWorld || isRegionId(place) ? messages.places.countTerritories : messages.places.groupOf;
-
+  if (!report) return <PlaceStatus hasFailed={places.hasFailed} onRetry={onRetry} />;
   return (
-    <aside className="sheet place-sheet" aria-label={name}>
-      <div key={place} className="sheet-scroll">
-        <header className="sheet-header">
-          <div className="sheet-heading">
-            <p className="small-caps">
-              {memberCount === null ? messages.loading : describeSize(memberCount)}
-            </p>
-            <h2>{name}</h2>
-          </div>
-          {onCopyLink && (
-            <button
-              type="button"
-              className="sheet-action"
-              aria-label={messages.copyLinkTo(name)}
-              onClick={onCopyLink}
-            >
-              <LinkIcon />
-            </button>
-          )}
-          <button
-            type="button"
-            className="sheet-action"
-            aria-label={messages.closeSheet(name)}
-            onClick={onClose}
-          >
-            <CloseIcon />
-          </button>
-        </header>
-        {!report && <PlaceStatus hasFailed={places.hasFailed} onRetry={onRetry} />}
-        {report && (
-          <>
-            <PlaceHeadline report={report} />
-            <PlaceChart
-              key={places.indicator.id}
-              report={report}
-              world={places.getReport(WORLD_PLACE)}
-              chosenYear={chosenYear}
-            />
-            <MembersBar report={report} />
-            <PlaceList
-              report={report}
-              places={places}
-              countries={countries}
-              onOpenCountry={onOpenCountry}
-              onChoose={onChoose}
-            />
-            <button type="button" className="place-action" onClick={onOpenLedger}>
-              <TableIcon />
-              {isWorld
-                ? messages.places.openAllInLedger
-                : messages.places.openMembersInLedger(report.members.of)}
-              <ArrowIcon />
-            </button>
-            <p className="place-basis">
-              {isQuarterlyShown && `${messages.places.yearlyFigures} `}
-              {describePlaceBasis(messages, report)}
-            </p>
-          </>
-        )}
-      </div>
-    </aside>
+    <>
+      <PlaceHeadline report={report} />
+      <PlaceChart
+        key={places.indicator.id}
+        report={report}
+        world={places.getReport(WORLD_PLACE)}
+        chosenYear={chosenYear}
+      />
+      <MembersBar report={report} />
+      <PlaceList
+        report={report}
+        places={places}
+        countries={countries}
+        onOpenCountry={onOpenCountry}
+        onChoose={onChoose}
+      />
+      <button type="button" className="place-action" onClick={onOpenLedger}>
+        <TableIcon />
+        {place === WORLD_PLACE
+          ? messages.places.openAllInLedger
+          : messages.places.openMembersInLedger(report.members.of)}
+        <ArrowIcon />
+      </button>
+      <p className="place-basis">
+        {isQuarterlyShown && `${messages.places.yearlyFigures} `}
+        {describePlaceBasis(messages, report)}
+      </p>
+    </>
   );
 }

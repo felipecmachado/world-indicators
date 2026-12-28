@@ -44,7 +44,7 @@ function getNoChangeReason(indicator: Indicator): NoChangeReason | null {
   return hasChange(indicator) ? 'same-map' : 'surveys';
 }
 
-function getFigureKind(indicator: Indicator): FigureKind {
+export function getFigureKind(indicator: Indicator): FigureKind {
   if (isQuarterly(indicator)) return 'quarter';
   if (hasStatuses(indicator)) return 'law';
   return isSparse(indicator) ? 'latest' : 'year';

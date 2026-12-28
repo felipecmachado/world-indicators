@@ -34,6 +34,8 @@
   margin-left: 5px;
   padding: 18px 24px 18px 23px;
   overflow: auto;
+  scrollbar-color: var(--frame-inner) transparent;
+  scrollbar-width: thin;
 }
 
 .sheet p,
@@ -161,6 +163,33 @@
 .sheet-table td:last-child {
   text-align: right;
   white-space: nowrap;
+}
+
+.sheet-table th button {
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.sheet-table th button::before {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+.sheet-table tr:has(button) {
+  position: relative;
+}
+
+.sheet-table tr:has(button):hover > * {
+  background: var(--parchment-dark);
+}
+
+.sheet-scroll:focus {
+  outline: none;
 }
 
 .neighbours th {

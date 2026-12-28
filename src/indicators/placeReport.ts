@@ -1,7 +1,8 @@
 import type { Country } from '../data/types';
 import { getHistoryCodes, INDICATORS, POPULATION_SERIES_CODE } from './catalogue';
+import type { IndicatorView } from './indicatorView';
 import { createLevelLens, hasChange, isQuarterly, isSparse } from './lens';
-import { findSparseYear, hidesChange, planMeasure } from './measurements';
+import { findSparseYear, hidesChange, measureYear, planMeasure } from './measurements';
 import { isRecent, type Period, type PeriodSpan } from './periods';
 import {
   createFigureReader,
@@ -15,7 +16,7 @@ import {
 import { countMembers, listMembers, type MemberCounts, type MemberReport } from './placeMembers';
 import { buildPlaces, WORLD_PLACE, type PlaceId, type PlacesById } from './places';
 import type { ChangeWindow, Indicator, PeriodValue, Series, SeriesByCode } from './types';
-import { judgeChange, type JudgedSpan, type Verdict } from './verdict';
+import { judgeChange, judgeMeasurement, type JudgedSpan, type Verdict } from './verdict';
 
 export type VerdictGap =
   | 'not-averaged'
@@ -195,15 +196,25 @@ function buildReport(found: PlaceSource, request: PlaceRequest): PlaceReport {
   };
 }
 
-export function pickMembers(report: MembersReport, countryCodes: readonly string[]): MembersReport {
-  const { indicator, series, windowYears, members } = report;
-  const known = new Map(report.rows.map((row) => [row.iso3, row]));
-  const rows = countryCodes.map(
-    (iso3): MemberReport =>
-      known.get(iso3) ?? { iso3, level: null, change: null, verdict: null },
-  );
-  const table = { year: members.year, rows };
-  return { indicator, series, windowYears, members: countMembers(table, indicator, windowYears), rows };
+function readMember({ lens, series, measurements }: IndicatorView, iso3: string): MemberReport {
+  const measurement = measurements.get(iso3) ?? null;
+  if (lens.windowYears === null || measurement === null) {
+    return { iso3, level: measurement, change: null, verdict: null };
+  }
+  return {
+    iso3,
+    level: measureYear(createLevelLens(lens.indicator), series, iso3, measurement.period),
+    change: measurement,
+    verdict: judgeMeasurement(lens, series, iso3, measurement),
+  };
+}
+
+export function readMembers(view: IndicatorView, countryCodes: readonly string[]): MembersReport {
+  const { series, span } = view;
+  const { indicator, windowYears } = view.lens;
+  const rows = countryCodes.map((iso3) => readMember(view, iso3));
+  const members = countMembers({ year: span.to, rows }, indicator, windowYears);
+  return { indicator, series, windowYears, members, rows };
 }
 
 export function isComputedWorld({ placeId, method }: PlaceReport): boolean {

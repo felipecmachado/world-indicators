@@ -1737,7 +1737,7 @@ export const es: Messages = {
     return to === null ? `${noun} de ${from} o más` : `${noun} de ${from} a ${to}`;
   },
   describeQuarterUnit: (from, to, unit) => `Último trimestre, de ${from} a ${to}, ${unit}`,
-  describeLatestFigure: (periods) => `último dato, ${periods}`,
+  describeLatestFigure: (periods) => `dato más reciente, ${periods}`,
 
   inPeriod: (period) => `en ${period}`,
   sincePeriod: (period) => `desde ${period}`,

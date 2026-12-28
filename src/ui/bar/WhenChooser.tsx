@@ -1,13 +1,16 @@
 import type { ReactNode } from 'react';
+import type { FactsById } from '../../app/atlasData';
 import type { ChangeView } from '../../app/useAtlas';
 import type { PlacesState } from '../../app/usePlaces';
 import type { ChosenYear } from '../../app/viewChoice';
 import { useMessages, type Messages } from '../../i18n';
 import {
+  describeFigureOption,
   getMode,
   getPeriodLabel,
   getSpanEnds,
   getWhenOptions,
+  isPastFigure,
   type ChangeKind,
   type ChangeWindow,
   type FigureKind,
@@ -15,6 +18,7 @@ import {
   type Indicator,
   type IndicatorMode,
   type IndicatorView,
+  type PeriodSpan,
   type SpanOption,
 } from '../../indicators';
 import { PauseIcon, PlayIcon } from '../icons';
@@ -23,6 +27,7 @@ import { YearSlider } from '../timeline/YearSlider';
 
 export interface WhenChooserProps {
   view: IndicatorView;
+  facts: FactsById;
   windows: readonly ChangeWindow[];
   chosenYear: ChosenYear | null;
   places: PlacesState;
@@ -49,6 +54,7 @@ interface ModeOptionProps {
   mode: IndicatorMode;
   current: IndicatorMode;
   label: string;
+  period?: string | null;
   value: string | null;
   isOffered: boolean;
   onChoose: (mode: IndicatorMode) => void;
@@ -77,15 +83,6 @@ interface OptionValues {
   change: string | null;
 }
 
-function nameFigure({ bar }: Messages, kind: FigureKind): string {
-  return {
-    year: bar.figureOfYear,
-    latest: bar.latestFigureOnly,
-    quarter: bar.figureOfQuarter,
-    law: bar.lawOnLastDay,
-  }[kind];
-}
-
 function nameChange({ bar }: Messages, kind: ChangeKind): string {
   return {
     'since-year': bar.changeSinceYear,
@@ -97,19 +94,22 @@ function nameChange({ bar }: Messages, kind: ChangeKind): string {
 function readValues(
   messages: Messages,
   figure: FigureKind,
-  { span, withData }: IndicatorView,
-  { place, getReport }: PlacesState,
+  view: IndicatorView,
+  latest: PeriodSpan | null,
+  { place, getReport, getLatestReport }: PlacesState,
 ): OptionValues {
   const { bar } = messages;
-  if (figure === 'law') return { figure: span.to, change: null };
-  if (figure === 'quarter') return { figure: bar.countCountries(withData), change: null };
+  if (figure === 'law') return { figure: null, change: null };
+  if (figure === 'quarter') return { figure: bar.countCountries(view.withData), change: null };
+  const isPast = isPastFigure(view);
   const report = getReport(place);
-  if (!report) return { figure: null, change: null };
-  const { figure: cell, change } = buildGroupRow(messages, report);
+  const figureReport = isPast ? report : getLatestReport(place);
+  const cell = figureReport && buildGroupRow(messages, figureReport).figure;
   const shown = cell && bar.valueInPlace(cell.text, place);
+  const year = isPast ? view.span.to : latest?.to;
   return {
-    figure: cell && cell.period !== span.to ? `${shown}, ${cell.period}` : shown,
-    change: change?.text ?? null,
+    figure: cell && cell.period !== year ? `${shown}, ${cell.period}` : shown,
+    change: (report && buildGroupRow(messages, report).change?.text) ?? null,
   };
 }
 
@@ -117,23 +117,14 @@ function YearPart(props: YearPartProps) {
   const { chosenYear, windowYears, isPlaying, onTogglePlay, onChooseYear } = props;
   const messages = useMessages();
   const { years, year, isLatest } = chosenYear;
-  const latest = messages.latestIn(`${years.last}`);
   return (
     <section className="chooser-part">
       <div className="when-year">
         <h3 className="small-caps">{messages.bar.whichYear}</h3>
-        {isLatest ? (
-          <span>{latest}</span>
-        ) : (
-          <>
-            <span>{year}</span>
-            <button type="button" className="when-latest" onClick={() => onChooseYear(years.last)}>
-              {latest}
-            </button>
-          </>
-        )}
+        <span>{year}</span>
       </div>
       <div className="when-years">
+        <YearSlider chosenYear={chosenYear} windowYears={windowYears} onChooseYear={onChooseYear} />
         <button
           type="button"
           className="years-play"
@@ -143,7 +134,15 @@ function YearPart(props: YearPartProps) {
           {isPlaying ? <PauseIcon /> : <PlayIcon />}
           {isPlaying ? messages.pauseYears : messages.bar.play}
         </button>
-        <YearSlider chosenYear={chosenYear} windowYears={windowYears} onChooseYear={onChooseYear} />
+        <button
+          type="button"
+          className="when-span when-latest"
+          aria-label={messages.latestIn(`${years.last}`)}
+          aria-pressed={isLatest}
+          onClick={() => onChooseYear(years.last)}
+        >
+          {messages.bar.latest}
+        </button>
       </div>
     </section>
   );
@@ -164,7 +163,8 @@ function QuarterPart({ view: { span } }: QuarterPartProps) {
   );
 }
 
-function ModeOption({ mode, current, label, value, isOffered, onChoose }: ModeOptionProps) {
+function ModeOption(props: ModeOptionProps) {
+  const { mode, current, label, period = null, value, isOffered, onChoose } = props;
   const { bar } = useMessages();
   return (
     <label className="when-option" data-offered={isOffered}>
@@ -175,7 +175,10 @@ function ModeOption({ mode, current, label, value, isOffered, onChoose }: ModeOp
         disabled={!isOffered}
         onChange={() => onChoose(mode)}
       />
-      <span className="when-option-name">{label}</span>{' '}
+      <span className="when-option-name">
+        {label}
+        {period !== null && <small>, {period}</small>}
+      </span>{' '}
       <span className="when-option-value">{isOffered ? value : bar.notHere}</span>
     </label>
   );
@@ -247,17 +250,18 @@ function FrequencyPart({ frequencies, current, onChoose }: FrequencyPartProps) {
 }
 
 export function WhenChooser(props: WhenChooserProps) {
-  const { view, windows, chosenYear, places, isPlaying } = props;
+  const { view, facts, windows, chosenYear, places, isPlaying } = props;
   const { onTogglePlay, onChooseYear, onChangeView, onClose } = props;
   const messages = useMessages();
   const { bar } = messages;
   const { lens, span } = view;
   const { indicator, windowYears } = lens;
   const { figure, hasFigure, change, noChange, spans, frequencies } = getWhenOptions(view, windows);
-  const values = readValues(messages, figure, view, places);
+  const latest = facts.get(indicator.id)?.span ?? null;
+  const option = describeFigureOption(messages, view, latest);
+  const values = readValues(messages, figure, view, latest, places);
   const mode = getMode(lens);
   const { from, to } = getSpanEnds(span);
-  const chooseMode = (chosen: IndicatorMode) => onChangeView({ mode: chosen });
 
   return (
     <>
@@ -277,10 +281,11 @@ export function WhenChooser(props: WhenChooserProps) {
           <ModeOption
             mode="level"
             current={mode}
-            label={nameFigure(messages, figure)}
+            label={option.name}
+            period={option.period}
             value={values.figure}
             isOffered={hasFigure}
-            onChoose={chooseMode}
+            onChoose={(chosen) => onChangeView({ mode: chosen, year: null })}
           />
           <ModeOption
             mode="change"
@@ -288,7 +293,7 @@ export function WhenChooser(props: WhenChooserProps) {
             label={nameChange(messages, change)}
             value={values.change}
             isOffered={noChange === null}
-            onChoose={chooseMode}
+            onChoose={(chosen) => onChangeView({ mode: chosen })}
           />
         </div>
         {windowYears !== null && spans.length > 0 && (

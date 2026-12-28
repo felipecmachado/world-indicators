@@ -4,6 +4,7 @@ export interface SavedSwitch {
 }
 
 export const LEGEND_SWITCH: SavedSwitch = { key: 'world-indicators.legend', isOnByDefault: true };
+export const VISITED_SWITCH: SavedSwitch = { key: 'world-indicators.visited', isOnByDefault: false };
 
 const ON = 'on';
 const OFF = 'off';
@@ -23,4 +24,8 @@ export function saveSwitch({ key }: SavedSwitch, isOn: boolean): void {
   } catch {
     return;
   }
+}
+
+export function isFirstVisit(openingHash: string, hasVisited: boolean): boolean {
+  return !hasVisited && openingHash === '';
 }

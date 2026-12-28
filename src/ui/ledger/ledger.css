@@ -4,32 +4,6 @@
   gap: 12px;
 }
 
-.ledger-chip {
-  flex: none;
-  min-height: 44px;
-  padding: 0 12px;
-  border: 1px solid var(--frame);
-  background: none;
-  font-size: 16px;
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.ledger-chip:hover {
-  background: var(--parchment-dark);
-}
-
-.ledger-chip[aria-pressed='true'] {
-  background: var(--ink);
-  color: #f6ecd4;
-}
-
-.ledger-highlight {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
 .ledger-find {
   margin-left: auto;
 }

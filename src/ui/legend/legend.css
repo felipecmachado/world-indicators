@@ -101,6 +101,27 @@
   font-weight: 400;
 }
 
+.legend[data-first-visit='true'] {
+  width: min(420px, 100%);
+}
+
+.legend[data-first-visit='true'] .legend-headline > p:first-child {
+  font-size: 27px;
+  line-height: 1.2;
+}
+
+.legend .legend-hint {
+  margin-bottom: 4px;
+  font-size: 18px;
+  font-style: italic;
+}
+
+@media (max-width: 600px) {
+  .legend[data-first-visit='true'] .legend-headline > p:first-child {
+    font-size: 22px;
+  }
+}
+
 .legend-choice {
   min-width: 44px;
   min-height: 44px;

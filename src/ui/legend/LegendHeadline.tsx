@@ -13,14 +13,13 @@ export interface LegendHeadlineProps {
   view: IndicatorView;
   group: GroupId | null;
   members: readonly string[];
-  counted?: readonly string[];
   pressed: readonly number[];
   report: PlaceReport | null;
   countries: CountriesByCode;
 }
 
 export function LegendHeadline(props: LegendHeadlineProps) {
-  const { view, group, members, counted, pressed, report, countries } = props;
+  const { view, group, members, pressed, report, countries } = props;
   const messages = useMessages();
   const headline = useMemo(
     () =>
@@ -28,7 +27,6 @@ export function LegendHeadline(props: LegendHeadlineProps) {
         view,
         group,
         members,
-        counted,
         pressed,
         report,
         getName: (iso3) => {
@@ -36,7 +34,7 @@ export function LegendHeadline(props: LegendHeadlineProps) {
           return country ? getDisplayName(messages.language, country) : iso3;
         },
       }),
-    [messages, view, group, members, counted, pressed, report, countries],
+    [messages, view, group, members, pressed, report, countries],
   );
   if (headline === null) return null;
   const { lead, detail } = headline;

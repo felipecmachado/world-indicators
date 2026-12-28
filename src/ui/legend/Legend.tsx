@@ -25,12 +25,13 @@ export interface LegendProps {
   countries: CountriesByCode;
   bands: BandSelection;
   isOpen: boolean;
+  isFirstVisit: boolean;
   toggleRef: Ref<HTMLButtonElement>;
   onToggle: () => void;
 }
 
 export function Legend(props: LegendProps) {
-  const { view, facts, group, isOpen, toggleRef, onToggle } = props;
+  const { view, facts, group, isOpen, isFirstVisit, toggleRef, onToggle } = props;
   const { members, report, countries, bands } = props;
   const messages = useMessages();
   const [isExpanded, setIsExpanded] = useState(false);
@@ -40,7 +41,12 @@ export function Legend(props: LegendProps) {
 
   if (!isOpen) return <LegendButton ref={toggleRef} onOpen={onToggle} />;
   return (
-    <section className="legend panel" aria-label={messages.legend} data-expanded={isExpanded}>
+    <section
+      className="legend panel"
+      aria-label={messages.legend}
+      data-expanded={isExpanded}
+      data-first-visit={isFirstVisit}
+    >
       <div className="legend-body">
         <div className="legend-header">
           <h2 className="legend-title">{messages.indicators[indicator.id].name}</h2>
@@ -68,6 +74,7 @@ export function Legend(props: LegendProps) {
           report={report}
           countries={countries}
         />
+        {isFirstVisit && <p className="legend-hint">{messages.bar.pressCountry}</p>}
         <LegendBody
           key={`${indicator.id}-${windowYears}-${isExpanded}`}
           view={view}

@@ -1782,7 +1782,7 @@ export const ptBR: Messages = {
     return to === null ? `uma ${noun} de ${from} ou mais` : `uma ${noun} de ${from} a ${to}`;
   },
   describeQuarterUnit: (from, to, unit) => `Último trimestre, de ${from} a ${to}, ${unit}`,
-  describeLatestFigure: (periods) => `último dado, ${periods}`,
+  describeLatestFigure: (periods) => `dado mais recente, ${periods}`,
 
   inPeriod: (period) => `em ${period}`,
   sincePeriod: (period) => `desde ${period}`,

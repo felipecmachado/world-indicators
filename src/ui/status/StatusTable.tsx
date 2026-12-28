@@ -22,7 +22,7 @@ export interface StatusTableProps {
   codes: readonly string[];
   selected: string | null;
   countries: CountriesByCode;
-  onOpen: ((country: Country) => void) | null;
+  onOpen: (country: Country, isAdding: boolean) => void;
 }
 
 interface StatusTableRow {
@@ -77,12 +77,15 @@ export function StatusTable(props: StatusTableProps) {
             {rows.map(({ country, name, span }) => (
               <tr key={country.iso3} data-selected={country.iso3 === selected}>
                 <th scope="row">
-                  {onOpen ? (
-                    <button type="button" onClick={() => onOpen(country)}>
+                  {country.iso3 === selected ? (
+                    name
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={({ shiftKey }) => onOpen(country, shiftKey)}
+                    >
                       {name}
                     </button>
-                  ) : (
-                    name
                   )}
                 </th>
                 <td>

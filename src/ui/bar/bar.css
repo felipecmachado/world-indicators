@@ -132,7 +132,7 @@
   z-index: 2;
   top: calc(100% + 8px);
   left: var(--chooser-left, 0);
-  width: 360px;
+  width: 420px;
   max-width: 100%;
   max-height: calc(100dvh - 104px);
   padding: 16px 18px;
@@ -190,6 +190,7 @@
 }
 
 .where-columns {
+  padding: 4px 0;
   color: var(--ink-soft);
   font-size: 15px;
 }
@@ -268,24 +269,24 @@
   font-weight: 600;
 }
 
-.when-latest {
-  margin: -6px 0;
-  padding: 6px 0;
-  border: 0;
-  background: none;
-  text-decoration: underline;
-  cursor: pointer;
-}
-
 .when-years {
-  display: flex;
-  align-items: center;
-  gap: 16px;
+  display: grid;
+  grid-template: 'slider slider' 'play latest' / auto auto;
+  justify-content: space-between;
+  gap: 8px 12px;
   margin-top: 8px;
 }
 
 .when-years .timeline-slider {
-  flex: 1;
+  min-width: 100%;
+}
+
+.when-years .years-play {
+  grid-area: play;
+}
+
+.when-latest {
+  grid-area: latest;
 }
 
 .when-quarters {
@@ -344,6 +345,11 @@
 .when-option[data-offered='false'] input {
   border-color: var(--ink-soft);
   border-style: dashed;
+}
+
+.when-option-name small {
+  font-size: 15px;
+  font-weight: 400;
 }
 
 .when-option-value {
@@ -407,16 +413,36 @@
   text-wrap: pretty;
 }
 
-.country-picks {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-bottom: 12px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--frame-inner);
+.bar-chooser:has(.where-frame) {
+  width: 1080px;
 }
 
-.country-picks-head {
+.where-frame {
+  container: where / inline-size;
+}
+
+.where-tabs {
+  display: none;
+}
+
+.where-parts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr) minmax(0, 0.95fr);
+}
+
+.where-part {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.where-part + .where-part {
+  margin-left: 22px;
+  padding-left: 22px;
+  border-left: 1px solid var(--rule);
+}
+
+.where-head {
   display: flex;
   align-items: baseline;
   gap: 12px;
@@ -424,9 +450,13 @@
   font-size: 15px;
 }
 
-.country-picks-head button {
+.where-head h3 {
+  color: var(--ink);
+}
+
+.where-head button {
   margin-left: auto;
-  padding: 2px 0;
+  padding: 0;
   border: 0;
   background: none;
   color: var(--ink);
@@ -434,57 +464,197 @@
   cursor: pointer;
 }
 
-.country-picks .compare-chips {
+.where-part .compare-chips {
   flex: none;
+  margin-top: 8px;
 }
 
-.country-picks .compare-chip {
+.where-part .compare-chip {
   height: 34px;
   padding-left: 9px;
 }
 
-.country-picks .compare-chip button {
+.where-part .compare-chip button {
   width: 32px;
   height: 32px;
 }
 
-.country-picks .panel-field {
+.where-part .panel-field {
   width: 100%;
+  margin-top: 8px;
 }
 
-.country-picks .chooser-note {
-  margin: 0;
+.where-countries {
+  position: relative;
+  flex: 1 1 260px;
+  align-content: start;
+  min-height: 200px;
+  margin-top: 6px;
+  overflow: auto;
+  scrollbar-color: var(--frame-inner) transparent;
+  scrollbar-width: thin;
 }
 
-.country-pick {
+.where-parts:has(.where-countries) {
+  --list-height: min(470px, calc(100dvh - 300px));
+}
+
+.where-countries {
+  max-height: max(200px, var(--list-height));
+}
+
+.where-countries .where-columns {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  background: var(--parchment);
+}
+
+.where-check {
   display: flex;
   align-items: center;
-  gap: 10px;
-  min-height: 30px;
-  cursor: pointer;
+  gap: 9px;
+  min-width: 0;
+  line-height: 1.15;
 }
 
-.country-pick input {
-  width: 18px;
-  height: 18px;
+.where-check .where-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.where-option:has(.where-none) {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.where-check input {
+  flex: none;
+  width: 17px;
+  height: 17px;
   margin: 0;
   accent-color: var(--ink);
 }
 
-.country-pick:hover {
+.where-check mark {
+  background: #d9b96a;
+  color: inherit;
+}
+
+.where-option:has(input:focus-visible) {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+}
+
+.where-none {
+  grid-column: 2 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 7px;
+  color: var(--ink-soft);
+  font-size: 15px;
+}
+
+.where-colours {
+  margin: 6px -8px 0;
+}
+
+.where-colour {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  min-height: 29px;
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  line-height: 1.15;
+  text-align: left;
+}
+
+.where-colour strong {
+  margin-left: auto;
+  font-weight: 600;
+}
+
+button.where-colour {
+  cursor: pointer;
+}
+
+button.where-colour:hover {
   background: var(--parchment-dark);
 }
 
-@media (pointer: coarse) {
-  .country-pick,
-  .country-picks-head button {
-    min-height: 44px;
+.where-colour[aria-pressed='true'],
+.where-colour[aria-pressed='true']:hover {
+  background: var(--ink);
+  color: #f6ecd4;
+}
+
+.where-colour[aria-pressed='true'] .legend-swatch {
+  border-color: #f6ecd4;
+}
+
+.where-colour + p.where-colour {
+  margin-top: 6px;
+}
+
+@container where (max-width: 860px) {
+  .where-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    margin-bottom: 14px;
+  }
+
+  .where-tabs button {
+    min-height: 40px;
+    padding: 0 6px;
+    border: 1px solid var(--frame);
+    background: none;
+    cursor: pointer;
+  }
+
+  .where-tabs button + button {
+    border-left: 0;
+  }
+
+  .where-tabs button[aria-pressed='true'] {
+    background: var(--ink);
+    color: #f6ecd4;
+  }
+
+  .where-parts {
+    display: block;
+  }
+
+  .where-part + .where-part {
+    margin-left: 0;
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .where-parts[data-tab='places'] .where-part:not([data-part='places']),
+  .where-parts[data-tab='countries'] .where-part:not([data-part='countries']),
+  .where-parts[data-tab='colours'] .where-part:not([data-part='colours']) {
+    display: none;
+  }
+}
+
+@media (max-width: 960px) {
+  .bar-chooser:has(.where-frame) {
+    width: 460px;
   }
 }
 
 @media (pointer: coarse) {
   .bar-chip,
   .where-option,
+  .where-colour,
+  .where-tabs button,
+  .where-head button,
   .when-option,
   .when-span {
     min-height: 44px;
@@ -492,7 +662,8 @@
 }
 
 @media (max-width: 600px) {
-  .bar-chooser {
+  .bar-chooser,
+  .bar-chooser:has(.where-frame) {
     position: fixed;
     top: auto;
     right: 0;

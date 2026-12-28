@@ -6,6 +6,7 @@ import type {
   Direction,
   HeadlineGrammar,
   HeadlineWords,
+  PlaceCountPhrase,
 } from '../phrases';
 import { countYearsEn, PLACES_EN } from '../places/en';
 import { PLACES_IN_TEXT_EN } from '../report/en';
@@ -52,6 +53,16 @@ function nameCountries({ noun, place }: CountriesPhrase): string {
     return noun === 'producers' ? `producing ${powers}` : powers;
   }
   return `${NOUNS[noun]} of ${PLACES_IN_TEXT_EN[place]}`;
+}
+
+function countPlaceCountries({ count, noun, place }: PlaceCountPhrase): string {
+  const plain = noun === 'territories' ? noun : 'countries';
+  const one =
+    place !== 'world' && isPowerId(place)
+      ? PLACES_EN.insideLabels[place].toLowerCase()
+      : `${plain === 'territories' ? 'country or territory' : 'country'}${place === 'world' ? '' : ` of ${PLACES_IN_TEXT_EN[place]}`}`;
+  const many = nameCountries({ count, total: count, noun: plain, place, isWhole: false });
+  return `${count} ${count === 1 ? one : many}`;
 }
 
 function describeCountries(phrase: CountriesPhrase): string {
@@ -115,15 +126,9 @@ export function createHeadlineEn(grammar: HeadlineGrammar): HeadlineWords {
       const size = to === null ? `${from} or more` : `${from} to ${to}`;
       return `${subject} ${getMoveVerb(indicatorId, direction)} by ${size} ${where}.`;
     },
-    describeBands: ({ count, noun, place, names }) => {
-      const plain = noun === 'territories' ? noun : 'countries';
-      const one =
-        place !== 'world' && isPowerId(place)
-          ? PLACES_EN.insideLabels[place].toLowerCase()
-          : `${plain === 'territories' ? 'country or territory' : 'country'}${place === 'world' ? '' : ` of ${PLACES_IN_TEXT_EN[place]}`}`;
-      const many = nameCountries({ count, total: count, noun: plain, place, isWhole: false });
-      return `${count} ${count === 1 ? one : many}: ${names.join(', or ')}.`;
-    },
+    countPlaceCountries,
+    describeBands: ({ names, ...phrase }) =>
+      `${countPlaceCountries(phrase)}: ${names.join(', or ')}.`,
     countVerdicts: ({ better, steady, worse }) =>
       joinCounts([
         better > 0 && `clearly better in ${better}`,

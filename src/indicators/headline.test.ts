@@ -65,11 +65,12 @@ function describeShown({
 }: Shown): HeadlineText | null {
   const indicator = findIndicator(id)!;
   const lens = windowYears ? createChangeLens(indicator, windowYears) : createLevelLens(indicator);
-  const view = buildIndicatorView(lens, seriesByCode.get(indicator.seriesCode)!, countryCodes, year);
+  const series = seriesByCode.get(indicator.seriesCode)!;
+  const view = buildIndicatorView(lens, series, countryCodes, year);
   return describeLegendHeadline(getMessages(language), {
     view,
     group: group ?? null,
-    members: group ? listPlaceCountries(indicator, places.places[group]) : picked,
+    members: group ? listPlaceCountries(indicator, places.places[group], series) : picked,
     pressed,
     report: picked.length > 0 ? null : places.getReport({
       indicator,

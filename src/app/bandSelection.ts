@@ -5,7 +5,6 @@ export interface BandChoice {
   indexes: readonly number[];
 }
 
-
 export type IsHighlighted = (iso3: string) => boolean;
 
 export const NO_BANDS: BandChoice = { scaleId: null, indexes: [] };
@@ -37,6 +36,16 @@ export function createIsHighlighted(
       (indexes.length === 0 || (band !== null && indexes.includes(band)))
     );
   };
+}
+
+export function listHighlighted(
+  view: IndicatorView,
+  indexes: readonly number[],
+  members: readonly string[],
+): string[] | null {
+  if (indexes.length === 0) return null;
+  const isHighlighted = createIsHighlighted(view, indexes, members);
+  return [...view.measurements.keys()].filter((iso3) => isHighlighted?.(iso3));
 }
 
 export function countHighlighted(

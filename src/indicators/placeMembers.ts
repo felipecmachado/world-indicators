@@ -75,7 +75,7 @@ export function listMembers(
   const levelLens = createLevelLens(indicator);
   return {
     year: span.to,
-    rows: listPlaceCountries(indicator, place).map((iso3) => {
+    rows: listPlaceCountries(indicator, place, series).map((iso3) => {
       const level = measureLatest(levelLens, series, iso3, span);
       const change = lens && measureLatest(lens, series, iso3, span);
       return {

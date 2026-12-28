@@ -1,5 +1,6 @@
 import type { CountriesByCode } from '../../app/atlasData';
 import { getDisplayName } from '../../data/displayName';
+import type { Country } from '../../data/types';
 import { useMessages } from '../../i18n';
 import {
   getComparisonPeriod,
@@ -19,11 +20,13 @@ export interface NeighbourTableProps {
   country: CountryView;
   headline: Headline;
   countries: CountriesByCode;
+  onOpen: (country: Country, isAdding: boolean) => void;
 }
 
 const MAX_NEIGHBOURS = 5;
 
-export function NeighbourTable({ view, country, headline, countries }: NeighbourTableProps) {
+export function NeighbourTable(props: NeighbourTableProps) {
+  const { view, country, headline, countries, onOpen } = props;
   const messages = useMessages();
   const hasOutput = isOutput(view.lens.indicator);
   const neighbours = selectClosestNeighbours(
@@ -38,9 +41,16 @@ export function NeighbourTable({ view, country, headline, countries }: Neighbour
   const { value, text } = headline;
   const rows = [{ iso3, value, text, isEstimate: measurement !== null && isEstimate(measurement) }, ...neighbours];
   const scale = createBarScale(rows.map((row) => row.value));
-  const nameOf = (code: string) => {
+  const renderName = (code: string) => {
     const match = countries.get(code);
-    return match ? getDisplayName(messages.language, match) : code;
+    if (!match) return code;
+    const name = getDisplayName(messages.language, match);
+    if (code === iso3) return name;
+    return (
+      <button type="button" onClick={({ shiftKey }) => onOpen(match, shiftKey)}>
+        {name}
+      </button>
+    );
   };
 
   return (
@@ -58,7 +68,7 @@ export function NeighbourTable({ view, country, headline, countries }: Neighbour
             const { leftPercent, widthPercent } = scale.place(row.value);
             return (
               <tr key={row.iso3} data-selected={row.iso3 === iso3}>
-                <th scope="row">{nameOf(row.iso3)}</th>
+                <th scope="row">{renderName(row.iso3)}</th>
                 <td>
                   <div className="bar">
                     <span

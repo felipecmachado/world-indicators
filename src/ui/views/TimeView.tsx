@@ -1,5 +1,7 @@
 import { useMemo, useState, type Ref } from 'react';
 import type { CountriesByCode } from '../../app/atlasData';
+import type { ColourScope } from '../../app/colourScope';
+import type { BandSelection } from '../../app/useBandSelection';
 import type { PlacesState } from '../../app/usePlaces';
 import type { ComparedCountry } from '../../app/useScope';
 import type { Country } from '../../data/types';
@@ -29,6 +31,7 @@ import { describeNoLine } from '../report/noLine';
 import '../report/report.css';
 import '../report/indicator-report.css';
 import '../compare/compare-page.css';
+import { ColourChip } from './ColourChip';
 import { ViewFrame } from './ViewFrame';
 import './views.css';
 
@@ -38,6 +41,8 @@ export interface TimeViewProps {
   annualSeries: Series | null;
   countries: CountriesByCode;
   compared: readonly ComparedCountry[];
+  bands: BandSelection;
+  colours: ColourScope | null;
   rows: readonly ComparisonRow[];
   places: PlacesState;
   lineSet: LineSet;
@@ -130,12 +135,14 @@ function CountryLines(props: CountryLinesProps) {
 
 export function TimeView(props: TimeViewProps) {
   const { ref, view, annualSeries, countries, compared, rows, places, lineSet } = props;
+  const { bands, colours } = props;
   const { onChooseLines, onAdd, onRemove, onPick, onOpenPlace, onRetry } = props;
   const messages = useMessages();
   const { bar } = messages;
   const [emphasised, setEmphasised] = useState<string | null>(null);
   const { name } = messages.indicators[view.lens.indicator.id];
   const hasCompared = compared.length > 0;
+  const lines = colours?.lines ?? compared;
   const picker = <CountryPicker countries={countries} compared={compared} onPick={onAdd} />;
 
   const openLine: OpenLine = (iso3, isAdding) => {
@@ -162,25 +169,35 @@ export function TimeView(props: TimeViewProps) {
             </ComparedChips>
           ) : (
             <>
+              <ColourChip bands={bands} />
               {picker}
-              <p className="view-note">{bar.pickForLine}</p>
+              <p className="view-note">
+                {colours === null
+                  ? bar.pickForLine
+                  : colours.codes.length > lines.length &&
+                    bar.firstLines(lines.length, colours.codes.length)}
+              </p>
             </>
           )}
         </>
       }
     >
-      {hasCompared ? (
+      {lines.length > 0 && (
         <CountryLines
           view={view}
           annualSeries={annualSeries}
-          compared={compared}
+          compared={lines}
           rows={rows}
           places={places}
           emphasised={emphasised}
           onEmphasise={setEmphasised}
           onOpen={openLine}
         />
-      ) : (
+      )}
+      {colours !== null && lines.length === 0 && (
+        <p className="report-no-line">{bar.noColourCountries}</p>
+      )}
+      {lines.length === 0 && colours === null && (
         <div className="time-lines">
           <PlaceLines
             view={view}

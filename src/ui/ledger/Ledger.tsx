@@ -36,7 +36,7 @@ import { BridgeKey } from '../chart/BridgeKey';
 import { ComparedChips } from '../compare/ComparedChips';
 import { CountryPicker } from '../compare/CountryPicker';
 import { createBarScale } from '../country/barScale';
-import { CloseIcon } from '../icons';
+import { ColourChip } from '../views/ColourChip';
 import { ViewFrame } from '../views/ViewFrame';
 import { LedgerHead } from './LedgerHead';
 import {
@@ -89,7 +89,7 @@ function GroupNote({ group, onLeaveGroup }: GroupNoteProps) {
   return (
     <div className="ledger-group-note">
       <span>{places.onlyLabels[group]}</span>
-      <button type="button" className="ledger-chip" onClick={onLeaveGroup}>
+      <button type="button" className="view-chip" onClick={onLeaveGroup}>
         {places.showAllCountries}
       </button>
     </div>
@@ -229,18 +229,7 @@ export function Ledger(props: LedgerProps) {
           <h2 id="ledger-title" className="page-heading">
             {name}, {describeLedgerPeriod(messages, view)}
           </h2>
-          {bands.indexes.length > 0 && (
-            <button
-              type="button"
-              className="ledger-chip ledger-highlight"
-              aria-pressed="true"
-              title={messages.clearHighlight}
-              onClick={bands.clear}
-            >
-              {messages.onlyHighlighted}
-              <CloseIcon />
-            </button>
-          )}
+          <ColourChip bands={bands} />
           {group && <GroupNote group={group} onLeaveGroup={onLeaveGroup} />}
           {compared.length > 0 ? (
             <>

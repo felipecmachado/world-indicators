@@ -1,7 +1,9 @@
 import { useRef, type RefObject } from 'react';
 import type { CountriesByCode, FactsById } from '../../app/atlasData';
+import type { ColourScope } from '../../app/colourScope';
 import type { ChooserName } from '../../app/shortcuts';
 import type { ChangeView } from '../../app/useAtlas';
+import type { BandSelection } from '../../app/useBandSelection';
 import type { PlacesState } from '../../app/usePlaces';
 import type { ComparedCountry } from '../../app/useScope';
 import type { ChosenYear } from '../../app/viewChoice';
@@ -9,9 +11,9 @@ import { getDisplayName } from '../../data/displayName';
 import type { Country } from '../../data/types';
 import { useMessages, type Messages } from '../../i18n';
 import {
+  describeColours,
   describeWhen,
   getSeriesTitle,
-  isQuarterly,
   type ChangeWindow,
   type Indicator,
   type IndicatorId,
@@ -38,6 +40,8 @@ export interface BarSentenceProps {
   places: PlacesState;
   countries: CountriesByCode;
   compared: readonly ComparedCountry[];
+  bands: BandSelection;
+  colours: ColourScope | null;
   isPlaying: boolean;
   opened: ChooserName | null;
   isAskingCountry: boolean;
@@ -53,15 +57,20 @@ export interface BarSentenceProps {
   onChangeView: ChangeView;
 }
 
+type WhereScope = Pick<BarSentenceProps, 'view' | 'places' | 'compared' | 'colours'>;
+
 function repeat(text: string): WhenLabel {
   return { text, short: text };
 }
 
-function nameWhere(
-  { bar, language }: Messages,
-  place: PlaceId,
-  compared: readonly ComparedCountry[],
-): CountriesLabel {
+function nameWhere(messages: Messages, scope: WhereScope): CountriesLabel {
+  const { bar, language } = messages;
+  const { view, places, compared, colours } = scope;
+  const { group, members, place } = places;
+  if (view && colours) {
+    const request = { view, group, members, pressed: colours.indexes };
+    return describeColours(messages, request, colours.count);
+  }
   if (compared.length > 0) {
     return bar.inCountries(compared.map(({ country }) => getDisplayName(language, country)));
   }
@@ -71,13 +80,18 @@ function nameWhere(
 
 export function BarSentence(props: BarSentenceProps) {
   const { whenButton, indicator, isPending, facts, recentIds, view, windows, chosenYear, places } = props;
-  const { countries, compared, isAskingCountry, isPlaying, opened, onOpen, onClose, onHurry, onPick, onChoosePlace } = props;
+  const { countries, compared, bands, colours, isAskingCountry, isPlaying, opened, onOpen, onClose, onHurry, onPick, onChoosePlace } = props;
   const { onToggleCountry, onClearCountries, onTogglePlay, onChooseYear, onChangeView } = props;
   const messages = useMessages();
   const { bar } = messages;
   const what = useRef<HTMLButtonElement>(null);
   const where = useRef<HTMLButtonElement>(null);
-  const { preposition, name, shortName } = nameWhere(messages, places.place, compared);
+  const { preposition, name, shortName } = nameWhere(messages, {
+    view,
+    places,
+    compared,
+    colours,
+  });
   const isLoading = isPending || view === null;
 
   const closeFinder = () => {
@@ -120,10 +134,11 @@ export function BarSentence(props: BarSentenceProps) {
           onClose={onClose}
         >
           <WhereChooser
+            view={view}
             places={places}
             countries={countries}
             compared={compared}
-            isQuarterlyShown={isQuarterly(indicator)}
+            bands={bands}
             isAskingCountry={isAskingCountry}
             onChoose={onChoosePlace}
             onToggleCountry={onToggleCountry}
@@ -144,6 +159,7 @@ export function BarSentence(props: BarSentenceProps) {
           {view && (
             <WhenChooser
               view={view}
+              facts={facts}
               windows={windows}
               chosenYear={chosenYear}
               places={places}

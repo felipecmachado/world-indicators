@@ -6,8 +6,8 @@ export {
   POPULATION_SERIES_CODE,
   SERIES_CODES,
 } from './catalogue';
-export { describeLegendHeadline } from './headline';
-export type { GetCountryName, HeadlineText } from './headline';
+export { describeBandName, describeColours, describeLegendHeadline } from './headline';
+export type { ColoursRequest, GetCountryName, HeadlineText } from './headline';
 export { NO_DATA_FILL, NO_OUTPUT_FILL } from './colors';
 export {
   CHANGE_WINDOWS,
@@ -120,6 +120,7 @@ export { WORLD_CODE } from './series';
 export { selectClosestNeighbours } from './selectNeighbours';
 export type { KnownNeighbour } from './selectNeighbours';
 export {
+  capitalize,
   describeBandRange,
   describeCountry,
   describeHeadline,
@@ -128,8 +129,8 @@ export {
   getSeriesTitle,
   markEstimate,
 } from './wording';
-export { describeWhen, getSpanEnds } from './whenLabel';
-export type { WhenLabel } from './whenLabel';
+export { describeFigureOption, describeWhen, getSpanEnds, isPastFigure } from './whenLabel';
+export type { FigureOption, WhenLabel } from './whenLabel';
 export { getWhenOptions } from './whenOptions';
 export type {
   ChangeKind,
@@ -146,6 +147,7 @@ export {
   isPlaceId,
   isPowerId,
   isRegionId,
+  listPlacesOf,
   PLACE_IDS,
   POWER_IDS,
   REGION_IDS,
@@ -160,7 +162,7 @@ export {
   getJudgedSpan,
   getPlaceIndicator,
   isComputedWorld,
-  pickMembers,
+  readMembers,
   PLACE_INDICATORS,
 } from './placeReport';
 export type {

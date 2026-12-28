@@ -233,7 +233,7 @@ describe('estimates in a place', () => {
     describeMemberCounts(getMessages(language), indicator, members).map(({ text }) => text);
 
   it('counts the members judged on an estimate', () => {
-    expect(report('unemployment', 'world', 3).members.estimates).toBe(96);
+    expect(report('unemployment', 'world', 3).members.estimates).toBe(97);
     expect(report('unemployment', 'africa', 3).members.estimates).toBe(43);
     expect(report('life-expectancy', 'world', 3).members.estimates).toBe(0);
   });
@@ -248,7 +248,7 @@ describe('estimates in a place', () => {
     expect(describePlaceBasis(getMessages(language), africa)).toContain(basis);
     const { worldEstimates } = getMessages(language).places;
     const world = describePlaceBasis(getMessages(language), report('unemployment', 'world', 3));
-    expect(world).toContain(worldEstimates(91, 174));
+    expect(world).toContain(worldEstimates(92, 175));
   });
 
   it.each<[Language, string]>([
@@ -318,7 +318,7 @@ describe('the year of the members', () => {
   it('goes back to a year that enough members have', () => {
     const { figure, members } = report('internet-users', 'world');
     expect(figure?.period).toBe('2025');
-    expect(members).toMatchObject({ year: '2024', missing: 37 });
+    expect(members).toMatchObject({ year: '2024', missing: 61 });
     expect(report('internet-users', 'middlepowers').members).toMatchObject({ year: '2024', missing: 0 });
   });
 

@@ -41,6 +41,7 @@ export interface PlacesState {
   reports: PlaceReports | null;
   getReport: (placeId: PlaceId) => PlaceReport | null;
   getShownReport: (placeId: PlaceId) => PlaceReport | null;
+  getLatestReport: (placeId: PlaceId) => PlaceReport | null;
 }
 
 interface PlaceScope extends Pick<PlaceRequest, 'windowYears' | 'chosenYear'> {
@@ -91,8 +92,18 @@ export function usePlaces(request: PlacesRequest): PlacesState {
       reports?.getReport({ indicator, placeId, windowYears: shownWindow, chosenYear }) ?? null,
     [reports, indicator, shownWindow, chosenYear],
   );
+  const getLatestReport = useCallback(
+    (placeId: PlaceId) =>
+      reports?.getReport({ indicator, placeId, windowYears, chosenYear: null }) ?? null,
+    [reports, indicator, windowYears],
+  );
 
-  const known = reports ? listPlaceCountries(indicator, reports.places[place]) : undefined;
+  const series = data?.byIndicator.get(indicator.id)?.series;
+  const known = useMemo(() => {
+    if (!reports) return undefined;
+    const found = reports.places[place];
+    return series ? listPlaceCountries(indicator, found, series) : found.members;
+  }, [reports, place, indicator, series]);
 
   return {
     place,
@@ -107,5 +118,6 @@ export function usePlaces(request: PlacesRequest): PlacesState {
     reports,
     getReport,
     getShownReport,
+    getLatestReport,
   };
 }

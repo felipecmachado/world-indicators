@@ -98,7 +98,7 @@ function GroupMarks({ view, group }: GroupMarksProps) {
 export function LegendBody({ view, group, members, bands, isExpanded }: LegendBodyProps) {
   const { indexes: pressed, toggle, clear } = bands;
   const messages = useMessages();
-  const { lens, span, estimateCount, noOutputCount, belowFloorCount } = view;
+  const { lens, span, isLatest, estimateCount, noOutputCount, belowFloorCount } = view;
   const worldOutput = describeWorldOutput(messages, view);
   const euroArea = describeEuroArea(messages, view);
   const isScale = !hasStatuses(lens.indicator);
@@ -125,7 +125,9 @@ export function LegendBody({ view, group, members, bands, isExpanded }: LegendBo
 
   return (
     <>
-      <p className="legend-unit">{describeUnit(messages, lens, span, needsBothPeriods(view))}</p>
+      <p className="legend-unit">
+        {describeUnit(messages, lens, span, needsBothPeriods(view), isLatest)}
+      </p>
       {hasDistribution && (
         <LegendDistribution view={view} pressed={pressed} onToggle={toggle} />
       )}

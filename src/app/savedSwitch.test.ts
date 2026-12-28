@@ -1,5 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { LEGEND_SWITCH, readSavedSwitch, saveSwitch, type SavedSwitch } from './savedSwitch';
+import {
+  isFirstVisit,
+  LEGEND_SWITCH,
+  readSavedSwitch,
+  saveSwitch,
+  VISITED_SWITCH,
+  type SavedSwitch,
+} from './savedSwitch';
 
 const OFF_SWITCH: SavedSwitch = { key: 'world-indicators.test', isOnByDefault: false };
 
@@ -18,6 +25,18 @@ function refuseStorage(): void {
   };
   vi.stubGlobal('localStorage', { getItem: refuse, setItem: refuse });
 }
+
+describe('isFirstVisit', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('is true once, and never when a link opens the app', () => {
+    stubStorage();
+    expect(isFirstVisit('', readSavedSwitch(VISITED_SWITCH))).toBe(true);
+    expect(isFirstVisit('unemployment-2020', readSavedSwitch(VISITED_SWITCH))).toBe(false);
+    saveSwitch(VISITED_SWITCH, true);
+    expect(isFirstVisit('', readSavedSwitch(VISITED_SWITCH))).toBe(false);
+  });
+});
 
 describe('saved switches', () => {
   afterEach(() => vi.unstubAllGlobals());
