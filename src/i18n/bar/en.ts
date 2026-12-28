@@ -7,12 +7,15 @@ function countYears(years: number): string {
 }
 
 const NAMES_SHOWN = 3;
+const WITH_ARTICLE =
+  /^(United |Isle )|Republic|Islands|Territory|Lands$|^(Bahamas|Comoros|Gambia|Maldives|Netherlands|Philippines|Vatican)$/;
 const LIST = new Intl.ListFormat('en-GB');
 
 export const BAR_EN: BarWords = {
   view: 'View',
   views: { map: 'Map', ranking: 'Ranking', time: 'Over time', summary: 'Summary' },
   menu: 'Language and link',
+  inCountry: (name) => ({ preposition: WITH_ARTICLE.test(name) ? 'in the' : 'in', name }),
   inCountries: (names) => ({
     preposition: 'in',
     name: names.length > NAMES_SHOWN ? `${names[0]} and ${names.length - 1} more` : LIST.format(names),
@@ -55,7 +58,6 @@ export const BAR_EN: BarWords = {
   quarterlyWorldNote:
     'There is no line for the World or a group: too few countries report by quarter. Pick a country to see its quarters.',
   sentence: 'What the app shows',
-  what: 'What',
   where: 'Where',
   when: 'When',
   inPlace: (place: PlaceId) => ({ preposition: 'in', name: PLACES_IN_TEXT_EN[place] }),

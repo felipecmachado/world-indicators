@@ -1,5 +1,6 @@
 import type { PlaceId } from '../../indicators/places';
 import type { BarWords, PlacePhrase } from '../phrases';
+import { getPreposition } from '../portuguesePreposition';
 
 const PLACES: Record<PlaceId, PlacePhrase> = {
   world: { preposition: 'no', name: 'Mundo' },
@@ -28,6 +29,7 @@ export const BAR_PT_BR: BarWords = {
   view: 'Vista',
   views: { map: 'Mapa', ranking: 'Ranking', time: 'Evolução', summary: 'Resumo' },
   menu: 'Idioma e link',
+  inCountry: (name) => ({ preposition: getPreposition(name), name }),
   inCountries: (names) => {
     const count = `${names.length} ${names.length === 1 ? 'país' : 'países'}`;
     const listed =
@@ -70,7 +72,6 @@ export const BAR_PT_BR: BarWords = {
   quarterlyWorldNote:
     'Não há linha para o Mundo nem para um grupo: poucos países informam por trimestre. Escolha um país para ver os trimestres dele.',
   sentence: 'O que o app mostra',
-  what: 'O quê',
   where: 'Onde',
   when: 'Quando',
   inPlace: (place) => PLACES[place],

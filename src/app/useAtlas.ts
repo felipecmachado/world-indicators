@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Country, World } from '../data/types';
 import {
   buildComparison,
@@ -18,28 +18,38 @@ import {
   type Series,
 } from '../indicators';
 import { useMessages, type Messages } from '../i18n';
-import type { GetDetail } from '../map/WorldMap';
+import type { GetDetail, GetYearFill } from '../map/WorldMap';
 import type { GetFill } from '../map/mapLayers';
 import { dimFill } from '../theme/fill';
 import { politicalFill } from '../theme/palette';
 import { readHash } from './address';
-import { buildView, createDataBuilder, indexCountries, type CountriesByCode, type FactsById } from './atlasData';
+import {
+  buildView,
+  createDataBuilder,
+  createYearReader,
+  indexCountries,
+  type CountriesByCode,
+  type FactsById,
+  type ReadYear,
+} from './atlasData';
 import { getPlaceCodes, isHistoryPending } from './loadOrder';
 import {
   choosePlace,
   clearCompared,
   closeSheets,
   hasCompared,
+  leaveComparison,
   leaveGroup,
   openCountry,
   openPlace,
   openView,
 } from './scope';
 import { createIsHighlighted } from './bandSelection';
+import { focusOnCountry, type MapFocus } from './mapFocus';
 import { readColourScope, type ColourScope } from './colourScope';
 import { useBandSelection, type BandSelection } from './useBandSelection';
 import { usePlaces, type PlacesState } from './usePlaces';
-import { usePlayback, type Playback } from './usePlayback';
+import { usePlayback, type Playback, type YearControls } from './usePlayback';
 import { useScope, type Scope } from './useScope';
 import { useSeries } from './useSeries';
 import { useViewAddress } from './useViewAddress';
@@ -73,6 +83,7 @@ export interface Atlas {
   chosenYear: ChosenYear | null;
   areYearsOnMap: boolean;
   playback: Playback;
+  yearControls: YearControls;
   facts: FactsById;
   countries: CountriesByCode;
   selected: SelectedCountry | null;
@@ -90,13 +101,13 @@ export interface Atlas {
   link: string | null;
   hasFailed: boolean;
   getFill: GetFill;
+  getYearFill: GetYearFill;
   getDetail: GetDetail;
   startBackground: () => void;
   hurry: (indicator: Indicator) => void;
   changeView: ChangeView;
   openView: (view: ViewName) => void;
   chooseLines: (lineSet: LineSet) => void;
-  chooseYear: (year: number) => void;
   togglePlay: () => void;
   closeYears: () => void;
   closeSheet: () => void;
@@ -105,6 +116,7 @@ export interface Atlas {
   openCountry: (iso3: string) => void;
   leaveGroup: () => void;
   clearCountries: () => void;
+  closeComparison: () => void;
   compareCountry: (country: Country) => void;
   hurryPlaces: () => void;
   retry: () => void;
@@ -117,13 +129,25 @@ const MAP_WAIT_MS = 5000;
 
 function createGetFill(
   view: IndicatorView | null,
-  bandIndexes: readonly number[],
-  members: readonly string[],
+  { codes, bands }: MapFocus,
 ): GetFill {
   const getFill: GetFill = view ? ({ iso3 }) => view.getFill(iso3) : politicalFill;
-  const isHighlighted = createIsHighlighted(view, bandIndexes, members);
+  const isHighlighted = createIsHighlighted(view, bands, codes);
   if (isHighlighted === null) return getFill;
   return (country) => (isHighlighted(country.iso3) ? getFill(country) : dimFill(getFill(country)));
+}
+
+function createGetYearFill(
+  readYear: ReadYear | null,
+  focus: MapFocus,
+): GetYearFill {
+  const known = new Map<IndicatorView | null, GetFill>();
+  return (year) => {
+    const view = readYear ? readYear(year).view : null;
+    const getFill = known.get(view) ?? createGetFill(view, focus);
+    known.set(view, getFill);
+    return getFill;
+  };
 }
 
 function createGetDetail(messages: Messages, view: IndicatorView | null): GetDetail {
@@ -137,6 +161,10 @@ function createGetDetail(messages: Messages, view: IndicatorView | null): GetDet
 export function useAtlas(world: World | null): Atlas {
   const messages = useMessages();
   const [choice, setChoice] = useState(() => parseViewLink(readHash()));
+  const beforeComparison = useRef<ViewChoice | null>(null);
+  useEffect(() => {
+    if (!hasCompared(choice)) beforeComparison.current = choice;
+  }, [choice]);
   const { allSeries, failed, retry, loadRest, hurry: hurryFile } = useSeries(choice);
   const [isMapDrawn, setIsMapDrawn] = useState(false);
   const topology = world?.topology;
@@ -158,18 +186,16 @@ export function useAtlas(world: World | null): Atlas {
   const source = data?.figures;
   const indicatorData = data?.byIndicator.get(indicator.id);
   const coverage = indicatorData?.coverage;
-  const shownSeries = indicatorData?.series;
-  const resolved = useMemo(
-    () => (coverage ? resolveView({ indicator, mode, windowYears, year }, coverage) : null),
-    [coverage, indicator, mode, windowYears, year],
-  );
-  const view = useMemo(
+  const readYear = useMemo(
     () =>
-      resolved && shownSeries && countryCodes
-        ? buildView(resolved, shownSeries, countryCodes)
+      indicatorData && countryCodes
+        ? createYearReader({ indicator, mode, windowYears }, indicatorData, countryCodes)
         : null,
-    [resolved, shownSeries, countryCodes],
+    [indicatorData, countryCodes, indicator, mode, windowYears],
   );
+  const shown = readYear ? readYear(year) : null;
+  const resolved = shown?.resolved ?? null;
+  const view = shown?.view ?? null;
   const isChartPending = isHistoryPending(
     indicator,
     (code) => allSeries.has(code) || failed.has(code),
@@ -218,10 +244,14 @@ export function useAtlas(world: World | null): Atlas {
     () => view && readColourScope(messages, view, bandIndexes, members, countries),
     [messages, view, bandIndexes, members, countries],
   );
-  const getFill = useMemo(
-    () => createGetFill(view, bandIndexes, members),
-    [view, bandIndexes, members],
-  );
+  const isCountryOpen = iso3 !== null && (countries.size === 0 || countries.has(iso3));
+  const openIso3 = isCountryOpen ? iso3 : null;
+  const getYearFill = useMemo(() => {
+    const comparedCodes = compared.map(({ iso3: code }) => code);
+    const scopeFocus: MapFocus = { codes: members, bands: bandIndexes };
+    return createGetYearFill(readYear, focusOnCountry(openIso3, comparedCodes, scopeFocus));
+  }, [readYear, openIso3, compared, bandIndexes, members]);
+  const getFill = getYearFill(year);
   const getDetail = useMemo(() => createGetDetail(messages, view), [messages, view]);
   const readCountry = useCallback(
     (code: string | null, shown: IndicatorView | null): SelectedCountry | null => {
@@ -260,14 +290,21 @@ export function useAtlas(world: World | null): Atlas {
     },
     [stop],
   );
-  const chooseYear = useCallback(
-    (chosen: number) => {
-      stop();
-      showYear(chosen);
-      if (chosen !== last) setIsStripOpen(true);
+  const openPastYear = (chosen: number) => {
+    if (chosen !== last) setIsStripOpen(true);
+  };
+  const yearControls: YearControls = {
+    motion: playback.motion,
+    goTo: (chosen) => {
+      playback.goTo(chosen);
+      openPastYear(chosen);
     },
-    [stop, showYear, last],
-  );
+    drag: (position) => {
+      playback.drag(position);
+      openPastYear(Math.round(position));
+    },
+    drop: playback.drop,
+  };
   const togglePlay = () => {
     playback.toggle();
     setChoice((current) => openView(current, 'map'));
@@ -308,7 +345,6 @@ export function useAtlas(world: World | null): Atlas {
     if (shown !== 'map') stop();
     setChoice((current) => openView(current, shown));
   };
-  const isCountryOpen = iso3 !== null && (countries.size === 0 || countries.has(iso3));
   const hurryPlaces = () => getPlaceCodes(indicator).forEach(hurryFile);
   const hurry = useCallback(({ seriesCode }: Indicator) => hurryFile(seriesCode), [hurryFile]);
   const startBackground = useCallback(() => setIsMapDrawn(true), []);
@@ -331,6 +367,7 @@ export function useAtlas(world: World | null): Atlas {
     chosenYear,
     areYearsOnMap: isStripOpen && chosenYear !== null,
     playback,
+    yearControls,
     facts: data?.facts ?? NO_FACTS,
     countries,
     selected,
@@ -348,13 +385,13 @@ export function useAtlas(world: World | null): Atlas {
     link,
     hasFailed,
     getFill,
+    getYearFill,
     getDetail,
     startBackground,
     hurry,
     changeView,
     openView: showView,
     chooseLines: (chosen) => setChoice((current) => ({ ...current, lineSet: chosen })),
-    chooseYear,
     togglePlay,
     closeYears,
     closeSheet,
@@ -366,6 +403,10 @@ export function useAtlas(world: World | null): Atlas {
     openCountry: (code) => setChoice((current) => openCountry(current, code)),
     leaveGroup: () => setChoice(leaveGroup),
     clearCountries: () => setChoice(clearCompared),
+    closeComparison: () => {
+      const before = beforeComparison.current;
+      setChoice((current) => leaveComparison(current, before));
+    },
     compareCountry: (country) => {
       scope.addCountry(country);
       setChoice(closeSheets);

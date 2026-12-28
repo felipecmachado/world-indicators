@@ -2,6 +2,8 @@ import { useEffect, useRef, type ReactNode } from 'react';
 import { useMessages } from '../../i18n';
 import { BackIcon, CloseIcon, LinkIcon } from '../icons';
 import '../country/country.css';
+import { SheetHandle } from './SheetHandle';
+import type { SheetResize } from './useSheetWidth';
 
 export interface SheetOrigin {
   name: string;
@@ -14,13 +16,14 @@ export interface SheetFrameProps {
   caption: string;
   origin: SheetOrigin | null;
   action?: ReactNode;
+  resize: SheetResize;
   onCopyLink: (() => void) | null;
   onClose: () => void;
   children: ReactNode;
 }
 
 export function SheetFrame(props: SheetFrameProps) {
-  const { contentId, name, caption, origin, action, onCopyLink, onClose, children } = props;
+  const { contentId, name, caption, origin, action, resize, onCopyLink, onClose, children } = props;
   const messages = useMessages();
   const content = useRef<HTMLDivElement>(null);
   const shownId = useRef(contentId);
@@ -33,6 +36,7 @@ export function SheetFrame(props: SheetFrameProps) {
 
   return (
     <aside className="sheet" aria-label={name}>
+      <SheetHandle {...resize} />
       <div ref={content} key={contentId} className="sheet-scroll" tabIndex={-1}>
         {origin && (
           <button type="button" className="sheet-back" onClick={origin.onBack}>

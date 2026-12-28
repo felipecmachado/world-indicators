@@ -1,10 +1,10 @@
 .compare-page {
   flex: 1;
   display: grid;
-  grid-template-rows: minmax(calc(50% - 6px), 1fr) fit-content(calc(50% - 6px));
-  gap: 12px;
+  grid-template-rows: minmax(calc(50% - 5px), 1fr) fit-content(calc(50% - 5px));
+  gap: 11px;
   min-height: 0;
-  padding-top: 10px;
+  padding-top: 9px;
 }
 
 .full-page .compare-chips {
@@ -24,13 +24,13 @@
   width: 100%;
   border-collapse: separate;
   border-spacing: 0;
-  font-size: 16px;
+  font-size: 14.5px;
 }
 
 .country-rows th,
 .country-rows td {
-  height: 32px;
-  padding: 3px 0 3px 16px;
+  height: 29px;
+  padding: 3px 0 3px 14px;
   border-bottom: 1px solid var(--rule);
   font-weight: 400;
   line-height: 1.15;
@@ -41,7 +41,7 @@
   position: sticky;
   z-index: 1;
   left: 0;
-  padding: 3px 12px 3px 0;
+  padding: 3px 11px 3px 0;
   background: var(--parchment);
   text-align: left;
 }
@@ -53,7 +53,7 @@
   border-bottom-color: var(--frame-inner);
   background: var(--parchment);
   color: var(--ink-soft);
-  font-size: 15px;
+  font-size: 13.5px;
   vertical-align: bottom;
 }
 
@@ -70,7 +70,7 @@
 }
 
 .country-rows button {
-  min-height: 31px;
+  min-height: 28px;
   padding: 0;
   border: 0;
   background: none;
@@ -79,13 +79,13 @@
 }
 
 .country-rows .compare-swatch {
-  margin-right: 9px;
+  margin-right: 8px;
 }
 
 .country-rows small {
-  margin-left: 6px;
+  margin-left: 5px;
   color: var(--ink-soft);
-  font-size: 13px;
+  font-size: 11.5px;
   white-space: nowrap;
 }
 
@@ -107,7 +107,7 @@
 
   .compare-page .compare-frame {
     flex: none;
-    height: 300px;
+    height: 270px;
   }
 
   .country-rows {
@@ -121,7 +121,7 @@
   }
 
   .country-rows table {
-    min-width: 900px;
+    min-width: 810px;
   }
 }
 
@@ -136,7 +136,7 @@
   }
 
   .compare-table {
-    font-size: 14px;
+    font-size: 12.5px;
   }
 
   .compare-table tr > :first-child {
@@ -144,6 +144,6 @@
   }
 
   .compare-table:has(th:nth-child(5)) {
-    min-width: 440px;
+    min-width: 396px;
   }
 }

@@ -53,7 +53,7 @@ export interface LineChartProps {
   read: ReadChart;
 }
 
-const RIGHT_SPACE = 16;
+const RIGHT_SPACE = 14;
 const MIN_WIDTH = 160;
 
 function describeReading({ period, country, world }: ChartReading): string {

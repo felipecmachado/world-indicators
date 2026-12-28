@@ -1,12 +1,10 @@
 .view-tabs {
-  grid-area: views;
-  flex: none;
-  display: flex;
+  display: none;
 }
 
 .view-tabs button {
-  min-height: 40px;
-  padding: 0 13px;
+  min-height: 36px;
+  padding: 0 12px;
   border: 1px solid var(--frame);
   background: none;
   white-space: nowrap;
@@ -32,11 +30,11 @@
 
 .view-chip {
   flex: none;
-  min-height: 44px;
-  padding: 0 12px;
+  min-height: 40px;
+  padding: 0 11px;
   border: 1px solid var(--frame);
   background: none;
-  font-size: 16px;
+  font-size: 14.5px;
   white-space: nowrap;
   cursor: pointer;
 }
@@ -53,22 +51,22 @@
 .view-highlight {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
 }
 
 .view-note {
-  flex: 1 1 260px;
+  flex: 1 1 234px;
   margin: 0;
   color: var(--ink-soft);
-  font-size: 15px;
+  font-size: 13.5px;
   line-height: 1.3;
   text-wrap: pretty;
 }
 
 .view-action {
   flex: none;
-  min-height: 44px;
-  padding: 0 14px;
+  min-height: 40px;
+  padding: 0 13px;
   border: 1px solid var(--frame);
   background: none;
   cursor: pointer;
@@ -81,9 +79,9 @@
 .view-gap {
   flex: none;
   margin: 0;
-  padding-top: 8px;
+  padding-top: 7px;
   color: var(--ink-soft);
-  font-size: 16px;
+  font-size: 14.5px;
 }
 
 .time-lines {
@@ -91,7 +89,7 @@
   display: flex;
   flex-direction: column;
   min-height: 0;
-  padding-top: 12px;
+  padding-top: 11px;
 }
 
 .time-lines .place-lines {
@@ -104,14 +102,14 @@
 .time-lines .place-lines-frame {
   flex: 1;
   height: auto;
-  min-height: 220px;
+  min-height: 198px;
 }
 
 .time-lines .report-no-line {
-  max-width: 560px;
-  margin: 20px 0;
+  max-width: 504px;
+  margin: 18px 0;
   color: var(--ink-soft);
-  font-size: 18px;
+  font-size: 16px;
   font-style: italic;
   line-height: 1.4;
 }
@@ -122,16 +120,16 @@
 }
 
 .country-summary-sentence {
-  max-width: 760px;
+  max-width: 684px;
   padding-top: 4px;
   color: var(--ink-soft);
-  font-size: 16px;
+  font-size: 14.5px;
   text-wrap: pretty;
 }
 
 .rank-strip {
-  margin-top: 12px;
-  padding-top: 12px;
+  margin-top: 11px;
+  padding-top: 11px;
   border-top: 1px solid var(--rule);
 }
 
@@ -139,20 +137,20 @@
   display: flex;
   align-items: flex-end;
   gap: 1px;
-  height: 28px;
-  margin-top: 6px;
+  height: 25px;
+  margin-top: 5px;
 }
 
 .rank-ticks > span {
   flex: 1 1 0;
   min-width: 1px;
-  height: 16px;
+  height: 14px;
 }
 
 .rank-ticks > [data-marked='true'] {
   flex: none;
-  width: 6px;
-  height: 28px;
+  width: 5px;
+  height: 25px;
   outline: 1px solid var(--parchment);
   background: var(--ink);
 }
@@ -160,9 +158,9 @@
 .rank-ends {
   display: flex;
   justify-content: space-between;
-  gap: 16px;
+  gap: 14px;
   padding-top: 4px;
-  font-size: 15px;
+  font-size: 13.5px;
 }
 
 .rank-ends > span:last-child {
@@ -170,15 +168,15 @@
 }
 
 .country-summary-chart {
-  margin-top: 12px;
+  margin-top: 11px;
 }
 
 .country-summary-tables {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(342px, 100%), 1fr));
   align-items: start;
-  gap: 0 44px;
-  margin-top: 12px;
+  gap: 0 40px;
+  margin-top: 11px;
 }
 
 .country-summary-tables h3 {
@@ -195,6 +193,7 @@
   .view-tabs {
     position: fixed;
     z-index: 1;
+    display: flex;
     right: 0;
     bottom: 0;
     left: 0;

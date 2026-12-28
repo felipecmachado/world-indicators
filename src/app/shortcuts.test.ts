@@ -9,7 +9,13 @@ import {
 
 const FREE: KeyPress = { key: '', hasModifier: false, isTyping: false, isOnControl: false };
 const MAP: ShortcutScope = { choosers: ['what', 'where', 'when'], hasYearsOnMap: true };
-const CLOSED: OpenParts = { chooser: false, panel: false, colours: false, countries: false };
+const CLOSED: OpenParts = {
+  chooser: false,
+  panel: false,
+  picking: false,
+  colours: false,
+  countries: false,
+};
 
 function press(key: string, details: Partial<KeyPress> = {}, scope: ShortcutScope = MAP) {
   return readShortcut({ ...FREE, key, ...details }, scope);
@@ -63,11 +69,13 @@ describe('readShortcut', () => {
 });
 
 describe('getEscapeStep', () => {
-  it('steps back from the chooser to the panel, the colours and the picked countries', () => {
-    const open: OpenParts = { chooser: true, panel: true, colours: true, countries: true };
+  it('steps back from the chooser to the panel, the picking, the colours and the picked countries', () => {
+    const open: OpenParts = { chooser: true, panel: true, picking: true, colours: true, countries: true };
+    const onMap: OpenParts = { ...open, chooser: false, panel: false };
     expect(getEscapeStep(open)).toBe('chooser');
     expect(getEscapeStep({ ...open, chooser: false })).toBe('panel');
-    expect(getEscapeStep({ ...open, chooser: false, panel: false })).toBe('colours');
+    expect(getEscapeStep(onMap)).toBe('picking');
+    expect(getEscapeStep({ ...onMap, picking: false })).toBe('colours');
     expect(getEscapeStep({ ...CLOSED, countries: true })).toBe('countries');
     expect(getEscapeStep(CLOSED)).toBeNull();
   });

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import type { FactsById } from '../../app/atlasData';
 import type { ChangeView } from '../../app/useAtlas';
 import type { PlacesState } from '../../app/usePlaces';
+import type { YearControls } from '../../app/usePlayback';
 import type { ChosenYear } from '../../app/viewChoice';
 import { useMessages, type Messages } from '../../i18n';
 import {
@@ -33,7 +34,7 @@ export interface WhenChooserProps {
   places: PlacesState;
   isPlaying: boolean;
   onTogglePlay: () => void;
-  onChooseYear: (year: number) => void;
+  yearControls: YearControls;
   onChangeView: ChangeView;
   onClose: () => void;
 }
@@ -43,7 +44,7 @@ interface YearPartProps {
   windowYears: ChangeWindow | null;
   isPlaying: boolean;
   onTogglePlay: () => void;
-  onChooseYear: (year: number) => void;
+  yearControls: YearControls;
 }
 
 interface QuarterPartProps {
@@ -114,7 +115,7 @@ function readValues(
 }
 
 function YearPart(props: YearPartProps) {
-  const { chosenYear, windowYears, isPlaying, onTogglePlay, onChooseYear } = props;
+  const { chosenYear, windowYears, isPlaying, onTogglePlay, yearControls } = props;
   const messages = useMessages();
   const { years, year, isLatest } = chosenYear;
   return (
@@ -124,7 +125,7 @@ function YearPart(props: YearPartProps) {
         <span>{year}</span>
       </div>
       <div className="when-years">
-        <YearSlider chosenYear={chosenYear} windowYears={windowYears} onChooseYear={onChooseYear} />
+        <YearSlider chosenYear={chosenYear} windowYears={windowYears} yearControls={yearControls} />
         <button
           type="button"
           className="years-play"
@@ -139,7 +140,7 @@ function YearPart(props: YearPartProps) {
           className="when-span when-latest"
           aria-label={messages.latestIn(`${years.last}`)}
           aria-pressed={isLatest}
-          onClick={() => onChooseYear(years.last)}
+          onClick={() => yearControls.goTo(years.last)}
         >
           {messages.bar.latest}
         </button>
@@ -251,7 +252,7 @@ function FrequencyPart({ frequencies, current, onChoose }: FrequencyPartProps) {
 
 export function WhenChooser(props: WhenChooserProps) {
   const { view, facts, windows, chosenYear, places, isPlaying } = props;
-  const { onTogglePlay, onChooseYear, onChangeView, onClose } = props;
+  const { onTogglePlay, yearControls, onChangeView, onClose } = props;
   const messages = useMessages();
   const { bar } = messages;
   const { lens, span } = view;
@@ -271,7 +272,7 @@ export function WhenChooser(props: WhenChooserProps) {
           windowYears={windowYears}
           isPlaying={isPlaying}
           onTogglePlay={onTogglePlay}
-          onChooseYear={onChooseYear}
+          yearControls={yearControls}
         />
       )}
       {figure === 'quarter' && <QuarterPart view={view} />}

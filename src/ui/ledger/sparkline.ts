@@ -14,8 +14,8 @@ export interface Sparkline {
   pointsByYear: ReadonlyMap<number, DrawnPoint>;
 }
 
-export const SPARKLINE_WIDTH = 132;
-export const SPARKLINE_HEIGHT = 26;
+export const SPARKLINE_WIDTH = 119;
+export const SPARKLINE_HEIGHT = 23;
 
 const EDGE = 4;
 

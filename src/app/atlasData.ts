@@ -16,7 +16,7 @@ import {
   type SpansById,
 } from '../indicators';
 import { FIGURE_CODES } from './loadOrder';
-import { getPastYear, type ResolvedView } from './viewChoice';
+import { getPastYear, resolveView, type MapChoice, type ResolvedView } from './viewChoice';
 
 export type CountriesByCode = ReadonlyMap<string, Country>;
 
@@ -35,6 +35,15 @@ export interface AtlasData {
   spans: SpansById;
   figures: FigureSource;
 }
+
+export type LensChoice = Omit<MapChoice, 'year'>;
+
+export interface YearView {
+  resolved: ResolvedView;
+  view: IndicatorView;
+}
+
+export type ReadYear = (year: number | null) => YearView;
 
 export type BuildData = (allSeries: SeriesByCode) => AtlasData;
 
@@ -97,4 +106,22 @@ export function buildView(
     countryCodes,
     pastYear === null ? null : `${pastYear}`,
   );
+}
+
+export function createYearReader(
+  choice: LensChoice,
+  { series, coverage }: IndicatorData,
+  countryCodes: readonly string[],
+): ReadYear {
+  const known = new Map<number | null, YearView>();
+  return (year) => {
+    const resolved = resolveView({ ...choice, year }, coverage);
+    const shownYear = resolved.chosenYear?.year ?? null;
+    const built = known.get(shownYear) ?? {
+      resolved,
+      view: buildView(resolved, series, countryCodes),
+    };
+    known.set(shownYear, built);
+    return built;
+  };
 }

@@ -2073,6 +2073,9 @@ export const en = {
 
   compare: 'Compare',
   compareCountry: (country: string) => `Compare ${country} with other countries`,
+  pickToCompare: 'Pick another country on the map to compare',
+  cancelPicking: 'Cancel',
+  closeComparison: 'Close the comparison',
   addCountry: 'Add country',
   removeCountry: (country: string) => `Remove ${country}`,
   countryLimit: 'Up to ten countries',
@@ -2090,6 +2093,7 @@ export const en = {
   zoomOut: 'Zoom out',
   showWorld: 'Show the whole world',
 
+  resizeSheet: 'Drag to change the width of the panel',
   closeSheet: (country: string) => `Close the ${country} sheet`,
   noIndicatorData: 'No data for this indicator',
   noPeriodData: 'No data for this period',

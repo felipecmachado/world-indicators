@@ -16,6 +16,7 @@ export interface MapFrame {
   screen: Size;
   inset: MapInset;
   minZoom: number;
+  roam: Point;
 }
 
 export interface MapView {
@@ -31,9 +32,13 @@ export interface Bounds {
 }
 
 export const NO_INSET: MapInset = { left: 0, right: 0, bottom: 0 };
+export const NO_ROAM: Point = [0, 0];
+export const SEA_ROOM = 400;
 export const MIN_ZOOM = 1;
 export const MIN_GROUP_ZOOM = 0.6;
 export const MAX_ZOOM = 12;
+const MAX_COUNTRY_ZOOM = 5;
+const COUNTRY_CLOSENESS = 0.75;
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
@@ -55,7 +60,7 @@ export function homeView({ world }: MapFrame): MapView {
   return { center: [world.width / 2, world.height / 2], zoom: MIN_ZOOM };
 }
 
-export function clampView(view: MapView, frame: MapFrame): MapView {
+export function clampView(view: MapView, frame: MapFrame, seaRoom = 0): MapView {
   const zoom = clampZoom(view.zoom, frame);
   const { center: home } = homeView(frame);
   const slackPerPixel = Math.max(0, 1 - 1 / zoom) / (2 * fitScale(frame));
@@ -70,13 +75,20 @@ export function clampView(view: MapView, frame: MapFrame): MapView {
   const roomBelow = getRoom(inset.bottom, screen.height, world.height);
   const slackX = frame.screen.width * slackPerPixel;
   const slackY = frame.screen.height * slackPerPixel;
+  const [roamX, roamY] = frame.roam;
+  const minX = home[0] - slackX - roomLeft - Math.max(seaRoom, -roamX);
+  const maxX = home[0] + slackX + roomRight + Math.max(seaRoom, roamX);
+  const minY = home[1] - slackY - Math.max(seaRoom, -roamY);
+  const maxY = home[1] + slackY + roomBelow + Math.max(seaRoom, roamY);
   return {
     zoom,
-    center: [
-      clamp(view.center[0], home[0] - slackX - roomLeft, home[0] + slackX + roomRight),
-      clamp(view.center[1], home[1] - slackY, home[1] + slackY + roomBelow),
-    ],
+    center: [clamp(view.center[0], minX, maxX), clamp(view.center[1], minY, maxY)],
   };
+}
+
+export function measureRoam(view: MapView, frame: MapFrame): Point {
+  const { center } = clampView(view, { ...frame, roam: NO_ROAM });
+  return [view.center[0] - center[0], view.center[1] - center[1]];
 }
 
 export function toWorld([x, y]: Point, view: MapView, frame: MapFrame): Point {
@@ -110,10 +122,19 @@ export function overlaps(a: Bounds, b: Bounds, margin: number): boolean {
   );
 }
 
-export function panBy(view: MapView, [dx, dy]: Point, frame: MapFrame): MapView {
+export function panBy(
+  view: MapView,
+  [dx, dy]: Point,
+  frame: MapFrame,
+  seaRoom = 0,
+): MapView {
   const scale = screenScale(view, frame);
   const [x, y] = view.center;
-  return clampView({ zoom: view.zoom, center: [x - dx / scale, y - dy / scale] }, frame);
+  return clampView(
+    { zoom: view.zoom, center: [x - dx / scale, y - dy / scale] },
+    frame,
+    seaRoom,
+  );
 }
 
 export function zoomTo(view: MapView, zoom: number, anchor: Point, frame: MapFrame): MapView {
@@ -135,12 +156,27 @@ function getShift(min: number, max: number, areaMin: number, areaMax: number): n
   return Math.min(0, areaMax - max);
 }
 
-export function getGroupZoom(box: Bounds, area: Bounds, frame: MapFrame): number {
+function getFittingZoom(box: Bounds, area: Bounds, frame: MapFrame): number {
   const fitting = Math.min(
     (area.maxX - area.minX) / (box.maxX - box.minX),
     (area.maxY - area.minY) / (box.maxY - box.minY),
   );
-  return clamp(fitting / fitScale(frame), MIN_GROUP_ZOOM, MIN_ZOOM);
+  return fitting / fitScale(frame);
+}
+
+export function getGroupZoom(box: Bounds, area: Bounds, frame: MapFrame): number {
+  return clamp(getFittingZoom(box, area, frame), MIN_GROUP_ZOOM, MIN_ZOOM);
+}
+
+export function getCountryZoom(
+  box: Bounds,
+  area: Bounds,
+  current: number,
+  frame: MapFrame,
+): number {
+  const fitting = getFittingZoom(box, area, frame);
+  const close = clamp(fitting ** COUNTRY_CLOSENESS, MIN_ZOOM, MAX_COUNTRY_ZOOM);
+  return Math.max(close, Math.min(current, fitting, MAX_ZOOM));
 }
 
 export function revealBounds(view: MapView, box: Bounds, area: Bounds, frame: MapFrame): MapView {
@@ -151,6 +187,18 @@ export function revealBounds(view: MapView, box: Bounds, area: Bounds, frame: Ma
     getShift(minY, maxY, area.minY, area.maxY),
   ];
   return panBy(view, shift, frame);
+}
+
+export function centerBounds(view: MapView, box: Bounds, area: Bounds, frame: MapFrame): MapView {
+  const scale = screenScale(view, frame);
+  const { width, height } = frame.screen;
+  return {
+    zoom: view.zoom,
+    center: [
+      (box.minX + box.maxX) / 2 - (area.minX + area.maxX - width) / 2 / scale,
+      (box.minY + box.maxY) / 2 - (area.minY + area.maxY - height) / 2 / scale,
+    ],
+  };
 }
 
 export function revealBesideControls(

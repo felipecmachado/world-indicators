@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type FocusEvent, type KeyboardEvent } from 'react';
 import { useMessages } from '../../i18n';
 import { LinkIcon, MenuIcon } from '../icons';
-import { LanguageSelect } from '../language/LanguageSelect';
+import { LanguageMenu } from '../language/LanguageMenu';
 
 export interface PhoneMenuProps {
   onCopyLink: (() => void) | null;
@@ -18,7 +18,7 @@ export function PhoneMenu({ onCopyLink }: PhoneMenuProps) {
 
   useEffect(() => {
     if (!isOpen) return;
-    panel.current?.querySelector('select')?.focus();
+    panel.current?.querySelector('button')?.focus();
     const closeOnOutsideClick = ({ target }: MouseEvent) => {
       if (target instanceof Node && area.current?.contains(target)) return;
       setIsOpen(false);
@@ -63,7 +63,7 @@ export function PhoneMenu({ onCopyLink }: PhoneMenuProps) {
       </button>
       {isOpen && (
         <div ref={panel} id={menuId} className="phone-menu-panel panel" role="group" aria-label={menu}>
-          <LanguageSelect />
+          <LanguageMenu />
           {onCopyLink && (
             <button
               type="button"

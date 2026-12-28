@@ -24,8 +24,8 @@ interface EndLabelProps {
   isFaded: boolean;
 }
 
-const SWATCH_SIZE = 10;
-export const SWATCH_SPACE = 15;
+const SWATCH_SIZE = 9;
+export const SWATCH_SPACE = 13;
 const LEADER_GAP = 5;
 
 function EndLabel({ line, chart, text, isBold, isFaded }: EndLabelProps) {

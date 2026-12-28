@@ -13,7 +13,7 @@ import {
   type CompareRoom,
 } from './compareScale';
 
-const ROOM: CompareRoom = { size: { width: 311, height: 136 }, gutter: 40, labelWidth: 60 };
+const ROOM: CompareRoom = { size: { width: 310, height: 133 }, gutter: 40, labelWidth: 60 };
 
 function makeCompared(iso3: string, values: SeriesValue[]): ComparedHistory {
   const history = values.map((value, index) => ({ period: `${2000 + index}`, value, isEstimate: false }));
@@ -33,8 +33,8 @@ describe('buildCompareChart', () => {
   it('draws every country on one scale', () => {
     const chart = draw([makeCompared('AAA', [0, 5, 10]), makeCompared('BBB', [10, 5, null])], '2001');
     expect(chart?.lines.map(({ points }) => points.map(({ x, y }) => [x, y]))).toEqual([
-      [[40, 110], [140, 60], [240, 10]],
-      [[40, 10], [140, 60], [240, null]],
+      [[40, 110], [140, 59.5], [240, 9]],
+      [[40, 9], [140, 59.5], [240, null]],
     ]);
     expect(chart?.chosenIndex).toBe(1);
     expect(chart?.lines.map(({ end }) => end.x)).toEqual([240, 140]);
@@ -63,14 +63,14 @@ describe('buildCompareChart', () => {
     const chart = draw([makeCompared('AAA', [1, 2, null])], null, { from: '2001', to: '2002' });
     expect(chart?.periods.at(-1)).toBe('2002');
     expect(chart?.band?.span).toEqual({ from: 140, to: 240 });
-    expect(chart?.area.top).toBe(24);
+    expect(chart?.area.top).toBe(22);
   });
 
   it('gives room to leaders only when a label had to move', () => {
     const near = draw([makeCompared('AAA', [0, 10]), makeCompared('BBB', [10, 9])]);
     const far = draw([0, 5, 5.1, 5.2, 10].map((value) => makeCompared(`${value}`, [0, value])));
     expect(near?.lines.some(({ isLabelMoved }) => isLabelMoved)).toBe(false);
-    expect(near?.labelX).toBe(251);
+    expect(near?.labelX).toBe(250);
     expect(far?.lines.map(({ isLabelMoved }) => isLabelMoved)).toEqual([
       false,
       true,
@@ -78,7 +78,7 @@ describe('buildCompareChart', () => {
       true,
       false,
     ]);
-    expect(far?.area.right).toBe(225);
+    expect(far?.area.right).toBe(227);
   });
 
   it('has nothing to draw without data', () => {
@@ -91,7 +91,7 @@ describe('spreadLabels', () => {
   it('moves labels apart and keeps them inside the chart', () => {
     expect(spreadLabels([20, 60], 10, 110, LABEL_GAP)).toEqual([20, 60]);
     expect(spreadLabels([110, 108], 10, 110, LABEL_GAP)).toEqual([110, 110 - LABEL_GAP]);
-    expect(spreadLabels([60, 62, 200], 10, 210, LABEL_GAP)).toEqual([52.5, 69.5, 200]);
+    expect(spreadLabels([60, 62, 200], 10, 210, LABEL_GAP)).toEqual([53.5, 68.5, 200]);
     expect(spreadLabels([10, 10, 12], 10, 110, LABEL_GAP)).toEqual([
       10,
       10 + LABEL_GAP,

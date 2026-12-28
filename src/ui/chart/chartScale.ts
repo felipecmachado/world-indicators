@@ -55,9 +55,9 @@ interface RatedAxis extends ValueAxis {
   rating: number;
 }
 
-export const AXIS_HEIGHT = 26;
-export const PLOT_TOP = 10;
-export const BAND_TOP = 24;
+export const AXIS_HEIGHT = 23;
+export const PLOT_TOP = 9;
+export const BAND_TOP = 22;
 
 const NICE_STEPS: readonly NiceStep[] = [
   { size: 1, penalty: 0 },
@@ -72,7 +72,7 @@ const ZERO_AT_BOTTOM = 0.05;
 const ROUNDING = 1e-9;
 const FLAT_RANGE_PADDING = 0.5;
 const YEAR_STEPS = [5, 10, 20];
-const YEAR_LABEL_GAP = 38;
+const YEAR_LABEL_GAP = 34;
 const MAX_YEARLY_LABELS = 5;
 
 function isKnown(value: SeriesValue): value is number {

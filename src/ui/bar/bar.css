@@ -2,20 +2,55 @@
   flex: none;
   display: flex;
   align-items: center;
+  gap: 7px;
+}
+
+.bar-search {
+  display: flex;
+  align-items: center;
   gap: 8px;
-  margin-right: auto;
+  width: 310px;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--frame);
+  background: #fbf5e6;
+  font-size: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: text;
+}
+
+.bar-search:hover {
+  border-color: var(--ink);
+}
+
+.bar-search:focus-visible {
+  outline-offset: 2px;
+}
+
+.bar-search-name {
+  flex: 1;
+  overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+}
+
+.bar-search .icon:last-child {
+  width: 12px;
+  height: 12px;
+  transform: rotate(180deg);
 }
 
 .bar-chip {
   display: flex;
   align-items: center;
-  gap: 8px;
-  min-height: 40px;
+  gap: 7px;
+  min-height: 36px;
   max-width: 100%;
-  padding: 0 11px;
+  padding: 0 10px;
   border: 1px solid var(--frame-inner);
   background: var(--parchment-dark);
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
@@ -41,19 +76,29 @@
 }
 
 .bar-chip .icon {
-  width: 13px;
-  height: 13px;
+  width: 12px;
+  height: 12px;
 }
 
 .bar-chip[aria-expanded='false'] .icon {
   transform: rotate(180deg);
 }
 
+.bar-in + .bar-part :is(.bar-chip-text, .bar-chip-short) {
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bar-in + .bar-part .bar-chip-short {
+  max-width: 130px;
+}
+
 .bar-chip-short {
   display: none;
 }
 
-.top-bar:is([data-fit='short'], [data-fit^='stacked-']) {
+.top-bar:not([data-fit='full'], [data-fit='stacked']) {
   .bar-chip-text {
     display: none;
   }
@@ -63,22 +108,101 @@
   }
 }
 
+.top-bar[data-fit='short'] .bar-search {
+  width: 230px;
+}
+
 .bar-in {
   color: var(--ink-soft);
-  font-size: 18px;
+  font-size: 16px;
   font-style: italic;
 }
 
 .bar-rest {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
 }
 
-.bar-what .bar-chip-text,
-.bar-what .bar-chip-short {
-  overflow: hidden;
-  text-overflow: ellipsis;
+.top-bar:is([data-fit='narrow'], [data-fit='squeezed'], [data-fit='icon']) {
+  .bar-rest {
+    display: contents;
+  }
+
+  .bar-part {
+    flex: none;
+  }
+
+  .bar-what {
+    flex: 1 1 0;
+    min-width: 150px;
+  }
+
+  .bar-search {
+    width: 100%;
+  }
+}
+
+.top-bar:is([data-fit='squeezed'], [data-fit='icon']) {
+  .bar-in {
+    display: none;
+  }
+
+  .bar-what {
+    min-width: 104px;
+  }
+
+  .bar-in + .bar-part {
+    flex: 0 1 auto;
+    min-width: 66px;
+    max-width: 38%;
+  }
+
+  :is(.bar-search, .bar-chip) .icon:last-child {
+    display: none;
+  }
+
+  .bar-chip-short {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+main[data-sheet-open='true'] .top-bar:is([data-fit='squeezed'], [data-fit='icon']) .link-button {
+  display: none;
+}
+
+.top-bar[data-fit='icon'] {
+  .bar-what {
+    flex: none;
+    min-width: 0;
+  }
+
+  .bar-search {
+    position: relative;
+  }
+
+  .bar-search-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+
+  .bar-in + .bar-part {
+    flex: 1 1 0;
+    min-width: 48px;
+    max-width: none;
+  }
+
+  .bar-in + .bar-part + .bar-part {
+    flex: 1 1 0;
+    min-width: 48px;
+  }
+
+  .bar-chip {
+    width: 100%;
+  }
 }
 
 .top-bar[data-fit^='stacked'] {
@@ -91,9 +215,8 @@
     min-width: 0;
   }
 
-  .bar-what .bar-chip {
+  .bar-search {
     width: 100%;
-    justify-content: space-between;
   }
 
   .bar-rest {
@@ -117,25 +240,25 @@
   }
 
   .bar-rest .bar-chip {
-    padding: 0 8px;
-    font-size: 16px;
+    padding: 0 7px;
+    font-size: 14.5px;
   }
 }
 
 .top-bar[data-fit='stacked-wrap'] .bar-rest {
   flex-wrap: wrap;
-  row-gap: 8px;
+  row-gap: 7px;
 }
 
 .bar-chooser {
   position: absolute;
   z-index: 2;
-  top: calc(100% + 8px);
+  top: calc(100% + 7px);
   left: var(--chooser-left, 0);
-  width: 420px;
+  width: 378px;
   max-width: 100%;
-  max-height: calc(100dvh - 104px);
-  padding: 16px 18px;
+  max-height: calc(100dvh - 94px);
+  padding: 14px 16px;
   overflow: auto;
   scrollbar-color: var(--frame-inner) transparent;
   scrollbar-width: thin;
@@ -155,15 +278,15 @@
 }
 
 .chooser-part + .chooser-part {
-  margin-top: 12px;
-  padding-top: 12px;
+  margin-top: 11px;
+  padding-top: 11px;
   border-top: 1px solid var(--rule);
 }
 
 .bar-chooser .chooser-note {
-  margin-top: 8px;
+  margin-top: 7px;
   color: var(--ink-soft);
-  font-size: 15px;
+  font-size: 13.5px;
   line-height: 1.3;
   text-wrap: pretty;
 }
@@ -171,13 +294,13 @@
 .where-places {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto auto;
-  column-gap: 12px;
-  margin: 0 -8px;
+  column-gap: 11px;
+  margin: 0 -7px;
 }
 
 .where-places > .chooser-note {
   grid-column: 1 / -1;
-  padding: 0 8px;
+  padding: 0 7px;
 }
 
 .where-columns,
@@ -192,19 +315,19 @@
 .where-columns {
   padding: 4px 0;
   color: var(--ink-soft);
-  font-size: 15px;
+  font-size: 13.5px;
 }
 
 .where-title {
   grid-column: 1 / -1;
-  padding: 5px 8px 1px;
+  padding: 5px 7px 1px;
   color: var(--ink-soft);
-  font-size: 15px;
+  font-size: 13.5px;
 }
 
 .where-option {
-  min-height: 27px;
-  padding: 0 8px;
+  min-height: 24px;
+  padding: 0 7px;
   border: 0;
   background: none;
   text-align: left;
@@ -238,9 +361,9 @@
 }
 
 .where-figure small {
-  margin-left: 6px;
+  margin-left: 5px;
   color: var(--ink-soft);
-  font-size: 13px;
+  font-size: 11.5px;
 }
 
 .where-option[aria-current='true'] small {
@@ -258,7 +381,7 @@
 .when-year {
   display: flex;
   align-items: baseline;
-  gap: 12px;
+  gap: 11px;
 }
 
 .when-year .small-caps {
@@ -273,8 +396,8 @@
   display: grid;
   grid-template: 'slider slider' 'play latest' / auto auto;
   justify-content: space-between;
-  gap: 8px 12px;
-  margin-top: 8px;
+  gap: 7px 11px;
+  margin-top: 7px;
 }
 
 .when-years .timeline-slider {
@@ -294,16 +417,16 @@
 }
 
 .when-options {
-  margin: 6px -8px 0;
+  margin: 5px -7px 0;
 }
 
 .when-option {
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: center;
-  gap: 10px;
-  min-height: 34px;
-  padding: 0 8px;
+  gap: 9px;
+  min-height: 31px;
+  padding: 0 7px;
   cursor: pointer;
 }
 
@@ -321,8 +444,8 @@
 }
 
 .when-option input {
-  width: 16px;
-  height: 16px;
+  width: 14px;
+  height: 14px;
   margin: 0;
   border: 1px solid var(--ink);
   border-radius: 50%;
@@ -348,26 +471,26 @@
 }
 
 .when-option-name small {
-  font-size: 15px;
+  font-size: 13.5px;
   font-weight: 400;
 }
 
 .when-option-value {
   color: var(--ink-soft);
-  font-size: 15px;
+  font-size: 13.5px;
 }
 
 .when-spans {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin: 8px 0 0 26px;
+  gap: 5px;
+  margin: 7px 0 0 23px;
 }
 
 .when-frequencies {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  margin-top: 8px;
+  margin-top: 7px;
 }
 
 .when-frequencies .when-span + .when-span {
@@ -375,9 +498,9 @@
 }
 
 .when-span {
-  min-width: 52px;
-  min-height: 34px;
-  padding: 0 10px;
+  min-width: 47px;
+  min-height: 31px;
+  padding: 0 9px;
   border: 1px solid var(--frame);
   background: none;
   cursor: pointer;
@@ -405,16 +528,16 @@
 }
 
 .bar-chooser .when-reason {
-  margin-top: 10px;
-  padding: 10px 12px;
+  margin-top: 9px;
+  padding: 9px 11px;
   background: var(--parchment-dark);
-  font-size: 16px;
+  font-size: 14.5px;
   line-height: 1.3;
   text-wrap: pretty;
 }
 
 .bar-chooser:has(.where-frame) {
-  width: 1080px;
+  width: 972px;
 }
 
 .where-frame {
@@ -437,17 +560,17 @@
 }
 
 .where-part + .where-part {
-  margin-left: 22px;
-  padding-left: 22px;
+  margin-left: 20px;
+  padding-left: 20px;
   border-left: 1px solid var(--rule);
 }
 
 .where-head {
   display: flex;
   align-items: baseline;
-  gap: 12px;
+  gap: 11px;
   color: var(--ink-soft);
-  font-size: 15px;
+  font-size: 13.5px;
 }
 
 .where-head h3 {
@@ -466,41 +589,41 @@
 
 .where-part .compare-chips {
   flex: none;
-  margin-top: 8px;
+  margin-top: 7px;
 }
 
 .where-part .compare-chip {
-  height: 34px;
-  padding-left: 9px;
+  height: 31px;
+  padding-left: 8px;
 }
 
 .where-part .compare-chip button {
-  width: 32px;
-  height: 32px;
+  width: 29px;
+  height: 29px;
 }
 
 .where-part .panel-field {
   width: 100%;
-  margin-top: 8px;
+  margin-top: 7px;
 }
 
 .where-countries {
   position: relative;
-  flex: 1 1 260px;
+  flex: 1 1 234px;
   align-content: start;
-  min-height: 200px;
-  margin-top: 6px;
+  min-height: 180px;
+  margin-top: 5px;
   overflow: auto;
   scrollbar-color: var(--frame-inner) transparent;
   scrollbar-width: thin;
 }
 
 .where-parts:has(.where-countries) {
-  --list-height: min(470px, calc(100dvh - 300px));
+  --list-height: min(423px, calc(100dvh - 270px));
 }
 
 .where-countries {
-  max-height: max(200px, var(--list-height));
+  max-height: max(180px, var(--list-height));
 }
 
 .where-countries .where-columns {
@@ -513,7 +636,7 @@
 .where-check {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
   min-width: 0;
   line-height: 1.15;
 }
@@ -527,13 +650,13 @@
 .where-option:has(.where-none) {
   display: flex;
   justify-content: space-between;
-  gap: 12px;
+  gap: 11px;
 }
 
 .where-check input {
   flex: none;
-  width: 17px;
-  height: 17px;
+  width: 15px;
+  height: 15px;
   margin: 0;
   accent-color: var(--ink);
 }
@@ -553,22 +676,22 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 7px;
+  gap: 6px;
   color: var(--ink-soft);
-  font-size: 15px;
+  font-size: 13.5px;
 }
 
 .where-colours {
-  margin: 6px -8px 0;
+  margin: 5px -7px 0;
 }
 
 .where-colour {
   display: flex;
   align-items: center;
-  gap: 11px;
+  gap: 10px;
   width: 100%;
-  min-height: 29px;
-  padding: 0 8px;
+  min-height: 26px;
+  padding: 0 7px;
   border: 0;
   background: none;
   line-height: 1.15;
@@ -599,19 +722,19 @@ button.where-colour:hover {
 }
 
 .where-colour + p.where-colour {
-  margin-top: 6px;
+  margin-top: 5px;
 }
 
 @container where (max-width: 860px) {
   .where-tabs {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    margin-bottom: 14px;
+    margin-bottom: 13px;
   }
 
   .where-tabs button {
-    min-height: 40px;
-    padding: 0 6px;
+    min-height: 36px;
+    padding: 0 5px;
     border: 1px solid var(--frame);
     background: none;
     cursor: pointer;
@@ -645,11 +768,12 @@ button.where-colour:hover {
 
 @media (max-width: 960px) {
   .bar-chooser:has(.where-frame) {
-    width: 460px;
+    width: 414px;
   }
 }
 
 @media (pointer: coarse) {
+  .bar-search,
   .bar-chip,
   .where-option,
   .where-colour,
@@ -670,8 +794,8 @@ button.where-colour:hover {
     bottom: 0;
     left: 0;
     width: auto;
-    max-height: calc(100dvh - 116px);
-    padding: 12px 18px 18px;
+    max-height: calc(100dvh - 104px);
+    padding: 11px 16px 16px;
     border-width: 1px 0 0;
   }
 
@@ -679,20 +803,20 @@ button.where-colour:hover {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 6px;
+    margin-bottom: 5px;
   }
 
   .chooser-head h2 {
-    font-size: 20px;
+    font-size: 18px;
     font-weight: 600;
   }
 
   .chooser-head button {
     display: grid;
     place-items: center;
-    width: 44px;
-    height: 44px;
-    margin-right: -12px;
+    width: 40px;
+    height: 40px;
+    margin-right: -11px;
     padding: 0;
     border: 0;
     background: none;
@@ -702,8 +826,8 @@ button.where-colour:hover {
   .chooser-show {
     display: block;
     width: 100%;
-    min-height: 48px;
-    margin-top: 16px;
+    min-height: 43px;
+    margin-top: 14px;
     border: 1px solid var(--ink);
     background: var(--ink);
     color: #f6ecd4;
