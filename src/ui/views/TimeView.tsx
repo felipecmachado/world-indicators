@@ -25,7 +25,6 @@ import { CompareTable } from '../compare/CompareTable';
 import { CountryPicker } from '../compare/CountryPicker';
 import { CountryRows } from '../compare/CountryRows';
 import type { Emphasise, OpenLine } from '../compare/emphasis';
-import { CloseIcon } from '../icons';
 import { PlaceStatus } from '../place/PlaceHeadline';
 import { PlaceLinesChart } from '../report/PlaceLinesChart';
 import { describeNoLine } from '../report/noLine';
@@ -160,22 +159,12 @@ export function TimeView(props: TimeViewProps) {
     <ViewFrame
       ref={ref}
       label={`${bar.views.time}: ${name}`}
+      onClose={onClose}
       header={
         <>
           <h2 className="page-heading">
             {name}, {describeLedgerPeriod(messages, view)}
           </h2>
-          {hasCompared && (
-            <button
-              type="button"
-              className="full-page-close"
-              aria-label={messages.closeComparison}
-              title={messages.closeComparison}
-              onClick={onClose}
-            >
-              <CloseIcon />
-            </button>
-          )}
           {hasCompared ? (
             <ComparedChips compared={compared} onRemove={onRemove} onEmphasise={setEmphasised}>
               {picker}

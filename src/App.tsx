@@ -335,6 +335,7 @@ export function App() {
           onRemove={scope.removeCountry}
           onPick={pickCountry}
           onSeeOverTime={() => openView('time')}
+          onClose={atlas.closePage}
         />
       )}
       {view && shownView === 'time' && (
@@ -350,7 +351,7 @@ export function App() {
           places={places}
           lineSet={atlas.lineSet}
           onChooseLines={atlas.chooseLines}
-          onClose={atlas.closeComparison}
+          onClose={atlas.closePage}
           onAdd={scope.addCountry}
           onRemove={scope.removeCountry}
           onPick={pickCountry}
@@ -380,11 +381,17 @@ export function App() {
           onPick={pickCountry}
           onOpenPlace={openPlace}
           onOpenRanking={openRanking}
+          onClose={atlas.closePage}
           onRetry={atlas.retry}
         />
       )}
       {!view && !isOnMap && (
-        <ViewFrame ref={frame} label={messages.bar.views[shownView]} header={null}>
+        <ViewFrame
+          ref={frame}
+          label={messages.bar.views[shownView]}
+          header={null}
+          onClose={atlas.closePage}
+        >
           <PlaceStatus hasFailed={atlas.hasFailed} onRetry={atlas.retry} />
         </ViewFrame>
       )}

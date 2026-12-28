@@ -228,7 +228,7 @@ When the first country you picked has [peers](#peers) that are not picked yet, a
 
 Each one has its own colour, which outlines it on the map and draws its line in *Over time*. The other countries fade. The chips in *where* take one out, and *Clear*, another place or a colour takes them all out.
 
-With two or more, the bubbles on the map also have *See them over time*. The × there, the × of *Over time* and the Esc key close the comparison and go back to what you had before it: the country that was open, the group or the World. The indicator and the years stay as you left them.
+With two or more, the bubbles on the map also have *See them over time*. The × there, the × of the three other views and the Esc key close the comparison and go back to what you had before it: the country that was open, the group or the World. The × of a view always ends on the map, even when you started the comparison in another view. The indicator and the years stay as you left them.
 
 Outside of *Compare*, a plain click never picks a country. It only opens it, and the rest of the map fades while it is open. The × in the bubbles closes it.
 
@@ -261,6 +261,8 @@ The views show the same sentence in four ways. Choose one in the list at the rig
 | Summary | `4` | [How many are getting better and worse](#summary), and which moved most |
 
 All of them follow *where* and *when*, so a view of the G20 in 2015 stays in the G20 in 2015 when you move to another. The panel of a country or a group opens beside any view, and stays open when you change the view.
+
+The × at the top right corner of *Ranking*, *Over time* and *Summary* goes back to the map. The indicator, the years, the group or the World and the colours stay. If you have picked countries, it also [closes the comparison](#pick-countries).
 
 ## Timeline
 

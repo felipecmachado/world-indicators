@@ -2175,6 +2175,7 @@ export const es: Messages = {
 
 
   backToMap: 'Volver al mapa',
+  closePage: 'Cerrar y volver al mapa',
 
   ledger: 'Ranking',
   findCountry: 'Buscar un país',

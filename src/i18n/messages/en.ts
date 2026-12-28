@@ -2068,6 +2068,7 @@ export const en = {
 
 
   backToMap: 'Back to map',
+  closePage: 'Close and go back to the map',
 
   ledger: 'Ranking',
   findCountry: 'Find a country',

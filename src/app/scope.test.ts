@@ -4,6 +4,7 @@ import {
   addCompared,
   choosePlace,
   clearCompared,
+  closePage,
   closeSheets,
   hasCompared,
   leaveComparison,
@@ -96,6 +97,22 @@ describe('leaveComparison', () => {
 
   it('goes to the map of the World when a link opened the comparison', () => {
     expect(leaveComparison(comparison, null)).toEqual({ ...OPENING_VIEW, year: 2010 });
+  });
+});
+
+describe('closePage', () => {
+  it('changes only the view when no country is picked', () => {
+    const group = openCountry(choosePlace(OPENING_VIEW, 'g20'), 'BRA');
+    const ranking: ViewChoice = { ...group, view: 'ranking', year: 2010 };
+    expect(closePage(ranking, OPENING_VIEW)).toEqual({ ...ranking, view: 'map' });
+  });
+
+  it('closes the comparison on the map, whatever the view it started in', () => {
+    const comparison: ViewChoice = { ...OPENING_VIEW, view: 'time', year: 2010, compared: ['BRA', 'ARG'] };
+    const page = openCountrySummary(BRAZIL, 'BRA');
+    expect(closePage(comparison, openView(BRAZIL, 'ranking'))).toEqual({ ...BRAZIL, year: 2010 });
+    expect(closePage(page, openView(BRAZIL, 'summary'))).toEqual(BRAZIL);
+    expect(closePage(page, null)).toEqual(OPENING_VIEW);
   });
 });
 

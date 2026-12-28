@@ -2215,6 +2215,7 @@ export const ptBR: Messages = {
 
 
   backToMap: 'Voltar ao mapa',
+  closePage: 'Fechar e voltar ao mapa',
 
   ledger: 'Ranking',
   findCountry: 'Buscar um país',

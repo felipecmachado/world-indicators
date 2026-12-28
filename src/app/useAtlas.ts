@@ -47,6 +47,7 @@ import { readPeersScope, type PeersPage } from './peersPage';
 import {
   choosePlace,
   clearCompared,
+  closePage,
   closeSheets,
   hasCompared,
   leaveComparison,
@@ -135,6 +136,7 @@ export interface Atlas {
   leaveGroup: () => void;
   clearCountries: () => void;
   closeComparison: () => void;
+  closePage: () => void;
   compareCountry: (country: Country) => void;
   openCountrySummary: (country: Country, peerList: PeerListId) => void;
   choosePeerList: (list: PeerListId) => void;
@@ -473,6 +475,10 @@ export function useAtlas(world: World | null): Atlas {
     closeComparison: () => {
       const before = beforeComparison.current;
       setChoice((current) => leaveComparison(current, before));
+    },
+    closePage: () => {
+      const before = beforeComparison.current;
+      setChoice((current) => closePage(current, before));
     },
     compareCountry: (country) => {
       scope.addCountry(country);

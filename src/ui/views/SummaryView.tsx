@@ -70,6 +70,7 @@ export interface SummaryViewProps {
   onSeePeersOverTime: () => void;
   onOpenPlace: (place: PlaceId) => void;
   onOpenRanking: () => void;
+  onClose: () => void;
   onRetry: () => void;
 }
 
@@ -146,7 +147,7 @@ export function SummaryView(props: SummaryViewProps) {
   const { ref, view, yearlyView, countries, compared, members, places, lineSet } = props;
   const { bands, colours, onlyCountry, peersPage } = props;
   const { onChoosePeerList, onAddPeer, onRemovePeer, onSeePeersOverTime } = props;
-  const { onChooseLines, onPick, onOpenPlace, onOpenRanking, onRetry } = props;
+  const { onChooseLines, onPick, onOpenPlace, onOpenRanking, onClose, onRetry } = props;
   const messages = useMessages();
   const { group, indicator, chosenYear, hasFailed, getShownReport } = places;
   const hasCompared = compared.length > 0;
@@ -210,6 +211,7 @@ export function SummaryView(props: SummaryViewProps) {
     <ViewFrame
       ref={ref}
       label={`${messages.bar.views.summary}: ${name}`}
+      onClose={onClose}
       header={
         <>
           <h2 className="page-heading">

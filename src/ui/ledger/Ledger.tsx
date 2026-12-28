@@ -71,6 +71,7 @@ export interface LedgerProps {
   onRemove: (country: Country) => void;
   onPick: (country: Country, isAdding: boolean) => void;
   onSeeOverTime: () => void;
+  onClose: () => void;
 }
 
 interface LedgerRowGroup {
@@ -147,7 +148,7 @@ function moveFocus(event: KeyboardEvent<HTMLTableElement>): void {
 
 export function Ledger(props: LedgerProps) {
   const { ref, view, annualSeries, countries, selectedIso3, group, members, compared } = props;
-  const { bands, onLeaveGroup, onAdd, onRemove, onPick, onSeeOverTime } = props;
+  const { bands, onLeaveGroup, onAdd, onRemove, onPick, onSeeOverTime, onClose } = props;
   const messages = useMessages();
   const [sort, setSort] = useState<LedgerSort>(RANK_SORT);
   const [query, setQuery] = useState('');
@@ -224,6 +225,7 @@ export function Ledger(props: LedgerProps) {
     <ViewFrame
       ref={ref}
       label={`${messages.bar.views.ranking}: ${name}`}
+      onClose={onClose}
       header={
         <>
           <h2 id="ledger-title" className="page-heading">

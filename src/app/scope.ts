@@ -66,6 +66,10 @@ export function leaveComparison(choice: ViewChoice, before: ViewChoice | null): 
   };
 }
 
+export function closePage(choice: ViewChoice, before: ViewChoice | null): ViewChoice {
+  return openView(hasCompared(choice) ? leaveComparison(choice, before) : choice, 'map');
+}
+
 export function choosePlace(choice: ViewChoice, place: PlaceId): ViewChoice {
   const isChosen = place === choice.place && !hasCompared(choice);
   const isPlaceOpen = isChosen || choice.view === 'map';

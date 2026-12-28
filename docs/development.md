@@ -298,7 +298,7 @@ The peers of a country are the ones that make sense to compare it with. The app 
 
 ## The four views
 
-`view` in the view choice is `map`, `ranking`, `time` or `summary`. `ViewMenu` is the list in the bar, `ViewTabs` the strip that takes its place at the bottom of a narrow window, `ViewFrame` (`src/ui/views/`) is the shell of the three that cover the map, and `useViewFocus` moves the focus into the new view when the element that had it is gone. The map stays mounted but hidden under them. All four take the same `IndicatorView`, so none has an indicator, a scope or years of its own.
+`view` in the view choice is `map`, `ranking`, `time` or `summary`. `ViewMenu` is the list in the bar, `ViewTabs` the strip that takes its place at the bottom of a narrow window, `ViewFrame` (`src/ui/views/`) is the shell of the three that cover the map, with the × that goes back to it (`closePage` in `src/app/scope.ts`), and `useViewFocus` moves the focus into the new view when the element that had it is gone. The map stays mounted but hidden under them. All four take the same `IndicatorView`, so none has an indicator, a scope or years of its own.
 
 What each one shows depends on the scope, which is the World, a group, the picked countries or the countries of a colour. `pickCountry` in `useScope` is the only way to press a country: a plain press opens its sheet, and one with Shift picks it. The one exception is the map after *Compare*: `useMapPicking` sends the next press to `addCountry`. Pass the Shift key along in any new list of countries.
 
