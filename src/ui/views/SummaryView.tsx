@@ -186,6 +186,17 @@ export function SummaryView(props: SummaryViewProps) {
     !isListed && (report?.figure !== null || !hasStatuses(indicator));
   const noLine = report && describeNoLine(messages, report);
   const isOnScale = colours === null || yearlyView === view;
+  const hasSummary = !onlyCountry && shown !== null && shown.rows.length > 0;
+  const headline = report && shown && yearlyView && (isOnScale || shown.rows.length > 0) && (
+    <LegendHeadline
+      view={yearlyView}
+      group={isOnScale ? group : null}
+      members={isOnScale ? members : shown.rows.map(({ iso3 }) => iso3)}
+      pressed={isOnScale ? bands.indexes : NO_BANDS}
+      report={isListed ? null : report}
+      countries={countries}
+    />
+  );
 
   return (
     <ViewFrame
@@ -207,16 +218,7 @@ export function SummaryView(props: SummaryViewProps) {
         {!(report && shown) && <PlaceStatus hasFailed={hasFailed} onRetry={onRetry} />}
         {report && shown && (
           <>
-            {yearlyView && (isOnScale || shown.rows.length > 0) && (
-              <LegendHeadline
-                view={yearlyView}
-                group={isOnScale ? group : null}
-                members={isOnScale ? members : shown.rows.map(({ iso3 }) => iso3)}
-                pressed={isOnScale ? bands.indexes : NO_BANDS}
-                report={isListed ? null : report}
-                countries={countries}
-              />
-            )}
+            {!hasSummary && headline}
             {isListed && shown.rows.length === 0 && (
               <p className="report-no-line">{messages.bar.noColourCountries}</p>
             )}
@@ -230,16 +232,21 @@ export function SummaryView(props: SummaryViewProps) {
                 onOpenPlace={onOpenPlace}
               />
             )}
-            {!onlyCountry && shown.rows.length > 0 && (
+            {hasSummary && (
               <>
                 <div key={indicator.id} className="indicator-summary" data-named={isNamed}>
-                  {hasFigures && <ReportHeadline report={report} />}
-                  <CountrySquares
-                    report={shown}
-                    countries={countries}
-                    isNamed={isNamed}
-                    onOpen={openCountry}
-                  />
+                  <div className="indicator-lead">
+                    {headline}
+                    <div className="indicator-figures">
+                      {hasFigures && <ReportHeadline report={report} />}
+                      <CountrySquares
+                        report={shown}
+                        countries={countries}
+                        isNamed={isNamed}
+                        onOpen={openCountry}
+                      />
+                    </div>
+                  </div>
                   {!isListed && noLine !== null && <p className="report-no-line">{noLine}</p>}
                   {!isListed && noLine === null && (
                     <PlaceLinesChart
@@ -274,7 +281,7 @@ export function SummaryView(props: SummaryViewProps) {
               </>
             )}
             <footer className="report-notes">
-              {!onlyCountry && shown.rows.length > 0 && (
+              {hasSummary && (
                 <button type="button" className="report-link" onClick={onOpenRanking}>
                   {isWorld
                     ? messages.report.allInLedger
