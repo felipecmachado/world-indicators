@@ -118,6 +118,7 @@ function buildLevelClusters(
       isJudged: true,
       color,
       label: describeBandRange(messages, lens, from, to),
+      isLabelHidden: true,
       squares: build(members, ({ level }, name) => ({
         text: level ? describeCountryLevel(messages, indicator, name, level) : name,
         value: level

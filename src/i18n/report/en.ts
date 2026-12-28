@@ -18,6 +18,10 @@ export const PLACES_IN_TEXT_EN: Record<PlaceId, string> = {
   oceania: 'Oceania',
 };
 
+function countCountries(count: number): string {
+  return count === 1 ? '1 country' : `${count} countries`;
+}
+
 export const REPORT_EN: ReportWords = {
   title: 'World report',
   allGroups: 'All groups',
@@ -89,17 +93,15 @@ export const REPORT_EN: ReportWords = {
   countriesByLevel: 'Countries by level, low to high',
   describeSquares: ({ estimates, belowFloor, floor, noOutput, missing }) =>
     [
-      'One square per country',
-      estimates > 0 && (estimates === 1 ? '1 is an estimate' : `${estimates} are estimates`),
-      belowFloor > 0 && `${belowFloor} below ${floor} in both years, pale`,
-      noOutput > 0 && `${noOutput} more at zero in both years`,
-      missing > 0 && `${missing} more without data`,
+      estimates > 0 && (estimates === 1 ? '1 estimate' : `${estimates} estimates`),
+      belowFloor > 0 && `${countCountries(belowFloor)} below ${floor} in both years, pale`,
+      noOutput > 0 && `${countCountries(noOutput)} at zero in both years`,
+      missing > 0 && `${countCountries(missing)} without data`,
     ]
       .filter((part) => part !== false)
       .join(' · '),
   describeCountry: (country, change, verdict) => `${country}: ${change}, ${verdict.toLowerCase()}`,
   chooseLines: 'Groups in the chart',
-  noLines: 'None',
   lineTitles: {
     regions: 'World and regions',
     blocs: 'World and blocs',

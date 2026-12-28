@@ -15,6 +15,7 @@ export interface SquareCluster {
   isJudged: boolean;
   color?: string;
   label?: string;
+  isLabelHidden?: boolean;
   squares: readonly VerdictSquare[];
 }
 
@@ -58,7 +59,7 @@ export function VerdictSquares({ clusters, onOpen }: VerdictSquaresProps) {
 
   return (
     <div className="report-clusters" onKeyDown={moveSquareFocus}>
-      {clusters.map(({ verdict, isJudged, color, label, squares }) => (
+      {clusters.map(({ verdict, isJudged, color, label, isLabelHidden, squares }) => (
         <div key={`${verdict} ${isJudged} ${color}`}>
           <span className="report-cluster-count">{squares.length}</span>
           <div className="report-squares">
@@ -94,7 +95,9 @@ export function VerdictSquares({ clusters, onOpen }: VerdictSquaresProps) {
               );
             })}
           </div>
-          {label !== undefined && <span className="report-cluster-label">{label}</span>}
+          {label !== undefined && (
+            <span className={isLabelHidden ? 'visually-hidden' : 'report-cluster-label'}>{label}</span>
+          )}
         </div>
       ))}
       {tip && <ReportTip {...tip} />}

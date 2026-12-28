@@ -279,7 +279,7 @@ What each one shows depends on the scope, which is the World, a group, the picke
 
 **The panel.** `SidePanel` in `src/ui/sheet/` shows a country or a place in one frame, `SheetFrame`, which has the heading, the way back, the buttons and the focus. The contents are `CountryDetails` and `PlaceDetails`.
 
-**The squares.** `VerdictSquares` draws one per country, and `NamedClusters` lists the names beside them for a group or picked countries up to thirty. A country below the reporting floor in both years has a pale square, and one that produces nothing or has no data has none. The sentence at the top counts the same countries as the squares. The line under them has the only count of estimates on the page, so `describeReportBasis` and the bars of the table leave theirs out.
+**The squares.** `VerdictSquares` draws one per country, and `NamedClusters` lists the names beside them for a group or picked countries up to thirty. A country below the reporting floor in both years has a pale square, and one that produces nothing or has no data has none. Each cluster has its verdict or its status under it. The range of a band is there for screen readers only (`isLabelHidden`). The sentence at the top counts the same countries as the squares. The line under them has the only count of estimates on the page, so `describeReportBasis` and the bars of the table leave theirs out.
 
 **The lines of the places.** `PlaceLinesChart` uses the frame of the chart of the picked countries, with the World as the main line and the verdict of each place as its colour. Totals are divided by their figure in 2000, so a place with nothing in 2000 has no line. The caption names the places without a line.
 

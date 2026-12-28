@@ -83,7 +83,7 @@ export function PlaceLinesChart(props: PlaceLinesChartProps) {
     regions: placeWords.regions,
     blocs: placeWords.blocs,
     powers: placeWords.powers,
-    none: words.noLines,
+    none: getPlaceName(messages, WORLD_PLACE),
   };
 
   return (

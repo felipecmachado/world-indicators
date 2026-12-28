@@ -404,9 +404,9 @@
   }
 
   .indicator-summary[data-named='false'] .place-lines-frame {
-    flex: 1 1 190px;
+    flex: 1 1 160px;
     height: auto;
-    min-height: 190px;
+    min-height: 160px;
     max-height: 340px;
   }
 

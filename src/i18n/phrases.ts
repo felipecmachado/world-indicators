@@ -678,7 +678,6 @@ export interface ReportWords {
   describeSquares: (phrase: SquaresPhrase) => string;
   describeCountry: (country: string, change: string, verdict: string) => string;
   chooseLines: string;
-  noLines: string;
   lineTitles: Record<LineSet, string>;
   noDataForLines: (places: string) => string;
   noStartForLines: (places: string) => string;

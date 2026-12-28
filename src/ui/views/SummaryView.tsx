@@ -108,7 +108,7 @@ function CountrySquares({ report, countries, isNamed, onOpen }: CountrySquaresPr
       ) : (
         <VerdictSquares clusters={clusters} onOpen={onOpen} />
       )}
-      <p className="report-gaps">{note}</p>
+      {note !== '' && <p className="report-gaps">{note}</p>}
       {isNamed && members.missing > 0 && (
         <p className="report-gaps">
           {messages.noData}: {withoutSquare.join(', ')}

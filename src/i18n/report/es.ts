@@ -18,6 +18,10 @@ export const OF_PLACES_ES: Record<PlaceId, string> = {
   oceania: 'de Oceanía',
 };
 
+function countCountries(count: number): string {
+  return count === 1 ? '1 país' : `${count} países`;
+}
+
 export const REPORT_ES: ReportWords = {
   title: 'Informe mundial',
   allGroups: 'Todos los grupos',
@@ -89,17 +93,15 @@ export const REPORT_ES: ReportWords = {
   countriesByLevel: 'Países por nivel, de menor a mayor',
   describeSquares: ({ estimates, belowFloor, floor, noOutput, missing }) =>
     [
-      'Un cuadrado por país',
-      estimates > 0 && (estimates === 1 ? '1 es una estimación' : `${estimates} son estimaciones`),
-      belowFloor > 0 && `${belowFloor} por debajo de ${floor} en los dos años, en tono claro`,
-      noOutput > 0 && `${noOutput} más en cero en los dos años`,
-      missing > 0 && `${missing} más sin datos`,
+      estimates > 0 && (estimates === 1 ? '1 estimación' : `${estimates} estimaciones`),
+      belowFloor > 0 && `${countCountries(belowFloor)} por debajo de ${floor} en los dos años, en tono claro`,
+      noOutput > 0 && `${countCountries(noOutput)} en cero en los dos años`,
+      missing > 0 && `${countCountries(missing)} sin datos`,
     ]
       .filter((part) => part !== false)
       .join(' · '),
   describeCountry: (country, change, verdict) => `${country}: ${change}, ${verdict.toLowerCase()}`,
   chooseLines: 'Grupos en el gráfico',
-  noLines: 'Ninguno',
   lineTitles: {
     regions: 'Mundo y regiones',
     blocs: 'Mundo y bloques',

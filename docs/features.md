@@ -260,7 +260,7 @@ For a law, the table has the status and the year it began, with no rank and no h
 
 *Over time* draws the history since 2000. What it draws depends on *where*:
 
-- **The World**: the thick line is the World, and you choose the lines beside it: the regions, the blocs, the powers or none.
+- **The World**: the thick line is the World, and you choose the lines beside it: the regions, the blocs, the powers, or *World* for its line alone.
 - **A group**: its line against the World.
 - **Countries you picked or of a colour**: one line each, in the colour of the country. A single country has the World beside it, when the two can be compared. A table below puts their figures side by side: the indicator and its change, GDP per capita, inflation, life expectancy, fertility, median age and population.
 
