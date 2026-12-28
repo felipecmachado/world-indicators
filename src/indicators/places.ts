@@ -1,4 +1,5 @@
 import type { Continent, Country } from '../data/types';
+import { LISTED_MEMBERS } from './groupMembers';
 import { getLatest } from './series';
 import type { Series } from './types';
 
@@ -12,7 +13,7 @@ export type GroupId = BlocId | PowerId | RegionId;
 
 export type PlaceId = 'world' | GroupId;
 
-type ListedId = BlocId | PowerId;
+export type ListedId = BlocId | PowerId;
 
 export interface Place {
   id: PlaceId;
@@ -28,26 +29,6 @@ export const POWER_IDS: readonly PowerId[] = ['greatpowers', 'middlepowers', 'em
 export const REGION_IDS: readonly RegionId[] = ['americas', 'africa', 'asia', 'europe', 'oceania'];
 export const GROUP_IDS: readonly GroupId[] = [...BLOC_IDS, ...POWER_IDS, ...REGION_IDS];
 export const PLACE_IDS: readonly PlaceId[] = [WORLD_PLACE, ...GROUP_IDS];
-
-const LISTED_MEMBERS: Readonly<Record<ListedId, readonly string[]>> = {
-  g7: ['CAN', 'FRA', 'DEU', 'ITA', 'JPN', 'GBR', 'USA'],
-  g20: [
-    'ARG', 'AUS', 'BRA', 'CAN', 'CHN', 'FRA', 'DEU', 'IND', 'IDN', 'ITA',
-    'JPN', 'MEX', 'RUS', 'SAU', 'ZAF', 'KOR', 'TUR', 'GBR', 'USA',
-  ],
-  eu: [
-    'AUT', 'BEL', 'BGR', 'HRV', 'CYP', 'CZE', 'DNK', 'EST', 'FIN',
-    'FRA', 'DEU', 'GRC', 'HUN', 'IRL', 'ITA', 'LVA', 'LTU', 'LUX',
-    'MLT', 'NLD', 'POL', 'PRT', 'ROU', 'SVK', 'SVN', 'ESP', 'SWE',
-  ],
-  brics: ['BRA', 'RUS', 'IND', 'CHN', 'ZAF', 'EGY', 'ETH', 'IRN', 'ARE', 'IDN'],
-  greatpowers: ['USA', 'CHN', 'RUS', 'GBR', 'FRA', 'DEU', 'JPN'],
-  middlepowers: [
-    'ARG', 'AUS', 'BRA', 'CAN', 'IND', 'IDN', 'ITA',
-    'KOR', 'MEX', 'SAU', 'ZAF', 'TUR', 'ESP',
-  ],
-  emergingpowers: ['ARG', 'BRA', 'CHN', 'IND', 'IDN', 'MEX', 'RUS', 'SAU', 'ZAF', 'TUR'],
-};
 
 const REGION_CONTINENTS: Readonly<Record<RegionId, readonly Continent[]>> = {
   americas: ['North America', 'South America'],

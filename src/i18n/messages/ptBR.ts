@@ -24,6 +24,7 @@ import {
   type SharePhrase,
 } from '../phrases';
 import { countYearsPtBR, PLACES_PT_BR } from '../places/ptBR';
+import { PEERS_PT_BR } from '../peers/ptBR';
 import { REPORT_PT_BR } from '../report/ptBR';
 import { STATUSES_PT_BR } from '../statuses/ptBR';
 import type { Messages } from './en';
@@ -2057,6 +2058,7 @@ export const ptBR: Messages = {
   places: PLACES_PT_BR,
   report: REPORT_PT_BR,
   statuses: STATUSES_PT_BR,
+  peers: PEERS_PT_BR,
   explanations: EXPLANATIONS_PT_BR,
   explanationParts: {
     measures: 'O que mede',

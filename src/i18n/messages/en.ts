@@ -21,6 +21,7 @@ import { createHeadlineEn } from '../headlines/en';
 import type { Language } from '../languages';
 import { lowerFirst } from '../lowerFirst';
 import { countYearsEn, PLACES_EN } from '../places/en';
+import { PEERS_EN } from '../peers/en';
 import { REPORT_EN } from '../report/en';
 import { STATUSES_EN } from '../statuses/en';
 import type {
@@ -1911,6 +1912,7 @@ export const en = {
   places: PLACES_EN,
   report: REPORT_EN,
   statuses: STATUSES_EN,
+  peers: PEERS_EN,
   explanations: EXPLANATIONS_EN,
   explanationParts: {
     measures: 'What it measures',

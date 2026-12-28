@@ -1,3 +1,4 @@
+import type { PeerListId, PeerReason } from '../indicators/peers';
 import type { GroupId, PlaceId, PowerId } from '../indicators/places';
 import type { LineSet } from '../indicators/worldReport';
 import type {
@@ -551,6 +552,28 @@ export interface PlaceWords {
   latestWithin: (years: number) => string;
   yearlyFigures: string;
   describeChart: (title: string, from: string, to: string) => string;
+}
+
+export type PeerRule = Exclude<PeerListId, GroupId> | 'group';
+
+export type PeerBasis = 'economy' | 'similarity' | 'both';
+
+export interface PeerRulePhrase {
+  rule: PeerRule;
+  name: string;
+  neighbourCount: number;
+  similarCount: number;
+}
+
+export interface PeerWords {
+  title: string;
+  similarEconomies: string;
+  reasons: Record<PeerReason, string>;
+  chooseList: string;
+  chooseGroup: string;
+  howChosen: string;
+  describeRule: (phrase: PeerRulePhrase) => string;
+  basis: Record<PeerBasis, string>;
 }
 
 export interface StatusWords {

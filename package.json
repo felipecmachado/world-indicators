@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "build:map": "node scripts/build-map-data.mjs",
-    "build:data": "node scripts/build-indicator-data.mjs"
+    "build:data": "node scripts/build-indicator-data.mjs",
+    "build:peers": "node scripts/build-peers.mjs"
   },
   "dependencies": {
     "@deck.gl/core": "^9.4.3",

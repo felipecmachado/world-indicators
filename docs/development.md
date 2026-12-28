@@ -9,7 +9,8 @@ How the app is put together, for anyone changing it. The [README](../README.md) 
 - `npm run build`: type-check and build into `dist/`
 - `npm test`: run the unit tests
 - `npm run build:map`: regenerate `public/data/` (needed only after changing the source data or `src/map/projection.ts`, because the coastal water lines are stored in projected map units)
-- `npm run build:data`: download the indicator data again into `public/data/indicators/` (needs `curl`, which comes with Windows, macOS and most Linux systems)
+- `npm run build:data`: download the indicator data again into `public/data/indicators/` (needs `curl`, which comes with Windows, macOS and most Linux systems), and then work out the peers
+- `npm run build:peers`: work out the peers of every country again from the files already in `public/data/` (no download)
 
 ## Loading the data
 
@@ -262,6 +263,15 @@ The World, four blocs, three lists of powers and five regions are places (`src/i
 - **Powers**: no official list exists, so the three lists are the app's own, and they overlap. Great powers are the five permanent members of the UN Security Council, Germany and Japan. Middle powers are the G20 members that are not great powers, and Spain. Emerging powers are the G20 members that the IMF classes as emerging economies. `powerOrigins` in `src/i18n/places/` says so in the sheet and the report: change a rule and its text together. The words for these lists say "countries" where those of a bloc say "members".
 
 The rest of the map fades through `dimFill` in `src/theme/fill.ts`. Opening a place loads the population series with the one of the indicator (`getNeededCodes`).
+
+## Peers
+
+The peers of a country are the ones that make sense to compare it with. The app picks them by a rule of its own, and `public/data/peers.json` has the result for every country, so no page has to load GDP and population to know them. A country that is not in the file has no peers.
+
+- **Rule** (`src/indicators/peerRule.ts`): up to two neighbours, the largest economies first, and then the most similar economies, six in all. A neighbour shares a land border, is on the same continent and has a GDP figure. Similarity is the distance in GDP per capita and in population, both on a logarithmic scale and with the latest figure of each country, and income counts twice as much as population. A country without these figures gets its neighbours alone.
+- **Lists**: the file also has the other lists of each country, up to six each: its neighbours, the similar economies, the most similar countries of its continent and those of each group it belongs to. A list that is empty or has the same countries as the peers is left out.
+- **Build**: `scripts/peers.mjs` reads the map, the three series and the members of the groups (`groupMembers.ts`). `npm run build:data` runs it at the end. After changing the map, the rule or a group, run `npm run build:peers`: `peers.test.ts` fails while the file does not match the data.
+- **Reading** (`peers.ts`): `listPeers` gives a list, with the reason of each peer in the app's own choice, and `pickPeerList` goes back to that choice when a country does not have the chosen list. `peerWording.ts` writes *How these were chosen*, with the words of `src/i18n/peers/`. Change the rule and its text together.
 
 ## The sentence and the keys
 

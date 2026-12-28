@@ -24,6 +24,7 @@ import {
   type SharePhrase,
 } from '../phrases';
 import { countYearsEs, PLACES_ES } from '../places/es';
+import { PEERS_ES } from '../peers/es';
 import { REPORT_ES } from '../report/es';
 import { POSITIVE_PERCENT, withArticle } from '../spanishArticle';
 import { STATUSES_ES } from '../statuses/es';
@@ -2017,6 +2018,7 @@ export const es: Messages = {
   places: PLACES_ES,
   report: REPORT_ES,
   statuses: STATUSES_ES,
+  peers: PEERS_ES,
   explanations: EXPLANATIONS_ES,
   explanationParts: {
     measures: 'Qué mide',

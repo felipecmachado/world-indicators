@@ -80,6 +80,7 @@ import { buildIlostatSeries, ILOSTAT_CODES } from './ilostat.mjs';
 import { buildLegalStatusSeries, LEGAL_STATUS_CODES } from './legal-statuses.mjs';
 import { buildOecdSeries, OECD_CODES } from './oecd.mjs';
 import { buildOurWorldInDataSeries, OUR_WORLD_IN_DATA_CODES } from './our-world-in-data.mjs';
+import { writePeers } from './peers.mjs';
 import { buildPublicDebtSeries, PUBLIC_DEBT_CODES } from './public-debt.mjs';
 
 const API_URL = 'https://api.worldbank.org/v2/country/all/indicator';
@@ -307,3 +308,4 @@ for (const series of allSeries) {
   const countries = Object.keys(series.values).filter((iso3) => iso3 !== WORLD_CODE);
   console.log(`${series.code}: ${countries.length} countries, ${kilobytes} kB`);
 }
+await writePeers();
