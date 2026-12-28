@@ -35,18 +35,6 @@
   pointer-events: none;
 }
 
-.paper-vignette {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(
-    ellipse at center,
-    transparent 60%,
-    rgb(63 92 96 / 0.06) 84%,
-    rgb(63 92 96 / 0.18) 100%
-  );
-  pointer-events: none;
-}
-
 .tooltip {
   position: fixed;
   z-index: 1;
@@ -55,14 +43,15 @@
   display: flex;
   flex-direction: column;
   padding: 5px 11px 5px;
-  border: 1px solid var(--frame);
-  background: var(--parchment);
-  box-shadow: 0 3px 11px rgb(40 25 10 / 0.35);
-  font-size: 15.5px;
+  font-size: var(--text-m);
   line-height: 1.25;
   white-space: nowrap;
   pointer-events: none;
   visibility: hidden;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border-radius: var(--radius-s);
 }
 
 .tooltip[data-visible='true'] {
@@ -71,7 +60,7 @@
 
 .tooltip-detail {
   color: var(--ink-soft);
-  font-size: 13.5px;
+  font-size: var(--text-s);
 }
 
 .zoom-controls {
@@ -80,9 +69,11 @@
   bottom: calc(var(--views-space, 0px) + 18px);
   display: flex;
   flex-direction: column;
-  border: 1px solid var(--frame);
-  background: var(--parchment);
-  box-shadow: 0 3px 11px rgb(40 25 10 / 0.35);
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  padding: 3px;
+  border-radius: var(--radius-full);
 }
 
 .zoom-controls button {
@@ -94,14 +85,11 @@
   border: 0;
   background: none;
   cursor: pointer;
-}
-
-.zoom-controls button + button {
-  border-top: 1px solid var(--rule);
+  border-radius: 50%;
 }
 
 .zoom-controls button:hover {
-  background: var(--parchment-dark);
+  background: var(--surface-soft);
 }
 
 .zoom-controls svg {

@@ -64,19 +64,19 @@ describe('how to read it', () => {
     [
       'life-expectancy',
       {
-        en: 'Higher is better. On a change, green is a rise and red is a fall. On the figure of a year, a darker colour is a higher figure.',
+        en: 'Higher is better. On a change, green is a rise and orange is a fall. On the figure of a year, a darker colour is a higher figure.',
         'pt-BR':
-          'Maior é melhor. Em uma variação, verde é alta e vermelho é queda. No número de um ano, uma cor mais escura é um número maior.',
-        es: 'Mayor es mejor. En una variación, el verde es una subida y el rojo es una bajada. En la cifra de un año, un color más oscuro es una cifra mayor.',
+          'Maior é melhor. Em uma variação, verde é alta e laranja é queda. No número de um ano, uma cor mais escura é um número maior.',
+        es: 'Mayor es mejor. En una variación, el verde es una subida y el naranja es una bajada. En la cifra de un año, un color más oscuro es una cifra mayor.',
       },
     ],
     [
       'unemployment',
       {
-        en: 'Lower is better. On a change, green is a fall and red is a rise. On the figure of a year, a darker colour is a higher figure.',
+        en: 'Lower is better. On a change, green is a fall and orange is a rise. On the figure of a year, a darker colour is a higher figure.',
         'pt-BR':
-          'Menor é melhor. Em uma variação, verde é queda e vermelho é alta. No número de um ano, uma cor mais escura é um número maior.',
-        es: 'Menor es mejor. En una variación, el verde es una bajada y el rojo es una subida. En la cifra de un año, un color más oscuro es una cifra mayor.',
+          'Menor é melhor. Em uma variação, verde é queda e laranja é alta. No número de um ano, uma cor mais escura é um número maior.',
+        es: 'Menor es mejor. En una variación, el verde es una bajada y el naranja es una subida. En la cifra de un año, un color más oscuro es una cifra mayor.',
       },
     ],
     [
@@ -126,10 +126,10 @@ describe('how to read it', () => {
     [
       'house-prices-to-income',
       {
-        en: "Lower is better. A fall means that homes got cheaper against incomes. Calling that better is this app's reading, not the OECD's. Green is a fall and red is a rise, in %. There is no map of the figure itself: every country is at 100 in the same year, so the index cannot say which one is higher.",
+        en: "Lower is better. A fall means that homes got cheaper against incomes. Calling that better is this app's reading, not the OECD's. Green is a fall and orange is a rise, in %. There is no map of the figure itself: every country is at 100 in the same year, so the index cannot say which one is higher.",
         'pt-BR':
-          'Menor é melhor. Uma queda quer dizer que os imóveis ficaram mais baratos frente à renda. Chamar isso de melhor é uma leitura deste app, não da OCDE. Verde é queda e vermelho é alta, em %. Não há mapa do número em si: todos os países estão em 100 no mesmo ano, e o índice não diz qual deles é maior.',
-        es: 'Menor es mejor. Una bajada quiere decir que la vivienda se abarató frente a los ingresos. Llamar a eso mejor es una lectura de esta app, no de la OCDE. El verde es una bajada y el rojo es una subida, en %. No hay mapa de la cifra en sí: todos los países están en 100 en el mismo año, y el índice no dice cuál es mayor.',
+          'Menor é melhor. Uma queda quer dizer que os imóveis ficaram mais baratos frente à renda. Chamar isso de melhor é uma leitura deste app, não da OCDE. Verde é queda e laranja é alta, em %. Não há mapa do número em si: todos os países estão em 100 no mesmo ano, e o índice não diz qual deles é maior.',
+        es: 'Menor es mejor. Una bajada quiere decir que la vivienda se abarató frente a los ingresos. Llamar a eso mejor es una lectura de esta app, no de la OCDE. El verde es una bajada y el naranja es una subida, en %. No hay mapa de la cifra en sí: todos los países están en 100 en el mismo año, y el índice no dice cuál es mayor.',
       },
     ],
     [
@@ -161,19 +161,19 @@ describe('how to read it', () => {
     [
       'gdp-growth',
       {
-        en: 'Higher is better. On a change, green is a rise and red is a fall. On the figure of a year, the colours have two sides: red (shrinking) and green (growing).',
+        en: 'Higher is better. On a change, green is a rise and orange is a fall. On the figure of a year, the colours have two sides: orange (shrinking) and green (growing).',
         'pt-BR':
-          'Maior é melhor. Em uma variação, verde é alta e vermelho é queda. No número de um ano, as cores têm dois lados: vermelho (em retração) e verde (em crescimento).',
-        es: 'Mayor es mejor. En una variación, el verde es una subida y el rojo es una bajada. En la cifra de un año, los colores tienen dos lados: rojo (en contracción) y verde (en crecimiento).',
+          'Maior é melhor. Em uma variação, verde é alta e laranja é queda. No número de um ano, as cores têm dois lados: laranja (em retração) e verde (em crescimento).',
+        es: 'Mayor es mejor. En una variación, el verde es una subida y el naranja es una bajada. En la cifra de un año, los colores tienen dos lados: naranja (en contracción) y verde (en crecimiento).',
       },
     ],
     [
       'undernourishment',
       {
-        en: 'Lower is better. On a change, green is a fall and red is a rise. On the figure of a year, a darker colour is a higher figure. Countries below 2.5% show <2.5%, because the source gives no exact figure there. On a change, those below it in both years have a pale colour of their own.',
+        en: 'Lower is better. On a change, green is a fall and orange is a rise. On the figure of a year, a darker colour is a higher figure. Countries below 2.5% show <2.5%, because the source gives no exact figure there. On a change, those below it in both years have a pale colour of their own.',
         'pt-BR':
-          'Menor é melhor. Em uma variação, verde é queda e vermelho é alta. No número de um ano, uma cor mais escura é um número maior. Países abaixo de 2,5% aparecem como <2,5%, porque a fonte não dá o número exato. Em uma variação, os que estão abaixo nos dois anos têm uma cor clara própria.',
-        es: 'Menor es mejor. En una variación, el verde es una bajada y el rojo es una subida. En la cifra de un año, un color más oscuro es una cifra mayor. Los países por debajo del 2,5 % aparecen como <2,5 %, porque la fuente no da la cifra exacta. En una variación, los que están por debajo en ambos años tienen un color claro propio.',
+          'Menor é melhor. Em uma variação, verde é queda e laranja é alta. No número de um ano, uma cor mais escura é um número maior. Países abaixo de 2,5% aparecem como <2,5%, porque a fonte não dá o número exato. Em uma variação, os que estão abaixo nos dois anos têm uma cor clara própria.',
+        es: 'Menor es mejor. En una variación, el verde es una bajada y el naranja es una subida. En la cifra de un año, un color más oscuro es una cifra mayor. Los países por debajo del 2,5 % aparecen como <2,5 %, porque la fuente no da la cifra exacta. En una variación, los que están por debajo en ambos años tienen un color claro propio.',
       },
     ],
   ])('%s', (id, texts) => {

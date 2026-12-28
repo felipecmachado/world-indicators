@@ -9,8 +9,8 @@ export interface EndLabels {
   width: number;
 }
 
-export const LABEL_FONT_SIZE = 13.5;
-const BOLD = 600;
+export const LABEL_FONT_SIZE = 12;
+const BOLD = 500;
 
 function describeEnd(
   messages: Messages,

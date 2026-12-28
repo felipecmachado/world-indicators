@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 
 export type MeasureText = (text: string, size: number, weight?: number) => number;
 
-const FONT_FAMILY = "'EB Garamond', Georgia, serif";
+const FONT_FAMILY = 'Geist, system-ui, sans-serif';
 const REGULAR = 400;
 
 const context = document.createElement('canvas').getContext('2d');

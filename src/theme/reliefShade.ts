@@ -2,7 +2,7 @@ import { rgb } from 'd3-color';
 
 export const SHADOW_STRENGTH = 0.26;
 export const LIGHT_STRENGTH = 0.22;
-export const LIGHT_COLOR = '#fff8e4';
+export const LIGHT_COLOR = '#ffffff';
 
 export function shadeColor(color: string, relief: number): string {
   const { r, g, b } = rgb(color);

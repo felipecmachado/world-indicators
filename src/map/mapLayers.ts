@@ -1,7 +1,7 @@
 import type { Layer, LayerProps } from '@deck.gl/core';
 import { BitmapLayer, PathLayer, TextLayer, type TextLayerProps } from '@deck.gl/layers';
 import type { Country } from '../data/types';
-import { LABEL_INK, pickReadable, type CountryFill } from '../theme/fill';
+import { pickReadable, type CountryFill } from '../theme/fill';
 import { parseColor, type Rgba } from './color';
 import { getCoastBounds } from './coast';
 import { CrispGlyphLayer, SDF_RADIUS } from './crispGlyphLayer';
@@ -83,20 +83,20 @@ interface Highlight {
   color?: Rgba;
 }
 
-const INK = LABEL_INK.ink;
-const WATER_INK = '#3f5c60';
-const SHALLOW_WATER = '#bcdfdb';
-const SHADE = '#4a2f14';
-const CASING = '#fff6dc';
+const OUTLINE = '#413f32';
+const GRID_LINE = '#ffffff';
+const SHALLOW_WATER = '#d3e4de';
+const CASING = '#ffffff';
 
-const INK_COLOR = parseColor(INK);
+const INK_COLOR = parseColor(OUTLINE);
 const CASING_COLOR = parseColor(CASING, 0.85);
 const CASING_WIDTH = 1.5;
-const INK_COLORS = [INK_COLOR, INK_COLOR];
+const LINE_COLOR = parseColor(OUTLINE, 0.6);
+const INK_COLORS = [LINE_COLOR, LINE_COLOR];
 const INK_WIDTHS: number[] = [];
 INK_WIDTHS[BORDER_RANK] = 0.8;
 INK_WIDTHS[COASTLINE_RANK] = 1.1;
-const GRID_COLORS = [parseColor(WATER_INK, 0.3)];
+const GRID_COLORS = [parseColor(GRID_LINE, 0.42)];
 const GRID_WIDTHS = [0.6];
 const LAYER_OPACITY_GAMMA = 2.2;
 const FINE_DETAIL_SCALE = 2.5;
@@ -175,7 +175,7 @@ function shadeLayer({ id, lines, visible, widthScale }: TileView, opacity: numbe
     visible,
     getPath: pathOf,
     positionFormat: 'XY',
-    getColor: parseColor(SHADE, opacity),
+    getColor: parseColor(OUTLINE, opacity),
     widthUnits: 'common',
     widthScale,
     jointRounded: true,

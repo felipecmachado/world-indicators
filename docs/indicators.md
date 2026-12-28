@@ -475,6 +475,6 @@ Neither the European Commission nor ECMWF is responsible for any use that may be
 
 The figures are a snapshot stored with the app, last refreshed in December 2026. The app does not call any data provider while you use it.
 
-Fonts: Cinzel and EB Garamond, both under the SIL Open Font License 1.1.
+Fonts: Newsreader, Geist and Geist Mono, all under the SIL Open Font License 1.1.
 
 The series codes behind each indicator, and how to refresh the data, are in the [development notes](development.md#data).

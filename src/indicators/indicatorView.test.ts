@@ -23,7 +23,7 @@ describe('buildIndicatorView', () => {
 
   it('paints countries by band and the rest as no data', () => {
     const view = buildIndicatorView(makeLevel(), SERIES, COUNTRIES);
-    expect(view.getFill('AAA')).toEqual({ color: '#c79f5e', pattern: 'solid' });
+    expect(view.getFill('AAA')).toEqual({ color: '#abb988', pattern: 'solid' });
     expect(view.getBandIndex('AAA')).toBe(2);
     expect(view.getFill('EEE')).toBe(NO_DATA_FILL);
     expect(view.getFill('XXX')).toBe(NO_DATA_FILL);

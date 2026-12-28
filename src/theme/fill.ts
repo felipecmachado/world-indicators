@@ -14,14 +14,14 @@ export interface FillInk {
   light: string;
 }
 
-export const LABEL_INK: FillInk = { ink: '#3b2a1a', light: '#fbf5e6' };
+export const LABEL_INK: FillInk = { ink: '#2b2a21', light: '#fafafa' };
 export const HATCH_SPACING = 6;
 export const HATCH_STRIPE_WIDTH = 1.6;
 
-const NO_DATA_STRIPE = '#b3ad9f';
+const NO_DATA_STRIPE = '#a09f98';
 const NO_DATA_STRIPE_STRENGTH = 0.3;
 const ESTIMATE_STRIPE_STRENGTH = 0.13;
-const DIM_COLOR = '#c3c4b9';
+const DIM_COLOR = '#d3d8d2';
 const DIM_STRENGTH = 0.74;
 
 function toLinear(channel: number): number {

@@ -11,19 +11,21 @@
   width: 100%;
   min-height: 36px;
   padding: 0 10px;
-  border: 1px solid var(--frame);
   background: none;
   white-space: nowrap;
   cursor: pointer;
+  border: 0;
+  border-radius: var(--radius-full);
+  transition: background-color 0.25s var(--ease-in-out), border-color 0.25s var(--ease-in-out);
 }
 
 .choice-button:hover {
-  background: var(--parchment-dark);
+  background: var(--surface-soft);
 }
 
 .choice-button[aria-expanded='true'] {
-  background: var(--ink);
-  color: #f6ecd4;
+  background: var(--selected);
+  color: var(--on-selected);
 }
 
 .choice-button .icon {
@@ -44,6 +46,8 @@
   flex-direction: column;
   min-width: 100%;
   padding: 7px;
+  gap: 2px;
+  border-radius: var(--radius-m);
 }
 
 .choice-list button {
@@ -58,29 +62,30 @@
   text-align: left;
   white-space: nowrap;
   cursor: pointer;
+  border-radius: var(--radius-s);
 }
 
 .choice-list button:hover {
-  background: var(--parchment-dark);
+  background: var(--surface-soft);
 }
 
 .choice-list button[aria-checked='true'] {
-  background: var(--ink);
-  color: #f6ecd4;
+  background: var(--selected);
+  color: var(--on-selected);
 }
 
 .choice-list button[aria-checked='true']:focus-visible {
-  outline-color: #f6ecd4;
+  outline-color: var(--on-selected);
 }
 
 .choice-list kbd {
   color: var(--ink-soft);
   font: inherit;
-  font-size: 12.5px;
+  font-size: var(--text-xs);
 }
 
 .choice-list button[aria-checked='true'] kbd {
-  color: #dccba6;
+  color: var(--on-selected-soft);
 }
 
 @media (pointer: coarse) {

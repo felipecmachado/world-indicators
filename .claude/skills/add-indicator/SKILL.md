@@ -27,7 +27,7 @@ Settle these six points for each indicator:
 | Timing | `yearly` when at least 60% of the map's countries have a figure in a recent year. `sparse` with a `spanYears` when they do not: each country shows its latest figure within the span, counted back from the newest year at least 25 countries report. Pick the shortest span that keeps most of the countries the series has. The counts decide only this and go in the report: thin coverage is no reason to leave a series out. |
 | World figure | Note whether the source has one, and whether it comes out later than the countries. |
 | Estimates | Does the source model the figure for every country (`estimates: 'all'`), only for countries without a survey (`'some'`), or does it mark single figures as estimated (`'marked'`)? An estimate is never shown as a measured figure. |
-| Direction | `goodDirection` is `'up'` or `'down'` only when one side is plainly better. Use `null` when it is arguable (fertility, trade as a share of GDP): green and red are a claim. When the source does not say which side is better and the app does, say so in `readingNotes`. |
+| Direction | `goodDirection` is `'up'` or `'down'` only when one side is plainly better. Use `null` when it is arguable (fertility, trade as a share of GDP): green and orange are a claim. When the source does not say which side is better and the app does, say so in `readingNotes`. |
 | Kind | A rate or level; a total, painted as a share of the world; a level with two sides, such as the current account; or an index, which has the change only (see below). |
 
 Known outcomes, so they are not checked twice:

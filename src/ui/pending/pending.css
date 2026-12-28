@@ -3,7 +3,7 @@
   display: inline-block;
   width: 3.5em;
   height: 0.6em;
-  background: var(--parchment-dark);
+  background: var(--surface-soft);
 }
 
 .pending-period {

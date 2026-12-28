@@ -133,7 +133,6 @@ export const WorldMap = memo(function WorldMap(props: WorldMapProps) {
         <div className="canvas" />
       </div>
       <div ref={visibleArea} className="visible-area" aria-hidden="true" />
-      <div className="paper-vignette" aria-hidden="true" />
       <div ref={tooltip} className="tooltip" data-visible={hovered !== null}>
         {hovered && <span className="tooltip-name">{getDisplayName(language, hovered.country)}</span>}
         {detail && <span className="tooltip-detail">{detail}</span>}

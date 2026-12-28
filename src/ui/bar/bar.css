@@ -12,12 +12,14 @@
   width: 310px;
   min-height: 36px;
   padding: 0 10px;
-  border: 1px solid var(--frame);
-  background: #fbf5e6;
-  font-size: 16px;
-  font-weight: 600;
+  font-size: var(--text-l);
+  font-weight: 500;
   white-space: nowrap;
   cursor: text;
+  border: 1px solid transparent;
+  border-radius: var(--radius-full);
+  background: var(--surface);
+  transition: background-color 0.25s var(--ease-in-out), border-color 0.25s var(--ease-in-out);
 }
 
 .bar-search:hover {
@@ -48,12 +50,14 @@
   min-height: 36px;
   max-width: 100%;
   padding: 0 10px;
-  border: 1px solid var(--frame-inner);
-  background: var(--parchment-dark);
-  font-size: 16px;
-  font-weight: 600;
+  font-size: var(--text-l);
+  font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
+  border: 1px solid transparent;
+  border-radius: var(--radius-full);
+  background: rgb(255 255 255 / 0.55);
+  transition: background-color 0.25s var(--ease-in-out), border-color 0.25s var(--ease-in-out);
 }
 
 .bar-chip:hover:enabled {
@@ -65,9 +69,9 @@
 }
 
 .bar-chip[aria-expanded='true'] {
-  border-color: var(--ink);
-  background: var(--ink);
-  color: #f6ecd4;
+  border-color: var(--selected);
+  background: var(--selected);
+  color: var(--on-selected);
 }
 
 .bar-chip:disabled {
@@ -113,9 +117,8 @@
 }
 
 .bar-in {
-  color: var(--ink-soft);
-  font-size: 16px;
-  font-style: italic;
+  font-size: var(--text-l);
+  color: var(--ink-body);
 }
 
 .bar-rest {
@@ -241,7 +244,7 @@ main[data-sheet-open='true'] .top-bar:is([data-fit='squeezed'], [data-fit='icon'
 
   .bar-rest .bar-chip {
     padding: 0 7px;
-    font-size: 14.5px;
+    font-size: var(--text-m);
   }
 }
 
@@ -251,6 +254,7 @@ main[data-sheet-open='true'] .top-bar:is([data-fit='squeezed'], [data-fit='icon'
 }
 
 .bar-chooser {
+  --scroll-inset: var(--radius-m);
   position: absolute;
   z-index: 2;
   top: calc(100% + 7px);
@@ -260,8 +264,6 @@ main[data-sheet-open='true'] .top-bar:is([data-fit='squeezed'], [data-fit='icon'
   max-height: calc(100dvh - 94px);
   padding: 14px 16px;
   overflow: auto;
-  scrollbar-color: var(--frame-inner) transparent;
-  scrollbar-width: thin;
 }
 
 .bar-chooser:focus-visible {
@@ -275,6 +277,7 @@ main[data-sheet-open='true'] .top-bar:is([data-fit='squeezed'], [data-fit='icon'
 .chooser-head,
 .chooser-show {
   display: none;
+  border-radius: var(--radius-full);
 }
 
 .chooser-part + .chooser-part {
@@ -286,7 +289,7 @@ main[data-sheet-open='true'] .top-bar:is([data-fit='squeezed'], [data-fit='icon'
 .bar-chooser .chooser-note {
   margin-top: 7px;
   color: var(--ink-soft);
-  font-size: 13.5px;
+  font-size: var(--text-s);
   line-height: 1.3;
   text-wrap: pretty;
 }
@@ -310,19 +313,20 @@ main[data-sheet-open='true'] .top-bar:is([data-fit='squeezed'], [data-fit='icon'
   grid-column: 1 / -1;
   grid-template-columns: subgrid;
   align-items: center;
+  border-radius: var(--radius-s);
 }
 
 .where-columns {
   padding: 4px 0;
   color: var(--ink-soft);
-  font-size: 13.5px;
+  font-size: var(--text-s);
 }
 
 .where-title {
   grid-column: 1 / -1;
   padding: 5px 7px 1px;
   color: var(--ink-soft);
-  font-size: 13.5px;
+  font-size: var(--text-s);
 }
 
 .where-option {
@@ -335,12 +339,12 @@ main[data-sheet-open='true'] .top-bar:is([data-fit='squeezed'], [data-fit='icon'
 }
 
 .where-option:hover {
-  background: var(--parchment-dark);
+  background: var(--surface-soft);
 }
 
 .where-option[aria-current='true'] {
-  background: var(--ink);
-  color: #f6ecd4;
+  background: var(--selected);
+  color: var(--on-selected);
 }
 
 .where-option:focus-visible {
@@ -363,7 +367,7 @@ main[data-sheet-open='true'] .top-bar:is([data-fit='squeezed'], [data-fit='icon'
 .where-figure small {
   margin-left: 5px;
   color: var(--ink-soft);
-  font-size: 11.5px;
+  font-size: var(--text-xs);
 }
 
 .where-option[aria-current='true'] small {
@@ -375,7 +379,7 @@ main[data-sheet-open='true'] .top-bar:is([data-fit='squeezed'], [data-fit='icon'
 }
 
 .where-option[aria-current='true'] .verdict-mark:is([data-verdict='rising'], [data-verdict='falling']) {
-  background: var(--parchment);
+  background: var(--surface);
 }
 
 .when-year {
@@ -389,7 +393,7 @@ main[data-sheet-open='true'] .top-bar:is([data-fit='squeezed'], [data-fit='icon'
 }
 
 .when-year > span {
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .when-years {
@@ -413,7 +417,7 @@ main[data-sheet-open='true'] .top-bar:is([data-fit='squeezed'], [data-fit='icon'
 }
 
 .when-quarters {
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .when-options {
@@ -428,15 +432,16 @@ main[data-sheet-open='true'] .top-bar:is([data-fit='squeezed'], [data-fit='icon'
   min-height: 31px;
   padding: 0 7px;
   cursor: pointer;
+  border-radius: var(--radius-s);
 }
 
 .when-option:hover,
 .when-option:has(:checked) {
-  background: var(--parchment-dark);
+  background: var(--surface-soft);
 }
 
 .when-option:has(:checked) .when-option-name {
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .when-option:has(:focus-visible) {
@@ -447,16 +452,17 @@ main[data-sheet-open='true'] .top-bar:is([data-fit='squeezed'], [data-fit='icon'
   width: 14px;
   height: 14px;
   margin: 0;
-  border: 1px solid var(--ink);
   border-radius: 50%;
   outline: none;
-  background: var(--parchment);
+  background: var(--surface);
   appearance: none;
   cursor: inherit;
+  border: 1px solid var(--line-strong);
 }
 
 .when-option input:checked {
   border-width: 5px;
+  border-color: var(--ink-body);
 }
 
 .when-option[data-offered='false'] {
@@ -471,13 +477,13 @@ main[data-sheet-open='true'] .top-bar:is([data-fit='squeezed'], [data-fit='icon'
 }
 
 .when-option-name small {
-  font-size: 13.5px;
+  font-size: var(--text-s);
   font-weight: 400;
 }
 
 .when-option-value {
   color: var(--ink-soft);
-  font-size: 13.5px;
+  font-size: var(--text-s);
 }
 
 .when-spans {
@@ -493,32 +499,39 @@ main[data-sheet-open='true'] .top-bar:is([data-fit='squeezed'], [data-fit='icon'
   margin-top: 7px;
 }
 
+.when-frequencies .when-span:first-child {
+  border-radius: var(--radius-full) 0 0 var(--radius-full);
+}
+
 .when-frequencies .when-span + .when-span {
   border-left: 0;
+  border-radius: 0 var(--radius-full) var(--radius-full) 0;
 }
 
 .when-span {
   min-width: 47px;
   min-height: 31px;
   padding: 0 9px;
-  border: 1px solid var(--frame);
+  border: 1px solid var(--line-strong);
   background: none;
   cursor: pointer;
+  border-radius: var(--radius-full);
+  transition: background-color 0.25s var(--ease-in-out), border-color 0.25s var(--ease-in-out);
 }
 
 .when-span:hover:enabled {
-  background: var(--parchment-dark);
+  background: var(--surface-soft);
 }
 
 .when-span[aria-pressed='true'],
 .when-span[aria-pressed='true']:hover {
-  background: var(--ink);
-  color: #f6ecd4;
+  background: var(--selected);
+  color: var(--on-selected);
 }
 
 .when-span:disabled {
   border-style: dashed;
-  border-color: var(--frame-inner);
+  border-color: var(--line);
   color: var(--ink-soft);
   cursor: not-allowed;
 }
@@ -530,10 +543,11 @@ main[data-sheet-open='true'] .top-bar:is([data-fit='squeezed'], [data-fit='icon'
 .bar-chooser .when-reason {
   margin-top: 9px;
   padding: 9px 11px;
-  background: var(--parchment-dark);
-  font-size: 14.5px;
+  background: var(--surface-soft);
+  font-size: var(--text-m);
   line-height: 1.3;
   text-wrap: pretty;
+  border-radius: var(--radius-s);
 }
 
 .bar-chooser:has(.where-frame) {
@@ -570,7 +584,7 @@ main[data-sheet-open='true'] .top-bar:is([data-fit='squeezed'], [data-fit='icon'
   align-items: baseline;
   gap: 11px;
   color: var(--ink-soft);
-  font-size: 13.5px;
+  font-size: var(--text-s);
 }
 
 .where-head h3 {
@@ -614,8 +628,6 @@ main[data-sheet-open='true'] .top-bar:is([data-fit='squeezed'], [data-fit='icon'
   min-height: 180px;
   margin-top: 5px;
   overflow: auto;
-  scrollbar-color: var(--frame-inner) transparent;
-  scrollbar-width: thin;
 }
 
 .where-parts:has(.where-countries) {
@@ -630,7 +642,7 @@ main[data-sheet-open='true'] .top-bar:is([data-fit='squeezed'], [data-fit='icon'
   position: sticky;
   z-index: 1;
   top: 0;
-  background: var(--parchment);
+  background: var(--surface);
 }
 
 .where-check {
@@ -662,7 +674,7 @@ main[data-sheet-open='true'] .top-bar:is([data-fit='squeezed'], [data-fit='icon'
 }
 
 .where-check mark {
-  background: #d9b96a;
+  background: var(--accent);
   color: inherit;
 }
 
@@ -678,7 +690,7 @@ main[data-sheet-open='true'] .top-bar:is([data-fit='squeezed'], [data-fit='icon'
   justify-content: flex-end;
   gap: 6px;
   color: var(--ink-soft);
-  font-size: 13.5px;
+  font-size: var(--text-s);
 }
 
 .where-colours {
@@ -696,11 +708,12 @@ main[data-sheet-open='true'] .top-bar:is([data-fit='squeezed'], [data-fit='icon'
   background: none;
   line-height: 1.15;
   text-align: left;
+  border-radius: var(--radius-s);
 }
 
 .where-colour strong {
   margin-left: auto;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 button.where-colour {
@@ -708,17 +721,17 @@ button.where-colour {
 }
 
 button.where-colour:hover {
-  background: var(--parchment-dark);
+  background: var(--surface-soft);
 }
 
 .where-colour[aria-pressed='true'],
 .where-colour[aria-pressed='true']:hover {
-  background: var(--ink);
-  color: #f6ecd4;
+  background: var(--selected);
+  color: var(--on-selected);
 }
 
 .where-colour[aria-pressed='true'] .legend-swatch {
-  border-color: #f6ecd4;
+  border-color: var(--on-selected);
 }
 
 .where-colour + p.where-colour {
@@ -735,9 +748,17 @@ button.where-colour:hover {
   .where-tabs button {
     min-height: 36px;
     padding: 0 5px;
-    border: 1px solid var(--frame);
+    border: 1px solid var(--line-strong);
     background: none;
     cursor: pointer;
+  }
+
+  .where-tabs button:first-child {
+    border-radius: var(--radius-full) 0 0 var(--radius-full);
+  }
+
+  .where-tabs button:last-child {
+    border-radius: 0 var(--radius-full) var(--radius-full) 0;
   }
 
   .where-tabs button + button {
@@ -745,8 +766,8 @@ button.where-colour:hover {
   }
 
   .where-tabs button[aria-pressed='true'] {
-    background: var(--ink);
-    color: #f6ecd4;
+    background: var(--selected);
+    color: var(--on-selected);
   }
 
   .where-parts {
@@ -807,8 +828,8 @@ button.where-colour:hover {
   }
 
   .chooser-head h2 {
-    font-size: 18px;
-    font-weight: 600;
+    font-size: var(--text-xl);
+    font-weight: 500;
   }
 
   .chooser-head button {
@@ -828,9 +849,9 @@ button.where-colour:hover {
     width: 100%;
     min-height: 43px;
     margin-top: 14px;
-    border: 1px solid var(--ink);
-    background: var(--ink);
-    color: #f6ecd4;
+    border: 1px solid var(--selected);
+    background: var(--selected);
+    color: var(--on-selected);
     cursor: pointer;
   }
 }

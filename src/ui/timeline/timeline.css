@@ -4,6 +4,13 @@
   min-width: 0;
 }
 
+.timeline.panel {
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border-radius: var(--radius-m);
+}
+
 .timeline-content {
   display: grid;
   grid-template: 'play year slider close' 38px / auto minmax(42px, auto) 1fr auto;
@@ -20,9 +27,10 @@
   min-width: 40px;
   height: 40px;
   padding: 0 13px;
-  border: 1px solid var(--frame);
+  border: 1px solid var(--line-strong);
   background: none;
   cursor: pointer;
+  border-radius: var(--radius-full);
 }
 
 .timeline .years-play {
@@ -44,11 +52,12 @@
   border: 0;
   background: none;
   cursor: pointer;
+  border-radius: 50%;
 }
 
 .years-play:hover,
 .timeline-close:hover {
-  background: var(--parchment-dark);
+  background: var(--surface-soft);
 }
 
 .years-play:focus-visible,
@@ -61,9 +70,9 @@
   display: flex;
   flex-direction: column;
   margin: 0;
-  font-family: var(--display-font);
-  font-size: 18px;
-  font-weight: 500;
+  font-family: var(--title-font);
+  font-size: var(--text-xl);
+  font-weight: 400;
   line-height: 1;
 }
 
@@ -71,8 +80,8 @@
   margin-top: 1px;
   padding-right: 10px;
   color: var(--ink-soft);
-  font-family: 'EB Garamond', Georgia, serif;
-  font-size: 11px;
+  font-family: var(--text-font);
+  font-size: var(--text-label);
   font-weight: 400;
   white-space: nowrap;
 }
@@ -109,7 +118,7 @@
   top: calc(var(--track-top) - var(--tick-height));
   left: calc(var(--share) * 100%);
   height: var(--tick-height);
-  border-left: 1px solid var(--frame-inner);
+  border-left: 1px solid var(--line);
 }
 
 .timeline-ticks > span > span {
@@ -131,7 +140,8 @@
       var(--ink) calc(var(--start) * 100%) calc(var(--share) * 100%),
       transparent calc(var(--share) * 100%)
     )
-    var(--frame-inner);
+    var(--line);
+  border-radius: var(--radius-full);
 }
 
 .timeline-thumb {
@@ -140,9 +150,10 @@
   left: calc(var(--share) * (100% - var(--thumb-width)));
   width: var(--thumb-width);
   height: var(--thumb-height);
-  border: 2px solid var(--ink);
-  background: var(--parchment);
   pointer-events: none;
+  border: 2px solid var(--ink-body);
+  border-radius: var(--radius-full);
+  background: var(--surface);
 }
 
 .timeline-slider input {

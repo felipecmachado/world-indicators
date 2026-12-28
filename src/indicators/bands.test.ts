@@ -8,8 +8,8 @@ import { makeLevel, makeTrend, TREND_SCALE } from './fixtures';
 import type { DivergingScale, IndicatorLens } from './types';
 import { describeBandRange } from './wording';
 
-const SEVEN_BAD_LAST = ['#2e5a07', '#5d8d40', '#96bf82', '#d8d2c4', '#f0acb1', '#da6a78', '#a73449'];
-const FIVE_BAD_LAST = ['#2e5a07', '#5d8d40', '#d8d2c4', '#da6a78', '#a73449'];
+const SEVEN_BAD_LAST = ['#1d5a47', '#569379', '#a5cbab', '#e1dcd7', '#f4c8a6', '#d9906c', '#a34a33'];
+const FIVE_BAD_LAST = ['#1d5a47', '#569379', '#e1dcd7', '#d9906c', '#a34a33'];
 const FIVE_BANDS: DivergingScale = {
   ...TREND_SCALE,
   thresholds: [-3, -1, 1, 3],
@@ -90,13 +90,13 @@ describe('getBandColors', () => {
 
   it('takes no side when no direction is good', () => {
     expect(getBandColors({ ...TREND_SCALE, goodDirection: null })).toEqual([
-      '#17497b',
-      '#467ab3',
-      '#83afdf',
-      '#d8d2c4',
-      '#e3b25a',
-      '#b97a21',
-      '#844b07',
+      '#2f527d',
+      '#6d92c1',
+      '#b3cbe8',
+      '#e1dcd7',
+      '#efd08a',
+      '#c79b45',
+      '#7d5c1c',
     ]);
   });
 

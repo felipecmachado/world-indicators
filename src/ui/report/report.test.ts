@@ -56,8 +56,8 @@ describe('buildMatrixCell', () => {
   it('uses the light label colour on a dark fill only', () => {
     const cells = PLACE_INDICATORS.map(({ id }) => buildMatrixCell(english, read(id, 'world')));
     const inks = new Map(cells.map(({ color, ink }) => [color, ink]));
-    expect(inks.get('#2e5a07')).not.toBe(inks.get('#96bf82'));
-    expect(inks.get(MOVED_COLOR)).toBe(inks.get('#96bf82'));
+    expect(inks.get('#1d5a47')).not.toBe(inks.get('#a5cbab'));
+    expect(inks.get(MOVED_COLOR)).toBe(inks.get('#a5cbab'));
   });
 
   it('marks a slowing change', () => {
