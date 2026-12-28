@@ -11,6 +11,7 @@ import {
   BROADBAND_SUBSCRIPTIONS_SERIES_CODE,
   CANNABIS_SERIES_CODE,
   CENTRAL_GOVERNMENT_DEBT_SERIES_CODE,
+  CENTRAL_GOVERNMENT_DEBT_TO_GDP_SERIES_CODE,
   CEREAL_YIELD_SERIES_CODE,
   CO2_EMISSIONS_SERIES_CODE,
   CO2_SERIES_CODE,
@@ -97,6 +98,7 @@ const CODES_WITHOUT_WORLD: readonly string[] = [
   HEALTH_COVERAGE_SERIES_CODE,
   HOUSE_PRICES_TO_INCOME_SERIES_CODE,
   CENTRAL_GOVERNMENT_DEBT_SERIES_CODE,
+  CENTRAL_GOVERNMENT_DEBT_TO_GDP_SERIES_CODE,
 ];
 const CODES_WITH_LATE_WORLD: readonly string[] = [
   HOUSEHOLD_CONSUMPTION_SERIES_CODE,
@@ -458,6 +460,30 @@ describe('generated snapshot', () => {
     expect(values.USA[periods.indexOf('2025')]).toBeGreaterThan(30e12);
   });
 
+  it('leaves out the shares of central government debt that cannot be real', () => {
+    const { periods, values } = readSeries(CENTRAL_GOVERNMENT_DEBT_TO_GDP_SERIES_CODE);
+    const read = (iso3: string, year: string) => values[iso3][periods.indexOf(year)];
+    expect([read('KOR', '2024'), read('HND', '2001')]).toEqual([null, null]);
+    expect(read('KOR', '2023')).toBeCloseTo(48.5, 1);
+    expect(read('HND', '2002')).toBeCloseTo(54.3, 1);
+    expect(read('MKD', '2025')).toBeCloseTo(51.5, 1);
+  });
+
+  it('finds the debt of the central government by the words people type', () => {
+    const debts = ['central-government-debt', 'central-government-debt-to-gdp'];
+    const find = (language: 'en' | 'pt-BR' | 'es', query: string) =>
+      searchIndicators(getMessages(language), query).map((indicator) => indicator.id);
+    for (const query of ['federal debt', 'public debt', 'national debt', 'government debt']) {
+      expect(find('en', query)).toEqual(debts);
+    }
+    for (const query of ['dívida pública', 'dívida federal', 'federal debt']) {
+      expect(find('pt-BR', query)).toEqual(debts);
+    }
+    for (const query of ['deuda pública', 'deuda federal', 'public debt']) {
+      expect(find('es', query)).toEqual(debts);
+    }
+  });
+
   it('averages the house prices of whole years only, and keeps the World of the source', () => {
     const { periods, values } = readSeries(REAL_HOUSE_PRICES_SERIES_CODE);
     const year2010 = periods.indexOf('2010');
@@ -623,6 +649,7 @@ describe('generated snapshot', () => {
     ['jobs-exposed-to-ai', '2025', 117],
     ['pension-spending', '2021', 42],
     ['central-government-debt', '2025', 85],
+    ['central-government-debt-to-gdp', '2025', 73],
     ['health-coverage', '2025', 43],
     ['electric-car-sales', '2025', 59],
     ['real-house-prices', '2025', 57],

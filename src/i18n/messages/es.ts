@@ -211,6 +211,11 @@ const CENTRAL_GOVERNMENT_DEBT: Grammar = {
   subject: 'deuda del gobierno central en dólares',
   moves: RISE_AND_FALL,
 };
+const CENTRAL_GOVERNMENT_DEBT_TO_GDP: Grammar = {
+  article: 'la',
+  subject: 'deuda del gobierno central como proporción del PIB',
+  moves: RISE_AND_FALL,
+};
 const AGRICULTURE_SHARE: Grammar = {
   article: 'la',
   subject: 'participación de la agricultura en el PIB',
@@ -509,6 +514,7 @@ const GRAMMAR: Record<IndicatorId, Grammar> = {
   'government-consumption': GOVERNMENT_CONSUMPTION,
   'pension-spending': PENSION_SPENDING,
   'central-government-debt': CENTRAL_GOVERNMENT_DEBT,
+  'central-government-debt-to-gdp': CENTRAL_GOVERNMENT_DEBT_TO_GDP,
   'agriculture-share': AGRICULTURE_SHARE,
   'manufacturing-share': MANUFACTURING_SHARE,
   'services-share': SERVICES_SHARE,
@@ -1101,6 +1107,13 @@ export const es: Messages = {
       low: 'Menor',
       high: 'Mayor',
       keywords: 'pública federal nacional soberana gubernamental endeudamiento dólares tesoro bonos',
+    },
+    'central-government-debt-to-gdp': {
+      name: 'Deuda del gobierno central, % del PIB',
+      unit: 'deuda bruta a fin de año, % del PIB',
+      low: 'Menor',
+      high: 'Mayor',
+      keywords: 'pública federal nacional soberana gubernamental endeudamiento relación tesoro bonos',
     },
     'agriculture-share': {
       name: 'Agricultura en el PIB',

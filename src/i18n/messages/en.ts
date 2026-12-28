@@ -197,6 +197,10 @@ const CENTRAL_GOVERNMENT_DEBT: Grammar = {
   subject: 'Central government debt in US dollars',
   moves: RISE_AND_FALL,
 };
+const CENTRAL_GOVERNMENT_DEBT_TO_GDP: Grammar = {
+  subject: 'Central government debt as a share of GDP',
+  moves: RISE_AND_FALL,
+};
 const AGRICULTURE_SHARE: Grammar = {
   subject: 'The share of agriculture in GDP',
   moves: RISE_AND_FALL,
@@ -405,6 +409,7 @@ const GRAMMAR: Record<IndicatorId, Grammar> = {
   'government-consumption': GOVERNMENT_CONSUMPTION,
   'pension-spending': PENSION_SPENDING,
   'central-government-debt': CENTRAL_GOVERNMENT_DEBT,
+  'central-government-debt-to-gdp': CENTRAL_GOVERNMENT_DEBT_TO_GDP,
   'agriculture-share': AGRICULTURE_SHARE,
   'manufacturing-share': MANUFACTURING_SHARE,
   'services-share': SERVICES_SHARE,
@@ -981,6 +986,13 @@ export const en = {
       low: 'Lower',
       high: 'Higher',
       keywords: 'federal public national sovereign owed borrowing dollars USD treasury bonds',
+    },
+    'central-government-debt-to-gdp': {
+      name: 'Central government debt, % of GDP',
+      unit: 'gross debt at the end of the year, % of GDP',
+      low: 'Lower',
+      high: 'Higher',
+      keywords: 'federal public national sovereign owed borrowing ratio treasury bonds',
     },
     'agriculture-share': {
       name: 'Agriculture, share of GDP',

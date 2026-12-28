@@ -155,6 +155,13 @@ export const EXPLANATIONS_PT_BR: Explanations = {
     keepInMind:
       'China e países federais podem parecer menores que toda a sua dívida pública. O dólar é o do fim do ano: se o câmbio oscila, o valor muda. Os países informam se quiserem: Índia, Arábia Saudita, Rússia e outros faltam.',
   },
+  'central-government-debt-to-gdp': {
+    line: 'Quanto o governo central deve, em comparação com a economia',
+    measures:
+      'Tudo o que o governo central (federal) deve no fim do ano, em proporção do PIB. As dívidas de estados, províncias e municípios ficam de fora.',
+    keepInMind:
+      'China e países federais podem parecer menores que toda a sua dívida pública. É bruta: o que o governo possui não é descontado. Os países informam se quiserem: Índia, Arábia Saudita, Rússia, Coreia do Sul e outros faltam.',
+  },
   'agriculture-share': {
     line: 'O que agropecuária, silvicultura e pesca somam à economia, % do PIB',
     measures:

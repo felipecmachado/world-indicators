@@ -155,6 +155,13 @@ export const EXPLANATIONS_EN: Explanations = {
     keepInMind:
       'China and federal countries can look smaller than their whole public debt. Dollars are at the year-end exchange rate, so a currency swing moves the figure. Reporting is voluntary: India, Saudi Arabia, Russia and others are missing.',
   },
+  'central-government-debt-to-gdp': {
+    line: 'What the central government owes, compared with the economy',
+    measures:
+      'All that the central (federal) government owes at the end of the year, as a share of GDP. Debts of states, provinces and local governments are left out.',
+    keepInMind:
+      'China and federal countries can look smaller than their whole public debt. It is gross: what the government owns is not taken off. Reporting is voluntary: India, Saudi Arabia, Russia, South Korea and others are missing.',
+  },
   'agriculture-share': {
     line: 'What farming, forestry and fishing add to the economy, % of GDP',
     measures:

@@ -1,6 +1,6 @@
 # Indicators and sources
 
-The hundred and four indicators of the app, what each one measures, and where the figures come from. Every indicator can be seen as a level or as a change over time, except real house prices and house prices against incomes, which have the change only, temperature against 1991–2020, the three about laws, and four that only have a latest figure (older people with a pension, public employees, jobs exposed to generative AI, and government or compulsory health cover): see [Features](features.md#level-or-change).
+The hundred and five indicators of the app, what each one measures, and where the figures come from. Every indicator can be seen as a level or as a change over time, except real house prices and house prices against incomes, which have the change only, temperature against 1991–2020, the three about laws, and four that only have a latest figure (older people with a pension, public employees, jobs exposed to generative AI, and government or compulsory health cover): see [Features](features.md#level-or-change).
 
 - [The indicators](#the-indicators)
 - [How to read some of them](#how-to-read-some-of-them)
@@ -43,6 +43,7 @@ Figures are yearly and start in 2000, unless the table says otherwise. The app e
 | Government consumption | Final consumption spending, % of GDP | World Bank |
 | Public spending on old-age pensions | Cash benefits for old age, % of GDP, 42 countries, up to 2021 in most | OECD |
 | Central government debt | Gross debt at the end of the year, current US$, 85 countries, latest figure from 2024 or 2025 | World Bank and IMF |
+| Central government debt, % of GDP | The same debt, % of GDP, 73 countries, latest figure from 2024 or 2025 | World Bank and IMF |
 | Agriculture, share of GDP | Value added, forestry and fishing included, % of GDP | World Bank and OECD |
 | Manufacturing, share of GDP | Value added, % of GDP | World Bank |
 | Services, share of GDP | Value added, % of GDP | World Bank |
@@ -245,6 +246,8 @@ Measles immunisation, drinking water and sanitation are also estimates, made by 
 
 In US$ the debt is converted at the exchange rate of the end of the quarter, so it moves with the currency as well as with the borrowing. The map paints the size in dollars, not a share of the world. A group is the sum of its members, shown when those with a figure hold 85% of its people: the great powers are a sum without Russia. The source has two countries in the wrong unit, and those figures are left out: North Macedonia in every year, about sixty times too high, and South Korea in 2024, a thousand times too low.
 
+**Central government debt, % of GDP.** The same debt compared with the size of the economy, as the source divides it. It can rise without new borrowing, when GDP falls. Fewer countries have it, 73 against 85: among the 13 without a recent share are Nigeria, Kazakhstan and Côte d'Ivoire, and North Macedonia has a share but no dollars. The figure of a group is the average of its members weighted by population, as for the other shares of GDP, and not the debt of the group divided by its economy. South Korea in 2024 is left out, a thousand times too low, and so is Honduras in 2000 and 2001, at 2% of GDP while its dollars were over 30%.
+
 **Jobs exposed to generative AI.** The ILO sorts occupations by how far their tasks could be done, or helped, by generative AI. Four of its classes count here: gradient 1, *low exposure*, gradient 2, *moderate*, gradient 3, *significant*, and gradient 4, *highest*. *Minimal exposure* does not count, and neither does *not elsewhere classified*. The app adds up the four and divides them by everyone employed. Exposed does not mean that a job will be lost: the ILO's text speaks of automation or transformation.
 
 The class *not elsewhere classified* is large, 55% in Brazil and 32% in Germany. The ILO describes a group of occupations that are not exposed but gives it no code, so that class seems to hold both the jobs that are not exposed and the jobs nobody classified. Where many are only unclassified, the share is too low. That may be part of why Tanzania (1.8%) and Senegal (3.5%) are so low, with about 95% of their jobs in it. Luxembourg is far above every other country for the opposite reason: only 13% of its jobs are in that class.
@@ -414,7 +417,7 @@ Ten places have *no data* in every year, because no official text that could be 
 | Real house prices | BIS (2026), [Selected residential property prices](https://data.bis.org/topics/RPP), [BIS terms](https://data.bis.org/help/legal). The yearly mean is computed for this app |
 | GDP per capita, GDP growth, inflation, life expectancy, poverty, inequality, fertility | [World Bank, World Development Indicators](https://data.worldbank.org/), CC BY 4.0 |
 | Homicide rate | UN Office on Drugs and Crime (UNODC), via the [World Bank](https://data.worldbank.org/indicator/VC.IHR.PSRC.P5), CC BY 4.0 |
-| Central government debt | World Bank and International Monetary Fund, [Quarterly Public Sector Debt](https://datacatalog.worldbank.org/search/dataset/0037906), November 2026, CC BY 4.0. Changed here: the fourth quarter stands for the year, and the figures in a wrong unit are left out |
+| Central government debt, central government debt, % of GDP | World Bank and International Monetary Fund, [Quarterly Public Sector Debt](https://datacatalog.worldbank.org/search/dataset/0037906), November 2026, CC BY 4.0. Changed here: the fourth quarter stands for the year, and the figures in a wrong unit are left out |
 | Household consumption, savings, government consumption, manufacturing, services, exports | World Bank, World Development Indicators, CC BY 4.0 |
 | GDP, investment, agriculture as a share of GDP, trade | World Bank and OECD, national accounts, via the World Bank ([GDP](https://data.worldbank.org/indicator/NY.GDP.MKTP.CD), [investment](https://data.worldbank.org/indicator/NE.GDI.TOTL.ZS), [agriculture](https://data.worldbank.org/indicator/NV.AGR.TOTL.ZS), [trade](https://data.worldbank.org/indicator/NE.TRD.GNFS.ZS)), CC BY 4.0 |
 | GDP per capita, PPP | International Comparison Program, Eurostat, OECD and IMF, via the [World Bank](https://data.worldbank.org/indicator/NY.GDP.PCAP.PP.CD), CC BY 4.0 |

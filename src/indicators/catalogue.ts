@@ -100,6 +100,7 @@ export const OLD_AGE_DEPENDENCY_SERIES_CODE = 'SP.POP.DPND.OL';
 export const REAL_HOUSE_PRICES_SERIES_CODE = 'real-house-prices';
 export const HOUSE_PRICES_TO_INCOME_SERIES_CODE = 'house-prices-to-income';
 export const CENTRAL_GOVERNMENT_DEBT_SERIES_CODE = 'DP.DOD.DECT.CR.CG.CD';
+export const CENTRAL_GOVERNMENT_DEBT_TO_GDP_SERIES_CODE = 'DP.DOD.DECT.CR.CG.Z1';
 export const BIG_MAC_PRICE_SERIES_CODE = 'big-mac-price';
 export const BIG_MACS_PER_GDP_SERIES_CODE = 'big-macs-per-gdp-per-person';
 
@@ -500,6 +501,24 @@ export const INDICATORS: readonly Indicator[] = [
         3: mirror(10, 30, 45),
         5: mirror(10, 40, 70),
         10: mirror(20, 100, 175),
+      },
+    },
+  },
+  {
+    id: 'central-government-debt-to-gdp',
+    category: 'economy',
+    seriesCode: CENTRAL_GOVERNMENT_DEBT_TO_GDP_SERIES_CODE,
+    timing: { type: 'sparse', spanYears: 2 },
+    valueStyle: 'percent',
+    scale: { type: 'sequential', thresholds: [30, 45, 60, 75, 100] },
+    change: {
+      valueStyle: 'percent',
+      goodDirection: null,
+      thresholds: {
+        1: mirror(1, 2.5, 5),
+        3: mirror(2.5, 5, 10),
+        5: mirror(5, 10, 20),
+        10: mirror(5, 15, 25),
       },
     },
   },

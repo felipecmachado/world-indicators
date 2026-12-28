@@ -76,6 +76,7 @@ export type IndicatorId =
   | 'government-consumption'
   | 'pension-spending'
   | 'central-government-debt'
+  | 'central-government-debt-to-gdp'
   | 'agriculture-share'
   | 'manufacturing-share'
   | 'services-share'

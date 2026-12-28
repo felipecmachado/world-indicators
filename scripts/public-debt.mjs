@@ -1,4 +1,7 @@
-import { CENTRAL_GOVERNMENT_DEBT_SERIES_CODE } from '../src/indicators/catalogue.ts';
+import {
+  CENTRAL_GOVERNMENT_DEBT_SERIES_CODE,
+  CENTRAL_GOVERNMENT_DEBT_TO_GDP_SERIES_CODE,
+} from '../src/indicators/catalogue.ts';
 import { requireShape } from './downloads.mjs';
 
 const API_URL = 'https://api.worldbank.org/v2/country/all/indicator';
@@ -9,6 +12,14 @@ const TABLES = [
     code: CENTRAL_GOVERNMENT_DEBT_SERIES_CODE,
     countriesThatCannotBeReal: ['MKD'],
     yearsThatCannotBeReal: new Map([['KOR', ['2024']]]),
+  },
+  {
+    code: CENTRAL_GOVERNMENT_DEBT_TO_GDP_SERIES_CODE,
+    countriesThatCannotBeReal: [],
+    yearsThatCannotBeReal: new Map([
+      ['HND', ['2000', '2001']],
+      ['KOR', ['2024']],
+    ]),
   },
 ];
 const TIMEOUT_MS = 90_000;

@@ -46,7 +46,7 @@ Press the first part of the sentence, or the `/` key. Groups are on the left and
   A star marks the main indicators, such as GDP, inflation and life expectancy. They come first in each theme, before the sub-headings.
 - **Main** has the starred ones only.
 - **Recent** has the last five indicators you opened from the list. The app remembers them in your browser and never puts them in a link.
-- **All** has the hundred and four.
+- **All** has the hundred and five.
 
 Type a few letters to search all of them, by name, theme, unit, description or related words. Each group then shows how many hits it has. Press a group to keep only its hits.
 
