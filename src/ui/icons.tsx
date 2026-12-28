@@ -68,6 +68,14 @@ export function TableIcon() {
   );
 }
 
+export function ExpandIcon() {
+  return (
+    <svg className="icon" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+      <path d="M10.5 3H15v4.5M15 3l-5 5M7.5 15H3v-4.5M3 15l5-5" strokeWidth="1.6" />
+    </svg>
+  );
+}
+
 export function CompareIcon() {
   return (
     <svg className="icon" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">

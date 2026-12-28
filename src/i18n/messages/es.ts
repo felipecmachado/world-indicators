@@ -2174,6 +2174,7 @@ export const es: Messages = {
 
   compare: 'Comparar',
   compareCountry: (country) => `Comparar con otros países: ${country}`,
+  openSummary: (country) => `Abrir el resumen: ${country}`,
   addCountry: 'Añadir país',
   removeCountry: (country) => `Quitar: ${country}`,
   countryLimit: 'Hasta diez países',

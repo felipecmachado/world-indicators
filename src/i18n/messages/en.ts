@@ -2073,6 +2073,7 @@ export const en = {
 
   compare: 'Compare',
   compareCountry: (country: string) => `Compare ${country} with other countries`,
+  openSummary: (country: string) => `Open the summary of ${country}`,
   addCountry: 'Add country',
   removeCountry: (country: string) => `Remove ${country}`,
   countryLimit: 'Up to ten countries',

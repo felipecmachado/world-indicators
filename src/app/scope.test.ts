@@ -7,6 +7,7 @@ import {
   hasCompared,
   leaveGroup,
   openCountry,
+  openCountrySummary,
   openPlace,
   openView,
   removeCompared,
@@ -46,6 +47,24 @@ describe('addCompared', () => {
     expect(addCompared(full, 'VEN')).toBeNull();
     expect(toggleCompared(full, 'VEN')).toBeNull();
     expect(toggleCompared(full, 'CHL')?.compared).toEqual([...NINE, null]);
+  });
+});
+
+describe('openCountrySummary', () => {
+  it('shows the summary of the open country and closes its panel', () => {
+    expect(openCountrySummary(BRAZIL, 'BRA')).toEqual({
+      ...OPENING_VIEW,
+      view: 'summary',
+      compared: ['BRA'],
+    });
+  });
+
+  it('takes the place of a group and of the countries picked before', () => {
+    const group = openCountry(choosePlace(OPENING_VIEW, 'g20'), 'BRA');
+    const picked: ViewChoice = { ...BRAZIL, view: 'time', compared: [null, 'MEX', 'BRA'] };
+    const summary = openCountrySummary(BRAZIL, 'BRA');
+    expect(openCountrySummary(group, 'BRA')).toEqual(summary);
+    expect(openCountrySummary(picked, 'BRA')).toEqual(summary);
   });
 });
 

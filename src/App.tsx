@@ -111,6 +111,11 @@ export function App() {
     setIsAskingCountry(true);
   };
 
+  const openCountrySummary = (country: Country) => {
+    closeChooser();
+    atlas.openCountrySummary(country);
+  };
+
   const openRanking = () => {
     if (window.matchMedia(NARROW_SCREEN).matches) closeSheet();
     openView('ranking');
@@ -341,6 +346,7 @@ export function App() {
           onOpenPlace={openPlace}
           onOpenIndicator={openIndicator}
           onOpenLedger={openRanking}
+          onOpenSummary={openCountrySummary}
           onCompare={compareCountry}
           onCopyLink={copyLink}
           onRetry={atlas.retry}

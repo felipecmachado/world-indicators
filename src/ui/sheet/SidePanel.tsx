@@ -14,7 +14,7 @@ import {
   type PlaceId,
 } from '../../indicators';
 import { CountryDetails } from '../country/CountryDetails';
-import { CompareIcon } from '../icons';
+import { CompareIcon, ExpandIcon } from '../icons';
 import { PlaceDetails } from '../place/PlaceDetails';
 import { SheetFrame } from './SheetFrame';
 
@@ -29,6 +29,7 @@ export interface SidePanelProps {
   onOpenPlace: (place: PlaceId) => void;
   onOpenIndicator: (indicator: Indicator) => void;
   onOpenLedger: () => void;
+  onOpenSummary: (country: Country) => void;
   onCompare: (country: Country) => void;
   onCopyLink: (() => void) | null;
   onRetry: () => void;
@@ -37,8 +38,8 @@ export interface SidePanelProps {
 
 export function SidePanel(props: SidePanelProps) {
   const { view, selected, indicator, places, countries, hasOrigin } = props;
-  const { onOpenCountry, onOpenPlace, onOpenIndicator, onOpenLedger, onCompare } = props;
-  const { onCopyLink, onRetry, onClose } = props;
+  const { onOpenCountry, onOpenPlace, onOpenIndicator, onOpenLedger } = props;
+  const { onOpenSummary, onCompare, onCopyLink, onRetry, onClose } = props;
   const messages = useMessages();
   const { place, memberCount } = places;
   const placeName = getPlaceName(messages, place);
@@ -53,15 +54,26 @@ export function SidePanel(props: SidePanelProps) {
         caption={messages.continents[country.continent]}
         origin={hasOrigin ? { name: placeName, onBack: () => onOpenPlace(place) } : null}
         action={
-          <button
-            type="button"
-            className="sheet-action"
-            aria-label={messages.compareCountry(name)}
-            title={messages.compare}
-            onClick={() => onCompare(country)}
-          >
-            <CompareIcon />
-          </button>
+          <>
+            <button
+              type="button"
+              className="sheet-action"
+              aria-label={messages.openSummary(name)}
+              title={messages.bar.views.summary}
+              onClick={() => onOpenSummary(country)}
+            >
+              <ExpandIcon />
+            </button>
+            <button
+              type="button"
+              className="sheet-action"
+              aria-label={messages.compareCountry(name)}
+              title={messages.compare}
+              onClick={() => onCompare(country)}
+            >
+              <CompareIcon />
+            </button>
+          </>
         }
         onCopyLink={onCopyLink}
         onClose={onClose}

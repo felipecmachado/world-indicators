@@ -32,6 +32,7 @@ import {
   hasCompared,
   leaveGroup,
   openCountry,
+  openCountrySummary,
   openPlace,
   openView,
 } from './scope';
@@ -106,6 +107,7 @@ export interface Atlas {
   leaveGroup: () => void;
   clearCountries: () => void;
   compareCountry: (country: Country) => void;
+  openCountrySummary: (country: Country) => void;
   hurryPlaces: () => void;
   retry: () => void;
 }
@@ -369,6 +371,13 @@ export function useAtlas(world: World | null): Atlas {
     compareCountry: (country) => {
       scope.addCountry(country);
       setChoice(closeSheets);
+    },
+    openCountrySummary: (country) => {
+      const opened = openCountrySummary(choice, country.iso3);
+      stop();
+      clearBands();
+      setChoice(opened);
+      followView(opened);
     },
     hurryPlaces,
     retry,

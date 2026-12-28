@@ -2213,6 +2213,7 @@ export const ptBR: Messages = {
 
   compare: 'Comparar',
   compareCountry: (country) => `Comparar com outros países: ${country}`,
+  openSummary: (country) => `Abrir o resumo: ${country}`,
   addCountry: 'Adicionar país',
   removeCountry: (country) => `Remover: ${country}`,
   countryLimit: 'Até dez países',

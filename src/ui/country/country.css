@@ -50,13 +50,20 @@
 
 .sheet-header {
   display: flex;
-  align-items: flex-start;
+  flex-wrap: wrap-reverse;
+  align-items: flex-end;
   gap: 4px;
   margin-right: -12px;
 }
 
+.sheet-actions {
+  display: flex;
+  gap: 4px;
+  margin-left: auto;
+}
+
 .sheet-heading {
-  flex: 1;
+  flex: 1 1 min-content;
   display: flex;
   flex-direction: column;
   gap: 2px;
