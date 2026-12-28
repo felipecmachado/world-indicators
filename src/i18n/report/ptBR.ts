@@ -2,7 +2,7 @@ import type { PlaceId } from '../../indicators/places';
 import type { ReportWords } from '../phrases';
 import { countYearsPtBR } from '../places/ptBR';
 
-const OF_PLACES: Record<PlaceId, string> = {
+export const OF_PLACES_PT_BR: Record<PlaceId, string> = {
   world: 'do mundo',
   g7: 'do G7',
   g20: 'do G20',
@@ -31,11 +31,11 @@ export const REPORT_PT_BR: ReportWords = {
   theme: 'Tema',
   indicator: 'Indicador',
   map: 'Mapa',
-  openPlace: (place) => `Todos os indicadores ${OF_PLACES[place]}`,
+  openPlace: (place) => `Todos os indicadores ${OF_PLACES_PT_BR[place]}`,
   openOnMap: (indicator) => `${indicator}: abrir no mapa`,
   figureNow: (placeName) => `${placeName} hoje`,
   changeOver: (years) => `Variação em ${countYearsPtBR(years)}`,
-  countries: 'Países melhorando · estáveis · piorando, ou subindo · estáveis · caindo, ou por situação ou nível',
+  countries: 'Países melhorando · quase iguais · piorando, ou subindo · quase iguais · caindo, ou por situação ou nível',
   loading: (ready, total) => `Carregando ${ready} de ${total} indicadores`,
   describeGaps: ({ missing, atZero, belowFloor, notOffered, notAveraged, years }) =>
     [
@@ -54,7 +54,7 @@ export const REPORT_PT_BR: ReportWords = {
       : `Parcela que melhora entre os ${total} com um lado melhor, por ano`,
   now: 'hoje',
   describeYear: ({ year, share, better, total, steady, worse }) =>
-    `${year ?? 'Hoje'}: ${share}%, ${better} de ${total} melhorando, ${steady} ${steady === 1 ? 'estável' : 'estáveis'}, ${worse} piorando`,
+    `${year ?? 'Hoje'}: ${share}%, ${better} de ${total} melhorando, ${steady} ${steady === 1 ? 'quase igual' : 'quase iguais'}, ${worse} piorando`,
   tooFewToJudge: (year) => `${year}: poucos indicadores para avaliar`,
   describeShares: ({ from, first, last }) =>
     from === null
@@ -82,7 +82,7 @@ export const REPORT_PT_BR: ReportWords = {
   notEnoughData: 'Dados insuficientes',
   noChange: 'Sem variação a avaliar',
   figuresNote: (years) => `Números: variação em ${countYearsPtBR(years)}, na unidade ao lado do nome`,
-  underNames: 'Abaixo de cada nome: indicadores que melhoram, mesmo desacelerando, e que pioram',
+  underNames: 'Abaixo de cada nome: indicadores que melhoram, mesmo que mais devagar, e que pioram',
   notAveraged: 'sem média',
   windowNotOffered: (years) => `sem variação em ${countYearsPtBR(years)}`,
   describeCell: ({ indicator, place, figure, period, change, basePeriod, verdict }) =>
@@ -90,8 +90,8 @@ export const REPORT_PT_BR: ReportWords = {
   place: 'Lugar',
   nowIn: (period) => (period === null ? 'Hoje' : `Hoje, ${period}`),
   changeSince: (period) => `Variação desde ${period}`,
-  countriesJudged: 'Países melhorando · estáveis · piorando',
-  countriesMoved: 'Países subindo · estáveis · caindo',
+  countriesJudged: 'Países melhorando · quase iguais · piorando',
+  countriesMoved: 'Países subindo · quase iguais · caindo',
   countriesByLevel: 'Países por nível, do mais baixo ao mais alto',
   describeSquares: ({ estimates, belowFloor, floor, noOutput, missing }) =>
     [

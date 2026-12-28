@@ -60,8 +60,8 @@ export const PLACES_ES: PlaceWords = {
   verdict: 'Veredicto',
   verdicts: {
     improving: 'Mejorando',
-    slowing: 'Desacelerando',
-    steady: 'Estable',
+    slowing: 'Mejor, pero más despacio',
+    steady: 'Casi igual',
     worsening: 'Empeorando',
     rising: 'Subiendo',
     falling: 'Bajando',
@@ -120,8 +120,8 @@ export const PLACES_ES: PlaceWords = {
     improving: (count, slowing) =>
       slowing === 0
         ? `${count} mejorando`
-        : `${count} mejorando, ${slowing} de ellos desacelerando`,
-    steady: (count) => `${count} ${count === 1 ? 'estable' : 'estables'}`,
+        : `${count} mejorando, ${slowing} de ellos más despacio`,
+    steady: (count) => `${count} ${count === 1 ? 'casi igual' : 'casi iguales'}`,
     worsening: (count) => `${count} empeorando`,
     rising: (count) => `${count} subiendo`,
     falling: (count) => `${count} bajando`,

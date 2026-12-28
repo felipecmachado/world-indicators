@@ -1,15 +1,29 @@
 import { useMessages } from '../../i18n';
-import type { IndicatorMode } from '../../indicators';
+import {
+  getMode,
+  isQuarterly,
+  isSparse,
+  type IndicatorMode,
+  type IndicatorView,
+} from '../../indicators';
 
 export interface ModeSwitchProps {
-  mode: IndicatorMode;
+  view: IndicatorView;
   onChange: (mode: IndicatorMode) => void;
 }
 
 const MODES: readonly IndicatorMode[] = ['level', 'change'];
 
-export function ModeSwitch({ mode, onChange }: ModeSwitchProps) {
+export function ModeSwitch({ view, onChange }: ModeSwitchProps) {
   const messages = useMessages();
+  const { lens, span, isLatest } = view;
+  const mode = getMode(lens);
+  const hasOneYear = !isQuarterly(lens.indicator) && !isSparse(lens.indicator);
+  const latest = hasOneYear ? messages.latestIn(span.to) : messages.latestYear;
+  const labels: Record<IndicatorMode, string> = {
+    level: isLatest ? latest : span.to,
+    change: messages.change,
+  };
   return (
     <div className="legend-modes" role="group" aria-label={messages.chooseMode}>
       {MODES.map((option) => (
@@ -20,7 +34,7 @@ export function ModeSwitch({ mode, onChange }: ModeSwitchProps) {
           aria-pressed={option === mode}
           onClick={() => onChange(option)}
         >
-          {messages.modes[option]}
+          {labels[option]}
         </button>
       ))}
     </div>

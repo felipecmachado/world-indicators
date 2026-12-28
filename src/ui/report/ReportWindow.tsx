@@ -5,7 +5,7 @@ export function ReportWindow(props: WindowPickerProps) {
   const messages = useMessages();
   return (
     <div className="report-window">
-      <span className="small-caps">{messages.modes.change}</span>
+      <span className="small-caps">{messages.change}</span>
       <WindowPicker {...props} />
     </div>
   );

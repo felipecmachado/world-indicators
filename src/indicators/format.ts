@@ -270,6 +270,18 @@ export function formatThreshold(
   return `${sign}${currency}${text}${getScaleSuffix(messages, lens)}`;
 }
 
+export function formatThresholdSize(
+  messages: Messages,
+  { valueStyle }: IndicatorLens,
+  size: number,
+  hasUnit: boolean,
+): string {
+  const text = formatAbsolute(messages, size, 0, THRESHOLD_DECIMALS);
+  if (!hasUnit) return text;
+  if (valueStyle === 'percent-change') return `${text}${messages.units.percent}`;
+  return `${text} ${messages.getSizeUnit(valueStyle, size)}`.trim();
+}
+
 export function formatPopulation(messages: Messages, value: number): string {
   return formatScaled(messages, value, messages.populationScales);
 }

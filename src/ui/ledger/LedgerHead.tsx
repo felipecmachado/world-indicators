@@ -58,7 +58,7 @@ function getMeasureLabel(messages: Messages, { lens }: IndicatorView): string {
   if (lens.windowYears !== null) {
     return messages.changeIn(messages.getChangeUnit(lens.valueStyle, null));
   }
-  return isOutput(lens.indicator) ? messages.changeUnits[lens.valueStyle] : messages.modes.level;
+  return isOutput(lens.indicator) ? messages.changeUnits[lens.valueStyle] : messages.figure;
 }
 
 export function LedgerHead(props: LedgerHeadProps) {

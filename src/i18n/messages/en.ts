@@ -5,7 +5,6 @@ import type {
   CollectionId,
   IndicatorCategory,
   IndicatorId,
-  IndicatorMode,
   KindMark,
   SectionId,
   SeriesSource,
@@ -17,6 +16,7 @@ import type {
   ValueStyle,
 } from '../../indicators/types';
 import { EXPLANATIONS_EN } from '../explanations/en';
+import { createHeadlineEn } from '../headlines/en';
 import type { Language } from '../languages';
 import { lowerFirst } from '../lowerFirst';
 import { countYearsEn, PLACES_EN } from '../places/en';
@@ -25,6 +25,7 @@ import { STATUSES_EN } from '../statuses/en';
 import type {
   AmountScale,
   BalancePhrase,
+  BandMovePhrase,
   BetterSide,
   ChangeEndPhrase,
   ChangePhrase,
@@ -37,6 +38,7 @@ import type {
   FlooredChangePhrase,
   FlooredLevelPhrase,
   GrowthPhrase,
+  HeadlineGrammar,
   HiddenChangePhrase,
   IndicatorWords,
   LatestMapPhrase,
@@ -630,6 +632,15 @@ const CHANGE_UNITS: Record<ValueStyle, string> = {
   'index-2010': 'points',
   'index-2015': 'points',
 };
+const ONE_UNIT: Partial<Record<ValueStyle, string>> = {
+  percent: 'point',
+  years: 'year',
+  index: 'point',
+  'index-2010': 'point',
+  'index-2015': 'point',
+  litres: 'litre',
+  tonnes: 'tonne',
+};
 const LIST = new Intl.ListFormat('en-US');
 
 function formatOrdinal(value: number): string {
@@ -689,6 +700,20 @@ function getPlaceSubject(indicatorId: IndicatorId): string {
   return PLACE_SUBJECTS[indicatorId] ?? lowerFirst(CHANGE_GRAMMAR[indicatorId].subject);
 }
 
+function openSentence(indicatorId: IndicatorId, { subject }: Grammar): string {
+  const placeSubject = PLACE_SUBJECTS[indicatorId];
+  return placeSubject === undefined
+    ? subject
+    : `${placeSubject.charAt(0).toUpperCase()}${placeSubject.slice(1)}`;
+}
+
+const HEADLINE_GRAMMAR: HeadlineGrammar = {
+  openChange: (indicatorId) => openSentence(indicatorId, CHANGE_GRAMMAR[indicatorId]),
+  openLevel: (indicatorId) => openSentence(indicatorId, GRAMMAR[indicatorId]),
+  getMoveVerb: (indicatorId, direction) => CHANGE_GRAMMAR[indicatorId].moves[direction].verb,
+  getGrowthVerb: (indicatorId, direction) => GRAMMAR[indicatorId].moves[direction].verb,
+};
+
 function describeBefore({ kind, direction, size, years }: PlaceBefore): string {
   const span = `in the ${years === 1 ? 'year' : countYearsEn(years)} before`;
   switch (kind) {
@@ -729,6 +754,8 @@ export const en = {
   } as UnitWords,
   getValueUnit: (style: ValueStyle, _value: number) => VALUE_UNITS[style],
   getChangeUnit: (style: ValueStyle, _value: number | null) => CHANGE_UNITS[style],
+  getSizeUnit: (style: ValueStyle, size: number) =>
+    (size === 1 && ONE_UNIT[style]) || CHANGE_UNITS[style],
   populationScales: PEOPLE_SCALES,
   outputScales: {
     'barrels-a-day': [
@@ -1589,7 +1616,14 @@ export const en = {
     if (to !== null) return `below ${to}`;
     return from === null ? 'any value' : `${from} or more`;
   },
-  describeChangeUnit: (from: string, to: string, unit: string) => `${from} → ${to}, ${unit}`,
+  describeChangeUnit: (from: string, to: string | null, unit: string) =>
+    `Change ${to === null ? `since ${from}` : `from ${from} to ${to}`}, ${unit}`,
+  describeSparseChangeUnit: (years: number, unit: string) =>
+    `Change over about ${years} ${years === 1 ? 'year' : 'years'}, ${unit}`,
+  describeBandMove: ({ direction, from, to }: BandMovePhrase) => {
+    if (direction === null) return `less than ${to} either way`;
+    return to === null ? `a ${direction} of ${from} or more` : `a ${direction} of ${from} to ${to}`;
+  },
   describeQuarterUnit: (from: string, to: string, unit: string) =>
     `Latest quarter, ${from} to ${to}, ${unit}`,
   describeLatestFigure: (periods: string) => `latest figure, ${periods}`,
@@ -1733,18 +1767,19 @@ export const en = {
   playYears: 'Play the years',
   pauseYears: 'Pause',
   latestYear: 'Latest',
+  latestIn: (year: string) => `Latest, ${year}`,
 
   legend: 'Legend',
   collapseLegend: 'Collapse legend',
   showLegend: 'Show legend',
   chooseMode: 'What the map shows',
-  modes: { level: 'Level', change: 'Change' } as Record<IndicatorMode, string>,
+  change: 'Change',
+  chooseStartYear: 'Change since which year',
+  startYearBefore: 'Since',
   chooseWindow: 'Change over how many years',
   windowBefore: 'Over',
   windowAfter: 'years',
-  falling: 'Falling',
-  rising: 'Rising',
-  showDetails: 'Show distribution and details',
+  showDetails: 'How many countries in each colour',
   hideDetails: 'Hide details',
   loading: 'Loading…',
   loadingData: 'Loading the indicator data…',
@@ -1758,9 +1793,9 @@ export const en = {
   describeBand: (countryCount: number, range: string) =>
     `${countryCount} ${countryCount === 1 ? 'country' : 'countries'}: ${range}`,
   describeCoverage: (withData: number) =>
-    `${withData} countries with data. Pick a bar to read its band.`,
+    `${withData} countries with data. Press a bar to see which they are.`,
   describeProducers: (producerCount: number) =>
-    `${producerCount} producing countries. Pick a bar to read its band.`,
+    `${producerCount} producing countries. Press a bar to see which they are.`,
   countNoOutput: (kind: OutputKind, noOutputCount: number) =>
     kind === 'production'
       ? `None: ${noOutputCount} countries produce none`
@@ -1841,6 +1876,7 @@ export const en = {
       'Compiled for this app from the laws and official agency pages of each country',
   } as Record<SeriesSource, string>,
 
+  headline: createHeadlineEn(HEADLINE_GRAMMAR),
   places: PLACES_EN,
   report: REPORT_EN,
   statuses: STATUSES_EN,
@@ -1879,7 +1915,7 @@ export const en = {
     neither: 'Neither side is better.',
   } as Record<BetterSide, string>,
   describeChangeColors: (side: BetterSide, isPercent: boolean) =>
-    `On Change, ${CHANGE_COLORS[side]}${isPercent ? ', in %' : ''}.`,
+    `On a change, ${CHANGE_COLORS[side]}${isPercent ? ', in %' : ''}.`,
   describeOnlyChangeColors: (side: BetterSide, isPercent: boolean) =>
     `${CHANGE_COLORS[side]}${isPercent ? ', in %' : ''}.`,
   readingNotes: {
@@ -1887,23 +1923,23 @@ export const en = {
       "A fall means that homes got cheaper against incomes. Calling that better is this app's reading, not the OECD's.",
   } as Partial<Record<IndicatorId, string>>,
   noLevelMap:
-    'There is no Level here: every country is at 100 in the same year, so the index cannot say which one is higher.',
+    'There is no map of the figure itself: every country is at 100 in the same year, so the index cannot say which one is higher.',
   onlyDarkerIsHigher: 'A darker colour is a higher figure.',
-  darkerIsHigher: 'On Level, a darker colour is a higher figure.',
+  darkerIsHigher: 'On the figure of a year, a darker colour is a higher figure.',
   shareColors: {
-    production: 'On Level, the colour is the share of world output: the darker, the larger the share.',
-    total: 'On Level, the colour is the share of the world total: the darker, the larger the share.',
+    production: 'On the figure of a year, the colour is the share of world output: the darker, the larger the share.',
+    total: 'On the figure of a year, the colour is the share of the world total: the darker, the larger the share.',
   } as Record<OutputKind, string>,
   describeTwoSides: ({ side, low, high }: TwoSidesPhrase) => {
     const [lowColor, highColor] = SIDE_COLORS[side];
-    return `On Level, the colours have two sides: ${lowColor} (${low}) and ${highColor} (${high}).`;
+    return `On the figure of a year, the colours have two sides: ${lowColor} (${low}) and ${highColor} (${high}).`;
   },
   describeOnlySides: ({ side, low, high }: TwoSidesPhrase) => {
     const [lowColor, highColor] = SIDE_COLORS[side];
     return `The colours have two sides: ${lowColor} (${low}) and ${highColor} (${high}).`;
   },
   describeFloorReading: (floor: string) =>
-    `Countries below ${floor} show <${floor}, because the source gives no exact figure there. On Change, those below it in both years have a pale colour of their own.`,
+    `Countries below ${floor} show <${floor}, because the source gives no exact figure there. On a change, those below it in both years have a pale colour of their own.`,
   describeSparsePace: (first: string) =>
     `Figures since ${first}, but not every year in every country.`,
   describeYearlyPace: (first: string, last: string) => `One figure a year, ${first} to ${last}.`,
@@ -1977,9 +2013,9 @@ export const en = {
   openFullPage: 'Open full page',
   backToMap: 'Back to map',
 
-  ledger: 'Ledger',
+  ledger: 'Ranking',
   showLedger: 'Rank the countries',
-  closeLedger: 'Close the ledger',
+  closeLedger: 'Close the ranking',
   chooseRegion: 'Region',
   allRegions: 'All regions',
   findCountry: 'Find a country',
@@ -1996,6 +2032,7 @@ export const en = {
   to: 'To',
   changeIn: (unit: string) => (unit === '' ? 'Change' : `Change, ${unit}`),
   sinceYear: (year: string) => `Since ${year}`,
+  figure: 'Figure',
   figures: 'Figures',
   survey: 'Survey',
   unrankedEstimates: (isMarked: boolean): string =>

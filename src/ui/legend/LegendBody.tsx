@@ -7,6 +7,7 @@ import {
   hasStatuses,
   isPowerId,
   isRegionId,
+  needsBothPeriods,
   NO_DATA_FILL,
   NO_OUTPUT_FILL,
   type GroupId,
@@ -127,7 +128,7 @@ export function LegendBody({ view, group, members, bands, isExpanded }: LegendBo
 
   return (
     <>
-      <p className="legend-unit">{describeUnit(messages, lens, span)}</p>
+      <p className="legend-unit">{describeUnit(messages, lens, span, needsBothPeriods(view))}</p>
       {hasDistribution && (
         <LegendDistribution view={view} pressed={pressed} onToggle={toggle} />
       )}

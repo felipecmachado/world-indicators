@@ -55,10 +55,10 @@ export const PLACES_EN: PlaceWords = {
   regions: 'Regions',
   verdict: 'Verdict',
   verdicts: {
-    improving: 'Improving',
-    slowing: 'Slowing',
-    steady: 'Steady',
-    worsening: 'Worsening',
+    improving: 'Getting better',
+    slowing: 'Better, but slower',
+    steady: 'About the same',
+    worsening: 'Getting worse',
     rising: 'Rising',
     falling: 'Falling',
   },
@@ -106,17 +106,19 @@ export const PLACES_EN: PlaceWords = {
     oceania: 'Only Oceania',
   },
   showAllCountries: 'Show all countries',
-  openMembersInLedger: (count) => `Open these ${count} in the ledger`,
-  openAllInLedger: 'Open all countries in the ledger',
+  openMembersInLedger: (count) => `Open these ${count} in the ranking`,
+  openAllInLedger: 'Open all countries in the ranking',
   backTo: (name) => `Back to ${name}`,
   countBlocMembers: (count) => `The ${count} members`,
   countPowers: (count) => `The ${count} countries`,
   countRegionMembers: (count) => `The ${count} countries and territories`,
   counts: {
     improving: (count, slowing) =>
-      slowing === 0 ? `${count} improving` : `${count} improving, ${slowing} of them slowing`,
-    steady: (count) => `${count} steady`,
-    worsening: (count) => `${count} worsening`,
+      slowing === 0
+        ? `${count} getting better`
+        : `${count} getting better, ${slowing} of them more slowly`,
+    steady: (count) => `${count} about the same`,
+    worsening: (count) => `${count} getting worse`,
     rising: (count) => `${count} rising`,
     falling: (count) => `${count} falling`,
     estimates: (count) =>

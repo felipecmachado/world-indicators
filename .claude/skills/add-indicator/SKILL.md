@@ -83,7 +83,7 @@ A law that is legal, partly legal or not legal has no level and no change. Give 
 ## 3. Check
 
 - Run `npm test` and `npm run build`.
-- Look at the app: the level and the change, the expanded legend with its distribution, one country sheet, and one of the other two languages.
+- Look at the app: the level and the change, the sentence at the top of the legend for each, the expanded legend with its distribution, one country sheet, and one of the other two languages.
 - Look for figures that stand out: a jump in the world figure, a country far from all the others, a run of identical values. Check each against the source's own page. A real one stays as published. One that cannot be real goes in `EXCLUDED_COUNTRIES`, with a sentence in `docs/development.md`.
 - Add nothing to `docs/screenshots/` unless asked.
 

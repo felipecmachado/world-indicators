@@ -8,12 +8,14 @@ import type {
   ValueStyle,
 } from '../../indicators/types';
 import { EXPLANATIONS_ES } from '../explanations/es';
+import { createHeadlineEs } from '../headlines/es';
 import {
   findScale,
   type AmountScale,
   type BetterSide,
   type ChangeEndPhrase,
   type Direction,
+  type HeadlineGrammar,
   type OutputTurn,
   type PlaceBefore,
   type RankEnd,
@@ -22,6 +24,7 @@ import {
 } from '../phrases';
 import { countYearsEs, PLACES_ES } from '../places/es';
 import { REPORT_ES } from '../report/es';
+import { POSITIVE_PERCENT, withArticle } from '../spanishArticle';
 import { STATUSES_ES } from '../statuses/es';
 import type { Messages } from './en';
 
@@ -749,7 +752,6 @@ const LEVEL_WORDS: Record<RankEnd, Record<Article, string>> = {
 const OPENING_ARTICLES: Record<Article, string> = { el: 'El', la: 'La' };
 const INDEFINITE_ARTICLES: Record<Article, string> = { el: 'un', la: 'una' };
 const ORDINAL_SIGNS: Record<Article, string> = { el: '.º', la: '.ª' };
-const POSITIVE_PERCENT = /^\d.*%$/;
 const VALUE_UNITS: Record<ValueStyle, string> = {
   percent: '',
   'percent-change': '',
@@ -789,6 +791,15 @@ const CHANGE_UNITS: Record<ValueStyle, string> = {
   'index-2010': 'puntos',
   'index-2015': 'puntos',
 };
+const ONE_UNIT: Partial<Record<ValueStyle, string>> = {
+  percent: 'punto',
+  years: 'año',
+  index: 'punto',
+  'index-2010': 'punto',
+  'index-2015': 'punto',
+  litres: 'litro',
+  tonnes: 'tonelada',
+};
 const LIST = new Intl.ListFormat('es');
 
 function nameOutputUnit(style: OutputStyle, value: number): string {
@@ -806,11 +817,6 @@ function openSentence({ article, subject }: Grammar): string {
   return `${OPENING_ARTICLES[article]} ${subject}`;
 }
 
-function withArticle(preposition: string, value: string): string {
-  if (!POSITIVE_PERCENT.test(value)) return `${preposition} ${value}`;
-  return preposition === 'en' ? `en el ${value}` : `${preposition}l ${value}`;
-}
-
 function getPlaceSubject(indicatorId: IndicatorId): string {
   const { article, subject } = PLACE_GRAMMAR[indicatorId] ?? CHANGE_GRAMMAR[indicatorId];
   return `${article} ${subject}`;
@@ -819,6 +825,14 @@ function getPlaceSubject(indicatorId: IndicatorId): string {
 function describeSize(size: string): string {
   return POSITIVE_PERCENT.test(size) ? `un ${size}` : size;
 }
+
+const HEADLINE_GRAMMAR: HeadlineGrammar = {
+  openChange: (indicatorId) =>
+    openSentence(PLACE_GRAMMAR[indicatorId] ?? CHANGE_GRAMMAR[indicatorId]),
+  openLevel: (indicatorId) => openSentence(PLACE_GRAMMAR[indicatorId] ?? GRAMMAR[indicatorId]),
+  getMoveVerb: (indicatorId, direction) => CHANGE_GRAMMAR[indicatorId].moves[direction].verb,
+  getGrowthVerb: (indicatorId, direction) => GRAMMAR[indicatorId].moves[direction].verb,
+};
 
 function describeBefore(indicatorId: IndicatorId, before: PlaceBefore): string {
   const { kind, direction, size, years } = before;
@@ -911,6 +925,7 @@ export const es: Messages = {
   getValueUnit: (style, value) =>
     isOutputStyle(style) ? nameOutputUnit(style, value) : VALUE_UNITS[style],
   getChangeUnit: (style) => CHANGE_UNITS[style],
+  getSizeUnit: (style, size) => (size === 1 && ONE_UNIT[style]) || CHANGE_UNITS[style],
   outputScales: OUTPUT_SCALES,
   populationScales: PEOPLE_SCALES,
 
@@ -1711,7 +1726,15 @@ export const es: Messages = {
     if (to !== null) return `por debajo de ${to}`;
     return from === null ? 'cualquier valor' : `${from} o más`;
   },
-  describeChangeUnit: (from, to, unit) => `${from} → ${to}, ${unit}`,
+  describeChangeUnit: (from, to, unit) =>
+    `Variación ${to === null ? `desde ${from}` : `de ${from} a ${to}`}, ${unit}`,
+  describeSparseChangeUnit: (years, unit) =>
+    `Variación en cerca de ${years} ${years === 1 ? 'año' : 'años'}, ${unit}`,
+  describeBandMove: ({ direction, from, to }) => {
+    if (direction === null) return `menos de ${to} hacia arriba o hacia abajo`;
+    const noun = direction === 'rise' ? 'un aumento' : 'una caída';
+    return to === null ? `${noun} de ${from} o más` : `${noun} de ${from} a ${to}`;
+  },
   describeQuarterUnit: (from, to, unit) => `Último trimestre, de ${from} a ${to}, ${unit}`,
   describeLatestFigure: (periods) => `último dato, ${periods}`,
 
@@ -1845,18 +1868,19 @@ export const es: Messages = {
   playYears: 'Reproducir los años',
   pauseYears: 'Pausar',
   latestYear: 'Más reciente',
+  latestIn: (year) => `Más reciente, ${year}`,
 
   legend: 'Leyenda',
   collapseLegend: 'Contraer leyenda',
   showLegend: 'Mostrar leyenda',
   chooseMode: 'Qué muestra el mapa',
-  modes: { level: 'Nivel', change: 'Variación' },
+  change: 'Variación',
+  chooseStartYear: 'Variación desde qué año',
+  startYearBefore: 'Desde',
   chooseWindow: 'Variación en cuántos años',
   windowBefore: 'En',
   windowAfter: 'años',
-  falling: 'A la baja',
-  rising: 'Al alza',
-  showDetails: 'Mostrar distribución y detalles',
+  showDetails: 'Cuántos países en cada color',
   hideDetails: 'Ocultar detalles',
   loading: 'Cargando…',
   loadingData: 'Cargando los datos del indicador…',
@@ -1869,9 +1893,9 @@ export const es: Messages = {
   onlyHighlighted: 'Solo los resaltados',
   describeBand: (countryCount, range) =>
     `${countryCount} ${countryCount === 1 ? 'país' : 'países'}: ${range}`,
-  describeCoverage: (withData) => `${withData} países con datos. Elige una barra para leer su tramo.`,
+  describeCoverage: (withData) => `${withData} países con datos. Elige una barra para ver cuáles son.`,
   describeProducers: (producerCount) =>
-    `${producerCount} países productores. Elige una barra para leer su tramo.`,
+    `${producerCount} países productores. Elige una barra para ver cuáles son.`,
   countNoOutput: (kind, noOutputCount) =>
     kind === 'production'
       ? `Sin producción: ${noOutputCount} países`
@@ -1954,6 +1978,7 @@ export const es: Messages = {
       'Compilado para esta app a partir de las leyes y las páginas de organismos oficiales de cada país',
   },
 
+  headline: createHeadlineEs(HEADLINE_GRAMMAR),
   places: PLACES_ES,
   report: REPORT_ES,
   statuses: STATUSES_ES,
@@ -1992,7 +2017,7 @@ export const es: Messages = {
     neither: 'Ninguno de los lados es mejor.',
   },
   describeChangeColors: (side, isPercent) =>
-    `En Variación, ${CHANGE_COLORS[side]}${isPercent ? ', en %' : ''}.`,
+    `En una variación, ${CHANGE_COLORS[side]}${isPercent ? ', en %' : ''}.`,
   describeOnlyChangeColors: (side, isPercent) =>
     `${CHANGE_COLORS[side]}${isPercent ? ', en %' : ''}.`,
   readingNotes: {
@@ -2000,24 +2025,24 @@ export const es: Messages = {
       'Una bajada quiere decir que la vivienda se abarató frente a los ingresos. Llamar a eso mejor es una lectura de esta app, no de la OCDE.',
   },
   noLevelMap:
-    'Aquí no hay Nivel: todos los países están en 100 en el mismo año, y el índice no dice cuál es mayor.',
+    'No hay mapa de la cifra en sí: todos los países están en 100 en el mismo año, y el índice no dice cuál es mayor.',
   onlyDarkerIsHigher: 'Un color más oscuro es una cifra mayor.',
-  darkerIsHigher: 'En Nivel, un color más oscuro es una cifra mayor.',
+  darkerIsHigher: 'En la cifra de un año, un color más oscuro es una cifra mayor.',
   shareColors: {
     production:
-      'En Nivel, el color es la cuota de la producción mundial: cuanto más oscuro, mayor la cuota.',
-    total: 'En Nivel, el color es la cuota del total mundial: cuanto más oscuro, mayor la cuota.',
+      'En la cifra de un año, el color es la cuota de la producción mundial: cuanto más oscuro, mayor la cuota.',
+    total: 'En la cifra de un año, el color es la cuota del total mundial: cuanto más oscuro, mayor la cuota.',
   },
   describeTwoSides: ({ side, low, high }) => {
     const [lowColor, highColor] = SIDE_COLORS[side];
-    return `En Nivel, los colores tienen dos lados: ${lowColor} (${low}) y ${highColor} (${high}).`;
+    return `En la cifra de un año, los colores tienen dos lados: ${lowColor} (${low}) y ${highColor} (${high}).`;
   },
   describeOnlySides: ({ side, low, high }) => {
     const [lowColor, highColor] = SIDE_COLORS[side];
     return `Los colores tienen dos lados: ${lowColor} (${low}) y ${highColor} (${high}).`;
   },
   describeFloorReading: (floor) =>
-    `Los países por debajo ${withArticle('de', floor)} aparecen como <${floor}, porque la fuente no da la cifra exacta. En Variación, los que están por debajo en ambos años tienen un color claro propio.`,
+    `Los países por debajo ${withArticle('de', floor)} aparecen como <${floor}, porque la fuente no da la cifra exacta. En una variación, los que están por debajo en ambos años tienen un color claro propio.`,
   describeSparsePace: (first) =>
     `Cifras desde ${first}, pero no todos los años en todos los países.`,
   describeYearlyPace: (first, last) => `Una cifra al año, de ${first} a ${last}.`,
@@ -2106,6 +2131,7 @@ export const es: Messages = {
   to: 'A',
   changeIn: (unit) => (unit === '' ? 'Variación' : `Variación, ${unit}`),
   sinceYear: (year) => `Desde ${year}`,
+  figure: 'Cifra',
   figures: 'Datos',
   survey: 'Encuesta',
   unrankedEstimates: (isMarked) =>

@@ -84,6 +84,23 @@
   text-transform: uppercase;
 }
 
+.legend-headline {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 4px;
+  font-size: 19px;
+  font-weight: 500;
+  line-height: 1.25;
+  text-wrap: pretty;
+}
+
+.legend-detail {
+  color: var(--ink-soft);
+  font-size: 15px;
+  font-weight: 400;
+}
+
 .legend-choice {
   min-width: 44px;
   min-height: 44px;
@@ -431,6 +448,18 @@
   }
 }
 
+@container dock (max-height: 480px) {
+  .legend[data-expanded='false'] .legend-detail {
+    display: none;
+  }
+}
+
+@container dock (max-height: 400px) {
+  .legend[data-expanded='false'] .legend-headline {
+    display: none;
+  }
+}
+
 @container dock (max-height: 340px) {
   .legend[data-expanded='false'] .legend-captions {
     display: none;
@@ -492,7 +521,7 @@
     display: none;
   }
 
-  .legend[data-expanded='false'] .legend-captions {
+  .legend[data-expanded='false'] :is(.legend-detail, .legend-captions) {
     display: none;
   }
 }

@@ -129,13 +129,13 @@ describe('labels', () => {
       '20 or more',
     ]);
     expect(getRanges(EN, makeTrend())).toEqual([
-      'below −2',
-      '−2 to −1',
-      '−1 to −0.25',
-      '−0.25 to +0.25',
-      '+0.25 to +1',
-      '+1 to +2',
-      '+2 or more',
+      'a fall of 2 points or more',
+      'a fall of 1 to 2 points',
+      'a fall of 0.25 to 1 point',
+      'less than 0.25 points either way',
+      'a rise of 0.25 to 1 point',
+      'a rise of 1 to 2 points',
+      'a rise of 2 points or more',
     ]);
   });
 

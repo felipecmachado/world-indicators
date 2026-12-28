@@ -1,21 +1,24 @@
 import { useState, type KeyboardEvent, type Ref } from 'react';
+import type { CountriesByCode } from '../../app/atlasData';
 import type { ChangeView } from '../../app/useAtlas';
 import type { BandSelection } from '../../app/useBandSelection';
 import { useMessages } from '../../i18n';
 import {
-  getMode,
+  getLastYear,
   hasModeSwitch,
   hasStatuses,
   isQuarterly,
   type ChangeWindow,
   type GroupId,
   type IndicatorView,
+  type PlaceReport,
   type SeriesFacts,
 } from '../../indicators';
 import { IndicatorInfo } from '../explanation/IndicatorInfo';
 import { ChevronIcon } from '../icons';
 import { LegendBody } from './LegendBody';
 import { LegendButton } from './LegendButton';
+import { LegendHeadline } from './LegendHeadline';
 import { ModeSwitch } from './ModeSwitch';
 import { WindowPicker } from './WindowPicker';
 import './legend.css';
@@ -26,6 +29,8 @@ export interface LegendProps {
   windows: readonly ChangeWindow[];
   group: GroupId | null;
   members: readonly string[];
+  report: PlaceReport | null;
+  countries: CountriesByCode;
   bands: BandSelection;
   isOpen: boolean;
   toggleRef: Ref<HTMLButtonElement>;
@@ -35,7 +40,7 @@ export interface LegendProps {
 
 export function Legend(props: LegendProps) {
   const { view, facts, windows, group, isOpen, toggleRef, onToggle, onChangeView } = props;
-  const { members, bands } = props;
+  const { members, report, countries, bands } = props;
   const messages = useMessages();
   const [isExpanded, setIsExpanded] = useState(false);
   const { indicator, windowYears } = view.lens;
@@ -75,12 +80,21 @@ export function Legend(props: LegendProps) {
             <ChevronIcon />
           </button>
         </div>
+        <LegendHeadline
+          view={view}
+          group={group}
+          members={members}
+          pressed={bands.indexes}
+          report={report}
+          countries={countries}
+        />
         {hasModeSwitch(indicator) && (
-          <ModeSwitch mode={getMode(view.lens)} onChange={(mode) => onChangeView({ mode })} />
+          <ModeSwitch view={view} onChange={(mode) => onChangeView({ mode })} />
         )}
         {windowYears !== null && !isQuarterly(indicator) && (
           <WindowPicker
             current={windowYears}
+            lastYear={getLastYear(view)}
             supported={windows}
             onChange={(chosen) => onChangeView({ windowYears: chosen })}
           />

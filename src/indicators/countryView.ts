@@ -18,7 +18,7 @@ import {
   type Measurement,
   type OutputFigure,
 } from './measurements';
-import { getYearEarlier, isRecent, joinPeriods, shiftYears, type Period } from './periods';
+import { getYear, getYearEarlier, isRecent, joinPeriods, shiftYears, type Period } from './periods';
 import { getHistory, getLatest, getValueIn, hasProduced, WORLD_CODE } from './series';
 import type {
   Indicator,
@@ -295,6 +295,11 @@ function getNeighbourValues(
 
 export function getShownYear({ lens, span }: IndicatorView): Period | null {
   return isQuarterly(lens.indicator) ? null : span.to;
+}
+
+export function getLastYear({ lens, span }: IndicatorView): number | null {
+  const { indicator } = lens;
+  return isSparse(indicator) || isQuarterly(indicator) ? null : getYear(span.to);
 }
 
 export function getLevelText(

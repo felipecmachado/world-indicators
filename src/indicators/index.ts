@@ -6,6 +6,8 @@ export {
   POPULATION_SERIES_CODE,
   SERIES_CODES,
 } from './catalogue';
+export { describeLegendHeadline } from './headline';
+export type { GetCountryName, HeadlineText } from './headline';
 export { NO_DATA_FILL, NO_OUTPUT_FILL } from './colors';
 export {
   CHANGE_WINDOWS,
@@ -86,7 +88,9 @@ export {
   getChangeSpan,
   getComparisonPeriod,
   getHeadline,
+  getLastYear,
   LISTED_LEVELS,
+  needsBothPeriods,
 } from './countryView';
 export type {
   ChangeEnds,

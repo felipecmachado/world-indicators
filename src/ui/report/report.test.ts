@@ -63,7 +63,7 @@ describe('buildMatrixCell', () => {
   it('marks a slowing change', () => {
     expect(buildMatrixCell(english, read('infant-mortality', 'world'))).toMatchObject({
       isSlowing: true,
-      description: expect.stringMatching(/slowing$/),
+      description: expect.stringMatching(/better, but slower$/i),
     });
   });
 

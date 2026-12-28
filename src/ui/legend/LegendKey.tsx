@@ -14,9 +14,13 @@ interface KeyCaptions {
 }
 
 function getCaptions(messages: Messages, lens: IndicatorLens): KeyCaptions {
-  return getMode(lens) === 'change'
-    ? { low: messages.falling, high: messages.rising }
-    : messages.indicators[lens.indicator.id];
+  if (getMode(lens) === 'level') return messages.indicators[lens.indicator.id];
+  const { verdicts } = messages.places;
+  const { goodDirection } = lens.indicator.change;
+  if (goodDirection === null) return { low: verdicts.falling, high: verdicts.rising };
+  return goodDirection === 'down'
+    ? { low: verdicts.improving, high: verdicts.worsening }
+    : { low: verdicts.worsening, high: verdicts.improving };
 }
 
 export function LegendKey({ view, pressed, onToggle }: LegendKeyProps) {

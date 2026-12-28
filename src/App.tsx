@@ -4,7 +4,13 @@ import { useRecentIndicators } from './app/useRecentIndicators';
 import { getDisplayName } from './data/displayName';
 import { useWorld } from './data/useWorld';
 import { useMessages } from './i18n';
-import { getPlaceName, isQuarterly, WORLD_PLACE, type Indicator } from './indicators';
+import {
+  getPlaceName,
+  hasStatuses,
+  isQuarterly,
+  WORLD_PLACE,
+  type Indicator,
+} from './indicators';
 import { WorldMap } from './map/WorldMap';
 import { usePanelFocus } from './ui/bottom-panel/usePanelFocus';
 import { ComparePage } from './ui/compare/ComparePage';
@@ -56,6 +62,8 @@ export function App() {
   const countryName = selected && getDisplayName(messages.language, selected.country);
   const placeName = getPlaceName(messages, places.place);
   const hasPlace = places.isOpen || places.place !== WORLD_PLACE;
+  const isPlaceRead = places.group !== null || hasStatuses(indicator);
+  const legendReport = isPlaceRead ? places.getReport(places.place) : null;
   const pageTitle: PageTitle | null = report && {
     name: messages.report.title,
     hint: messages.report.viewHints[report.view],
@@ -177,6 +185,8 @@ export function App() {
               windows={atlas.windows}
               group={places.group}
               members={places.members}
+              report={legendReport}
+              countries={atlas.countries}
               bands={bands}
               isOpen={legend.isOpen}
               toggleRef={legend.toggleRef}

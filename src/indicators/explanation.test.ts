@@ -64,46 +64,46 @@ describe('how to read it', () => {
     [
       'life-expectancy',
       {
-        en: 'Higher is better. On Change, green is a rise and red is a fall. On Level, a darker colour is a higher figure.',
+        en: 'Higher is better. On a change, green is a rise and red is a fall. On the figure of a year, a darker colour is a higher figure.',
         'pt-BR':
-          'Maior é melhor. Em Variação, verde é alta e vermelho é queda. Em Nível, uma cor mais escura é um número maior.',
-        es: 'Mayor es mejor. En Variación, el verde es una subida y el rojo es una bajada. En Nivel, un color más oscuro es una cifra mayor.',
+          'Maior é melhor. Em uma variação, verde é alta e vermelho é queda. No número de um ano, uma cor mais escura é um número maior.',
+        es: 'Mayor es mejor. En una variación, el verde es una subida y el rojo es una bajada. En la cifra de un año, un color más oscuro es una cifra mayor.',
       },
     ],
     [
       'unemployment',
       {
-        en: 'Lower is better. On Change, green is a fall and red is a rise. On Level, a darker colour is a higher figure.',
+        en: 'Lower is better. On a change, green is a fall and red is a rise. On the figure of a year, a darker colour is a higher figure.',
         'pt-BR':
-          'Menor é melhor. Em Variação, verde é queda e vermelho é alta. Em Nível, uma cor mais escura é um número maior.',
-        es: 'Menor es mejor. En Variación, el verde es una bajada y el rojo es una subida. En Nivel, un color más oscuro es una cifra mayor.',
+          'Menor é melhor. Em uma variação, verde é queda e vermelho é alta. No número de um ano, uma cor mais escura é um número maior.',
+        es: 'Menor es mejor. En una variación, el verde es una bajada y el rojo es una subida. En la cifra de un año, un color más oscuro es una cifra mayor.',
       },
     ],
     [
       'fertility',
       {
-        en: 'Neither side is better. On Change, ochre is a rise and blue is a fall. On Level, a darker colour is a higher figure.',
+        en: 'Neither side is better. On a change, ochre is a rise and blue is a fall. On the figure of a year, a darker colour is a higher figure.',
         'pt-BR':
-          'Nenhum dos lados é melhor. Em Variação, ocre é alta e azul é queda. Em Nível, uma cor mais escura é um número maior.',
-        es: 'Ninguno de los lados es mejor. En Variación, el ocre es una subida y el azul es una bajada. En Nivel, un color más oscuro es una cifra mayor.',
+          'Nenhum dos lados é melhor. Em uma variação, ocre é alta e azul é queda. No número de um ano, uma cor mais escura é um número maior.',
+        es: 'Ninguno de los lados es mejor. En una variación, el ocre es una subida y el azul es una bajada. En la cifra de un año, un color más oscuro es una cifra mayor.',
       },
     ],
     [
       'oil-production',
       {
-        en: 'Neither side is better. On Change, ochre is a rise and blue is a fall, in %. On Level, the colour is the share of world output: the darker, the larger the share.',
+        en: 'Neither side is better. On a change, ochre is a rise and blue is a fall, in %. On the figure of a year, the colour is the share of world output: the darker, the larger the share.',
         'pt-BR':
-          'Nenhum dos lados é melhor. Em Variação, ocre é alta e azul é queda, em %. Em Nível, a cor é a parcela da produção mundial: quanto mais escura, maior a parcela.',
-        es: 'Ninguno de los lados es mejor. En Variación, el ocre es una subida y el azul es una bajada, en %. En Nivel, el color es la cuota de la producción mundial: cuanto más oscuro, mayor la cuota.',
+          'Nenhum dos lados é melhor. Em uma variação, ocre é alta e azul é queda, em %. No número de um ano, a cor é a parcela da produção mundial: quanto mais escura, maior a parcela.',
+        es: 'Ninguno de los lados es mejor. En una variación, el ocre es una subida y el azul es una bajada, en %. En la cifra de un año, el color es la cuota de la producción mundial: cuanto más oscuro, mayor la cuota.',
       },
     ],
     [
       'gdp',
       {
-        en: 'Neither side is better. On Change, ochre is a rise and blue is a fall, in %. On Level, the colour is the share of the world total: the darker, the larger the share.',
+        en: 'Neither side is better. On a change, ochre is a rise and blue is a fall, in %. On the figure of a year, the colour is the share of the world total: the darker, the larger the share.',
         'pt-BR':
-          'Nenhum dos lados é melhor. Em Variação, ocre é alta e azul é queda, em %. Em Nível, a cor é a parcela do total mundial: quanto mais escura, maior a parcela.',
-        es: 'Ninguno de los lados es mejor. En Variación, el ocre es una subida y el azul es una bajada, en %. En Nivel, el color es la cuota del total mundial: cuanto más oscuro, mayor la cuota.',
+          'Nenhum dos lados é melhor. Em uma variação, ocre é alta e azul é queda, em %. No número de um ano, a cor é a parcela do total mundial: quanto mais escura, maior a parcela.',
+        es: 'Ninguno de los lados es mejor. En una variación, el ocre es una subida y el azul es una bajada, en %. En la cifra de un año, el color es la cuota del total mundial: cuanto más oscuro, mayor la cuota.',
       },
     ],
     [
@@ -117,19 +117,19 @@ describe('how to read it', () => {
     [
       'real-house-prices',
       {
-        en: 'Neither side is better. Ochre is a rise and blue is a fall, in %. There is no Level here: every country is at 100 in the same year, so the index cannot say which one is higher.',
+        en: 'Neither side is better. Ochre is a rise and blue is a fall, in %. There is no map of the figure itself: every country is at 100 in the same year, so the index cannot say which one is higher.',
         'pt-BR':
-          'Nenhum dos lados é melhor. Ocre é alta e azul é queda, em %. Aqui não há Nível: todos os países estão em 100 no mesmo ano, e o índice não diz qual deles é maior.',
-        es: 'Ninguno de los lados es mejor. El ocre es una subida y el azul es una bajada, en %. Aquí no hay Nivel: todos los países están en 100 en el mismo año, y el índice no dice cuál es mayor.',
+          'Nenhum dos lados é melhor. Ocre é alta e azul é queda, em %. Não há mapa do número em si: todos os países estão em 100 no mesmo ano, e o índice não diz qual deles é maior.',
+        es: 'Ninguno de los lados es mejor. El ocre es una subida y el azul es una bajada, en %. No hay mapa de la cifra en sí: todos los países están en 100 en el mismo año, y el índice no dice cuál es mayor.',
       },
     ],
     [
       'house-prices-to-income',
       {
-        en: "Lower is better. A fall means that homes got cheaper against incomes. Calling that better is this app's reading, not the OECD's. Green is a fall and red is a rise, in %. There is no Level here: every country is at 100 in the same year, so the index cannot say which one is higher.",
+        en: "Lower is better. A fall means that homes got cheaper against incomes. Calling that better is this app's reading, not the OECD's. Green is a fall and red is a rise, in %. There is no map of the figure itself: every country is at 100 in the same year, so the index cannot say which one is higher.",
         'pt-BR':
-          'Menor é melhor. Uma queda quer dizer que os imóveis ficaram mais baratos frente à renda. Chamar isso de melhor é uma leitura deste app, não da OCDE. Verde é queda e vermelho é alta, em %. Aqui não há Nível: todos os países estão em 100 no mesmo ano, e o índice não diz qual deles é maior.',
-        es: 'Menor es mejor. Una bajada quiere decir que la vivienda se abarató frente a los ingresos. Llamar a eso mejor es una lectura de esta app, no de la OCDE. El verde es una bajada y el rojo es una subida, en %. Aquí no hay Nivel: todos los países están en 100 en el mismo año, y el índice no dice cuál es mayor.',
+          'Menor é melhor. Uma queda quer dizer que os imóveis ficaram mais baratos frente à renda. Chamar isso de melhor é uma leitura deste app, não da OCDE. Verde é queda e vermelho é alta, em %. Não há mapa do número em si: todos os países estão em 100 no mesmo ano, e o índice não diz qual deles é maior.',
+        es: 'Menor es mejor. Una bajada quiere decir que la vivienda se abarató frente a los ingresos. Llamar a eso mejor es una lectura de esta app, no de la OCDE. El verde es una bajada y el rojo es una subida, en %. No hay mapa de la cifra en sí: todos los países están en 100 en el mismo año, y el índice no dice cuál es mayor.',
       },
     ],
     [
@@ -143,37 +143,37 @@ describe('how to read it', () => {
     [
       'current-account',
       {
-        en: 'Neither side is better. On Change, ochre is a rise and blue is a fall. On Level, the colours have two sides: blue (deficit) and ochre (surplus).',
+        en: 'Neither side is better. On a change, ochre is a rise and blue is a fall. On the figure of a year, the colours have two sides: blue (deficit) and ochre (surplus).',
         'pt-BR':
-          'Nenhum dos lados é melhor. Em Variação, ocre é alta e azul é queda. Em Nível, as cores têm dois lados: azul (déficit) e ocre (superávit).',
-        es: 'Ninguno de los lados es mejor. En Variación, el ocre es una subida y el azul es una bajada. En Nivel, los colores tienen dos lados: azul (déficit) y ocre (superávit).',
+          'Nenhum dos lados é melhor. Em uma variação, ocre é alta e azul é queda. No número de um ano, as cores têm dois lados: azul (déficit) e ocre (superávit).',
+        es: 'Ninguno de los lados es mejor. En una variación, el ocre es una subida y el azul es una bajada. En la cifra de un año, los colores tienen dos lados: azul (déficit) y ocre (superávit).',
       },
     ],
     [
       'net-migration',
       {
-        en: 'Neither side is better. On Change, ochre is a rise and blue is a fall. On Level, the colours have two sides: blue (more leaving) and ochre (more arriving).',
+        en: 'Neither side is better. On a change, ochre is a rise and blue is a fall. On the figure of a year, the colours have two sides: blue (more leaving) and ochre (more arriving).',
         'pt-BR':
-          'Nenhum dos lados é melhor. Em Variação, ocre é alta e azul é queda. Em Nível, as cores têm dois lados: azul (mais saídas) e ocre (mais chegadas).',
-        es: 'Ninguno de los lados es mejor. En Variación, el ocre es una subida y el azul es una bajada. En Nivel, los colores tienen dos lados: azul (más salidas) y ocre (más llegadas).',
+          'Nenhum dos lados é melhor. Em uma variação, ocre é alta e azul é queda. No número de um ano, as cores têm dois lados: azul (mais saídas) e ocre (mais chegadas).',
+        es: 'Ninguno de los lados es mejor. En una variación, el ocre es una subida y el azul es una bajada. En la cifra de un año, los colores tienen dos lados: azul (más salidas) y ocre (más llegadas).',
       },
     ],
     [
       'gdp-growth',
       {
-        en: 'Higher is better. On Change, green is a rise and red is a fall. On Level, the colours have two sides: red (shrinking) and green (growing).',
+        en: 'Higher is better. On a change, green is a rise and red is a fall. On the figure of a year, the colours have two sides: red (shrinking) and green (growing).',
         'pt-BR':
-          'Maior é melhor. Em Variação, verde é alta e vermelho é queda. Em Nível, as cores têm dois lados: vermelho (em retração) e verde (em crescimento).',
-        es: 'Mayor es mejor. En Variación, el verde es una subida y el rojo es una bajada. En Nivel, los colores tienen dos lados: rojo (en contracción) y verde (en crecimiento).',
+          'Maior é melhor. Em uma variação, verde é alta e vermelho é queda. No número de um ano, as cores têm dois lados: vermelho (em retração) e verde (em crescimento).',
+        es: 'Mayor es mejor. En una variación, el verde es una subida y el rojo es una bajada. En la cifra de un año, los colores tienen dos lados: rojo (en contracción) y verde (en crecimiento).',
       },
     ],
     [
       'undernourishment',
       {
-        en: 'Lower is better. On Change, green is a fall and red is a rise. On Level, a darker colour is a higher figure. Countries below 2.5% show <2.5%, because the source gives no exact figure there. On Change, those below it in both years have a pale colour of their own.',
+        en: 'Lower is better. On a change, green is a fall and red is a rise. On the figure of a year, a darker colour is a higher figure. Countries below 2.5% show <2.5%, because the source gives no exact figure there. On a change, those below it in both years have a pale colour of their own.',
         'pt-BR':
-          'Menor é melhor. Em Variação, verde é queda e vermelho é alta. Em Nível, uma cor mais escura é um número maior. Países abaixo de 2,5% aparecem como <2,5%, porque a fonte não dá o número exato. Em Variação, os que estão abaixo nos dois anos têm uma cor clara própria.',
-        es: 'Menor es mejor. En Variación, el verde es una bajada y el rojo es una subida. En Nivel, un color más oscuro es una cifra mayor. Los países por debajo del 2,5 % aparecen como <2,5 %, porque la fuente no da la cifra exacta. En Variación, los que están por debajo en ambos años tienen un color claro propio.',
+          'Menor é melhor. Em uma variação, verde é queda e vermelho é alta. No número de um ano, uma cor mais escura é um número maior. Países abaixo de 2,5% aparecem como <2,5%, porque a fonte não dá o número exato. Em uma variação, os que estão abaixo nos dois anos têm uma cor clara própria.',
+        es: 'Menor es mejor. En una variación, el verde es una bajada y el rojo es una subida. En la cifra de un año, un color más oscuro es una cifra mayor. Los países por debajo del 2,5 % aparecen como <2,5 %, porque la fuente no da la cifra exacta. En una variación, los que están por debajo en ambos años tienen un color claro propio.',
       },
     ],
   ])('%s', (id, texts) => {

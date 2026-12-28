@@ -1,4 +1,10 @@
-import type { ChangeEndPhrase, Direction, RankPhrase, SharePhrase } from '../i18n/phrases';
+import type {
+  BandMovePhrase,
+  ChangeEndPhrase,
+  Direction,
+  RankPhrase,
+  SharePhrase,
+} from '../i18n/phrases';
 import type { Messages } from '../i18n/messages';
 import { getHistoryCodes, INDICATORS } from './catalogue';
 import {
@@ -14,6 +20,7 @@ import {
   formatMagnitude,
   formatRangeStart,
   formatThreshold,
+  formatThresholdSize,
   formatValue,
   formatWithUnit,
   getPeriodLabel,
@@ -375,10 +382,12 @@ export function describeUnit(
   messages: Messages,
   lens: IndicatorLens,
   span: PeriodSpan | null,
+  hasBothPeriods = false,
 ): string {
   const { indicator, windowYears, valueStyle } = lens;
   const { unit: levelUnit } = messages.indicators[indicator.id];
-  const unit = windowYears === null ? levelUnit : messages.changeUnits[valueStyle];
+  const changeUnit = messages.getChangeUnit(valueStyle, null) || messages.units.percent.trim();
+  const unit = windowYears === null ? levelUnit : changeUnit;
   if (span === null) return capitalize(unit);
   const to = getPeriodLabel(messages, span.to);
   if (hasStatuses(indicator)) return messages.statuses.onLastDay(to);
@@ -388,11 +397,30 @@ export function describeUnit(
     const shownUnit = windowYears === null ? unit : messages.onYearEarlier(unit);
     return messages.describeQuarterUnit(from, to, shownUnit);
   }
-  if (!isSparse(indicator)) return messages.describeChangeUnit(from, to, unit);
+  if (!isSparse(indicator)) {
+    return messages.describeChangeUnit(from, hasBothPeriods ? to : null, unit);
+  }
   const figure = capitalize(messages.describeLatestFigure(joinPeriods(from, to)));
   return windowYears === null
     ? `${figure}, ${unit}`
-    : `${figure}, ${messages.againstYearsEarlier(windowYears)}, ${unit}`;
+    : `${messages.describeSparseChangeUnit(windowYears, unit)}. ${figure}`;
+}
+
+export function getBandMove(
+  messages: Messages,
+  lens: IndicatorLens,
+  from: number | null,
+  to: number | null,
+): BandMovePhrase {
+  const format = (size: number | null, hasUnit: boolean) =>
+    size === null ? null : formatThresholdSize(messages, lens, Math.abs(size), hasUnit);
+  if (from !== null && from >= 0) {
+    return { direction: 'rise', from: format(from, to === null), to: format(to, true) };
+  }
+  if (to !== null && to <= 0) {
+    return { direction: 'fall', from: format(to, from === null), to: format(from, true) };
+  }
+  return { direction: null, from: null, to: format(to, true) };
 }
 
 export function describeBandRange(
@@ -401,6 +429,9 @@ export function describeBandRange(
   from: number | null,
   to: number | null,
 ): string {
+  if (lens.windowYears !== null) {
+    return messages.describeBandMove(getBandMove(messages, lens, from, to));
+  }
   const format = (threshold: number | null) =>
     threshold === null ? null : formatThreshold(messages, lens, threshold);
   return messages.describeRange(format(from), format(to));

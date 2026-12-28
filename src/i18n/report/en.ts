@@ -2,7 +2,7 @@ import type { PlaceId } from '../../indicators/places';
 import type { ReportWords } from '../phrases';
 import { countYearsEn } from '../places/en';
 
-const PLACES: Record<PlaceId, string> = {
+export const PLACES_IN_TEXT_EN: Record<PlaceId, string> = {
   world: 'the World',
   g7: 'the G7',
   g20: 'the G20',
@@ -31,11 +31,11 @@ export const REPORT_EN: ReportWords = {
   theme: 'Theme',
   indicator: 'Indicator',
   map: 'Map',
-  openPlace: (place) => `Every indicator for ${PLACES[place]}`,
+  openPlace: (place) => `Every indicator for ${PLACES_IN_TEXT_EN[place]}`,
   openOnMap: (indicator) => `${indicator}: open on the map`,
   figureNow: (placeName) => `${placeName} now`,
   changeOver: (years) => `Change over ${countYearsEn(years)}`,
-  countries: 'Countries improving · steady · worsening, or rising · steady · falling, or by status or level',
+  countries: 'Countries better · about the same · worse, or rising · about the same · falling, or by status or level',
   loading: (ready, total) => `Loading ${ready} of ${total} indicators`,
   describeGaps: ({ missing, atZero, belowFloor, notOffered, notAveraged, years }) =>
     [
@@ -54,7 +54,7 @@ export const REPORT_EN: ReportWords = {
       : `Share getting better among the ${total} with a good direction, by year`,
   now: 'now',
   describeYear: ({ year, share, better, total, steady, worse }) =>
-    `${year ?? 'Now'}: ${share}%, ${better} of ${total} getting better, ${steady} steady, ${worse} worse`,
+    `${year ?? 'Now'}: ${share}%, ${better} of ${total} getting better, ${steady} about the same, ${worse} worse`,
   tooFewToJudge: (year) => `${year}: too few indicators to judge`,
   describeShares: ({ from, first, last }) =>
     from === null
@@ -82,7 +82,7 @@ export const REPORT_EN: ReportWords = {
   notEnoughData: 'Not enough data',
   noChange: 'No change to judge',
   figuresNote: (years) => `Figures: change over ${countYearsEn(years)}, in the unit beside the name`,
-  underNames: 'Under each name: indicators getting better, slowing included, and getting worse',
+  underNames: 'Under each name: indicators getting better, the slower ones included, and getting worse',
   notAveraged: 'not averaged',
   windowNotOffered: (years) => `no change over ${countYearsEn(years)}`,
   describeCell: ({ indicator, place, figure, period, change, basePeriod, verdict }) =>
@@ -90,8 +90,8 @@ export const REPORT_EN: ReportWords = {
   place: 'Place',
   nowIn: (period) => (period === null ? 'Now' : `Now, ${period}`),
   changeSince: (period) => `Change since ${period}`,
-  countriesJudged: 'Countries improving · steady · worsening',
-  countriesMoved: 'Countries rising · steady · falling',
+  countriesJudged: 'Countries better · about the same · worse',
+  countriesMoved: 'Countries rising · about the same · falling',
   countriesByLevel: 'Countries by level, low to high',
   describeSquares: ({ estimates, belowFloor, floor, noOutput, missing }) =>
     [
@@ -127,5 +127,5 @@ export const REPORT_EN: ReportWords = {
   levelEnds: { highest: 'Highest', lowest: 'Lowest' },
   countTied: (count) => `${count} countries`,
   changeIn: (unit) => (unit === '' ? 'Change' : `Change, ${unit}`),
-  allInLedger: 'All countries in the ledger',
+  allInLedger: 'All countries in the ranking',
 };

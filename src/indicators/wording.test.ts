@@ -159,8 +159,10 @@ describe('describeCountry', () => {
 describe('describeUnit', () => {
   it('puts the period where the measure needs it', () => {
     expect(describeUnit(EN, makeLevel({ id: 'gdp-per-capita' }), { from: null, to: '2025' })).toBe('Current US$, 2025');
-    expect(describeUnit(EN, makeTrend({ valueStyle: 'years' }, 5), { from: '2019', to: '2024' })).toBe(
-      '2019 → 2024, years',
+    const change = makeTrend({ valueStyle: 'years' }, 5);
+    expect(describeUnit(EN, change, { from: '2019', to: '2024' })).toBe('Change since 2019, years');
+    expect(describeUnit(EN, change, { from: '2019', to: '2024' }, true)).toBe(
+      'Change from 2019 to 2024, years',
     );
     const electricity = makeLevel({ id: 'electricity-per-person' });
     expect(describeUnit(EN, electricity, { from: null, to: '2025' })).toBe(
@@ -176,11 +178,11 @@ describe('describeUnit', () => {
     );
     const sparseChange = makeTrend({ timing: { type: 'sparse', spanYears: 6 } });
     expect(describeUnit(EN, sparseChange, { from: '2019', to: '2024' })).toBe(
-      'Latest figure, 2019–2024, against 3 years earlier, percentage points',
+      'Change over about 3 years, points. Latest figure, 2019–2024',
     );
     const quarterlyChange = makeTrend({ timing: { type: 'quarterly' } }, 1);
     expect(unjoin(describeUnit(EN, quarterlyChange, { from: '2025-Q4', to: '2026-Q3' }))).toBe(
-      'Latest quarter, 2025-Q4 to 2026-Q3, percentage points on a year earlier',
+      'Latest quarter, 2025-Q4 to 2026-Q3, points on a year earlier',
     );
   });
 });

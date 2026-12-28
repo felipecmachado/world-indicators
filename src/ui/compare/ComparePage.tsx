@@ -1,7 +1,7 @@
 import { useState, type Ref } from 'react';
 import type { ChangeView } from '../../app/useAtlas';
 import { useMessages } from '../../i18n';
-import { describeLedgerPeriod, hasStatuses, isQuarterly, type ChangeWindow } from '../../indicators';
+import { describeLedgerPeriod, getLastYear, hasStatuses, isQuarterly, type ChangeWindow } from '../../indicators';
 import { FullPage } from '../full-page/FullPage';
 import { WindowPicker } from '../legend/WindowPicker';
 import { ComparedChips } from './ComparedChips';
@@ -40,9 +40,10 @@ export function ComparePage(props: ComparePageProps) {
           <p className="compare-limit">{messages.countryLimit}</p>
           {changeWindow !== null && !isQuarterly(indicator) && !hasStatuses(indicator) && (
             <div className="compare-window">
-              <span className="small-caps">{messages.modes.change}</span>
+              <span className="small-caps">{messages.change}</span>
               <WindowPicker
                 current={changeWindow}
+                lastYear={getLastYear(view)}
                 supported={windows}
                 onChange={(windowYears) => onChangeView({ windowYears })}
               />

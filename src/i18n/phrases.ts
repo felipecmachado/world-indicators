@@ -236,6 +236,128 @@ export interface PlaceMovePhrase {
   before: PlaceBefore | null;
 }
 
+export type CountedNoun = 'countries' | 'producers' | 'territories';
+
+export interface CountriesPhrase {
+  count: number;
+  total: number;
+  noun: CountedNoun;
+  place: PlaceId;
+  isWhole: boolean;
+}
+
+export interface SidesPhrase {
+  direction: Direction;
+  countries: CountriesPhrase;
+  when: string;
+  isTie: boolean;
+}
+
+export interface HeadlineMovePhrase extends SidesPhrase {
+  indicatorId: IndicatorId;
+}
+
+export interface HeadlineBalancePhrase extends SidesPhrase {
+  indicatorId: BalanceId;
+}
+
+export interface HeadlineLevelPhrase {
+  indicatorId: IndicatorId;
+  value: string;
+  place: PlaceId;
+  period: string;
+}
+
+export interface HeadlineRangePhrase {
+  indicatorId: IndicatorId;
+  low: string;
+  high: string;
+  countries: CountriesPhrase;
+  when: string;
+}
+
+export interface BandMovePhrase {
+  direction: Direction | null;
+  from: string | null;
+  to: string | null;
+}
+
+export interface HeadlineBandMovePhrase extends BandMovePhrase {
+  indicatorId: IndicatorId;
+  count: number;
+  when: string;
+}
+
+export interface HeadlineBandsPhrase {
+  count: number;
+  noun: CountedNoun;
+  place: PlaceId;
+  names: readonly string[];
+}
+
+export interface VerdictCountsPhrase {
+  better: number;
+  steady: number;
+  worse: number;
+}
+
+export interface MoveCountsPhrase {
+  up: number;
+  steady: number;
+  down: number;
+}
+
+export interface GroupChangePhrase {
+  value: string;
+  direction: Direction;
+  size: string | null;
+  when: string;
+}
+
+export interface ExtremesPhrase {
+  highest: string;
+  lowest: string | null;
+  isMeasuredOnly: boolean;
+}
+
+export interface HeadlineGrammar {
+  openChange: (indicatorId: IndicatorId) => string;
+  openLevel: (indicatorId: IndicatorId) => string;
+  getMoveVerb: (indicatorId: IndicatorId, direction: Direction) => string;
+  getGrowthVerb: (indicatorId: IndicatorId, direction: Direction) => string;
+}
+
+export interface HeadlineWords {
+  sinceYearEarlier: string;
+  overAboutYears: (years: number) => string;
+  figuresBetween: (from: string, to: string) => string;
+  describeMove: (phrase: HeadlineMovePhrase) => string;
+  describeGrowth: (phrase: HeadlineMovePhrase) => string;
+  describeBalance: (phrase: HeadlineBalancePhrase) => string;
+  describeNoMove: (indicatorId: IndicatorId, when: string) => string;
+  describeLevel: (phrase: HeadlineLevelPhrase) => string;
+  describeRange: (phrase: HeadlineRangePhrase) => string;
+  describeStatus: (
+    id: StatusIndicatorId,
+    countries: CountriesPhrase,
+    pastYear: string | null,
+  ) => string;
+  describePeopleShare: (place: PlaceId, share: string) => string;
+  describeNoShare: (place: PlaceId, share: string, needed: string) => string;
+  describeBandMove: (phrase: HeadlineBandMovePhrase) => string;
+  describeBands: (phrase: HeadlineBandsPhrase) => string;
+  countVerdicts: (counts: VerdictCountsPhrase) => string;
+  countMoves: (counts: MoveCountsPhrase) => string;
+  countBelowFloor: (count: number, floor: string) => string;
+  countEstimates: (count: number, total: number) => string;
+  countCountries: (count: number) => string;
+  describeGroupChange: (phrase: GroupChangePhrase) => string;
+  describeCountry: (name: string, value: string) => string;
+  describePlace: (place: PlaceId, value: string) => string;
+  describeExtremes: (phrase: ExtremesPhrase) => string;
+  listCountries: (names: readonly string[], others: number) => string;
+}
+
 export interface CoveragePhrase {
   count: number;
   of: number;
