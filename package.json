@@ -17,8 +17,9 @@
   "dependencies": {
     "@deck.gl/core": "^9.4.3",
     "@deck.gl/layers": "^9.4.3",
-    "@fontsource/cinzel": "^5.3.1",
-    "@fontsource/eb-garamond": "^5.3.1",
+    "@fontsource/geist": "^6.0.1",
+    "@fontsource/geist-mono": "^6.0.1",
+    "@fontsource/newsreader": "^6.0.2",
     "d3-color": "^3.1.1",
     "d3-geo": "^3.1.2",
     "d3-geo-projection": "^4.0.1",

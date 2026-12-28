@@ -57,16 +57,15 @@ describe('labelAngle', () => {
 });
 
 describe('fitLabel', () => {
-  it('spans about 62% of a wide shape', () => {
+  it('keeps the letters close together in a wide shape', () => {
     const label = fitLabel({
       rings: [rectangle(200, 80)],
       fallbackAnchor: [50, 20],
       text,
       maxFontSize: 20,
     })!;
-    const span = text.widthEm * label.fontSize + (text.letterCount - 1) * label.letterSpacing;
     expect(label.fontSize).toBe(20);
-    expect(span).toBeCloseTo(124);
+    expect(label.letterSpacing).toBeCloseTo(1);
   });
 
   it('shrinks the text to fit a thin shape', () => {

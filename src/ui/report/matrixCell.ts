@@ -26,8 +26,8 @@ export interface MatrixCell {
   description: string;
 }
 
-export const MOVED_COLOR = '#b9ab8b';
-const CELL_INK: FillInk = { ink: '#150b04', light: LABEL_INK.light };
+export const MOVED_COLOR = '#b8bfa3';
+const CELL_INK: FillInk = { ink: '#201f1a', light: LABEL_INK.light };
 
 function getColor({ indicator, windowYears, change, verdict }: PlaceReport): string | null {
   if (windowYears === null || change === null || verdict === null) return null;

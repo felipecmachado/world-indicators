@@ -1,8 +1,8 @@
 import type { CountryFill } from '../theme/fill';
 import type { DivergingScale, IndicatorScale, StatusRamp, StatusScale } from './types';
 
-export const NO_DATA_FILL: CountryFill = { color: '#ece8dc', pattern: 'no-data' };
-export const NO_OUTPUT_FILL: CountryFill = { color: '#f8f4ea', pattern: 'solid' };
+export const NO_DATA_FILL: CountryFill = { color: '#ecece8', pattern: 'no-data' };
+export const NO_OUTPUT_FILL: CountryFill = { color: '#fafafa', pattern: 'solid' };
 
 interface SideColors {
   strong: string;
@@ -11,23 +11,23 @@ interface SideColors {
 }
 
 const FEW_BANDS = 5;
-const SEQUENTIAL = ['#ecdcb8', '#dcc089', '#c79f5e', '#a97a3c', '#835624', '#573413'];
-const STATUS_NEUTRAL = '#e8d8b6';
+const SEQUENTIAL = ['#e6ead3', '#cbd6b1', '#abb988', '#83935e', '#5b6a3e', '#363f25'];
+const STATUS_NEUTRAL = '#efe6d2';
 const STATUS_COLORS: Readonly<Record<StatusRamp, readonly (readonly string[])[]>> = {
   brown: [
-    ['#573413', '#835624', '#c79f5e', '#ecdcb8'],
-    ['#573413', '#835624', '#a97a3c', '#c79f5e', '#ecdcb8'],
+    ['#54382a', '#8a6048', '#c79c7c', STATUS_NEUTRAL],
+    ['#54382a', '#80573f', '#a87c5e', '#cda588', STATUS_NEUTRAL],
   ],
   green: [
-    ['#08432d', '#297d5a', '#7ec2a1', STATUS_NEUTRAL],
-    ['#08432d', '#1e6d4d', '#489974', '#7ec2a1', STATUS_NEUTRAL],
+    ['#33401f', '#61733f', '#98ab70', STATUS_NEUTRAL],
+    ['#2f3a1d', '#4f5f34', '#75874f', '#a0b17b', STATUS_NEUTRAL],
   ],
 };
-const NEUTRAL = '#d8d2c4';
-const IMPROVING: SideColors = { strong: '#2e5a07', middle: '#5d8d40', weak: '#96bf82' };
-const WORSENING: SideColors = { strong: '#a73449', middle: '#da6a78', weak: '#f0acb1' };
-const FALLING: SideColors = { strong: '#17497b', middle: '#467ab3', weak: '#83afdf' };
-const RISING: SideColors = { strong: '#844b07', middle: '#b97a21', weak: '#e3b25a' };
+const NEUTRAL = '#e1dcd7';
+const IMPROVING: SideColors = { strong: '#1d5a47', middle: '#569379', weak: '#a5cbab' };
+const WORSENING: SideColors = { strong: '#a34a33', middle: '#d9906c', weak: '#f4c8a6' };
+const FALLING: SideColors = { strong: '#2f527d', middle: '#6d92c1', weak: '#b3cbe8' };
+const RISING: SideColors = { strong: '#7d5c1c', middle: '#c79b45', weak: '#efd08a' };
 
 function getDivergingColors(low: SideColors, high: SideColors, bandCount: number): readonly string[] {
   return bandCount === FEW_BANDS

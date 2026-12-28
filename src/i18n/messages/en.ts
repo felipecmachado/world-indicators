@@ -741,13 +741,13 @@ function describeBefore({ kind, direction, size, years }: PlaceBefore): string {
 }
 
 const CHANGE_COLORS: Record<BetterSide, string> = {
-  up: 'green is a rise and red is a fall',
-  down: 'green is a fall and red is a rise',
+  up: 'green is a rise and orange is a fall',
+  down: 'green is a fall and orange is a rise',
   neither: 'ochre is a rise and blue is a fall',
 };
 const SIDE_COLORS: Record<BetterSide, [low: string, high: string]> = {
-  up: ['red', 'green'],
-  down: ['green', 'red'],
+  up: ['orange', 'green'],
+  down: ['green', 'orange'],
   neither: ['blue', 'ochre'],
 };
 

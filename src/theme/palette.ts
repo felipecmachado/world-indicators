@@ -2,13 +2,13 @@ import type { Country } from '../data/types';
 import type { CountryFill } from './fill';
 
 const POLITICAL_FILLS = [
-  '#cdab66',
-  '#c4917f',
-  '#a5b087',
-  '#83a294',
-  '#dcc99c',
-  '#ab8f9c',
-  '#b3a46a',
+  '#c7d2ac',
+  '#f1c494',
+  '#a9c4b4',
+  '#e1dcd7',
+  '#a3b084',
+  '#d9b59c',
+  '#e6dcae',
 ];
 
 export function politicalFill(country: Country): CountryFill {

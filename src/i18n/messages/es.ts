@@ -914,13 +914,13 @@ function describeGap(estimatedPeriods: readonly string[]): string {
 }
 
 const CHANGE_COLORS: Record<BetterSide, string> = {
-  up: 'el verde es una subida y el rojo es una bajada',
-  down: 'el verde es una bajada y el rojo es una subida',
+  up: 'el verde es una subida y el naranja es una bajada',
+  down: 'el verde es una bajada y el naranja es una subida',
   neither: 'el ocre es una subida y el azul es una bajada',
 };
 const SIDE_COLORS: Record<BetterSide, [low: string, high: string]> = {
-  up: ['rojo', 'verde'],
-  down: ['verde', 'rojo'],
+  up: ['naranja', 'verde'],
+  down: ['verde', 'naranja'],
   neither: ['azul', 'ocre'],
 };
 

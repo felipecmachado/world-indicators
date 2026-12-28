@@ -34,8 +34,8 @@ const STEEP_ANGLE = Math.PI / 3;
 const SPAN_OF_EXTENT = 0.62;
 const SPAN_OF_CHORD = 0.84;
 const FONT_SIZE_OF_WIDTH_ACROSS = 0.54;
-const MIN_TRACKING_EM = 0.08;
-const MAX_TRACKING_EM = 0.9;
+const MIN_TRACKING_EM = 0.02;
+const MAX_TRACKING_EM = 0.05;
 const FALLBACK_ADVANTAGE = 1.35;
 
 function clamp(value: number, min: number, max: number): number {

@@ -24,7 +24,7 @@ interface BandProps {
   band: ChartBand;
 }
 
-const TICK_FONT_SIZE = 12.5;
+const TICK_FONT_SIZE = 11;
 const GUTTER_GAP = 8;
 const TICK_HEIGHT = 5;
 const LABEL_DROP = 17;

@@ -8,7 +8,7 @@
 }
 
 .report-scroll .legend-detail {
-  font-size: 14.5px;
+  font-size: var(--text-m);
 }
 
 .indicator-summary {
@@ -17,7 +17,7 @@
   align-items: flex-start;
   gap: 14px 29px;
   padding: 11px 0;
-  border-bottom: 1px solid var(--frame-inner);
+  border-bottom: 1px solid var(--line);
 }
 
 .indicator-summary .legend-headline {
@@ -45,7 +45,7 @@
 
 .indicator-headline .sheet-caption strong {
   color: var(--ink);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .country-squares {
@@ -66,7 +66,7 @@
   min-width: 100%;
   margin-top: 5px;
   color: var(--ink-soft);
-  font-size: 12.5px;
+  font-size: var(--text-xs);
   line-height: 1.15;
 }
 
@@ -82,7 +82,7 @@
   gap: 6px;
   margin: 0;
   padding-bottom: 5px;
-  border-bottom: 1px solid var(--frame-inner);
+  border-bottom: 1px solid var(--line);
   color: var(--ink-soft);
   line-height: 1.15;
 }
@@ -112,7 +112,7 @@
 }
 
 .named-clusters li button:hover {
-  background: var(--parchment-dark);
+  background: var(--surface-soft);
 }
 
 .named-clusters .report-square {
@@ -143,24 +143,24 @@
 }
 
 .country-squares .report-square[data-verdict='improving'] {
-  background: #2e5a07;
+  background: var(--better);
 }
 
 .country-squares .report-square[data-verdict='slowing'] {
-  background: #96bf82;
+  background: var(--slower);
 }
 
 .country-squares .report-square[data-verdict='steady'] {
-  background: #d8d2c4;
+  background: var(--same);
 }
 
 .country-squares .report-square[data-verdict='worsening'] {
-  background: #a73449;
+  background: var(--worse);
 }
 
 .country-squares .report-square[data-verdict='none'] {
-  border-color: var(--frame-inner);
-  background: #f8f4ea;
+  border-color: var(--line);
+  background: var(--no-output);
 }
 
 .country-squares .verdict-mark .icon {
@@ -173,8 +173,7 @@
   max-width: 378px;
   margin: 18px 0 0;
   color: var(--ink-soft);
-  font-size: 15.5px;
-  font-style: italic;
+  font-size: var(--text-m);
   line-height: 1.4;
 }
 
@@ -194,7 +193,7 @@
 .place-lines-head p {
   margin: 0;
   color: var(--ink-soft);
-  font-size: 14.5px;
+  font-size: var(--text-m);
   line-height: 18px;
   text-wrap: pretty;
 }
@@ -216,7 +215,7 @@
 }
 
 .places-table tbody:first-of-type .report-name button {
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .places-table tbody :is(th, td) {
@@ -264,9 +263,9 @@
   gap: 11px;
   margin: 0;
   padding-bottom: 5px;
-  border-bottom: 1px solid var(--frame-inner);
+  border-bottom: 1px solid var(--line);
   color: var(--ink-soft);
-  font-size: 13.5px;
+  font-size: var(--text-s);
   line-height: 1.15;
 }
 
@@ -290,13 +289,13 @@
   padding: 0;
   border: 0;
   background: none;
-  font-size: 15px;
+  font-size: var(--text-m);
   text-align: left;
   cursor: pointer;
 }
 
 .movers li button:hover {
-  background: var(--parchment-dark);
+  background: var(--surface-soft);
 }
 
 .movers-tied {
@@ -306,12 +305,12 @@
   gap: 11px;
   min-height: 25px;
   color: var(--ink-soft);
-  font-size: 15px;
+  font-size: var(--text-m);
 }
 
 .movers li small {
   color: var(--ink-soft);
-  font-size: 12.5px;
+  font-size: var(--text-xs);
 }
 
 .movers li span:last-child {
@@ -327,7 +326,7 @@
 .movers .status-change small {
   display: block;
   color: var(--ink-soft);
-  font-size: 12.5px;
+  font-size: var(--text-xs);
 }
 
 .country-squares .status-list {
@@ -346,7 +345,7 @@
   border: 0;
   background: none;
   color: var(--ink);
-  font-size: 14.5px;
+  font-size: var(--text-m);
   cursor: pointer;
 }
 
@@ -356,7 +355,7 @@
 
 .report-notes .report-link {
   color: var(--ink-soft);
-  font-size: 13.5px;
+  font-size: var(--text-s);
   text-decoration: underline;
 }
 

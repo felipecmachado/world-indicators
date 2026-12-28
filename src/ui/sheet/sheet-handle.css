@@ -10,39 +10,25 @@
   user-select: none;
 }
 
-.sheet-handle::before {
-  position: absolute;
-  inset: 0 auto 0 6px;
-  width: 4px;
-  background: var(--frame);
-  opacity: 0;
-  transition: opacity 0.12s;
-  content: '';
-}
-
 .sheet-handle::after {
   position: absolute;
   top: calc(50% - 21px);
-  left: 2px;
-  width: 11px;
+  left: 4px;
+  width: 6px;
   height: 42px;
-  border: 1px solid var(--frame);
-  background:
-    linear-gradient(90deg, var(--frame) 1px, transparent 1px 3px, var(--frame) 3px) center / 4px 16px
-      no-repeat,
-    var(--parchment);
+  border-radius: var(--radius-full);
+  background: var(--line-strong);
   opacity: 0;
   transition: opacity 0.12s;
   content: '';
 }
 
-.sheet-handle:is(:hover, :focus-visible, [data-dragging='true'])::before,
 .sheet-handle:is(:hover, :focus-visible, [data-dragging='true'])::after {
   opacity: 1;
 }
 
 .sheet-handle:is(:hover, [data-dragging='true'])::after {
-  background-color: var(--parchment-dark);
+  background: var(--ink-body);
 }
 
 .sheet-handle:focus-visible {
@@ -66,12 +52,8 @@
     width: 29px;
   }
 
-  .sheet-handle::before {
-    left: 13px;
-  }
-
   .sheet-handle::after {
-    left: 9px;
+    left: 11px;
   }
 }
 

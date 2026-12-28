@@ -118,7 +118,7 @@ The legend starts with what the map says, in a sentence: *Unemployment fell in 1
 
 In a low window the second line goes first and the sentence next. On a phone the second line shows once you expand the legend.
 
-On a change, green means the indicator is getting better and red means it is getting worse. Ochre and blue mean it is rising or falling with no better or worse side, as with fertility or oil production. On the figure of a year, the colour runs from light to dark. Growth rates keep two sides, shrinking and growing, and so do the current account, deficit and surplus, and net migration, more people leaving and more people arriving.
+On a change, green means the indicator is getting better and orange means it is getting worse. Ochre and blue mean it is rising or falling with no better or worse side, as with fertility or oil production. On the figure of a year, the colour runs from light to dark. Growth rates keep two sides, shrinking and growing, and so do the current account, deficit and surplus, and net migration, more people leaving and more people arriving.
 
 Expand the legend to see how many countries fall in each band, where the world average sits, and where the figures come from. The arrow in its corner collapses it to a small *Legend* button, and the app remembers that.
 
@@ -128,7 +128,7 @@ Click a colour of the legend, a status or a bar to keep its countries in colour 
 
 Production indicators (oil, gas, coal, wheat, rice, soybeans, coffee and beef) are painted by each country's share of world output. A country that produces none has its own pale colour, *None*, so it is never confused with a country without data. GDP, population, air passengers, CO2 emissions and scientific articles are painted by share of the world too. Central government debt in US$ is painted by its size in dollars, because the source has no world total.
 
-For the three indicators about laws, the legend lists the statuses, the most permissive one darkest, with the number of countries in each. A darker colour is not a better one. Same-sex marriage is brown. The two about cannabis are green, a cooler green than the one that means getting better, and *not legal* or *no programme found* is a sand colour. Where the year a status began is not confirmed, the app says so in place of the year.
+For the three indicators about laws, the legend lists the statuses, the most permissive one darkest, with the number of countries in each. A darker colour is not a better one. Same-sex marriage is brown. The two about cannabis are green, an olive green, warmer than the one that means getting better, and *not legal* or *no programme found* is a sand colour. Where the year a status began is not confirmed, the app says so in place of the year.
 
 The source of undernourishment gives no exact figure below 2.5%. On its change map, a country below that level in both years has a pale colour of its own, *Below 2.5% in both years*, because a change there would not show.
 

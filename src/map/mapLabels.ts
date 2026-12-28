@@ -43,7 +43,7 @@ function createLabel(
     maxFontSize: MAX_FONT_SIZE,
   });
   if (!placement) return [];
-  return layOutGlyphs(text, metrics, placement, font.middleAboveBaselineEm).map((glyph) => ({
+  return layOutGlyphs(text, metrics, placement, font.capitalDropEm).map((glyph) => ({
     ...glyph,
     country,
   }));
