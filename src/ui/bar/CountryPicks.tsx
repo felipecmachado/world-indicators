@@ -1,5 +1,6 @@
-import { useMemo, useState, type KeyboardEvent } from 'react';
+import { useMemo, useState, type KeyboardEvent, type MouseEvent } from 'react';
 import type { CountriesByCode } from '../../app/atlasData';
+import type { PeerPicks } from '../../app/peerPicks';
 import type { ComparedCountry } from '../../app/useScope';
 import { getDisplayName } from '../../data/displayName';
 import { searchCountries } from '../../data/searchCountries';
@@ -9,6 +10,7 @@ import { useMessages } from '../../i18n';
 import { lowerFirst } from '../../i18n/lowerFirst';
 import { findStatusSpan, getStatusColor, hasStatuses, type PlaceReport } from '../../indicators';
 import { ComparedChips } from '../compare/ComparedChips';
+import { CompareIcon } from '../icons';
 import { getNextIndex } from '../listFocus';
 import { buildMemberRows, type PlaceRow } from '../place/placeRows';
 import { FiguresHead, PlaceFigures, type FigureColumns } from './PlaceFigures';
@@ -16,11 +18,18 @@ import { FiguresHead, PlaceFigures, type FigureColumns } from './PlaceFigures';
 export interface CountryPicksProps {
   countries: CountriesByCode;
   compared: readonly ComparedCountry[];
+  peerPicks: PeerPicks | null;
   world: PlaceReport | null;
   columns: FigureColumns;
   isFirstStop: boolean;
   onToggle: (country: Country) => void;
+  onAdd: (codes: readonly string[]) => void;
   onClear: () => void;
+}
+
+interface PeersOfferProps {
+  peerPicks: PeerPicks;
+  onAdd: (codes: readonly string[]) => void;
 }
 
 interface CountryNameProps {
@@ -72,8 +81,27 @@ function CountryFigures({ iso3, world, row, columns }: CountryFiguresProps) {
   return row?.figure || row?.change ? <PlaceFigures row={row} columns={columns} /> : noData;
 }
 
+function PeersOffer({ peerPicks, onAdd }: PeersOfferProps) {
+  const { peers: words, language } = useMessages();
+  const { country, peers } = peerPicks;
+
+  const add = ({ currentTarget }: MouseEvent<HTMLElement>) => {
+    currentTarget.closest<HTMLElement>('[role="dialog"]')?.focus({ preventScroll: true });
+    onAdd(peers);
+  };
+
+  return (
+    <button type="button" className="where-peers" onClick={add}>
+      <CompareIcon />
+      <span>{words.pickPeers(getDisplayName(language, country))}</span>{' '}
+      <small>{words.countPeers(peers.length)}</small>
+    </button>
+  );
+}
+
 export function CountryPicks(props: CountryPicksProps) {
-  const { countries, compared, world, columns, isFirstStop, onToggle, onClear } = props;
+  const { countries, compared, peerPicks, world, columns, isFirstStop } = props;
+  const { onToggle, onAdd, onClear } = props;
   const messages = useMessages();
   const { bar } = messages;
   const [query, setQuery] = useState('');
@@ -123,6 +151,7 @@ export function CountryPicks(props: CountryPicksProps) {
         )}
       </div>
       {compared.length > 0 && <ComparedChips compared={compared} onRemove={onToggle} />}
+      {peerPicks?.isOffered && <PeersOffer peerPicks={peerPicks} onAdd={onAdd} />}
       <input
         type="search"
         className="panel-field"

@@ -44,4 +44,7 @@ export const PEERS_EN: PeerWords = {
     similarity: `GDP per capita and population, latest figures. ${SAME_FOR_EVERY_INDICATOR}`,
     both: `GDP per capita, GDP and population, latest figures. ${SAME_FOR_EVERY_INDICATOR}`,
   },
+  seeOverTime: 'See them in Over time',
+  pickPeers: (name) => `The peers of ${name}`,
+  countPeers: (count) => `${count} ${count === 1 ? 'country' : 'countries'}`,
 };

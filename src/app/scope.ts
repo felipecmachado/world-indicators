@@ -1,5 +1,12 @@
 import { WORLD_PLACE, type PlaceId } from '../indicators';
-import { addToSlots, isFull, listCompared, removeFromSlots, toSlots } from './comparison';
+import {
+  addToSlots,
+  isFull,
+  listCompared,
+  removeFromSlots,
+  toSlots,
+  type ComparedSlots,
+} from './comparison';
 import type { ViewChoice, ViewName } from './viewChoice';
 
 export function openView(choice: ViewChoice, view: ViewName): ViewChoice {
@@ -19,6 +26,14 @@ export function addCompared(choice: ViewChoice, iso3: string): ViewChoice | null
   if (!hasCompared(choice)) return compare(choice, toSlots(opened === null ? [iso3] : [opened, iso3]));
   if (compared.includes(iso3)) return choice;
   return isFull(compared) ? null : compare(choice, addToSlots(compared, iso3));
+}
+
+export function addAllCompared(choice: ViewChoice, codes: readonly string[]): ViewChoice {
+  return compare(choice, codes.reduce(addToSlots, choice.compared));
+}
+
+export function openOverTime(choice: ViewChoice, compared: ComparedSlots): ViewChoice {
+  return { ...compare(choice, compared), view: 'time', iso3: null };
 }
 
 export function openCountrySummary(choice: ViewChoice, iso3: string): ViewChoice {

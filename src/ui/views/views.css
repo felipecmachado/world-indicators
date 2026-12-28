@@ -278,8 +278,39 @@
 }
 
 .country-peers .peer-rule,
-.country-peers .compare-chips {
+.country-peer-picks {
   flex: 0 0 100%;
+}
+
+.country-peer-picks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  min-width: 0;
+}
+
+.full-page .country-peer-picks .compare-chips {
+  flex: 0 1 auto;
+}
+
+.peers-over-time {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 16px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.peers-over-time:hover {
+  text-decoration-thickness: 2px;
 }
 
 .country-peers .compare-chips .compare-chip .compare-name {
@@ -359,15 +390,24 @@
     order: 1;
   }
 
-  .country-peers .compare-chips {
-    flex-wrap: nowrap;
+  .country-peer-picks {
     order: 2;
+  }
+
+  .full-page .country-peer-picks .compare-chips {
+    flex: 0 0 100%;
+    flex-wrap: nowrap;
     overflow-x: auto;
     scrollbar-width: none;
   }
 
   .country-peers .compare-chip {
     flex: none;
+  }
+
+  .peers-over-time {
+    min-height: 44px;
+    margin-left: 0;
   }
 
   .country-peers .peer-chips {

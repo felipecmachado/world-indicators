@@ -479,6 +479,35 @@
   height: 32px;
 }
 
+.where-peers {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 34px;
+  margin-top: 8px;
+  padding: 0 9px;
+  border: 1px solid var(--frame);
+  background: none;
+  line-height: 1.15;
+  text-align: left;
+  cursor: pointer;
+}
+
+.where-peers:hover {
+  background: var(--parchment-dark);
+}
+
+.where-peers .icon {
+  flex: none;
+}
+
+.where-peers small {
+  margin-left: auto;
+  color: var(--ink-soft);
+  font-size: 15px;
+  white-space: nowrap;
+}
+
 .where-part .panel-field {
   width: 100%;
   margin-top: 8px;

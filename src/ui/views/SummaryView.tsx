@@ -65,6 +65,7 @@ export interface SummaryViewProps {
   onChooseLines: (lineSet: LineSet) => void;
   onPick: (country: Country, isAdding: boolean) => void;
   onChoosePeerList: (list: PeerListId) => void;
+  onSeePeersOverTime: () => void;
   onOpenPlace: (place: PlaceId) => void;
   onOpenRanking: () => void;
   onRetry: () => void;
@@ -141,7 +142,8 @@ function alignMembers(report: PlaceReport, view: IndicatorView | null): PlaceRep
 
 export function SummaryView(props: SummaryViewProps) {
   const { ref, view, yearlyView, countries, compared, members, places, lineSet } = props;
-  const { bands, colours, onlyCountry, peersPage, onChoosePeerList } = props;
+  const { bands, colours, onlyCountry, peersPage } = props;
+  const { onChoosePeerList, onSeePeersOverTime } = props;
   const { onChooseLines, onPick, onOpenPlace, onOpenRanking, onRetry } = props;
   const messages = useMessages();
   const { group, indicator, chosenYear, hasFailed, getShownReport } = places;
@@ -234,6 +236,7 @@ export function SummaryView(props: SummaryViewProps) {
                 countries={countries}
                 places={places}
                 onChoosePeerList={onChoosePeerList}
+                onSeePeersOverTime={onSeePeersOverTime}
                 onOpen={openCountry}
                 onOpenPlace={onOpenPlace}
               />

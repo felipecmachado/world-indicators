@@ -1,5 +1,6 @@
 import { useState, type KeyboardEvent } from 'react';
 import type { CountriesByCode } from '../../app/atlasData';
+import type { PeerPicks } from '../../app/peerPicks';
 import type { BandSelection } from '../../app/useBandSelection';
 import type { PlacesState } from '../../app/usePlaces';
 import type { ComparedCountry } from '../../app/useScope';
@@ -29,10 +30,12 @@ export interface WhereChooserProps {
   places: PlacesState;
   countries: CountriesByCode;
   compared: readonly ComparedCountry[];
+  peerPicks: PeerPicks | null;
   bands: BandSelection;
   isAskingCountry: boolean;
   onChoose: (place: PlaceId) => void;
   onToggleCountry: (country: Country) => void;
+  onAddCountries: (codes: readonly string[]) => void;
   onClearCountries: () => void;
   onClose: () => void;
 }
@@ -113,8 +116,8 @@ function moveFocus(event: KeyboardEvent<HTMLElement>): void {
 }
 
 export function WhereChooser(props: WhereChooserProps) {
-  const { view, places, countries, compared, bands, isAskingCountry } = props;
-  const { onChoose, onToggleCountry, onClearCountries, onClose } = props;
+  const { view, places, countries, compared, peerPicks, bands, isAskingCountry } = props;
+  const { onChoose, onToggleCountry, onAddCountries, onClearCountries, onClose } = props;
   const messages = useMessages();
   const { bar } = messages;
   const hasPicked = compared.length > 0;
@@ -174,10 +177,12 @@ export function WhereChooser(props: WhereChooserProps) {
         <CountryPicks
           countries={countries}
           compared={compared}
+          peerPicks={peerPicks}
           world={world}
           columns={countryColumns}
           isFirstStop={isAskingCountry || hasPicked}
           onToggle={onToggleCountry}
+          onAdd={onAddCountries}
           onClear={onClearCountries}
         />
         {view && <ColourPicks view={view} members={places.members} bands={bands} />}

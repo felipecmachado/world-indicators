@@ -18,6 +18,11 @@ export const BAR_EN: BarWords = {
     name: names.length > NAMES_SHOWN ? `${names[0]} and ${names.length - 1} more` : LIST.format(names),
     shortName: names.length === 1 ? names[0] : `${names.length} countries`,
   }),
+  inPeers: (country, peerCount) => ({
+    preposition: 'in',
+    name: `${country} and ${peerCount} ${peerCount === 1 ? 'peer' : 'peers'}`,
+    shortName: `${peerCount + 1} countries`,
+  }),
   inColours: ({ countries, count, names }) => ({
     preposition: 'in',
     name: names.length === 1 ? `${countries}: ${names[0]}` : `${countries}, ${names.length} colours`,

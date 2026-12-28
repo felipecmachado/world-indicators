@@ -33,6 +33,11 @@ export const BAR_ES: BarWords = {
     name: names.length > NAMES_SHOWN ? `${names[0]} y ${names.length - 1} más` : LIST.format(names),
     shortName: names.length === 1 ? names[0] : `${names.length} países`,
   }),
+  inPeers: (country, peerCount) => ({
+    preposition: 'en',
+    name: `${country} y ${peerCount} ${peerCount === 1 ? 'comparable' : 'comparables'}`,
+    shortName: `${peerCount + 1} países`,
+  }),
   inColours: ({ countries, count, names }) => ({
     preposition: 'en',
     name:

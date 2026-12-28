@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  addAllCompared,
   addCompared,
   choosePlace,
   clearCompared,
@@ -8,6 +9,7 @@ import {
   leaveGroup,
   openCountry,
   openCountrySummary,
+  openOverTime,
   openPlace,
   openView,
   removeCompared,
@@ -47,6 +49,29 @@ describe('addCompared', () => {
     expect(addCompared(full, 'VEN')).toBeNull();
     expect(toggleCompared(full, 'VEN')).toBeNull();
     expect(toggleCompared(full, 'CHL')?.compared).toEqual([...NINE, null]);
+  });
+});
+
+describe('addAllCompared', () => {
+  it('adds the countries that are not picked yet, and the others keep their slots', () => {
+    const picked: ViewChoice = { ...OPENING_VIEW, compared: ['BRA', null, 'CHL'] };
+    expect(addAllCompared(picked, ['ARG', 'CHL', 'MEX']).compared).toEqual([
+      'BRA',
+      'ARG',
+      'CHL',
+      'MEX',
+    ]);
+  });
+});
+
+describe('openOverTime', () => {
+  it('picks the countries in their slots, instead of the ones picked before', () => {
+    const page = openCountrySummary(BRAZIL, 'BRA');
+    expect(openOverTime({ ...page, iso3: 'CHL' }, ['BRA', null, 'ARG'])).toEqual({
+      ...OPENING_VIEW,
+      view: 'time',
+      compared: ['BRA', null, 'ARG'],
+    });
   });
 });
 

@@ -34,6 +34,11 @@ export const BAR_PT_BR: BarWords = {
       names.length > NAMES_SHOWN ? `${names[0]} e mais ${names.length - 1}` : LIST.format(names);
     return { preposition: 'em', name: `${count}: ${listed}`, shortName: count };
   },
+  inPeers: (country, peerCount) => {
+    const count = `${peerCount + 1} países`;
+    const peers = `${peerCount} ${peerCount === 1 ? 'comparável' : 'comparáveis'}`;
+    return { preposition: 'em', name: `${count}: ${country} e ${peers}`, shortName: count };
+  },
   inColours: ({ countries, count, names }) => ({
     preposition: 'em',
     name: names.length === 1 ? `${countries}: ${names[0]}` : `${countries}, ${names.length} cores`,

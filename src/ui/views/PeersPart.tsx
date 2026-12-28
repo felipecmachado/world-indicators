@@ -29,6 +29,7 @@ import { PeerLists } from '../country/PeerLists';
 import { PeerRule } from '../country/PeerRule';
 import { PeerTable } from '../country/PeerTable';
 import '../country/peers.css';
+import { ArrowIcon } from '../icons';
 import type { OpenSquare } from '../report/VerdictSquares';
 import { StatusRows } from '../status/StatusRows';
 
@@ -39,6 +40,7 @@ export interface PeersPartProps {
   page: PeersPage;
   countries: CountriesByCode;
   onChooseList: (list: PeerListId) => void;
+  onSeeOverTime: () => void;
   onOpen: OpenSquare;
   onOpenPlace: (place: PlaceId) => void;
 }
@@ -88,7 +90,7 @@ function PeersHistory(props: PeersHistoryProps) {
 
 export function PeersPart(props: PeersPartProps) {
   const { view, selected, peers, page, countries } = props;
-  const { onChooseList, onOpen, onOpenPlace } = props;
+  const { onChooseList, onSeeOverTime, onOpen, onOpenPlace } = props;
   const messages = useMessages();
   const titleId = useId();
   const [emphasised, setEmphasised] = useState<string | null>(null);
@@ -123,7 +125,13 @@ export function PeersPart(props: PeersPartProps) {
           onChoose={onChooseList}
         />
         <PeerRule country={country} peers={peers} list={list} />
-        <ComparedChips compared={peerLines} onEmphasise={setEmphasised} />
+        <div className="country-peer-picks">
+          <ComparedChips compared={peerLines} onEmphasise={setEmphasised} />
+          <button type="button" className="peers-over-time" onClick={onSeeOverTime}>
+            <ArrowIcon />
+            {messages.peers.seeOverTime}
+          </button>
+        </div>
       </section>
       <div className="country-peer-lines">
         <PeersHistory

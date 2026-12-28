@@ -1,13 +1,13 @@
 import { useRef, type RefObject } from 'react';
 import type { CountriesByCode, FactsById } from '../../app/atlasData';
 import type { ColourScope } from '../../app/colourScope';
+import type { PeerPicks } from '../../app/peerPicks';
 import type { ChooserName } from '../../app/shortcuts';
 import type { ChangeView } from '../../app/useAtlas';
 import type { BandSelection } from '../../app/useBandSelection';
 import type { PlacesState } from '../../app/usePlaces';
 import type { ComparedCountry } from '../../app/useScope';
 import type { ChosenYear } from '../../app/viewChoice';
-import { getDisplayName } from '../../data/displayName';
 import type { Country } from '../../data/types';
 import { useMessages, type Messages } from '../../i18n';
 import {
@@ -25,6 +25,7 @@ import type { CountriesLabel } from '../../i18n/phrases';
 import { IndicatorSearch } from '../search/IndicatorSearch';
 import { BarChip } from './BarChip';
 import { BarChooser } from './BarChooser';
+import { nameCountries } from './nameCountries';
 import { WhenChooser } from './WhenChooser';
 import { WhereChooser } from './WhereChooser';
 
@@ -40,6 +41,7 @@ export interface BarSentenceProps {
   places: PlacesState;
   countries: CountriesByCode;
   compared: readonly ComparedCountry[];
+  peerPicks: PeerPicks | null;
   bands: BandSelection;
   colours: ColourScope | null;
   isPlaying: boolean;
@@ -51,37 +53,36 @@ export interface BarSentenceProps {
   onPick: (indicator: Indicator) => void;
   onChoosePlace: (place: PlaceId) => void;
   onToggleCountry: (country: Country) => void;
+  onAddCountries: (codes: readonly string[]) => void;
   onClearCountries: () => void;
   onTogglePlay: () => void;
   onChooseYear: (year: number) => void;
   onChangeView: ChangeView;
 }
 
-type WhereScope = Pick<BarSentenceProps, 'view' | 'places' | 'compared' | 'colours'>;
+type WhereScope = Pick<BarSentenceProps, 'view' | 'places' | 'compared' | 'peerPicks' | 'colours'>;
 
 function repeat(text: string): WhenLabel {
   return { text, short: text };
 }
 
 function nameWhere(messages: Messages, scope: WhereScope): CountriesLabel {
-  const { bar, language } = messages;
-  const { view, places, compared, colours } = scope;
+  const { view, places, compared, peerPicks, colours } = scope;
   const { group, members, place } = places;
   if (view && colours) {
     const request = { view, group, members, pressed: colours.indexes };
     return describeColours(messages, request, colours.count);
   }
-  if (compared.length > 0) {
-    return bar.inCountries(compared.map(({ country }) => getDisplayName(language, country)));
-  }
-  const phrase = bar.inPlace(place);
+  if (compared.length > 0) return nameCountries(messages, compared, peerPicks);
+  const phrase = messages.bar.inPlace(place);
   return { ...phrase, shortName: phrase.name };
 }
 
 export function BarSentence(props: BarSentenceProps) {
   const { whenButton, indicator, isPending, facts, recentIds, view, windows, chosenYear, places } = props;
-  const { countries, compared, bands, colours, isAskingCountry, isPlaying, opened, onOpen, onClose, onHurry, onPick, onChoosePlace } = props;
-  const { onToggleCountry, onClearCountries, onTogglePlay, onChooseYear, onChangeView } = props;
+  const { countries, compared, peerPicks, bands, colours, isAskingCountry, isPlaying, opened, onOpen, onClose, onHurry, onPick, onChoosePlace } = props;
+  const { onToggleCountry, onAddCountries, onClearCountries } = props;
+  const { onTogglePlay, onChooseYear, onChangeView } = props;
   const messages = useMessages();
   const { bar } = messages;
   const what = useRef<HTMLButtonElement>(null);
@@ -90,6 +91,7 @@ export function BarSentence(props: BarSentenceProps) {
     view,
     places,
     compared,
+    peerPicks,
     colours,
   });
   const isLoading = isPending || view === null;
@@ -138,10 +140,12 @@ export function BarSentence(props: BarSentenceProps) {
             places={places}
             countries={countries}
             compared={compared}
+            peerPicks={peerPicks}
             bands={bands}
             isAskingCountry={isAskingCountry}
             onChoose={onChoosePlace}
             onToggleCountry={onToggleCountry}
+            onAddCountries={onAddCountries}
             onClearCountries={onClearCountries}
             onClose={onClose}
           />

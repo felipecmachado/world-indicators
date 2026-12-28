@@ -376,6 +376,7 @@ export interface BarWords {
   views: ViewWords;
   menu: string;
   inCountries: (names: readonly string[]) => CountriesLabel;
+  inPeers: (country: string, peerCount: number) => CountriesLabel;
   inColours: (phrase: ColoursPhrase) => CountriesLabel;
   whereTabs: string;
   places: string;
@@ -592,6 +593,9 @@ export interface PeerWords {
   howChosen: string;
   describeRule: (phrase: PeerRulePhrase) => string;
   basis: Record<PeerBasis, string>;
+  seeOverTime: string;
+  pickPeers: (name: string) => string;
+  countPeers: (count: number) => string;
 }
 
 export interface StatusWords {

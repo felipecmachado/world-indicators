@@ -42,4 +42,7 @@ export const PEERS_ES: PeerWords = {
     similarity: `PIB per cápita y población, datos más recientes. ${SAME_FOR_EVERY_INDICATOR}`,
     both: `PIB per cápita, PIB y población, datos más recientes. ${SAME_FOR_EVERY_INDICATOR}`,
   },
+  seeOverTime: 'Ver en Evolución',
+  pickPeers: (name) => `${name} y países comparables`,
+  countPeers: (count) => `${count} ${count === 1 ? 'país' : 'países'} más`,
 };

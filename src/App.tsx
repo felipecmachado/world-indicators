@@ -19,6 +19,7 @@ import {
 } from './indicators';
 import { WorldMap } from './map/WorldMap';
 import { BarSentence } from './ui/bar/BarSentence';
+import { nameCountries } from './ui/bar/nameCountries';
 import { LanguageSelect } from './ui/language/LanguageSelect';
 import { Ledger } from './ui/ledger/Ledger';
 import { Legend } from './ui/legend/Legend';
@@ -69,13 +70,12 @@ export function App() {
   const hasPlace = places.isOpen || places.place !== WORLD_PLACE;
   const isPlaceRead = places.group !== null || hasStatuses(indicator);
   const legendReport = isPlaceRead && !hasCompared ? places.getReport(places.place) : null;
-  const comparedNames = compared.map(({ country }) => getDisplayName(messages.language, country));
   const { notice, copyLink, dismiss } = useCopyLink(
     atlas.link,
     [
       name,
       hasPlace && placeName,
-      hasCompared && messages.bar.inCountries(comparedNames).name,
+      hasCompared && nameCountries(messages, compared, atlas.peerPicks).name,
       countryName,
       !isOnMap && messages.bar.views[shownView],
     ]
@@ -218,6 +218,7 @@ export function App() {
             places={places}
             countries={atlas.countries}
             compared={compared}
+            peerPicks={atlas.peerPicks}
             bands={bands}
             colours={atlas.colours}
             isPlaying={playback.isPlaying}
@@ -229,6 +230,7 @@ export function App() {
             onPick={openIndicator}
             onChoosePlace={choosePlace}
             onToggleCountry={scope.toggleCountry}
+            onAddCountries={scope.addCountries}
             onClearCountries={atlas.clearCountries}
             onTogglePlay={playFromChooser}
             onChooseYear={atlas.chooseYear}
@@ -323,6 +325,7 @@ export function App() {
           onlyCountry={atlas.onlyCountry}
           peersPage={atlas.peersPage}
           onChoosePeerList={atlas.choosePeerList}
+          onSeePeersOverTime={atlas.seePeersOverTime}
           places={places}
           lineSet={atlas.lineSet}
           onChooseLines={atlas.chooseLines}

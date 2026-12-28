@@ -149,7 +149,7 @@ For a law, the panel says the status and since when, and a strip coloured by sta
 
 Unemployment also has a quarterly chart for the countries that publish one. The map moves so the panel never covers the country you picked. The same panel shows a group, so a country opened from a group has a button at the top, *Back to G20*.
 
-![Brazil selected: headline figure, history, neighbours and other indicators](screenshots/country.jpg)
+![Brazil selected: headline figure, history, peers and other indicators](screenshots/country.jpg)
 
 ### Peers
 
@@ -218,6 +218,8 @@ A weighted average of shares of GDP, such as trade or credit, is the figure of t
 - Hold Shift and click a country, on the map or in any other view. If a country is open, it joins the one you click.
 - Press the compare button in a country's panel.
 - Open *where* and tick them in the list. Each one has its figure and its verdict beside it, and the field above finds them by name.
+
+When the first country you picked has [peers](#peers) that are not picked yet, a line under the chips, such as *The peers of Brazil*, picks them too. It is not there when they would not fit in the ten. A country and exactly its peers have a name in the sentence: *Brazil and 6 peers*. With one more or one less it is *Brazil and 5 more* again.
 
 Each one has its own colour, which outlines it on the map and draws its line in *Over time*. The other countries fade. The chips in *where* take one out, and *Clear*, the Esc key, another place or a colour takes them all out.
 
@@ -304,7 +306,7 @@ With a single country picked, or with the expand button of its panel, the page i
 
 - The sentence gives its place among all countries, and a second one its place among the countries compared on the page. When there is nothing clear to say, the second one is left out.
 - A strip has one mark per ranked country, in the colours of the map. The country and each peer have a flag there, with their colour, name and figure. An estimate has no rank, so it has no flag, and a line under the strip names the countries left out for that.
-- *Its peers* has the same lists as the panel, and one colour per country, which the page keeps in every part. The list you choose in the panel is the one the page opens with.
+- *Its peers* has the same lists as the panel, and one colour per country, which the page keeps in every part. The list you choose in the panel is the one the page opens with. *See them in Over time* picks the country and the peers of the list, and opens their lines there.
 - The chart has a line for the country, for each peer and for the World. For unemployment, *Quarterly* shows the ones that publish quarters. Beside it, a bar per country has its figure and the reason it is a peer.
 - Two tables follow: the main figures of the country and its peers, the same as in *Over time*, and the country beside its groups and the World.
 

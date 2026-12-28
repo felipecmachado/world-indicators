@@ -2,7 +2,14 @@ import { useCallback, useMemo, useState } from 'react';
 import type { Country } from '../data/types';
 import { COMPARED_COLORS } from '../theme/comparedColors';
 import type { CountriesByCode } from './atlasData';
-import { addCompared, closeSheets, openCountry, removeCompared, toggleCompared } from './scope';
+import {
+  addAllCompared,
+  addCompared,
+  closeSheets,
+  openCountry,
+  removeCompared,
+  toggleCompared,
+} from './scope';
 import { useRaisedFlag } from './useRaisedFlag';
 import type { ViewChoice } from './viewChoice';
 
@@ -19,6 +26,7 @@ export interface Scope {
   isOverLimit: boolean;
   pickCountry: (country: Country | null, isAdding: boolean) => void;
   addCountry: (country: Country) => void;
+  addCountries: (codes: readonly string[]) => void;
   toggleCountry: (country: Country) => void;
   removeCountry: (country: Country) => void;
   followView: (opened: ViewChoice) => void;
@@ -87,6 +95,11 @@ export function useScope(
     isOverLimit,
     pickCountry,
     addCountry: ({ iso3 }) => changeCompared(addCompared(choice, iso3), iso3),
+    addCountries: (codes) => {
+      const changed = addAllCompared(choice, codes);
+      followView(changed);
+      changeChoice(changed);
+    },
     toggleCountry,
     removeCountry: ({ iso3 }) => changeCompared(removeCompared(choice, iso3), iso3),
     followView,

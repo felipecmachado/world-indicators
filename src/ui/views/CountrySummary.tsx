@@ -40,6 +40,7 @@ export interface CountrySummaryProps {
   countries: CountriesByCode;
   places: PlacesState;
   onChoosePeerList: (list: PeerListId) => void;
+  onSeePeersOverTime: () => void;
   onOpen: OpenSquare;
   onOpenPlace: (place: PlaceId) => void;
 }
@@ -86,7 +87,7 @@ function CountryPlaces(props: CountryPlacesProps) {
 
 export function CountrySummary(props: CountrySummaryProps) {
   const { view, selected, peersPage, countries, places } = props;
-  const { onChoosePeerList, onOpen, onOpenPlace } = props;
+  const { onChoosePeerList, onSeePeersOverTime, onOpen, onOpenPlace } = props;
   const messages = useMessages();
   const { country, view: countryView, peers, arePeersPending } = selected;
   const { iso3 } = country;
@@ -129,6 +130,7 @@ export function CountrySummary(props: CountrySummaryProps) {
           page={peersPage}
           countries={countries}
           onChooseList={onChoosePeerList}
+          onSeeOverTime={onSeePeersOverTime}
           onOpen={onOpen}
           onOpenPlace={onOpenPlace}
         />
