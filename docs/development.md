@@ -291,7 +291,7 @@ What each one shows depends on the scope, which is the World, a group, the picke
 
 **The top bar.** The sentence is on the left and the views on the right. The name of the app is an `<h1>` that only screen readers get. `useFitLevel` measures the bar and steps down until it fits: the short words of *when* first, then the sentence in rows of its own, then tighter parts, then *when* in a third row. `--top-bar-space` in `theme.css` is the room that the legend and the views leave for the bar.
 
-**Language and *Copy link*** are a pair in the corner of the map (`.map-corner`), left of the zoom buttons. In the other views they are at the end of the bar, and up to 600 px in the ≡ menu (`PhoneMenu`). The timeline leaves room for the pair (`--timeline-end`). Where the timeline would get too narrow, the pair goes above it, and where the legend would reach it, `--corner-space` lifts the legend and the timeline.
+**Language and *Copy link*.** The language list is in the corner of the map (`.map-corner`), left of the zoom buttons, and the other views do not show it. *Copy link* is in the bar in every view, before the views, so that the views never move. Up to 600 px both are in the ≡ menu (`PhoneMenu`). The timeline leaves room for the list (`--timeline-end`). Where the timeline would get too narrow, the list goes above it, and where the legend would reach it, `--corner-space` lifts the legend and the timeline.
 
 **What is remembered.** The collapsed legend and the end of the first visit (`useFirstVisit`) are kept in the browser's local storage (`src/app/savedSwitch.ts`), not in the address. A link with a view in it never shows the first visit, and does not end it. The last five indicators opened from the finder are there too, under `world-indicators.recent`.
 

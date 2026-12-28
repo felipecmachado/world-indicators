@@ -15,7 +15,7 @@
 .top-bar[data-fit^='stacked'] {
   display: grid;
   grid-template:
-    'what views end' auto
+    'what end views' auto
     'rest rest rest' auto / minmax(0, 1fr) auto auto;
 }
 
@@ -23,7 +23,7 @@
   grid-area: end;
   flex: none;
   display: flex;
-  gap: 8px;
+  justify-content: flex-end;
 }
 
 .link-button {
@@ -76,35 +76,6 @@
   cursor: pointer;
 }
 
-.top-bar-end .language-select {
-  min-height: 40px;
-  background: none;
-  box-shadow: none;
-}
-
-.top-bar:not([data-fit='full']) .top-bar-end .language-select {
-  width: 62px;
-}
-
-.top-bar:not([data-fit='full']) .top-bar-end .language-select select {
-  width: 100%;
-  padding: 0;
-  color: transparent;
-}
-
-.top-bar:not([data-fit='full']) .top-bar-end .language-select::before {
-  position: absolute;
-  top: 50%;
-  left: 11px;
-  content: attr(data-code);
-  transform: translateY(-50%);
-  pointer-events: none;
-}
-
-.top-bar:not([data-fit='full']) .top-bar-end .language-select .icon {
-  right: 8px;
-}
-
 .top-button {
   display: flex;
   align-items: center;
@@ -151,7 +122,7 @@
 @media (min-width: 901px) and (max-width: 1160px) {
   main[data-sheet-open='true'] .top-bar[data-fit^='stacked'] {
     grid-template:
-      'views end' auto
+      'end views' auto
       'what what' auto
       'rest rest' auto / minmax(0, 1fr) auto;
   }

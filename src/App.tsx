@@ -25,7 +25,6 @@ import { LegendStatus } from './ui/legend/LegendStatus';
 import { useLegendSwitch } from './ui/legend/useLegendSwitch';
 import { PlaceStatus } from './ui/place/PlaceHeadline';
 import { SidePanel } from './ui/sheet/SidePanel';
-import { LinkButton } from './ui/share/LinkButton';
 import { ShareMessage } from './ui/share/ShareMessage';
 import { useCopyLink } from './ui/share/useCopyLink';
 import { Timeline } from './ui/timeline/Timeline';
@@ -192,7 +191,6 @@ export function App() {
       {isOnMap && (
         <div className="map-corner">
           <LanguageSelect />
-          {copyLink && <LinkButton onCopyLink={copyLink} />}
         </div>
       )}
       {hasFailed && (
@@ -233,7 +231,6 @@ export function App() {
         }
         views={<ViewTabs view={shownView} onOpen={openView} />}
         isPending={atlas.isPickPending}
-        isOnMap={isOnMap}
         onCopyLink={copyLink}
       />
       <div className="dock">

@@ -51,8 +51,7 @@ main {
   --dock-space: 0px;
   --corner-space: 0px;
   --language-width: 132px;
-  --corner-width: calc(var(--language-width) + 54px);
-  --timeline-end: calc(var(--corner-width) + 2px);
+  --timeline-end: calc(var(--language-width) + 2px);
   --map-inset-bottom: calc(var(--views-space) + var(--dock-space) + var(--corner-space));
 }
 
@@ -105,8 +104,6 @@ main[data-has-timeline='true'] {
   position: absolute;
   right: calc(var(--map-inset-right, 0px) + 76px);
   bottom: calc(var(--views-space) + 20px);
-  display: flex;
-  gap: 8px;
 }
 
 .map-corner .language-select {
@@ -121,13 +118,6 @@ main[data-has-timeline='true'] {
 
 .map-corner .language-select .icon {
   right: 10px;
-}
-
-.map-corner .link-button {
-  width: 46px;
-  height: 46px;
-  background: var(--parchment);
-  box-shadow: 0 3px 12px rgb(40 25 10 / 0.35);
 }
 
 @container dock (max-width: 679px) {

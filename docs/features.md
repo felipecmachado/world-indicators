@@ -307,12 +307,12 @@ In the charts, the lines are smoothed: they go through every figure and never ab
 
 ## Share a view
 
-*Copy link* copies the address of what is on screen: the indicator, the latest figure or the change, the year, the group or the countries you picked, the open country, the view and the lines of its chart. On the map the button is at the bottom right, in the other views at the end of the bar, and on a phone in the ≡ menu. Whoever opens the link sees the same view. The panel has its own copy button. The colours pressed in the legend are not in the link.
+*Copy link* copies the address of what is on screen: the indicator, the latest figure or the change, the year, the group or the countries you picked, the open country, the view and the lines of its chart. The button is in the bar at the top, left of the views, and on a phone in the ≡ menu. Whoever opens the link sees the same view. The panel has its own copy button. The colours pressed in the legend are not in the link.
 
 Links copied from earlier versions still work, and open the view that took the place of the old page.
 
 ## Languages
 
-English, Brazilian Portuguese and Spanish, including the country names on the map. The app opens in your browser's language. The list at the bottom right of the map, beside the zoom buttons, changes it, and the app remembers your choice. In the other views it is at the end of the bar, and on a phone in the ≡ menu.
+English, Brazilian Portuguese and Spanish, including the country names on the map. The app opens in your browser's language. The list at the bottom right of the map, beside the zoom buttons, changes it, and the app remembers your choice. The other views do not show it. On a phone it is in the ≡ menu, in every view.
 
 ![GDP per capita, in Portuguese](screenshots/gdp-per-capita-pt.jpg)

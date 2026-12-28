@@ -2,7 +2,6 @@ import { useLayoutEffect, type RefObject } from 'react';
 
 const FIT_LEVELS = [
   'full',
-  'icons',
   'short',
   'stacked',
   'stacked-short',
