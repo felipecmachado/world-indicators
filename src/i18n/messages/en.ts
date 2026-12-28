@@ -53,6 +53,7 @@ import type {
   PlaceBefore,
   PlaceMovePhrase,
   RankEnd,
+  PeerRankPhrase,
   RankPhrase,
   SharePhrase,
   SteadyPhrase,
@@ -682,6 +683,27 @@ function describeMoveRank(rank: RankPhrase, { superlative, lesser }: RankedWords
   return rank.isBehindMost
     ? `${lesser} than in ${rank.position - 1} of ${describeRivals(rank)}`
     : describeRank(rank, superlative);
+}
+
+function describePeerSuperlative({ indicatorId, kind, end, direction }: PeerRankPhrase): string {
+  if (kind === 'level') return end;
+  if (kind === 'amount') return 'largest';
+  const { moves } = (kind === 'change' ? CHANGE_GRAMMAR : GRAMMAR)[indicatorId];
+  return moves[direction].superlative;
+}
+
+function describePeerPlace(phrase: PeerRankPhrase): string {
+  const { indicatorId, direction, position, tiedWith, total, compared, isOnly } = phrase;
+  const scope =
+    total === compared
+      ? `the ${total} countries compared below`
+      : `${total} of the ${compared} countries compared below`;
+  if (isOnly) {
+    return `The only one where it ${CHANGE_GRAMMAR[indicatorId].moves[direction].verb} among ${scope}.`;
+  }
+  const joint = tiedWith > 0 ? 'joint ' : '';
+  const ordinal = position === 1 ? '' : `${formatOrdinal(position)} `;
+  return `The ${joint}${ordinal}${describePeerSuperlative(phrase)} among ${scope}.`;
 }
 
 function describeShare({ value, isBelow }: SharePhrase, id: OutputId): string {
@@ -1684,6 +1706,11 @@ export const en = {
     const move = amount === null ? verb : `${verb} ${amount},`;
     const start = from === null ? '' : `from ${describeEnd(from)} `;
     return `${subject} ${move} ${start}to ${describeEnd(to)}, ${describeMoveRank(rank, moves[direction])}.`;
+  },
+  describePeerRank: (phrase: PeerRankPhrase) => {
+    const { opposite } = phrase;
+    const place = describePeerPlace(phrase);
+    return opposite === null ? place : `${place} Only one went the other way: ${opposite}.`;
   },
   describeSteady: ({ indicatorId, value, from, to }: SteadyPhrase) =>
     `${CHANGE_GRAMMAR[indicatorId].subject} held steady at ${value} between ${from} and ${to}.`,

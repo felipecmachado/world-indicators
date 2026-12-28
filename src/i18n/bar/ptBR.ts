@@ -48,8 +48,8 @@ export const BAR_PT_BR: BarWords = {
   coloursNote: 'O mesmo que clicar na cor da legenda. Você pode escolher mais de uma.',
   firstLines: (shown, total) => `Os primeiros ${shown} de ${total} países, na ordem do ranking.`,
   noColourCountries: 'Nenhum país aqui tem essa cor.',
-  standing: (name, order) =>
-    `${name} no ranking, ${
+  standing: (name, order, hasPeers) =>
+    `${name}${hasPeers ? ' e países comparáveis' : ''} no ranking, ${
       {
         'lowest-level': 'do menor valor ao maior',
         'highest-level': 'do maior valor ao menor',

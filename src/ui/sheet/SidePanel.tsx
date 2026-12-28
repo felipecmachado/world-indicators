@@ -32,7 +32,7 @@ export interface SidePanelProps {
   onOpenPlace: (place: PlaceId) => void;
   onOpenIndicator: (indicator: Indicator) => void;
   onOpenLedger: () => void;
-  onOpenSummary: (country: Country) => void;
+  onOpenSummary: (country: Country, peerList: PeerListId) => void;
   onCompare: (country: Country) => void;
   onCopyLink: (() => void) | null;
   onRetry: () => void;
@@ -64,7 +64,7 @@ export function SidePanel(props: SidePanelProps) {
               className="sheet-action"
               aria-label={messages.openSummary(name)}
               title={messages.bar.views.summary}
-              onClick={() => onOpenSummary(country)}
+              onClick={() => onOpenSummary(country, peerList)}
             >
               <ExpandIcon />
             </button>

@@ -53,7 +53,7 @@ export function capitalize(text: string): string {
   return `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
 }
 
-function getDirection(value: number): Direction {
+export function getDirection(value: number): Direction {
   return value < 0 ? 'fall' : 'rise';
 }
 
@@ -104,7 +104,7 @@ function isSteady({ from, to }: ChangeEnds): boolean {
   return from.text === to.text;
 }
 
-function isUnmoved(messages: Messages, { valueStyle }: IndicatorLens, value: number): boolean {
+export function isUnmoved(messages: Messages, { valueStyle }: IndicatorLens, value: number): boolean {
   return formatMagnitude(messages, value, valueStyle) === formatMagnitude(messages, 0, valueStyle);
 }
 

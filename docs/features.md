@@ -300,7 +300,15 @@ For a law, there is one strip per picked country, coloured by status, in place o
 
 ![Summary of unemployment in the World: the verdict, one square per country, the lines of the regions and the table of the groups](screenshots/summary.jpg)
 
-With a single country picked, its place in the ranking takes the place of the squares: a strip with one mark per ranked country, in the colours of the map, and its own standing out. Below are its history, a table of the country beside its groups and the World, and one of its neighbours. An estimate has no strip, because estimates are not ranked. For a law there is the status by year and the neighbours.
+With a single country picked, or with the expand button of its panel, the page is about that country and its [peers](#peers). The bar still names the country alone, and only that country is picked on the map.
+
+- The sentence gives its place among all countries, and a second one its place among the countries compared on the page. When there is nothing clear to say, the second one is left out.
+- A strip has one mark per ranked country, in the colours of the map. The country and each peer have a flag there, with their colour, name and figure. An estimate has no rank, so it has no flag, and a line under the strip names the countries left out for that.
+- *Its peers* has the same lists as the panel, and one colour per country, which the page keeps in every part. The list you choose in the panel is the one the page opens with.
+- The chart has a line for the country, for each peer and for the World. For unemployment, *Quarterly* shows the ones that publish quarters. Beside it, a bar per country has its figure and the reason it is a peer.
+- Two tables follow: the main figures of the country and its peers, the same as in *Over time*, and the country beside its groups and the World.
+
+A peer without a figure keeps its row, with *no data*, and has no line. A country without a figure still shows its peers. One without peers has its own history and the last table. For a law, there is a strip of years and a row with the status for each country, in place of the lines and the bars. On a phone everything is in one column: the lines have no names at their ends, and the bars under them say which colour is which.
 
 When *when* is the figure of a year, the squares are grouped by the colours of the legend, the table has no change and no verdict, and the lists have the highest and the lowest figures.
 

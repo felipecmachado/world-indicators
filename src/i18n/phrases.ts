@@ -99,6 +99,21 @@ export interface LevelPhrase {
   rank: RankPhrase;
 }
 
+export type PeerRankKind = 'level' | 'amount' | 'change' | 'growth';
+
+export interface PeerRankPhrase {
+  indicatorId: IndicatorId;
+  kind: PeerRankKind;
+  end: RankEnd;
+  direction: Direction;
+  position: number;
+  tiedWith: number;
+  total: number;
+  compared: number;
+  isOnly: boolean;
+  opposite: string | null;
+}
+
 export interface ChangeEndPhrase {
   value: string;
   period: string | null;
@@ -371,7 +386,7 @@ export interface BarWords {
   coloursNote: string;
   firstLines: (shown: number, total: number) => string;
   noColourCountries: string;
-  standing: (name: string, order: RankOrder) => string;
+  standing: (name: string, order: RankOrder, hasPeers: boolean) => string;
   itsPlaces: (name: string) => string;
   pressCountry: string;
   countries: string;
@@ -567,6 +582,9 @@ export interface PeerRulePhrase {
 
 export interface PeerWords {
   title: string;
+  itsPeers: string;
+  mainFigures: (name: string) => string;
+  notOnStrip: (names: readonly string[]) => string;
   similarEconomies: string;
   reasons: Record<PeerReason, string>;
   chooseList: string;

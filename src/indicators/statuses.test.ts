@@ -60,7 +60,7 @@ function readStatuses(id: StatusIndicatorId, iso3: string): string[] {
 function describeSheet(id: StatusIndicatorId, iso3: string, year: string | null = null) {
   const shown = view(id, year);
   const source = { allSeries: seriesByCode, spans: new Map() };
-  return buildCountryView(EN, shown, iso3, new Map([[iso3, ['ARG']]]), source);
+  return buildCountryView(EN, shown, iso3, source);
 }
 
 describe('an indicator of statuses', () => {

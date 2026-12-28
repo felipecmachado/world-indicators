@@ -21,7 +21,7 @@ const GROWTH = makeSeries([2025], { AAA: [2.4], BBB: [-1.2], CCC: [0.01], DDD: [
 
 function describeIn(lens: IndicatorLens, series: Series, iso3: string): string | null {
   const view = buildIndicatorView(lens, series, COUNTRIES);
-  return describeCountry(EN, view, buildCountryView(EN, view, iso3, new Map(), NO_SOURCE), 'Anyland');
+  return describeCountry(EN, view, buildCountryView(EN, view, iso3, NO_SOURCE), 'Anyland');
 }
 
 function unjoin(text: string | null): string | undefined {
@@ -128,7 +128,7 @@ describe('describeCountry', () => {
     const codes = Object.keys(quarters.values);
     const describeQuarterly = (lens: IndicatorLens, iso3: string) => {
       const view = buildIndicatorView(lens, quarters, codes);
-      return unjoin(describeCountry(EN, view, buildCountryView(EN, view, iso3, new Map(), NO_SOURCE), 'Anyland'));
+      return unjoin(describeCountry(EN, view, buildCountryView(EN, view, iso3, NO_SOURCE), 'Anyland'));
     };
     const level = makeLevel({ timing: { type: 'quarterly' } });
     const change = makeTrend({ timing: { type: 'quarterly' } }, 1);
@@ -145,7 +145,7 @@ describe('describeCountry', () => {
 
   it('names both years of a change that ends in the past', () => {
     const view = buildIndicatorView(makeTrend({}, 1), SERIES, COUNTRIES, '2023');
-    expect(describeCountry(EN, view, buildCountryView(EN, view, 'AAA', new Map(), NO_SOURCE), 'Anyland')).toBe(
+    expect(describeCountry(EN, view, buildCountryView(EN, view, 'AAA', NO_SOURCE), 'Anyland')).toBe(
       'Unemployment fell from 9.2% in 2022 to 8.0% in 2023, the largest fall among 5 countries.',
     );
   });

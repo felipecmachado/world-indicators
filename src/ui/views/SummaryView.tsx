@@ -1,6 +1,7 @@
 import { useMemo, type Ref } from 'react';
 import type { CountriesByCode } from '../../app/atlasData';
 import type { ColourScope } from '../../app/colourScope';
+import type { PeersPage } from '../../app/peersPage';
 import type { SelectedCountry } from '../../app/useAtlas';
 import type { BandSelection } from '../../app/useBandSelection';
 import type { PlacesState } from '../../app/usePlaces';
@@ -23,6 +24,7 @@ import {
   type IndicatorView,
   type LineSet,
   type MembersReport,
+  type PeerListId,
   type PlaceId,
   type PlaceReport,
 } from '../../indicators';
@@ -57,10 +59,12 @@ export interface SummaryViewProps {
   bands: BandSelection;
   colours: ColourScope | null;
   onlyCountry: SelectedCountry | null;
+  peersPage: PeersPage | null;
   places: PlacesState;
   lineSet: LineSet;
   onChooseLines: (lineSet: LineSet) => void;
   onPick: (country: Country, isAdding: boolean) => void;
+  onChoosePeerList: (list: PeerListId) => void;
   onOpenPlace: (place: PlaceId) => void;
   onOpenRanking: () => void;
   onRetry: () => void;
@@ -137,7 +141,7 @@ function alignMembers(report: PlaceReport, view: IndicatorView | null): PlaceRep
 
 export function SummaryView(props: SummaryViewProps) {
   const { ref, view, yearlyView, countries, compared, members, places, lineSet } = props;
-  const { bands, colours, onlyCountry } = props;
+  const { bands, colours, onlyCountry, peersPage, onChoosePeerList } = props;
   const { onChooseLines, onPick, onOpenPlace, onOpenRanking, onRetry } = props;
   const messages = useMessages();
   const { group, indicator, chosenYear, hasFailed, getShownReport } = places;
@@ -226,8 +230,10 @@ export function SummaryView(props: SummaryViewProps) {
               <CountrySummary
                 view={yearlyView}
                 selected={onlyCountry}
+                peersPage={peersPage}
                 countries={countries}
                 places={places}
+                onChoosePeerList={onChoosePeerList}
                 onOpen={openCountry}
                 onOpenPlace={onOpenPlace}
               />

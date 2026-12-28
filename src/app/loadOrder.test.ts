@@ -41,8 +41,11 @@ describe('getRestCodes', () => {
     expect(FIGURE_CODES.filter((code) => !listed.has(code))).toEqual([QUARTERLY]);
   });
 
-  it('puts the compared indicators first for a comparison', () => {
-    const codes = getRestCodes(parseViewLink('big-mac-price-vs-bra-arg'));
+  it.each([
+    'big-mac-price-vs-bra-arg',
+    'big-mac-price-summary-picked-bra',
+  ])('puts the compared indicators first for #%s', (link) => {
+    const codes = getRestCodes(parseViewLink(link));
     expect(codes.indexOf('SP.POP.TOTL')).toBeLessThan(codes.indexOf(YEARLY));
   });
 });

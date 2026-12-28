@@ -20,6 +20,7 @@ import {
   type OutputTurn,
   type PlaceBefore,
   type RankEnd,
+  type PeerRankPhrase,
   type RankPhrase,
   type SharePhrase,
 } from '../phrases';
@@ -925,14 +926,36 @@ function describeRivals(rank: RankPhrase): string {
   return isSurveyOnly ? 'países com dados de pesquisas' : 'países';
 }
 
-function describeTie({ tiedWith }: RankPhrase): string {
+function describeTie(tiedWith: number): string {
   if (tiedWith === 0) return '';
   return tiedWith === 1 ? ', em empate com outro país' : `, em empate com outros ${tiedWith}`;
 }
 
 function describeRank(rank: RankPhrase, article: Article, superlative: string): string {
   const place = `${describePlace(rank.position, article)} ${superlative}`;
-  return `${place} entre ${rank.total} ${describeRivals(rank)}${describeTie(rank)}`;
+  return `${place} entre ${rank.total} ${describeRivals(rank)}${describeTie(rank.tiedWith)}`;
+}
+
+function describePeerSuperlative(phrase: PeerRankPhrase): string {
+  const { indicatorId, kind, end, direction, position } = phrase;
+  if (kind === 'change' || kind === 'growth') {
+    const { noun, article } = (kind === 'change' ? CHANGE_GRAMMAR : GRAMMAR)[indicatorId].moves[direction];
+    return `${describePlace(position, article)} maior ${noun}`;
+  }
+  const { article } = GRAMMAR[indicatorId];
+  const superlative = kind === 'amount' ? 'maior' : LEVEL_WORDS[end][article];
+  return `${describePlace(position, article)} ${superlative}`;
+}
+
+function describePeerPlace(phrase: PeerRankPhrase): string {
+  const { indicatorId, direction, tiedWith, total, compared, isOnly } = phrase;
+  const scope =
+    total === compared
+      ? `entre os ${total} países comparados abaixo`
+      : `entre ${total} dos ${compared} países comparados abaixo`;
+  if (isOnly) return `O único com ${CHANGE_GRAMMAR[indicatorId].moves[direction].noun} ${scope}.`;
+  const place = describePeerSuperlative(phrase);
+  return `${place.charAt(0).toUpperCase()}${place.slice(1)} ${scope}${describeTie(tiedWith)}.`;
 }
 
 function describeMoveRank(rank: RankPhrase, { noun, article }: NounWords): string {
@@ -1846,6 +1869,11 @@ export const ptBR: Messages = {
     const ranking = describeMoveRank(rank, move);
     const verb = amount === null ? move.verb : `${move.verb} ${amount},`;
     return `${openSentence(grammar)} ${verb} ${describeEnds(from, to)}, ${ranking}.`;
+  },
+  describePeerRank: (phrase) => {
+    const { opposite } = phrase;
+    const place = describePeerPlace(phrase);
+    return opposite === null ? place : `${place} Só um foi na direção contrária: ${opposite}.`;
   },
   describeSteady: ({ indicatorId, value, from, to }) =>
     `${openSentence(CHANGE_GRAMMAR[indicatorId])} ficou estável em ${value} entre ${from} e ${to}.`,

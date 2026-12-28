@@ -2,6 +2,7 @@ import type { PeerRulePhrase, PeerWords } from '../phrases';
 
 const SIMILAR = 'más cercanos a él en ingreso por persona y en número de habitantes';
 const SAME_FOR_EVERY_INDICATOR = 'La elección no cambia con el indicador del mapa.';
+const LIST = new Intl.ListFormat('es');
 
 function describePeers({ name, neighbourCount, similarCount }: PeerRulePhrase): string {
   const own = `${name}: elección propia de la aplicación, porque no existe una lista oficial.`;
@@ -17,6 +18,10 @@ function describePeers({ name, neighbourCount, similarCount }: PeerRulePhrase): 
 
 export const PEERS_ES: PeerWords = {
   title: 'Países comparables',
+  itsPeers: 'Con quién comparar',
+  mainFigures: (name) => `${name} y países comparables, cifras principales`,
+  notOnStrip: (names) =>
+    `Fuera de la franja, porque una estimación no tiene puesto en el ranking: ${LIST.format(names)}.`,
   similarEconomies: 'Economías similares',
   reasons: { neighbour: 'vecino', similar: 'ingreso y tamaño similares' },
   chooseList: 'Países para comparar',

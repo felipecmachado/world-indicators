@@ -23,7 +23,7 @@ function describeChangeOf(id: IndicatorId, values: YearlyValues, rival: YearlyVa
   const view = buildIndicatorView(lens, makeSeries(YEARS, rows), Object.keys(rows));
   const sentences = LANGUAGE_OPTIONS.map(({ language }) => {
     const messages = getMessages(language);
-    const country = buildCountryView(messages, view, 'AAA', new Map(), NO_SOURCE);
+    const country = buildCountryView(messages, view, 'AAA', NO_SOURCE);
     return [language, describeCountry(messages, view, country, 'AAA')?.replaceAll('\u00a0', ' ')];
   });
   return Object.fromEntries(sentences);

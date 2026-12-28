@@ -7,7 +7,7 @@ import { LABEL_FONT_SIZE } from './endLabels';
 
 export interface CompareLinesProps {
   chart: CompareChart;
-  labels: readonly string[];
+  labels: readonly string[] | null;
   summary: string;
   mainId: string | null;
   isYearMarked: boolean;
@@ -103,16 +103,17 @@ export function CompareLines(props: CompareLinesProps) {
             washBottom={line.iso3 === mainId && emphasised === null ? area.bottom : undefined}
           />
         ))}
-      {lines.map((line, index) => (
-        <EndLabel
-          key={line.iso3}
-          line={line}
-          chart={chart}
-          text={labels[index]}
-          isBold={line.iso3 === mainId || line.iso3 === emphasised}
-          isFaded={line.iso3 !== mainId && isFaded(line.iso3)}
-        />
-      ))}
+      {labels !== null &&
+        lines.map((line, index) => (
+          <EndLabel
+            key={line.iso3}
+            line={line}
+            chart={chart}
+            text={labels[index]}
+            isBold={line.iso3 === mainId || line.iso3 === emphasised}
+            isFaded={line.iso3 !== mainId && isFaded(line.iso3)}
+          />
+        ))}
     </svg>
   );
 }

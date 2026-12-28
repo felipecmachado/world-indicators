@@ -140,7 +140,7 @@ export type {
   SpanOption,
   WhenOptions,
 } from './whenOptions';
-export { buildNeighbourIndex, getCountryCodes } from './neighbours';
+export { getCountryCodes } from './neighbours';
 export {
   isPeerGroupId,
   listPeerGroups,
@@ -150,8 +150,9 @@ export {
   pickPeerList,
 } from './peers';
 export type { CountryPeers, Peer, PeerListId, PeerReason, PeersByCode } from './peers';
-export { describePeerChoice, getPeerListName } from './peerWording';
-export type { PeerChoiceText } from './peerWording';
+export { describePeerPlace } from './peerPlace';
+export { describePeerChoice, getPeerListName, listPeerNotes } from './peerWording';
+export type { PeerChoiceText, PeerNotes } from './peerWording';
 export {
   BLOC_IDS,
   GROUP_IDS,

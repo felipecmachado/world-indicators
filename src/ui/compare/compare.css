@@ -19,6 +19,14 @@
   border: 1px solid var(--frame);
 }
 
+.compare-chip:not(:has(button)) {
+  padding-right: 12px;
+}
+
+.compare-chips[data-compact='true'] .compare-chip:not(:has(button)) {
+  padding-right: 8px;
+}
+
 .compare-name {
   max-width: 180px;
   overflow: hidden;

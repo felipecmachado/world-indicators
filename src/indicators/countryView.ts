@@ -24,7 +24,6 @@ import type {
   Indicator,
   IndicatorId,
   IndicatorLens,
-  NeighbourIndex,
   OutputKind,
   PeriodValue,
   Series,
@@ -97,7 +96,6 @@ export interface CountryView {
   judged: JudgedSpan | null;
   rank: CountryRank | null;
   histories: CountryHistories;
-  neighbours: CountryValue[];
   facts: CountryFact[];
 }
 
@@ -268,11 +266,6 @@ export function getRank(measurements: Iterable<Measurement>, value: number): Cou
   };
 }
 
-function compareValues(a: CountryValue, b: CountryValue): number {
-  if (a.value === null || b.value === null) return Number(a.value === null) - Number(b.value === null);
-  return a.value - b.value;
-}
-
 export function readCountryValues(
   messages: Messages,
   view: IndicatorView,
@@ -398,7 +391,6 @@ export function buildCountryView(
   messages: Messages,
   view: IndicatorView,
   iso3: string,
-  neighbours: NeighbourIndex,
   source: FigureSource,
 ): CountryView {
   const measurement = view.measurements.get(iso3) ?? null;
@@ -413,7 +405,6 @@ export function buildCountryView(
         ? getRank(view.measurements.values(), measurement.value)
         : null,
     histories: getHistories(view, iso3, source.allSeries),
-    neighbours: readCountryValues(messages, view, neighbours.get(iso3) ?? []).sort(compareValues),
     facts: getFacts(messages, view, iso3, source),
   };
 }

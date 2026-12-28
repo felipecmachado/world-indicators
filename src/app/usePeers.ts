@@ -12,20 +12,26 @@ function loadPeers(): Promise<PeersByCode> {
   return pending;
 }
 
-export function usePeers(iso3: string | null, canLoadAhead: boolean): PeersByCode | null {
+export interface PeersState {
+  peers: PeersByCode | null;
+  isPending: boolean;
+}
+
+export function usePeers(iso3: string | null, canLoadAhead: boolean): PeersState {
   const [peers, setPeers] = useState<PeersByCode | null>(null);
+  const [hasFailed, setHasFailed] = useState(false);
 
   useEffect(() => {
     if (peers !== null || (iso3 === null && !canLoadAhead)) return;
     let isActive = true;
     loadPeers().then(
       (loaded) => isActive && setPeers(loaded),
-      () => undefined,
+      () => isActive && setHasFailed(true),
     );
     return () => {
       isActive = false;
     };
   }, [peers, iso3, canLoadAhead]);
 
-  return peers;
+  return { peers, isPending: peers === null && !hasFailed };
 }

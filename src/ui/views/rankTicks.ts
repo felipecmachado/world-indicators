@@ -9,11 +9,17 @@ import {
 export interface RankTick {
   iso3: string;
   color: string;
-  isMarked: boolean;
+}
+
+export interface RankMark {
+  iso3: string;
+  text: string;
+  percent: number;
 }
 
 export interface RankStripData {
   ticks: readonly RankTick[];
+  marks: readonly RankMark[];
   first: readonly LedgerEntry[];
   last: readonly LedgerEntry[];
 }
@@ -27,21 +33,27 @@ export function getRankOrder(view: IndicatorView): RankOrder {
 export function buildRankStrip(
   view: IndicatorView,
   entries: readonly LedgerEntry[],
-  iso3: string,
+  codes: readonly string[],
 ): RankStripData | null {
   if (hasStatuses(view.lens.indicator)) return null;
   const ranked = entries.filter((entry) => entry.group === 'ranked' && !entry.isRepeat);
-  const own = entries.find((entry) => entry.iso3 === iso3 && entry.group === 'ranked');
-  const marked = own?.isRepeat ? ranked.find(({ value }) => value === own.value) : own;
+  const marks = entries
+    .filter((entry) => entry.group === 'ranked' && codes.includes(entry.iso3))
+    .map(({ iso3, value, text, isRepeat }): RankMark => {
+      const index = ranked.findIndex((entry) =>
+        isRepeat ? entry.value === value : entry.iso3 === iso3,
+      );
+      return { iso3, text, percent: ((index + 0.5) / ranked.length) * 100 };
+    });
   const first = ranked.at(0);
   const last = ranked.at(-1);
-  if (!marked || !first || !last || first.value === last.value) return null;
+  if (marks.length === 0 || !first || !last || first.value === last.value) return null;
   return {
     ticks: ranked.map((entry) => ({
       iso3: entry.iso3,
       color: view.getFill(entry.iso3).color,
-      isMarked: entry === marked,
     })),
+    marks,
     first: ranked.filter(({ value }) => value === first.value),
     last: ranked.filter(({ value }) => value === last.value),
   };

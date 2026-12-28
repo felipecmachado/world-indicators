@@ -14,6 +14,7 @@ import {
   hasStatuses,
   WORLD_PLACE,
   type Indicator,
+  type PeerListId,
   type PlaceId,
 } from './indicators';
 import { WorldMap } from './map/WorldMap';
@@ -111,9 +112,9 @@ export function App() {
     setIsAskingCountry(true);
   };
 
-  const openCountrySummary = (country: Country) => {
+  const openCountrySummary = (country: Country, peerList: PeerListId) => {
     closeChooser();
-    atlas.openCountrySummary(country);
+    atlas.openCountrySummary(country, peerList);
   };
 
   const openRanking = () => {
@@ -320,6 +321,8 @@ export function App() {
           bands={bands}
           colours={atlas.colours}
           onlyCountry={atlas.onlyCountry}
+          peersPage={atlas.peersPage}
+          onChoosePeerList={atlas.choosePeerList}
           places={places}
           lineSet={atlas.lineSet}
           onChooseLines={atlas.chooseLines}

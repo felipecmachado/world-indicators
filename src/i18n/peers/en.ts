@@ -2,6 +2,7 @@ import type { PeerRulePhrase, PeerWords } from '../phrases';
 
 const SIMILAR = 'closest to it in income per person and number of people';
 const SAME_FOR_EVERY_INDICATOR = 'The choice does not change with the indicator on the map.';
+const LIST = new Intl.ListFormat('en-US');
 
 function describePeers({ name, neighbourCount, similarCount }: PeerRulePhrase): string {
   const own = "The app's own choice, since no official list exists";
@@ -19,6 +20,10 @@ function describePeers({ name, neighbourCount, similarCount }: PeerRulePhrase): 
 
 export const PEERS_EN: PeerWords = {
   title: 'Peers',
+  itsPeers: 'Its peers',
+  mainFigures: (name) => `${name} and its peers, main figures`,
+  notOnStrip: (names) =>
+    `Not on the strip, because an estimate has no rank: ${LIST.format(names)}.`,
   similarEconomies: 'Similar economies',
   reasons: { neighbour: 'neighbour', similar: 'similar income and size' },
   chooseList: 'Countries to compare with',

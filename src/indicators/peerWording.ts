@@ -1,7 +1,7 @@
 import type { Continent } from '../data/types';
 import type { Messages } from '../i18n';
 import type { PeerBasis, PeerRule } from '../i18n/phrases';
-import { isPeerGroupId, type CountryPeers, type PeerListId } from './peers';
+import { isPeerGroupId, type CountryPeers, type Peer, type PeerListId } from './peers';
 import { isPowerId } from './places';
 import { getPlaceName } from './placeWording';
 
@@ -9,6 +9,8 @@ export interface PeerChoiceText {
   rule: string;
   basis: string;
 }
+
+export type PeerNotes = ReadonlyMap<string, string>;
 
 const SAME_BASIS: Readonly<Record<Exclude<PeerRule, 'peers'>, PeerBasis>> = {
   neighbours: 'economy',
@@ -25,6 +27,14 @@ export function getPeerListName(messages: Messages, id: PeerListId, continent: C
     similar: messages.peers.similarEconomies,
     continent: messages.continents[continent],
   }[id];
+}
+
+export function listPeerNotes(messages: Messages, peers: readonly Peer[]): PeerNotes {
+  return new Map(
+    peers.flatMap(({ iso3, reason }): [string, string][] =>
+      reason ? [[iso3, messages.peers.reasons[reason]]] : [],
+    ),
+  );
 }
 
 function getBasis(rule: PeerRule, neighbourCount: number, similarCount: number): PeerBasis {

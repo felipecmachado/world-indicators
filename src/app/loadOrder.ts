@@ -55,8 +55,14 @@ export function hasHistory({ view, iso3 }: LoadChoice): boolean {
   return iso3 !== null || view === 'ranking' || view === 'time';
 }
 
-export function hasComparison({ view, compared }: LoadChoice): boolean {
-  return view === 'time' && listCompared(compared).length > 0;
+export function getOnlyPicked({ view, compared }: LoadChoice): string | null {
+  const picked = listCompared(compared);
+  return view === 'summary' && picked.length === 1 ? picked[0] : null;
+}
+
+export function hasComparison(choice: LoadChoice): boolean {
+  const { view, compared } = choice;
+  return (view === 'time' && listCompared(compared).length > 0) || getOnlyPicked(choice) !== null;
 }
 
 export function getNeededCodes(choice: LoadChoice): string[] {

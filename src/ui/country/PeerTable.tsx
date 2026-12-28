@@ -9,6 +9,7 @@ import {
   markEstimate,
   readCountryValues,
   type IndicatorView,
+  type PeerNotes,
 } from '../../indicators';
 import { toCssBackground } from '../../theme/fill';
 import { createBarScale } from './barScale';
@@ -18,13 +19,14 @@ export interface PeerTableProps {
   view: IndicatorView;
   iso3: string;
   codes: readonly string[];
-  notes: ReadonlyMap<string, string>;
+  notes: PeerNotes;
+  colors?: ReadonlyMap<string, string>;
   countries: CountriesByCode;
   onOpen: (country: Country, isAdding: boolean) => void;
 }
 
 export function PeerTable(props: PeerTableProps) {
-  const { title, view, iso3, codes, notes, countries, onOpen } = props;
+  const { title, view, iso3, codes, notes, colors, countries, onOpen } = props;
   const messages = useMessages();
   const [own, ...peers] = readCountryValues(messages, view, [iso3, ...codes]);
   const headline = getHeadline(messages, view, iso3);
@@ -60,11 +62,15 @@ export function PeerTable(props: PeerTableProps) {
       className="sheet-table peers"
       aria-label={title}
       data-wide-values={isAmount(view.lens.indicator)}
+      data-keyed={colors !== undefined}
     >
       <tbody>
         {rows.map(({ iso3: code, value, text, isEstimate }) => (
           <tr key={code} data-selected={code === iso3}>
             <th scope="row">
+              {colors && (
+                <span className="compare-swatch" style={{ background: colors.get(code) }} />
+              )}
               {renderName(code)}
               {notes.has(code) && <span className="row-note">{notes.get(code)}</span>}
             </th>

@@ -9,14 +9,14 @@ import './compare.css';
 
 export interface ComparedChipsProps {
   compared: readonly ComparedCountry[];
-  onRemove: (country: Country) => void;
+  onRemove?: (country: Country) => void;
   onEmphasise?: Emphasise;
   children?: ReactNode;
 }
 
 interface ComparedChipProps {
   compared: ComparedCountry;
-  onRemove: (country: Country) => void;
+  onRemove?: (country: Country) => void;
   onEmphasise?: Emphasise;
 }
 
@@ -30,7 +30,7 @@ function ComparedChip({ compared, onRemove, onEmphasise }: ComparedChipProps) {
   const remove = ({ currentTarget }: MouseEvent<HTMLElement>) => {
     currentTarget.closest<HTMLElement>('.full-page, [role="dialog"]')?.focus({ preventScroll: true });
     onEmphasise?.(null);
-    onRemove(country);
+    onRemove?.(country);
   };
 
   return (
@@ -45,9 +45,11 @@ function ComparedChip({ compared, onRemove, onEmphasise }: ComparedChipProps) {
       <span className="compare-name" title={name}>
         {name}
       </span>
-      <button type="button" aria-label={messages.removeCountry(name)} onClick={remove}>
-        <CloseIcon />
-      </button>
+      {onRemove && (
+        <button type="button" aria-label={messages.removeCountry(name)} onClick={remove}>
+          <CloseIcon />
+        </button>
+      )}
     </li>
   );
 }

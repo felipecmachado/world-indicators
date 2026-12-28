@@ -267,7 +267,7 @@ function clean(text: string | null | undefined): string | null {
 
 function describeIn(language: Language, view: IndicatorView, iso3: string): string | null {
   const messages = getMessages(language);
-  const country = buildCountryView(messages, view, iso3, new Map(), NO_SOURCE);
+  const country = buildCountryView(messages, view, iso3, NO_SOURCE);
   return clean(describeCountry(messages, view, country, iso3));
 }
 

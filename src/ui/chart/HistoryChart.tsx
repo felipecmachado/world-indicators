@@ -64,7 +64,7 @@ function createFormat(messages: Messages, indicator: Indicator): FormatSeriesVal
   return (value) => formatFigure(messages, indicator, value);
 }
 
-function FrequencySwitch({ frequency, onChange }: FrequencySwitchProps) {
+export function FrequencySwitch({ frequency, onChange }: FrequencySwitchProps) {
   const messages = useMessages();
   return (
     <div className="chart-switch" role="group" aria-label={messages.chartFrequency}>

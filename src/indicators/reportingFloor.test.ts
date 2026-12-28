@@ -30,7 +30,7 @@ function clean(text: string | null): string | null {
 
 function describeInAll(view: IndicatorView, iso3: string) {
   return LANGUAGES.map((messages) => {
-    const country = buildCountryView(messages, view, iso3, new Map(), NO_SOURCE);
+    const country = buildCountryView(messages, view, iso3, NO_SOURCE);
     return clean(describeCountry(messages, view, country, iso3));
   });
 }

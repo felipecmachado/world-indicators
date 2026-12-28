@@ -121,8 +121,12 @@
   margin: 0;
 }
 
+.country-summary-sentence > span {
+  color: var(--ink);
+}
+
 .country-summary-sentence {
-  max-width: 760px;
+  max-width: 980px;
   padding-top: 4px;
   color: var(--ink-soft);
   font-size: 16px;
@@ -136,6 +140,7 @@
 }
 
 .rank-ticks {
+  position: relative;
   display: flex;
   align-items: flex-end;
   gap: 1px;
@@ -149,12 +154,82 @@
   height: 16px;
 }
 
-.rank-ticks > [data-marked='true'] {
-  flex: none;
-  width: 6px;
-  height: 28px;
+.rank-ticks > [data-mark] {
+  position: absolute;
+  bottom: 0;
+  width: 5px;
+  height: 24px;
   outline: 1px solid var(--parchment);
   background: var(--ink);
+  transform: translateX(-50%);
+}
+
+.rank-ticks > [data-mark='main'] {
+  z-index: 1;
+  width: 7px;
+  height: 28px;
+}
+
+.rank-flags {
+  position: relative;
+  margin-top: 6px;
+  font-size: 15px;
+}
+
+.rank-flags ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rank-flags li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.rank-flags li[data-main='true'] {
+  font-weight: 600;
+}
+
+.rank-flags .compare-swatch {
+  width: 10px;
+  height: 10px;
+}
+
+.rank-flags[data-placed='true'] {
+  height: 36px;
+}
+
+.rank-flags[data-placed='true'] li {
+  position: absolute;
+  top: 0;
+}
+
+.rank-flags svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.rank-flags path {
+  fill: none;
+  stroke: var(--ink-soft);
+}
+
+.rank-flags[data-placed='true'] + .rank-ticks {
+  margin-top: 0;
+}
+
+.rank-strip .rank-note {
+  padding-top: 2px;
+  color: var(--ink-soft);
+  font-size: 15px;
 }
 
 .rank-ends {
@@ -173,6 +248,85 @@
   margin-top: 12px;
 }
 
+.country-peers,
+.country-summary-figures {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--rule);
+}
+
+.country-peers {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+}
+
+.country-peers h3,
+.country-summary-figures h3,
+.country-peer-bars h3 {
+  margin: 0;
+}
+
+.country-peers .peer-lists {
+  flex: 1;
+  min-width: 0;
+}
+
+.country-peers .peer-rule-button {
+  align-self: center;
+}
+
+.country-peers .peer-rule,
+.country-peers .compare-chips {
+  flex: 0 0 100%;
+}
+
+.country-peers .compare-chips .compare-chip .compare-name {
+  max-width: 200px;
+}
+
+.country-peers .peer-rule {
+  max-width: 760px;
+  padding-bottom: 6px;
+  font-size: 16px;
+}
+
+.country-peer-lines {
+  display: grid;
+  grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 12px 40px;
+  padding-top: 14px;
+}
+
+.country-peer-lines .compare-frame {
+  flex: none;
+  height: 350px;
+}
+
+.country-peer-history .compare-history {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+
+.country-peer-history .compare-history > :not(h3, .chart-switch, .chart-switch-space) {
+  grid-column: 1 / -1;
+}
+
+.country-peer-history h3 {
+  margin: 0;
+}
+
+.country-peer-bars h3 {
+  padding-bottom: 4px;
+}
+
+.country-summary-figures tbody tr:first-child button {
+  font-weight: 600;
+}
+
 .country-summary-tables {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr));
@@ -183,6 +337,59 @@
 
 .country-summary-tables h3 {
   margin: 0;
+}
+
+@container panel (max-width: 860px) {
+  .country-peer-lines {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@container panel (max-width: 520px) {
+  .country-peers h3 {
+    flex: 1;
+  }
+
+  .country-peers .peer-lists {
+    flex: 0 0 100%;
+    order: 1;
+  }
+
+  .country-peers .peer-rule {
+    order: 1;
+  }
+
+  .country-peers .compare-chips {
+    flex-wrap: nowrap;
+    order: 2;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .country-peers .compare-chip {
+    flex: none;
+  }
+
+  .country-peers .peer-chips {
+    margin-right: 0;
+    padding-right: 0;
+  }
+
+  .country-peer-lines .compare-frame {
+    height: 240px;
+  }
+
+  .country-summary-figures .compare-side .compare-table {
+    min-width: 720px;
+  }
+
+  .country-summary-figures .compare-side tr > :first-child {
+    position: sticky;
+    z-index: 2;
+    left: 0;
+    width: 112px;
+    background: var(--parchment);
+  }
 }
 
 @container panel (max-width: 460px) {

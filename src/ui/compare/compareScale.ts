@@ -48,7 +48,7 @@ export interface ComparedLines {
 export interface CompareRoom {
   size: ElementSize;
   gutter: number;
-  labelWidth: number;
+  labelWidth: number | null;
 }
 
 export interface ComparedLine extends Omit<ComparedHistory, 'history' | 'judged'> {
@@ -82,6 +82,7 @@ const LABEL_BOTTOM_SPACE = 2;
 const LARGEST_NUDGE = 10;
 const LABEL_SPACE = 11;
 const LEADER_SPACE = 26;
+const END_SPACE = 16;
 const LINE_REACH = 14;
 
 function isKnown({ value }: PeriodValue): boolean {
@@ -177,10 +178,11 @@ export function buildCompareChart(
   );
   const labels = spreadLabels(wanted, top, lowestLabel, labelGap);
   const isMoved = labels.map((y, index) => Math.abs(y - wanted[index]) > LARGEST_NUDGE);
-  const labelSpace = isMoved.includes(true) ? LEADER_SPACE : LABEL_SPACE;
+  const namedSpace = isMoved.includes(true) ? LEADER_SPACE : LABEL_SPACE;
+  const labelSpace = labelWidth === null ? END_SPACE : namedSpace;
   const area: ChartArea = {
     left: gutter,
-    right: size.width - labelWidth - labelSpace,
+    right: size.width - (labelWidth ?? 0) - labelSpace,
     top,
     bottom,
   };

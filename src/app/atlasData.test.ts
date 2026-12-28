@@ -65,7 +65,7 @@ describe('createDataBuilder', () => {
   it('marks the figures of the sheet and the comparison that are still to come', () => {
     const data = createDataBuilder(topology)(pick(LIFE_EXPECTANCY, FERTILITY));
     const { resolved, view } = show('life-expectancy', data);
-    const { headline, facts } = buildCountryView(EN, view, 'BRA', new Map(), data.figures);
+    const { headline, facts } = buildCountryView(EN, view, 'BRA', data.figures);
     expect(headline).not.toBeNull();
     const arrivedFacts = facts.filter(({ isPending }) => !isPending);
     expect(arrivedFacts.map(({ id, latest }) => [id, latest !== null])).toEqual([['fertility', true]]);
@@ -84,7 +84,7 @@ describe('createDataBuilder', () => {
   it('has nothing to come once every file is in', () => {
     const data = createDataBuilder(topology)(seriesByCode);
     const { view } = show('life-expectancy', data);
-    const { facts } = buildCountryView(EN, view, 'BRA', new Map(), data.figures);
+    const { facts } = buildCountryView(EN, view, 'BRA', data.figures);
     expect(facts.some(({ isPending }) => isPending)).toBe(false);
     expect(data.spans.size).toBe(data.byIndicator.size);
   });

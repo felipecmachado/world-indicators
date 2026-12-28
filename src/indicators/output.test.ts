@@ -43,7 +43,7 @@ function clean(text: string | null): string | null {
 }
 
 function describeIn(messages: Messages, view: IndicatorView, iso3: string, name: string) {
-  const country = buildCountryView(messages, view, iso3, new Map(), NO_SOURCE);
+  const country = buildCountryView(messages, view, iso3, NO_SOURCE);
   return clean(describeCountry(messages, view, country, name));
 }
 
@@ -52,7 +52,7 @@ function describeInAll(view: IndicatorView, iso3: string, name: string) {
 }
 
 function getHeadline(messages: Messages, view: IndicatorView, iso3: string) {
-  const { headline } = buildCountryView(messages, view, iso3, new Map(), NO_SOURCE);
+  const { headline } = buildCountryView(messages, view, iso3, NO_SOURCE);
   return [headline?.text, headline?.caption];
 }
 

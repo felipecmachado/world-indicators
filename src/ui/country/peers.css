@@ -91,6 +91,15 @@
   font-weight: 600;
 }
 
+.peers[data-keyed='true'] th {
+  padding-left: 20px;
+}
+
+.peers[data-keyed='true'] .compare-swatch {
+  margin: 3px 8px 0 -20px;
+  vertical-align: top;
+}
+
 .peers em {
   color: var(--ink-soft);
 }
@@ -117,12 +126,13 @@
   text-decoration-thickness: 2px;
 }
 
-.sheet .peer-rule p {
+.peer-rule p {
+  margin: 0;
   line-height: 1.35;
   text-wrap: pretty;
 }
 
-.sheet .peer-rule p + p {
+.peer-rule p + p {
   margin-top: 6px;
   color: var(--ink-soft);
   font-size: 15px;

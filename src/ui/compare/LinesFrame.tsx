@@ -7,7 +7,7 @@ import { describeLine, type FormatSeriesValue } from '../chart/describeHistory';
 import { listVerdicts } from '../chart/judgedLine';
 import { hasBridges } from '../chart/linePath';
 import { useTextWidth } from '../chart/useTextWidth';
-import { VerdictKey } from '../chart/VerdictKey';
+import { LineSample, VerdictKey } from '../chart/VerdictKey';
 import { CompareLines, SWATCH_SPACE } from './CompareLines';
 import { CompareReadout } from './CompareReadout';
 import {
@@ -30,6 +30,7 @@ export interface LinesFrameProps {
   isYearMarked: boolean;
   mainId: string | null;
   maxLabelShare: number;
+  minNamedWidth?: number;
   emphasised: string | null;
   format: FormatSeriesValue;
   formatAxis: FormatSeriesValue;
@@ -43,6 +44,7 @@ const OPEN_REACH = 14;
 
 export function LinesFrame(props: LinesFrameProps) {
   const { className, title, compared, chosenYear, isYearMarked, mainId, maxLabelShare } = props;
+  const { minNamedWidth = 0 } = props;
   const { emphasised, format, formatAxis, onEmphasise, onOpen } = props;
   const messages = useMessages();
   const measure = useTextWidth();
@@ -50,6 +52,7 @@ export function LinesFrame(props: LinesFrameProps) {
   const { ref, size } = useElementSize();
   const { histories, axis } = compared;
   const swatchSpace = histories.some(({ color }) => color !== null) ? SWATCH_SPACE : 0;
+  const areEndsNamed = size.width >= minNamedWidth;
   const labels = labelEnds(
     messages,
     histories,
@@ -60,7 +63,7 @@ export function LinesFrame(props: LinesFrameProps) {
   const chart = buildCompareChart(compared, chosenYear, {
     size,
     gutter: getGutter(measure, axis.ticks, formatAxis),
-    labelWidth: labels.width + swatchSpace,
+    labelWidth: areEndsNamed ? labels.width + swatchSpace : null,
   });
   const { lines, area, periods, chosenIndex } = chart;
   const isQuarterly = isQuarter(periods[0]);
@@ -124,7 +127,7 @@ export function LinesFrame(props: LinesFrameProps) {
           <>
             <CompareLines
               chart={chart}
-              labels={labels.texts}
+              labels={areEndsNamed ? labels.texts : null}
               summary={[`${title}.`, ...summary].join(' ')}
               mainId={mainId}
               isYearMarked={isYearMarked}
@@ -164,6 +167,18 @@ export function LinesFrame(props: LinesFrameProps) {
           </>
         )}
       </div>
+      {!areEndsNamed &&
+        histories.map(
+          ({ iso3, color, name }) =>
+            color === null && (
+              <p key={iso3} className="chart-key">
+                <span>
+                  <LineSample isMain={false} verdict={null} />
+                  {name}
+                </span>
+              </p>
+            ),
+        )}
       <VerdictKey verdicts={listVerdicts(lines.map(({ judged }) => judged))} />
       {lines.some(({ points }) => hasBridges(points)) && (
         <BridgeKey text={isQuarterly ? messages.bridgedQuarters : messages.bridgedYears} />

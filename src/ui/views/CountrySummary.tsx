@@ -1,6 +1,8 @@
 import type { CountriesByCode } from '../../app/atlasData';
+import type { PeersPage } from '../../app/peersPage';
 import type { SelectedCountry } from '../../app/useAtlas';
 import type { PlacesState } from '../../app/usePlaces';
+import type { ComparedCountry } from '../../app/useScope';
 import { getDisplayName } from '../../data/displayName';
 import type { Country } from '../../data/types';
 import { useMessages } from '../../i18n';
@@ -8,6 +10,7 @@ import {
   capitalize,
   describeCountry,
   describeMissing,
+  describePeerPlace,
   describePlaceSpan,
   hasChange,
   hasLevelMap,
@@ -18,6 +21,7 @@ import {
   readMembers,
   WORLD_PLACE,
   type IndicatorView,
+  type PeerListId,
   type PlaceId,
 } from '../../indicators';
 import { CountryChart } from '../country/CountryChart';
@@ -26,108 +30,126 @@ import { buildGroupRow, buildMemberRows } from '../place/placeRows';
 import { PlaceTable } from '../place/PlaceTable';
 import '../place/place.css';
 import type { OpenSquare } from '../report/VerdictSquares';
-import { StatusTable } from '../status/StatusTable';
+import { PeersPart } from './PeersPart';
 import { RankStrip } from './RankStrip';
 
 export interface CountrySummaryProps {
   view: IndicatorView;
   selected: SelectedCountry;
+  peersPage: PeersPage | null;
+  countries: CountriesByCode;
+  places: PlacesState;
+  onChoosePeerList: (list: PeerListId) => void;
+  onOpen: OpenSquare;
+  onOpenPlace: (place: PlaceId) => void;
+}
+
+const NO_LINES: readonly ComparedCountry[] = [];
+
+interface CountryPlacesProps {
+  view: IndicatorView;
+  country: Country;
   countries: CountriesByCode;
   places: PlacesState;
   onOpen: OpenSquare;
   onOpenPlace: (place: PlaceId) => void;
 }
 
-interface CountryTablesProps extends Omit<CountrySummaryProps, 'selected'> {
-  country: Country;
-  neighbours: readonly string[];
-}
-
-function CountryTables(props: CountryTablesProps) {
-  const { view, country, neighbours, countries, places, onOpen, onOpenPlace } = props;
+function CountryPlaces(props: CountryPlacesProps) {
+  const { view, country, countries, places, onOpen, onOpenPlace } = props;
   const messages = useMessages();
-  const { lens, series, span } = view;
+  const { lens, span } = view;
   const { indicator, windowYears } = lens;
   const { iso3 } = country;
-  if (hasStatuses(indicator)) {
-    return (
-      <StatusTable
-        title={`${messages.neighbours}, ${span.to}`}
-        indicator={indicator}
-        series={series}
-        year={span.to}
-        codes={[iso3, ...neighbours]}
-        selected={iso3}
-        countries={countries}
-        onOpen={(opened) => onOpen(opened.iso3, false)}
-      />
-    );
-  }
   const world = places.getShownReport(WORLD_PLACE);
   const ids = places.reports ? listPlacesOf(places.reports.places, iso3) : [];
   const placeIds: readonly PlaceId[] = [...ids, WORLD_PLACE];
   const groups = placeIds.flatMap((id) => places.getShownReport(id) ?? []);
-  const readRows = (codes: readonly string[]) =>
-    buildMemberRows(messages, readMembers(view, codes), countries);
-  const near = readRows(neighbours).filter(({ figure, change }) => figure ?? change);
+  const own = buildMemberRows(messages, readMembers(view, [iso3]), countries);
   const period = isSparse(indicator) ? null : span.to;
-  const shared = {
-    openingSort: null,
-    period,
-    basePeriod: isSparse(indicator) ? null : span.from,
-    figureLabel: period ?? messages.places.latest,
-    changeLabel: world ? capitalize(describePlaceSpan(messages, world)) : messages.change,
-    hasFigure: hasLevelMap(indicator),
-    hasChange: windowYears !== null && hasChange(indicator),
-  };
   return (
-    <>
-      <PlaceTable
-        title={messages.bar.itsPlaces(getDisplayName(messages.language, country))}
-        nameLabel={messages.report.place}
-        rows={[...readRows([iso3]), ...groups.map((report) => buildGroupRow(messages, report))]}
-        onOpen={(id) => (isPlaceId(id) ? onOpenPlace(id) : onOpen(id, false))}
-        {...shared}
-      />
-      {near.length > 0 && (
-        <PlaceTable
-          title={messages.neighbours}
-          nameLabel={messages.country}
-          rows={near}
-          onOpen={(id) => onOpen(id, false)}
-          {...shared}
-        />
-      )}
-    </>
+    <PlaceTable
+      title={messages.bar.itsPlaces(getDisplayName(messages.language, country))}
+      nameLabel={messages.report.place}
+      rows={[...own, ...groups.map((report) => buildGroupRow(messages, report))]}
+      openingSort={null}
+      period={period}
+      basePeriod={isSparse(indicator) ? null : span.from}
+      figureLabel={period ?? messages.places.latest}
+      changeLabel={world ? capitalize(describePlaceSpan(messages, world)) : messages.change}
+      hasFigure={hasLevelMap(indicator)}
+      hasChange={windowYears !== null && hasChange(indicator)}
+      onOpen={(id) => (isPlaceId(id) ? onOpenPlace(id) : onOpen(id, false))}
+    />
   );
 }
 
 export function CountrySummary(props: CountrySummaryProps) {
-  const { view, selected, countries, places, onOpen, onOpenPlace } = props;
+  const { view, selected, peersPage, countries, places } = props;
+  const { onChoosePeerList, onOpen, onOpenPlace } = props;
   const messages = useMessages();
-  const { country, view: countryView } = selected;
-  const name = getDisplayName(messages.language, country);
+  const { country, view: countryView, peers, arePeersPending } = selected;
+  const { iso3 } = country;
+  const { indicator, windowYears } = view.lens;
+  const nameCountry = (code: string) => {
+    const match = countries.get(code);
+    return match ? getDisplayName(messages.language, match) : code;
+  };
+  const name = nameCountry(iso3);
+  const peerPlace =
+    peersPage &&
+    describePeerPlace(messages, {
+      view,
+      iso3,
+      peers: peersPage.peers.map((peer) => peer.iso3),
+      nameCountry,
+    });
+  const sentence = (
+    <p className="country-summary-sentence">
+      {describeCountry(messages, view, countryView, name) ?? describeMissing(messages, view)}
+      {peerPlace && <span> {peerPlace}</span>}
+    </p>
+  );
+  if (arePeersPending) return sentence;
   return (
     <div className="country-summary">
-      <p className="country-summary-sentence">
-        {describeCountry(messages, view, countryView, name) ?? describeMissing(messages, view)}
-      </p>
-      <RankStrip view={view} iso3={country.iso3} name={name} countries={countries} />
-      <div className="country-summary-chart">
-        <CountryChart view={view} selected={selected} />
-      </div>
-      <div className="country-summary-tables">
-        <CountryTables
-          key={`${view.lens.indicator.id} ${view.lens.windowYears}`}
+      {sentence}
+      <RankStrip
+        view={view}
+        iso3={iso3}
+        name={name}
+        lines={peersPage?.lines ?? NO_LINES}
+        countries={countries}
+      />
+      {peers && peersPage ? (
+        <PeersPart
           view={view}
-          country={country}
-          neighbours={countryView.neighbours.map(({ iso3 }) => iso3)}
+          selected={selected}
+          peers={peers}
+          page={peersPage}
           countries={countries}
-          places={places}
+          onChooseList={onChoosePeerList}
           onOpen={onOpen}
           onOpenPlace={onOpenPlace}
         />
-      </div>
+      ) : (
+        <div className="country-summary-chart">
+          <CountryChart view={view} selected={selected} />
+        </div>
+      )}
+      {!hasStatuses(indicator) && (
+        <div className="country-summary-tables">
+          <CountryPlaces
+            key={`${indicator.id} ${windowYears}`}
+            view={view}
+            country={country}
+            countries={countries}
+            places={places}
+            onOpen={onOpen}
+            onOpenPlace={onOpenPlace}
+          />
+        </div>
+      )}
     </div>
   );
 }

@@ -54,7 +54,7 @@ function view(id: IndicatorId, windowYears: ChangeWindow | null = null): Indicat
 
 function describeIn(language: Language, shown: IndicatorView, iso3: string): string | null {
   const messages = getMessages(language);
-  const country = buildCountryView(messages, shown, iso3, new Map(), NO_SOURCE);
+  const country = buildCountryView(messages, shown, iso3, NO_SOURCE);
   return describeCountry(messages, shown, country, iso3)?.replaceAll('\u00a0', ' ') ?? null;
 }
 

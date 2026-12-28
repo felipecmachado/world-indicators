@@ -33,8 +33,8 @@ export const BAR_EN: BarWords = {
   firstLines: (shown, total) =>
     `The first ${shown} of ${total} countries, in the order of the ranking.`,
   noColourCountries: 'No country here has that colour.',
-  standing: (name, order) =>
-    `Where ${name} stands, ${
+  standing: (name, order, hasPeers) =>
+    `Where ${hasPeers ? `${name} and its peers stand` : `${name} stands`}, ${
       {
         'lowest-level': 'from the lowest figure to the highest',
         'highest-level': 'from the highest figure to the lowest',
