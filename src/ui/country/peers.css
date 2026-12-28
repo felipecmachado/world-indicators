@@ -1,0 +1,147 @@
+.peer-lists {
+  position: relative;
+}
+
+.peer-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 6px 0;
+}
+
+.peer-chip {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 9px;
+  border: 1px solid var(--frame);
+  background: none;
+  font-size: 15px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.peer-chip:hover,
+.peer-groups button:hover {
+  background: var(--parchment-dark);
+}
+
+.peer-chip[aria-pressed='true'],
+.peer-groups button[aria-pressed='true'] {
+  background: var(--ink);
+  color: #f6ecd4;
+}
+
+.peer-chip[aria-pressed='true']:focus-visible,
+.peer-groups button[aria-pressed='true']:focus-visible {
+  outline-color: #f6ecd4;
+}
+
+.peer-chip .icon {
+  width: 12px;
+  height: 12px;
+}
+
+.peer-chip[aria-expanded='false'] .icon {
+  transform: rotate(180deg);
+}
+
+.peer-groups {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  width: max-content;
+  max-width: 100%;
+  border: 1px solid var(--frame);
+  background: var(--parchment);
+  box-shadow: 0 3px 12px rgb(40 25 10 / 0.35);
+}
+
+.peer-groups button {
+  min-height: 36px;
+  padding: 0 14px;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.peers th {
+  width: 40%;
+  padding-right: 8px;
+  line-height: 1.15;
+}
+
+.peers td:last-child {
+  width: 22%;
+}
+
+.peers[data-wide-values='true'] th {
+  width: 36%;
+}
+
+.peers[data-wide-values='true'] td:last-child {
+  width: 40%;
+}
+
+.peers tr[data-selected='true'] :is(th, td) {
+  font-weight: 600;
+}
+
+.peers em {
+  color: var(--ink-soft);
+}
+
+.row-note {
+  display: block;
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+.peer-rule-button {
+  align-self: flex-end;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 15px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.peer-rule-button:hover {
+  text-decoration-thickness: 2px;
+}
+
+.sheet .peer-rule p {
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+
+.sheet .peer-rule p + p {
+  margin-top: 6px;
+  color: var(--ink-soft);
+  font-size: 15px;
+}
+
+@media (pointer: coarse) {
+  .peer-chip,
+  .peer-groups button,
+  .peer-rule-button {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 600px) {
+  .peer-chips {
+    flex-wrap: nowrap;
+    margin-right: -24px;
+    padding-right: 24px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+}

@@ -75,7 +75,7 @@ export interface CountryHistories {
   quarterly: QuarterlyHistory | null;
 }
 
-export interface NeighbourValue {
+export interface CountryValue {
   iso3: string;
   value: SeriesValue;
   text: string | null;
@@ -97,7 +97,7 @@ export interface CountryView {
   judged: JudgedSpan | null;
   rank: CountryRank | null;
   histories: CountryHistories;
-  neighbours: NeighbourValue[];
+  neighbours: CountryValue[];
   facts: CountryFact[];
 }
 
@@ -268,29 +268,26 @@ export function getRank(measurements: Iterable<Measurement>, value: number): Cou
   };
 }
 
-function compareValues(a: NeighbourValue, b: NeighbourValue): number {
+function compareValues(a: CountryValue, b: CountryValue): number {
   if (a.value === null || b.value === null) return Number(a.value === null) - Number(b.value === null);
   return a.value - b.value;
 }
 
-function getNeighbourValues(
+export function readCountryValues(
   messages: Messages,
   view: IndicatorView,
-  iso3: string,
-  neighbours: NeighbourIndex,
-): NeighbourValue[] {
-  return (neighbours.get(iso3) ?? [])
-    .map((neighbour) => {
-      const measurement = view.measurements.get(neighbour);
-      if (!measurement) return { iso3: neighbour, value: null, text: null, isEstimate: false };
-      return {
-        iso3: neighbour,
-        value: measurement.value,
-        text: formatMeasurement(messages, view.lens, measurement),
-        isEstimate: isEstimate(measurement),
-      };
-    })
-    .sort(compareValues);
+  codes: readonly string[],
+): CountryValue[] {
+  return codes.map((iso3) => {
+    const measurement = view.measurements.get(iso3);
+    if (!measurement) return { iso3, value: null, text: null, isEstimate: false };
+    return {
+      iso3,
+      value: measurement.value,
+      text: formatMeasurement(messages, view.lens, measurement),
+      isEstimate: isEstimate(measurement),
+    };
+  });
 }
 
 export function getShownYear({ lens, span }: IndicatorView): Period | null {
@@ -416,7 +413,7 @@ export function buildCountryView(
         ? getRank(view.measurements.values(), measurement.value)
         : null,
     histories: getHistories(view, iso3, source.allSeries),
-    neighbours: getNeighbourValues(messages, view, iso3, neighbours),
+    neighbours: readCountryValues(messages, view, neighbours.get(iso3) ?? []).sort(compareValues),
     facts: getFacts(messages, view, iso3, source),
   };
 }

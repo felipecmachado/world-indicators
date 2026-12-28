@@ -6,22 +6,23 @@ import { useMessages } from '../../i18n';
 import {
   describeCountry,
   describeMissing,
-  hasStatuses,
   type CountryView,
   type Indicator,
   type IndicatorView,
+  type PeerListId,
 } from '../../indicators';
 import { toCssBackground } from '../../theme/fill';
-import { StatusTable } from '../status/StatusTable';
 import { CountryChart } from './CountryChart';
 import { FactTable } from './FactTable';
-import { NeighbourTable } from './NeighbourTable';
+import { PeerSection } from './PeerSection';
 import './country.css';
 
 export interface CountryDetailsProps {
   view: IndicatorView;
   selected: SelectedCountry;
   countries: CountriesByCode;
+  peerList: PeerListId;
+  onChoosePeerList: (id: PeerListId) => void;
   onOpenCountry: (country: Country, isAdding: boolean) => void;
   onOpenIndicator: (indicator: Indicator) => void;
 }
@@ -49,13 +50,10 @@ function CountryHeadline({ view, name, country }: CountryHeadlineProps) {
 }
 
 export function CountryDetails(props: CountryDetailsProps) {
-  const { view, selected, countries, onOpenCountry, onOpenIndicator } = props;
+  const { view, selected, countries, peerList } = props;
+  const { onChoosePeerList, onOpenCountry, onOpenIndicator } = props;
   const messages = useMessages();
-  const { country, view: countryView } = selected;
-  const { headline, neighbours, facts } = countryView;
-  const { lens, series, span } = view;
-  const { indicator } = lens;
-  const isStatus = hasStatuses(indicator);
+  const { country, view: countryView, peers } = selected;
 
   return (
     <>
@@ -65,28 +63,18 @@ export function CountryDetails(props: CountryDetailsProps) {
         country={countryView}
       />
       <CountryChart view={view} selected={selected} />
-      {isStatus && neighbours.length > 0 && (
-        <StatusTable
-          title={`${messages.neighbours}, ${span.to}`}
-          indicator={indicator}
-          series={series}
-          year={span.to}
-          codes={[country.iso3, ...neighbours.map(({ iso3 }) => iso3)]}
-          selected={country.iso3}
-          countries={countries}
-          onOpen={onOpenCountry}
-        />
-      )}
-      {!isStatus && headline && (
-        <NeighbourTable
+      {peers && (
+        <PeerSection
           view={view}
-          country={countryView}
-          headline={headline}
+          country={country}
+          peers={peers}
+          chosenList={peerList}
           countries={countries}
+          onChooseList={onChoosePeerList}
           onOpen={onOpenCountry}
         />
       )}
-      <FactTable facts={facts} onOpen={onOpenIndicator} />
+      <FactTable facts={countryView.facts} onOpen={onOpenIndicator} />
     </>
   );
 }

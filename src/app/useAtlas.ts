@@ -10,6 +10,7 @@ import {
   WORLD_PLACE,
   type ChangeWindow,
   type ComparisonRow,
+  type CountryPeers,
   type CountryView,
   type Indicator,
   type IndicatorView,
@@ -39,6 +40,7 @@ import {
 import { createIsHighlighted } from './bandSelection';
 import { readColourScope, type ColourScope } from './colourScope';
 import { useBandSelection, type BandSelection } from './useBandSelection';
+import { usePeers } from './usePeers';
 import { usePlaces, type PlacesState } from './usePlaces';
 import { usePlayback, type Playback } from './usePlayback';
 import { useScope, type Scope } from './useScope';
@@ -59,6 +61,7 @@ export type ChangeView = (change: Partial<Pick<ViewChoice, 'indicator' | 'mode' 
 export interface SelectedCountry {
   country: Country;
   view: CountryView;
+  peers: CountryPeers | null;
   isHistoryPending: boolean;
 }
 
@@ -153,6 +156,7 @@ export function useAtlas(world: World | null): Atlas {
     () => (topology ? indexCountries(topology) : new Map()),
     [topology],
   );
+  const peers = usePeers(iso3, isMapDrawn);
   const neighbours = useMemo(() => topology && buildNeighbourIndex(topology), [topology]);
   const buildData = useMemo(() => topology && createDataBuilder(topology), [topology]);
   const data = useMemo(() => buildData?.(allSeries), [buildData, allSeries]);
@@ -230,9 +234,14 @@ export function useAtlas(world: World | null): Atlas {
       const country = code === null ? undefined : countries.get(code);
       if (!country || !shown || !neighbours || !source) return null;
       const countryView = buildCountryView(messages, shown, country.iso3, neighbours, source);
-      return { country, view: countryView, isHistoryPending: isChartPending };
+      return {
+        country,
+        view: countryView,
+        peers: peers?.[country.iso3] ?? null,
+        isHistoryPending: isChartPending,
+      };
     },
-    [messages, countries, neighbours, source, isChartPending],
+    [messages, countries, neighbours, peers, source, isChartPending],
   );
   const selected = useMemo(() => readCountry(iso3, view), [readCountry, iso3, view]);
   const onlyIso3 = shownView === 'summary' && compared.length === 1 ? compared[0].iso3 : null;

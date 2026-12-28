@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { CountriesByCode } from '../../app/atlasData';
 import type { SelectedCountry } from '../../app/useAtlas';
 import type { PlacesState } from '../../app/usePlaces';
@@ -8,9 +9,11 @@ import {
   getPlaceName,
   isQuarterly,
   isRegionId,
+  PEERS_LIST,
   WORLD_PLACE,
   type Indicator,
   type IndicatorView,
+  type PeerListId,
   type PlaceId,
 } from '../../indicators';
 import { CountryDetails } from '../country/CountryDetails';
@@ -41,6 +44,7 @@ export function SidePanel(props: SidePanelProps) {
   const { onOpenCountry, onOpenPlace, onOpenIndicator, onOpenLedger } = props;
   const { onOpenSummary, onCompare, onCopyLink, onRetry, onClose } = props;
   const messages = useMessages();
+  const [peerList, setPeerList] = useState<PeerListId>(PEERS_LIST);
   const { place, memberCount } = places;
   const placeName = getPlaceName(messages, place);
 
@@ -82,6 +86,8 @@ export function SidePanel(props: SidePanelProps) {
           view={view}
           selected={selected}
           countries={countries}
+          peerList={peerList}
+          onChoosePeerList={setPeerList}
           onOpenCountry={onOpenCountry}
           onOpenIndicator={onOpenIndicator}
         />

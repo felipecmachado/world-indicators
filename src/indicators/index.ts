@@ -92,6 +92,7 @@ export {
   getLastYear,
   LISTED_LEVELS,
   needsBothPeriods,
+  readCountryValues,
 } from './countryView';
 export type {
   ChangeEnds,
@@ -99,10 +100,10 @@ export type {
   CountryFact,
   CountryHistory,
   CountryRank,
+  CountryValue,
   CountryView,
   DatedText,
   Headline,
-  NeighbourValue,
   QuarterlyHistory,
 } from './countryView';
 export { buildComparison, COMPARED_LEVELS } from './comparison';
@@ -118,8 +119,6 @@ export {
 export type { LedgerEntry, LedgerGroup } from './ledger';
 export { isQuarter } from './periods';
 export { WORLD_CODE } from './series';
-export { selectClosestNeighbours } from './selectNeighbours';
-export type { KnownNeighbour } from './selectNeighbours';
 export {
   capitalize,
   describeBandRange,
@@ -143,6 +142,17 @@ export type {
 } from './whenOptions';
 export { buildNeighbourIndex, getCountryCodes } from './neighbours';
 export {
+  isPeerGroupId,
+  listPeerGroups,
+  listPeers,
+  listPlainLists,
+  PEERS_LIST,
+  pickPeerList,
+} from './peers';
+export type { CountryPeers, Peer, PeerListId, PeerReason, PeersByCode } from './peers';
+export { describePeerChoice, getPeerListName } from './peerWording';
+export type { PeerChoiceText } from './peerWording';
+export {
   BLOC_IDS,
   GROUP_IDS,
   isPlaceId,
@@ -154,7 +164,7 @@ export {
   REGION_IDS,
   WORLD_PLACE,
 } from './places';
-export type { BlocId, GroupId, Place, PlaceId, PlacesById, PowerId, RegionId } from './places';
+export type { BlocId, GroupId, ListedId, Place, PlaceId, PlacesById, PowerId, RegionId } from './places';
 export type { ChangeSpan, JudgedSpan, JudgedVerdict, UnjudgedVerdict, Verdict } from './verdict';
 export type { PlaceChange, PlaceCoverage, PlaceFigure, PlaceMethod } from './placeFigures';
 export type { MemberCounts, MemberReport } from './placeMembers';

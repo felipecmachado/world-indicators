@@ -18,7 +18,7 @@ function describePeers({ name, neighbourCount, similarCount }: PeerRulePhrase): 
 export const PEERS_PT_BR: PeerWords = {
   title: 'Países comparáveis',
   similarEconomies: 'Economias parecidas',
-  reasons: { neighbour: 'vizinho', similar: 'renda e população parecidas' },
+  reasons: { neighbour: 'vizinho', similar: 'renda e porte parecidos' },
   chooseList: 'Países para comparar',
   chooseGroup: 'Grupos de que faz parte',
   howChosen: 'Como foram escolhidos',

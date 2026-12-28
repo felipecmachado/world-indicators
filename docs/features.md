@@ -140,16 +140,29 @@ Click any country to open it in the panel at the side:
 
 - its figure in one sentence, and its rank among the countries that can be compared
 - its history since 2000 against the world. On a change, a shaded band marks the years of the change, and inside it the country's line has the colour of its verdict
-- its neighbours. Click one to open it
+- its [peers](#peers), the countries that make sense to compare it with. Click one to open it
 - a short list of its other main indicators, each with the year of its figure. Click one to put it on the map, with the country still open
 
 The button with two arrows at the top opens the [summary](#summary) of that country alone.
 
-For a law, the panel says the status and since when, and a strip coloured by status takes the place of the chart. *2000 or earlier* means the status was already there in the first year of the data. Each neighbour has its status and its year.
+For a law, the panel says the status and since when, and a strip coloured by status takes the place of the chart. *2000 or earlier* means the status was already there in the first year of the data. Each peer has its status and its year.
 
 Unemployment also has a quarterly chart for the countries that publish one. The map moves so the panel never covers the country you picked. The same panel shows a group, so a country opened from a group has a button at the top, *Back to G20*.
 
 ![Brazil selected: headline figure, history, neighbours and other indicators](screenshots/country.jpg)
+
+### Peers
+
+The app picks up to six peers for each country: the two largest economies that share a border with it on its continent, and then the countries closest to it in income per person and in population, wherever they are. The reason is under each name: *neighbour* or *similar income and size*. An island gets similar economies alone, and a country without GDP figures gets its neighbours alone. The peers are the same for every indicator, so a peer without a figure keeps its row, with *no data*. *How these were chosen*, under the list, says the rule for the country you opened.
+
+The buttons above the list change it:
+
+- **Neighbours**: the countries that share a border on the same continent, the largest economies first
+- **Similar economies**: the closest in income per person and in population
+- **Its continent**, such as *South America*: the most similar countries there
+- **A group it belongs to**, such as the G20: the most similar members. With several groups, the button opens the list of them
+
+Each list has up to six countries. A list that would be empty, or the same as the peers, has no button. The list you choose stays while the panel is open. Twenty small territories and Taiwan have neither GDP figures nor a neighbour, so their panel has no peers.
 
 ## World and groups
 
