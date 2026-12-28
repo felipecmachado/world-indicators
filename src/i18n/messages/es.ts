@@ -2177,6 +2177,7 @@ export const es: Messages = {
   pickToCompare: 'Elige otro país en el mapa para comparar',
   cancelPicking: 'Cancelar',
   closeComparison: 'Cerrar la comparación',
+  openSummary: (country) => `Abrir el resumen: ${country}`,
   addCountry: 'Añadir país',
   removeCountry: (country) => `Quitar: ${country}`,
   countryLimit: 'Hasta diez países',

@@ -8,6 +8,7 @@ import {
   leaveComparison,
   leaveGroup,
   openCountry,
+  openCountrySummary,
   openPlace,
   openView,
   removeCompared,
@@ -70,6 +71,24 @@ describe('leaveComparison', () => {
 
   it('goes to the map of the World when a link opened the comparison', () => {
     expect(leaveComparison(comparison, null)).toEqual({ ...OPENING_VIEW, year: 2010 });
+  });
+});
+
+describe('openCountrySummary', () => {
+  it('shows the summary of the open country and closes its panel', () => {
+    expect(openCountrySummary(BRAZIL, 'BRA')).toEqual({
+      ...OPENING_VIEW,
+      view: 'summary',
+      compared: ['BRA'],
+    });
+  });
+
+  it('takes the place of a group and of the countries picked before', () => {
+    const group = openCountry(choosePlace(OPENING_VIEW, 'g20'), 'BRA');
+    const picked: ViewChoice = { ...BRAZIL, view: 'time', compared: [null, 'MEX', 'BRA'] };
+    const summary = openCountrySummary(BRAZIL, 'BRA');
+    expect(openCountrySummary(group, 'BRA')).toEqual(summary);
+    expect(openCountrySummary(picked, 'BRA')).toEqual(summary);
   });
 });
 

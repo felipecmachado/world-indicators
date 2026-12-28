@@ -2076,6 +2076,7 @@ export const en = {
   pickToCompare: 'Pick another country on the map to compare',
   cancelPicking: 'Cancel',
   closeComparison: 'Close the comparison',
+  openSummary: (country: string) => `Open the summary of ${country}`,
   addCountry: 'Add country',
   removeCountry: (country: string) => `Remove ${country}`,
   countryLimit: 'Up to ten countries',

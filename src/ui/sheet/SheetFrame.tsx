@@ -49,25 +49,27 @@ export function SheetFrame(props: SheetFrameProps) {
             <p className="small-caps">{caption}</p>
             <h2>{name}</h2>
           </div>
-          {action}
-          {onCopyLink && (
+          <div className="sheet-actions">
+            {action}
+            {onCopyLink && (
+              <button
+                type="button"
+                className="sheet-action"
+                aria-label={messages.copyLinkTo(name)}
+                onClick={onCopyLink}
+              >
+                <LinkIcon />
+              </button>
+            )}
             <button
               type="button"
               className="sheet-action"
-              aria-label={messages.copyLinkTo(name)}
-              onClick={onCopyLink}
+              aria-label={messages.closeSheet(name)}
+              onClick={onClose}
             >
-              <LinkIcon />
+              <CloseIcon />
             </button>
-          )}
-          <button
-            type="button"
-            className="sheet-action"
-            aria-label={messages.closeSheet(name)}
-            onClick={onClose}
-          >
-            <CloseIcon />
-          </button>
+          </div>
         </header>
         {children}
       </div>

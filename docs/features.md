@@ -147,6 +147,8 @@ The panel has:
 - its neighbours. Click one to open it
 - a short list of its other main indicators, each with the year of its figure. Click one to put it on the map, with the country still open
 
+The button with two arrows at the top opens the [summary](#summary) of that country alone.
+
 For a law, the panel says the status and since when, and a strip coloured by status takes the place of the chart. *2000 or earlier* means the status was already there in the first year of the data. Each neighbour has its status and its year.
 
 Unemployment also has a quarterly chart for the countries that publish one. The map moves so the panel never covers the country you picked. The same panel shows a group, so a country opened from a group has a button at the top, *Back to G20*.

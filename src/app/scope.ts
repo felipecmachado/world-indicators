@@ -21,6 +21,10 @@ export function addCompared(choice: ViewChoice, iso3: string): ViewChoice | null
   return isFull(compared) ? null : compare(choice, addToSlots(compared, iso3));
 }
 
+export function openCountrySummary(choice: ViewChoice, iso3: string): ViewChoice {
+  return { ...compare(choice, toSlots([iso3])), view: 'summary', iso3: null };
+}
+
 export function removeCompared(choice: ViewChoice, iso3: string): ViewChoice {
   const compared = removeFromSlots(choice.compared, iso3);
   return { ...choice, compared: listCompared(compared).length > 0 ? compared : [] };

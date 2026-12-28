@@ -2216,6 +2216,7 @@ export const ptBR: Messages = {
   pickToCompare: 'Escolha outro país no mapa para comparar',
   cancelPicking: 'Cancelar',
   closeComparison: 'Fechar a comparação',
+  openSummary: (country) => `Abrir o resumo: ${country}`,
   addCountry: 'Adicionar país',
   removeCountry: (country) => `Remover: ${country}`,
   countryLimit: 'Até dez países',
