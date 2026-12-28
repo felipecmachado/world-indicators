@@ -260,6 +260,8 @@ export function Ledger(props: LedgerProps) {
           className="ledger-table"
           aria-labelledby="ledger-title"
           data-wide-values={hasWorldShare}
+          data-dollar-values={indicator.valueStyle === 'dollar-amount' && windowYears === null}
+          data-dollar-changes={indicator.valueStyle === 'dollar-amount' && windowYears !== null}
           data-statuses={isStatus}
           onKeyDown={moveFocus}
         >

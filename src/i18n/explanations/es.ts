@@ -151,16 +151,16 @@ export const EXPLANATIONS_ES: Explanations = {
   'central-government-debt': {
     line: 'Cuánto debe el gobierno central, en dólares',
     measures:
-      'Todo lo que el gobierno central (federal) debe a fin de año, en US$ corrientes. Las deudas de estados, provincias y municipios quedan fuera.',
+      'Lo que el gobierno central (federal) debe, al cambio de fin de año: si este oscila, la cifra se mueve. Las deudas de estados, provincias y municipios no entran.',
     keepInMind:
-      'China y los países federales pueden parecer menores que toda su deuda pública. El dólar es el de fin de año: si el cambio oscila, la cifra se mueve. Informar es voluntario: faltan la India, Arabia Saudí, Rusia y otros.',
+      'Los países cuentan deudas distintas: Reino Unido y Australia suman las pensiones que deben a sus funcionarios, más de un quinto del total, y la mayoría no. La deuda pública total de China y países federales es mayor. Faltan India y otros.',
   },
   'central-government-debt-to-gdp': {
     line: 'Cuánto debe el gobierno central, comparado con la economía',
     measures:
       'Todo lo que el gobierno central (federal) debe a fin de año, en proporción del PIB. Las deudas de estados, provincias y municipios quedan fuera.',
     keepInMind:
-      'China y los países federales pueden parecer menores que toda su deuda pública. Es bruta: no se resta lo que el gobierno posee. Informar es voluntario: faltan la India, Arabia Saudí, Rusia, Corea del Sur y otros.',
+      'Los países cuentan deudas distintas: Reino Unido y Australia suman las pensiones que deben a sus funcionarios, más de un quinto del total, y la mayoría no. La deuda pública total de China y países federales es mayor. Faltan India y otros.',
   },
   'agriculture-share': {
     line: 'Lo que agricultura, ganadería, bosques y pesca aportan, % del PIB',

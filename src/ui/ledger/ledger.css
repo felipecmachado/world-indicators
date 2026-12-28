@@ -181,6 +181,22 @@
   grid-template-columns: 1fr 136px;
 }
 
+.ledger-table[data-dollar-values='true'] .ledger-measure {
+  width: 32%;
+}
+
+.ledger-table[data-dollar-values='true'] .ledger-bar {
+  grid-template-columns: 1fr 146px;
+}
+
+.ledger-table[data-dollar-changes='true'] :is(.ledger-from, .ledger-to) {
+  width: 186px;
+}
+
+.ledger-table[data-dollar-changes='true'] .ledger-measure {
+  width: 220px;
+}
+
 .ledger-table .ledger-share {
   width: 128px;
   padding-right: 24px;
@@ -274,10 +290,31 @@
   padding: 0;
 }
 
+@container panel (min-width: 701px) and (max-width: 1200px) {
+  .ledger-table[data-dollar-changes='true'] .ledger-measure {
+    width: 114px;
+    padding-left: 0;
+  }
+
+  .ledger-table[data-dollar-changes='true'] .ledger-bar {
+    grid-template-columns: 1fr;
+  }
+
+  .ledger-table[data-dollar-changes='true'] .bar {
+    display: none;
+  }
+}
+
 @container panel (max-width: 1130px) {
   .ledger-table th,
   .ledger-table td {
     height: 36px;
+  }
+}
+
+@container panel (max-width: 1080px) {
+  .ledger-table[data-dollar-changes='true'] .ledger-region {
+    display: none;
   }
 }
 
@@ -292,6 +329,13 @@
   }
 }
 
+@container panel (max-width: 860px) {
+  .ledger-table[data-dollar-changes='true'] .ledger-history,
+  .ledger-scroll:has(.ledger-table[data-dollar-changes='true']) ~ .ledger-key {
+    display: none;
+  }
+}
+
 @container panel (max-width: 760px) {
   .ledger-table .ledger-history,
   .ledger-key {
@@ -299,6 +343,16 @@
   }
 
   .ledger-table .ledger-measure {
+    width: 34%;
+  }
+}
+
+@container panel (max-width: 700px) {
+  .ledger-table[data-dollar-changes='true'] :is(.ledger-from, .ledger-to) {
+    display: none;
+  }
+
+  .ledger-table[data-dollar-changes='true'] .ledger-measure {
     width: 34%;
   }
 }
@@ -338,6 +392,27 @@
 
   .ledger-table[data-wide-values='true'] .ledger-bar {
     grid-template-columns: 1fr 124px;
+  }
+
+  .ledger-table[data-dollar-changes='true'] .ledger-measure {
+    width: 36%;
+  }
+
+  .ledger-table[data-dollar-values='true'] .ledger-period {
+    width: 52px;
+  }
+
+  .ledger-table[data-dollar-values='true'] .ledger-measure {
+    width: 157px;
+    padding-right: 0;
+  }
+
+  .ledger-table[data-dollar-values='true'] .ledger-bar {
+    grid-template-columns: 1fr;
+  }
+
+  .ledger-table[data-dollar-values='true'] .bar {
+    display: none;
   }
 
   .ledger-find {
