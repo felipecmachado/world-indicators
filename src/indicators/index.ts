@@ -126,6 +126,17 @@ export {
   getSeriesTitle,
   markEstimate,
 } from './wording';
+export { describeWhen, getSpanEnds } from './whenLabel';
+export type { WhenLabel } from './whenLabel';
+export { getWhenOptions } from './whenOptions';
+export type {
+  ChangeKind,
+  FigureKind,
+  FrequencyPair,
+  NoChangeReason,
+  SpanOption,
+  WhenOptions,
+} from './whenOptions';
 export { buildNeighbourIndex, getCountryCodes } from './neighbours';
 export {
   BLOC_IDS,

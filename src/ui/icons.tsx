@@ -77,15 +77,6 @@ export function CompareIcon() {
   );
 }
 
-export function TimelineIcon() {
-  return (
-    <svg className="icon" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
-      <path d="M1.5 11.5h15M3 8.5v3M7 8.5v3M15 8.5v3" strokeWidth="1.4" />
-      <path d="M11 5v9.5" strokeWidth="3" />
-    </svg>
-  );
-}
-
 export function ToolsIcon() {
   return (
     <svg className="icon" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">

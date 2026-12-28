@@ -59,12 +59,12 @@ main:not([data-has-timeline='true'], [data-panel]) {
   --map-inset-bottom: 0px;
 }
 
-main:has(.top-bar[data-fit^='two-rows']) {
-  --top-bar-space: 140px;
+main:has(.top-bar[data-fit^='stacked'] .bar-sentence) {
+  --top-bar-space: 134px;
 }
 
-main:has(.top-bar[data-fit='three-rows']) {
-  --top-bar-space: 202px;
+main:has(.top-bar[data-fit='stacked-wrap'] .bar-sentence) {
+  --top-bar-space: 182px;
 }
 
 main[data-sheet-open='true'] {
@@ -180,12 +180,12 @@ main[data-panel][data-legend-open='false'] {
 }
 
 @media (min-width: 901px) and (max-width: 1224px) and (max-height: 760px) {
-  main[data-panel][data-sheet-open='true']:has(.top-bar[data-fit^='two-rows']) {
+  main[data-panel][data-sheet-open='true']:has(.top-bar[data-fit^='stacked']) {
     --dock-space: 0px;
   }
 
   main[data-has-timeline='true'][data-panel][data-sheet-open='true']:has(
-      .top-bar[data-fit^='two-rows']
+      .top-bar[data-fit^='stacked']
     ) {
     --dock-space: 136px;
   }
@@ -258,13 +258,19 @@ main[data-panel][data-legend-open='false'] {
   }
 }
 
-@media (min-width: 445px) and (max-width: 560px) {
-  main:has(.top-bar[data-fit^='two-rows']) {
-    --top-bar-space: 158px;
-  }
-}
-
 @media (max-width: 444px) {
+  main {
+    --top-bar-space: 66px;
+  }
+
+  main:has(.top-bar[data-fit^='stacked'] .bar-sentence) {
+    --top-bar-space: 114px;
+  }
+
+  main:has(.top-bar[data-fit='stacked-wrap'] .bar-sentence) {
+    --top-bar-space: 162px;
+  }
+
   .zoom-controls {
     display: none;
   }

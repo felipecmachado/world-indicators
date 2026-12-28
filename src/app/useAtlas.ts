@@ -28,7 +28,6 @@ import { getPlaceCodes, isHistoryPending } from './loadOrder';
 import {
   backToPlace,
   choosePlace,
-  clearPlace,
   closeSheets,
   collapsePanel,
   leaveGroup,
@@ -44,14 +43,12 @@ import {
   type ReportView,
 } from './reportChoice';
 import { createIsHighlighted } from './bandSelection';
-import { leaveTimeline } from './timelineChoice';
 import { useBandSelection, type BandSelection } from './useBandSelection';
 import { usePanels, type Panels } from './usePanels';
 import { usePlaces, type PlacesState } from './usePlaces';
 import { usePlayback, type Playback } from './usePlayback';
 import { useReport, type ChangeReport } from './useReport';
 import { useSeries } from './useSeries';
-import { useTimelineSwitch } from './useTimelineSwitch';
 import { useViewAddress } from './useViewAddress';
 import {
   getPastYear,
@@ -61,6 +58,7 @@ import {
   type ViewChoice,
 } from './viewChoice';
 import { formatReportLink, formatViewLink, parseReportLink, parseViewLink } from './viewLink';
+import { keepsStripOpen, leaveYears } from './yearStrip';
 
 export type ChangeView = (change: Partial<Pick<ViewChoice, 'indicator' | 'mode' | 'windowYears'>>) => void;
 
@@ -78,7 +76,7 @@ export interface Atlas {
   windows: readonly ChangeWindow[];
   changeWindow: ChangeWindow | null;
   chosenYear: ChosenYear | null;
-  isTimelineOn: boolean;
+  areYearsOnMap: boolean;
   playback: Playback;
   facts: FactsById;
   countries: CountriesByCode;
@@ -101,10 +99,10 @@ export interface Atlas {
   hurry: (indicator: Indicator) => void;
   changeView: ChangeView;
   chooseYear: (year: number) => void;
-  toggleTimeline: () => void;
+  togglePlay: () => void;
+  closeYears: () => void;
   closeSheet: () => void;
   choosePlace: (place: PlaceId) => void;
-  clearPlace: () => void;
   backToPlace: () => void;
   leaveGroup: () => void;
   hurryPlaces: () => void;
@@ -229,8 +227,7 @@ export function useAtlas(world: World | null): Atlas {
   );
   const panels = usePanels(choice, countries, changePanels);
   const { panel, isFullPage, compared, followView } = panels;
-  const timeline = useTimelineSwitch(choice);
-  const { followView: followTimeline } = timeline;
+  const [isStripOpen, setIsStripOpen] = useState(() => keepsStripOpen(false, choice));
   const changeWindow = resolved?.changeWindow ?? null;
   const comparison = useMemo(() => {
     if (panel !== 'compare' || !view || !countryCodes || !source) return NO_ROWS;
@@ -256,15 +253,18 @@ export function useAtlas(world: World | null): Atlas {
     (chosen: number) => {
       stop();
       showYear(chosen);
+      if (chosen !== last) setIsStripOpen(true);
     },
-    [stop, showYear],
+    [stop, showYear, last],
   );
-  const toggleTimeline = () => {
-    if (timeline.isOn) {
-      stop();
-      setChoice(leaveTimeline);
-    }
-    timeline.turn(!timeline.isOn);
+  const togglePlay = () => {
+    playback.toggle();
+    setIsStripOpen(true);
+  };
+  const closeYears = () => {
+    stop();
+    setChoice(leaveYears);
+    setIsStripOpen(false);
   };
   const openLink = useCallback(
     (opening: string) => {
@@ -277,9 +277,9 @@ export function useAtlas(world: World | null): Atlas {
       if (followReport(opening)) return;
       setChoice(opened);
       followView(opened);
-      followTimeline(opened);
+      setIsStripOpen((shown) => keepsStripOpen(shown, opened));
     },
-    [stop, followReport, followView, followTimeline],
+    [stop, followReport, followView],
   );
   const selectedIso3 = selected?.country.iso3 ?? null;
   const mapLink =
@@ -351,7 +351,7 @@ export function useAtlas(world: World | null): Atlas {
     windows: coverage?.windows ?? NO_WINDOWS,
     changeWindow,
     chosenYear,
-    isTimelineOn: timeline.isOn,
+    areYearsOnMap: isStripOpen && chosenYear !== null,
     playback,
     facts: data?.facts ?? NO_FACTS,
     countries,
@@ -374,10 +374,10 @@ export function useAtlas(world: World | null): Atlas {
     hurry,
     changeView,
     chooseYear,
-    toggleTimeline,
+    togglePlay,
+    closeYears,
     closeSheet,
     choosePlace: openPlace,
-    clearPlace: () => setChoice(clearPlace),
     backToPlace: () => setChoice(backToPlace),
     leaveGroup: () => setChoice(leaveGroup),
     hurryPlaces,

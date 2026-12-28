@@ -1,14 +1,9 @@
-import { useState, type KeyboardEvent, type Ref } from 'react';
+import { useState, type Ref } from 'react';
 import type { CountriesByCode } from '../../app/atlasData';
-import type { ChangeView } from '../../app/useAtlas';
 import type { BandSelection } from '../../app/useBandSelection';
 import { useMessages } from '../../i18n';
 import {
-  getLastYear,
-  hasModeSwitch,
   hasStatuses,
-  isQuarterly,
-  type ChangeWindow,
   type GroupId,
   type IndicatorView,
   type PlaceReport,
@@ -19,14 +14,11 @@ import { ChevronIcon } from '../icons';
 import { LegendBody } from './LegendBody';
 import { LegendButton } from './LegendButton';
 import { LegendHeadline } from './LegendHeadline';
-import { ModeSwitch } from './ModeSwitch';
-import { WindowPicker } from './WindowPicker';
 import './legend.css';
 
 export interface LegendProps {
   view: IndicatorView;
   facts: SeriesFacts | null;
-  windows: readonly ChangeWindow[];
   group: GroupId | null;
   members: readonly string[];
   report: PlaceReport | null;
@@ -35,11 +27,10 @@ export interface LegendProps {
   isOpen: boolean;
   toggleRef: Ref<HTMLButtonElement>;
   onToggle: () => void;
-  onChangeView: ChangeView;
 }
 
 export function Legend(props: LegendProps) {
-  const { view, facts, windows, group, isOpen, toggleRef, onToggle, onChangeView } = props;
+  const { view, facts, group, isOpen, toggleRef, onToggle } = props;
   const { members, report, countries, bands } = props;
   const messages = useMessages();
   const [isExpanded, setIsExpanded] = useState(false);
@@ -47,20 +38,9 @@ export function Legend(props: LegendProps) {
   const isStatus = hasStatuses(indicator);
   const showDetails = isStatus ? messages.statuses.showSource : messages.showDetails;
 
-  const clearOnEscape = (event: KeyboardEvent) => {
-    if (event.key !== 'Escape' || bands.indexes.length === 0) return;
-    event.stopPropagation();
-    bands.clear();
-  };
-
   if (!isOpen) return <LegendButton ref={toggleRef} onOpen={onToggle} />;
   return (
-    <section
-      className="legend panel"
-      aria-label={messages.legend}
-      data-expanded={isExpanded}
-      onKeyDown={clearOnEscape}
-    >
+    <section className="legend panel" aria-label={messages.legend} data-expanded={isExpanded}>
       <div className="legend-body">
         <div className="legend-header">
           <h2 className="legend-title">{messages.indicators[indicator.id].name}</h2>
@@ -88,17 +68,6 @@ export function Legend(props: LegendProps) {
           report={report}
           countries={countries}
         />
-        {hasModeSwitch(indicator) && (
-          <ModeSwitch view={view} onChange={(mode) => onChangeView({ mode })} />
-        )}
-        {windowYears !== null && !isQuarterly(indicator) && (
-          <WindowPicker
-            current={windowYears}
-            lastYear={getLastYear(view)}
-            supported={windows}
-            onChange={(chosen) => onChangeView({ windowYears: chosen })}
-          />
-        )}
         <LegendBody
           key={`${indicator.id}-${windowYears}-${isExpanded}`}
           view={view}

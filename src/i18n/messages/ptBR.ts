@@ -8,6 +8,7 @@ import type {
   ValueStyle,
 } from '../../indicators/types';
 import { EXPLANATIONS_PT_BR } from '../explanations/ptBR';
+import { BAR_PT_BR } from '../bar/ptBR';
 import { createHeadlinePtBR } from '../headlines/ptBR';
 import {
   findScale,
@@ -1885,8 +1886,6 @@ export const ptBR: Messages = {
     const tail = before === null ? '' : `, ${describeBefore(indicatorId, before)}`;
     return `${subject} ${move} ${span}${tail}.`;
   },
-  describePlaceMarks: (indicatorId, since) =>
-    `Ou clique em um país no mapa. As marcas dão o veredito ${since} para ${getPlaceSubject(indicatorId).replace(/,$/, '')}.`,
   indicatorNotes: {
     'big-macs-per-gdp-per-person':
       'O PIB per capita é a economia dividida pelo número de habitantes, não um salário: isto mostra, de forma aproximada, até onde vai uma parcela média da economia, não o que um trabalhador ganha.',
@@ -1902,18 +1901,14 @@ export const ptBR: Messages = {
   },
 
   timeline: 'Linha do tempo',
-  showTimeline: 'Percorrer os anos',
-  noTimeline: 'Indisponível nos dados trimestrais',
   yearShown: 'Ano exibido no mapa',
   playYears: 'Reproduzir os anos',
   pauseYears: 'Pausar',
-  latestYear: 'Mais recente',
   latestIn: (year) => `Mais recente, ${year}`,
 
   legend: 'Legenda',
   collapseLegend: 'Recolher legenda',
   showLegend: 'Mostrar legenda',
-  chooseMode: 'O que o mapa mostra',
   change: 'Variação',
   chooseStartYear: 'Variação desde que ano',
   startYearBefore: 'Desde',
@@ -2017,6 +2012,7 @@ export const ptBR: Messages = {
       'Compilado para este app a partir das leis e das páginas de órgãos oficiais de cada país',
   },
 
+  bar: BAR_PT_BR,
   headline: createHeadlinePtBR(HEADLINE_GRAMMAR),
   places: PLACES_PT_BR,
   report: REPORT_PT_BR,
@@ -2140,10 +2136,8 @@ export const ptBR: Messages = {
   groupHint: '←→ tema',
   openHint: 'Enter abre',
   swipeHint: 'Deslize a linha acima para ver mais temas',
-  changeIndicator: 'Trocar indicador',
   chooseLanguage: 'Idioma',
   copyLink: 'Copiar link',
-  toThisView: 'Desta visualização',
   copyLinkTo: (names) => `Copiar link: ${names}`,
   linkCopied: (names) => `Link copiado: ${names}`,
   copyByHand: 'Copie este link',

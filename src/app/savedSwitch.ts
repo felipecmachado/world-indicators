@@ -3,10 +3,6 @@ export interface SavedSwitch {
   isOnByDefault: boolean;
 }
 
-export const TIMELINE_SWITCH: SavedSwitch = {
-  key: 'world-indicators.timeline',
-  isOnByDefault: false,
-};
 export const LEGEND_SWITCH: SavedSwitch = { key: 'world-indicators.legend', isOnByDefault: true };
 
 const ON = 'on';

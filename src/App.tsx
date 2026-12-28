@@ -1,4 +1,8 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { ReportView } from './app/reportChoice';
+import type { ChooserName, EscapeStep, Shortcut } from './app/shortcuts';
 import { useAtlas } from './app/useAtlas';
+import { useShortcuts } from './app/useShortcuts';
 import type { PanelName } from './app/viewChoice';
 import { useRecentIndicators } from './app/useRecentIndicators';
 import { getDisplayName } from './data/displayName';
@@ -10,19 +14,19 @@ import {
   isQuarterly,
   WORLD_PLACE,
   type Indicator,
+  type PlaceId,
 } from './indicators';
 import { WorldMap } from './map/WorldMap';
+import { BarSentence } from './ui/bar/BarSentence';
 import { usePanelFocus } from './ui/bottom-panel/usePanelFocus';
 import { ComparePage } from './ui/compare/ComparePage';
 import { CompareTray, type ComparisonProps } from './ui/compare/CompareTray';
 import { CountrySheet } from './ui/country/CountrySheet';
-import { useEscape } from './ui/full-page/useEscape';
 import { LanguageSelect } from './ui/language/LanguageSelect';
 import { Ledger } from './ui/ledger/Ledger';
 import { Legend } from './ui/legend/Legend';
 import { LegendStatus } from './ui/legend/LegendStatus';
 import { useLegendSwitch } from './ui/legend/useLegendSwitch';
-import { PlaceChooser } from './ui/place/PlaceChooser';
 import { PlaceSheet } from './ui/place/PlaceSheet';
 import { IndicatorReport } from './ui/report/IndicatorReport';
 import { ReportPage } from './ui/report/ReportPage';
@@ -33,8 +37,12 @@ import { Timeline } from './ui/timeline/Timeline';
 import { ToolsMenu } from './ui/tools/ToolsMenu';
 import { TopBar, type PageTitle } from './ui/top-bar/TopBar';
 
-const IGNORE = () => {};
 const NARROW_SCREEN = '(max-width: 900px)';
+
+function listChoosers(report: ReportView | null, hasView: boolean): ChooserName[] {
+  if (report !== null) return report === 'indicator' ? ['what'] : [];
+  return hasView ? ['what', 'where', 'when'] : ['what', 'where'];
+}
 
 export function App() {
   const messages = useMessages();
@@ -42,7 +50,11 @@ export function App() {
   const atlas = useAtlas(world);
   const { indicator, view, selected, chosenYear, playback, panels, changeView, closeSheet } = atlas;
   const { places, isPlaceShown, report, bands } = atlas;
-  const shownYear = atlas.isTimelineOn ? chosenYear : null;
+  const shownYear = atlas.areYearsOnMap ? chosenYear : null;
+  const [opened, setOpened] = useState<ChooserName | null>(null);
+  const whenButton = useRef<HTMLButtonElement>(null);
+  const playButton = useRef<HTMLButtonElement>(null);
+  const isPlayNext = useRef(false);
   const { panel, isFullPage, togglePanel, pickCountry } = panels;
   const isReportOpen = report !== null;
   const isPageOpen = isReportOpen || (view !== null && isFullPage);
@@ -53,9 +65,6 @@ export function App() {
   const legend = useLegendSwitch();
   const { recentIds, addRecent } = useRecentIndicators();
   const isSheetOpen = selected !== null || isPlaceShown;
-  useEscape(isFullPage && !isSheetOpen && !isReportOpen, panels.collapse);
-  useEscape(isReportOpen, atlas.closeReport);
-  useEscape(bands.indexes.length > 0 && !isSheetOpen && !isPageOpen, bands.clear);
   const selectedIso3 = selected?.country.iso3 ?? null;
   const { name } = messages.indicators[indicator.id];
   const category = messages.categories[atlas.picked.category];
@@ -87,6 +96,69 @@ export function App() {
     addRecent(opened.id);
     changeView({ indicator: opened });
   };
+
+  const closeChooser = useCallback(() => setOpened(null), []);
+
+  const openChooser = (chooser: ChooserName) => {
+    if (chooser !== 'what') atlas.hurryPlaces();
+    setOpened(chooser);
+  };
+
+  const choosePlace = (place: PlaceId) => {
+    closeChooser();
+    atlas.choosePlace(place);
+  };
+
+  const playFromChooser = () => {
+    if (!playback.isPlaying) {
+      isPlayNext.current = true;
+      closeChooser();
+    }
+    atlas.togglePlay();
+  };
+
+  const closeYears = () => {
+    atlas.closeYears();
+    whenButton.current?.focus();
+  };
+
+  useEffect(() => {
+    if (!isPlayNext.current || !playButton.current) return;
+    isPlayNext.current = false;
+    playButton.current.focus();
+  });
+
+  const pressShortcut = (shortcut: Shortcut) => {
+    if (shortcut === 'play') atlas.togglePlay();
+    else openChooser(shortcut);
+  };
+
+  const stepBack = (step: EscapeStep) => {
+    const steps: Record<EscapeStep, () => void> = {
+      chooser: closeChooser,
+      report: atlas.closeReport,
+      panel: closeSheet,
+      page: panels.collapse,
+      colours: bands.clear,
+    };
+    steps[step]();
+  };
+
+  useShortcuts({
+    scope: {
+      choosers: listChoosers(report?.view ?? null, view !== null),
+      hasYearsOnMap: shownYear !== null && !isPageOpen,
+    },
+    open: {
+      chooser: opened !== null,
+      report: isReportOpen,
+      panel: isSheetOpen,
+      page: isFullPage,
+      colours: bands.indexes.length > 0,
+    },
+    onShortcut: pressShortcut,
+    onEscape: stepBack,
+  });
 
   const expandPanel = () => {
     playback.stop();
@@ -133,7 +205,6 @@ export function App() {
           focusIso3={atlas.focusIso3}
           panel={view && panel}
           onPick={pickCountry}
-          onClear={isReportOpen ? IGNORE : closeSheet}
           onFirstDraw={atlas.startBackground}
         />
       )}
@@ -146,34 +217,42 @@ export function App() {
         </p>
       )}
       <TopBar
-        indicator={atlas.picked}
-        isPending={atlas.isPickPending}
-        facts={atlas.facts}
-        recentIds={recentIds}
+        sentence={
+          <BarSentence
+            whenButton={whenButton}
+            indicator={atlas.picked}
+            isPending={atlas.isPickPending}
+            facts={atlas.facts}
+            recentIds={recentIds}
+            view={view}
+            windows={atlas.windows}
+            chosenYear={chosenYear}
+            places={places}
+            isPlaying={playback.isPlaying}
+            canPlay={!isPageOpen}
+            opened={opened}
+            onOpen={openChooser}
+            onClose={closeChooser}
+            onHurry={atlas.hurry}
+            onPick={openIndicator}
+            onChoosePlace={choosePlace}
+            onTogglePlay={playFromChooser}
+            onChooseYear={atlas.chooseYear}
+            onChangeView={changeView}
+          />
+        }
         tools={
           <ToolsMenu
             buttonRef={toolsButton}
-            isTimelineOn={atlas.isTimelineOn}
-            hasYears={view === null || chosenYear !== null}
             panel={panel}
             isReportOpen={isReportOpen}
-            onToggleTimeline={atlas.toggleTimeline}
             onTogglePanel={switchPanel}
             onToggleReport={isReportOpen ? atlas.closeReport : atlas.openWorldReport}
           />
         }
-        place={
-          <PlaceChooser
-            places={places}
-            onHurry={atlas.hurryPlaces}
-            onChoose={atlas.choosePlace}
-            onClear={atlas.clearPlace}
-          />
-        }
         pageTitle={pageTitle}
+        isPending={atlas.isPickPending}
         isFullPage={isPageOpen}
-        onHurry={atlas.hurry}
-        onPick={openIndicator}
         onCopyLink={copyLink}
       />
       <div className="dock">
@@ -182,7 +261,6 @@ export function App() {
             <Legend
               view={view}
               facts={atlas.facts.get(indicator.id) ?? null}
-              windows={atlas.windows}
               group={places.group}
               members={places.members}
               report={legendReport}
@@ -191,7 +269,6 @@ export function App() {
               isOpen={legend.isOpen}
               toggleRef={legend.toggleRef}
               onToggle={legend.toggle}
-              onChangeView={changeView}
             />
           )}
           {!view && !hasFailed && (legend.isOpen || atlas.hasFailed) && (
@@ -199,11 +276,13 @@ export function App() {
           )}
           {view && shownYear && (
             <Timeline
+              playButton={playButton}
               chosenYear={shownYear}
               windowYears={view.lens.windowYears}
               isPlaying={playback.isPlaying}
-              onTogglePlay={playback.toggle}
+              onTogglePlay={atlas.togglePlay}
               onChooseYear={atlas.chooseYear}
+              onClose={closeYears}
             />
           )}
         </div>
@@ -281,12 +360,13 @@ export function App() {
               indicator={atlas.picked}
               hint={atlas.isPickPending ? messages.loading : category}
               restingHint={category}
-              hasShortcut
-              hasChevron
+              isOpen={opened === 'what'}
               facts={atlas.facts}
               recentIds={recentIds}
               onHurry={atlas.hurry}
               onPick={openIndicator}
+              onOpen={() => openChooser('what')}
+              onClose={closeChooser}
             />
           }
           report={report}

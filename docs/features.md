@@ -2,6 +2,7 @@
 
 What you can do in the app, part by part. The [README](../README.md) has the short version, and [Indicators and sources](indicators.md) lists every indicator and where its figures come from.
 
+- [The sentence at the top](#the-sentence-at-the-top)
 - [Choose an indicator](#choose-an-indicator)
 - [What an indicator means](#what-an-indicator-means)
 - [Latest or change](#latest-or-change)
@@ -17,9 +18,23 @@ What you can do in the app, part by part. The [README](../README.md) has the sho
 - [Share a view](#share-a-view)
 - [Languages](#languages)
 
+## The sentence at the top
+
+The bar says what the map shows in one sentence, such as *Unemployment in the World, change since 2022*. Each of its three parts opens a list:
+
+| Part | Key | Chooses |
+| --- | --- | --- |
+| What | `/` | [The indicator](#choose-an-indicator) |
+| Where | `W` | [The World or a group of countries](#world-and-groups) |
+| When | `T` | [The figure of a year or a change](#latest-or-change), and *Play* |
+
+Unemployment also has *Annual* or *Quarterly* in *when*. The space bar plays and pauses while the years are on the map. Esc closes one thing at a time: the open list, then the sheet or the panel, then the colours pressed in the legend. A group stays until you choose the World.
+
+On a narrow window the sentence takes two or three rows, and on a phone each list opens as a sheet from the bottom.
+
 ## Choose an indicator
 
-Press the button at the top, or the `/` key. Groups are on the left and the indicators of the chosen group are on the right, each with one line about what it is and its latest year. The list opens on the theme of the indicator on the map.
+Press the first part of the sentence, or the `/` key. Groups are on the left and the indicators of the chosen group are on the right, each with one line about what it is and its latest year. The list opens on the theme of the indicator on the map.
 
 - **Themes** hold every indicator once, in twelve groups. Economy, health and population have sub-headings, because they are long.
   A star marks the main indicators, such as GDP, inflation and life expectancy. They come first in each theme, before the sub-headings.
@@ -50,18 +65,20 @@ Press the *i* button beside the name in the legend to read it over the map. On a
 
 ## Latest or change
 
-Every indicator has two views, chosen in the legend:
+Every indicator has two views, chosen in the last part of the sentence, *when*:
 
-- **Latest** paints the figure itself. The button names its year when every country has the same one, and with the timeline on it names the year you are at.
-- **Change** paints how far it moved since the year you pick: one, three, five or ten years before.
+- **The figure of a year** paints the figure itself, the latest one or that of a past year. Drag the slider to choose the year.
+- **The change since a year** paints how far it moved since the year you pick: one, three, five or ten years before.
+
+What an indicator does not have stays in the list, marked *not here*, and a sentence says why.
 
 The app opens on the change in unemployment since three years ago, and your choice stays when you move to another indicator.
 
-Where the figures do not come out every year, as with poverty, each country has its own two years, so you pick *over 1, 3, 5 or 10 years* instead of a starting year, and the change covers about that long.
+Where the figures do not come out every year, as with poverty, each country has its own two years, so you pick *over about 1, 3, 5 or 10 years* instead of a starting year, and the change covers about that long.
 
 A few indicators do not offer every span. The quarterly figures always compare with the same quarter a year earlier. Women in parliament has no one-year change, because most parliaments hold no election in a given year. Population growth, measles immunisation, drinking water, sanitation, forest area, protected areas and agricultural land have none either, because many countries hardly move from one year to the next. Access to electricity, freshwater withdrawals and arable land offer ten years only, for the same reason.
 
-Real house prices, and house prices against incomes, have the change only. The figure is an index, which is 100 in the same year in every country, so it says how far prices moved and never where homes cost more. The legend has no switch, and the map, the ranking and the report rank the countries by the change. The chart of a country draws the index itself.
+Real house prices, and house prices against incomes, have the change only. The figure is an index, which is 100 in the same year in every country, so it says how far prices moved and never where homes cost more. The map, the ranking and the report rank the countries by the change. The chart of a country draws the index itself.
 
 Temperature against 1991–2020 has the figure of the year only. Its change would be the same map as the change in temperature, because the average that is taken away does not move. The sheet of the World and the World report still show how far it moved.
 
@@ -87,7 +104,7 @@ Expand the legend to see how many countries fall in each band, where the world a
 
 ![Legend expanded, with the number of countries in each band](screenshots/legend.jpg)
 
-Click a colour of the legend, a status or a bar to keep its countries in colour on the map and dim the others. Click a second one to add it, and click it again to release it. The × in the legend, or the Esc key, releases all of them. The bands stay when you change the year, so the countries follow, and go when you change the indicator, *Latest* or *Change*, or the start of the change. With a group chosen, only its members in those bands keep their colours. The ranking lists only the highlighted countries. A dimmed country still opens with a click, and the link does not hold the bands.
+Click a colour of the legend, a status or a bar to keep its countries in colour on the map and dim the others. Click a second one to add it, and click it again to release it. *Clear the highlight*, in the legend, or the Esc key releases all of them. The bands stay when you change the year, so the countries follow, and go when you change the indicator, move between the figure and the change, or change its start. With a group chosen, only its members in those bands keep their colours. The ranking lists only the highlighted countries. A dimmed country still opens with a click, and the link does not hold the bands.
 
 Production indicators (oil, gas, coal, wheat, rice, soybeans, coffee and beef) are painted by each country's share of world output. A country that produces none has its own pale colour, *None*, so it is never confused with a country without data. GDP, population, air passengers, CO2 emissions and scientific articles are painted by share of the world too.
 
@@ -114,7 +131,7 @@ Unemployment also has a quarterly chart for the countries that publish one. The 
 
 ## World and groups
 
-The button beside the indicator, *Filter countries*, filters the map and the ranking by a group of countries: a bloc (G7, G20, EU, BRICS), a list of powers (great, middle, emerging) or a region (Americas, Africa, Asia, Europe, Oceania). The list shows how each of them is doing on the indicator of the map. The app starts with the World, which filters nothing. With a group chosen, the × beside the button clears the filter.
+The second part of the sentence, *where*, filters the map and the ranking by a group of countries: a bloc (G7, G20, EU, BRICS), a list of powers (great, middle, emerging) or a region (Americas, Africa, Asia, Europe, Oceania). The list shows the figure of each one and how it is doing on the indicator of the map. The app starts with the World, which filters nothing. Choose the World again to clear the filter.
 
 **The powers.** No official list of great, middle or emerging powers exists, so these are the app's own lists. The sheet of each one gives its rule:
 
@@ -135,7 +152,7 @@ With a group chosen, its members keep their colours on the map and the other cou
 
 ![The G20 chosen: its members keep their colours on the map, and its sheet has the group's figure, its history against the world and a table of the members](screenshots/place.jpg)
 
-**The verdicts.** *Getting better*, *Better, but slower*, *About the same* and *Getting worse* when an indicator has a better side. *Better, but slower* means it moves at less than half the pace of the period before. When there is no better side, as with fertility, the words are *Rising*, *About the same* and *Falling*. *About the same* is the middle colour of the change legend. The change covers the years chosen in the legend, or ten when the indicator has no change for them.
+**The verdicts.** *Getting better*, *Better, but slower*, *About the same* and *Getting worse* when an indicator has a better side. *Better, but slower* means it moves at less than half the pace of the period before. When there is no better side, as with fertility, the words are *Rising*, *About the same* and *Falling*. *About the same* is the middle colour of the change legend. The change covers the years chosen in *when*, or ten when the indicator has no change for them.
 
 For undernourishment the source gives no exact figure below 2.5%. A country or a group below it in both years shows `<2.5%` and gets no verdict, and the sheet counts those countries on their own. With one year below it the direction still counts, but it is never called *Better, but slower*, because the full size of the change is not known.
 
@@ -157,15 +174,15 @@ A weighted average of shares of GDP, such as trade or credit, is the figure of t
 
 ## Tools
 
-The *Tools* button at the top left opens a short menu with four switches: the timeline, the ranking, the comparison and the [World report](#world-report). The ranking and the comparison share the bottom of the window, so turning one on turns the other off.
+The *Tools* button at the top right opens a short menu with three switches: the ranking, the comparison and the [World report](#world-report). The ranking and the comparison share the bottom of the window, so turning one on turns the other off.
 
-![The Tools menu, with switches for the timeline, the ranking, the comparison and the World report](screenshots/tools.jpg)
+![The Tools menu, with switches for the ranking, the comparison and the World report](screenshots/tools.jpg)
 
 ## Timeline
 
-Turn on *Timeline* in the Tools menu, then drag it, or press play and watch the map change year by year from the early 2000s. The legend, the country sheet and the charts follow the year.
+Open *when* and press *Play* to watch the map change year by year from the early 2000s. A strip with the years appears at the bottom of the map. Drag it to stop at a year, and press *Play* or *Pause*, or the space bar. On a change, the dark part of the strip marks the years of the change. The legend, the country sheet and the charts follow the year.
 
-*Latest* brings you back to the newest figures, and so does turning the timeline off. The app remembers whether you keep it on, and a link to a past year always shows it.
+The strip stays when it reaches the last year. Its × closes it and brings back the newest figures. A link to a past year opens with the strip.
 
 ![Life expectancy in 2008, with the timeline at the bottom](screenshots/timeline.jpg)
 
@@ -209,7 +226,7 @@ The Gini index is never averaged, so it has the squares and the countries of eac
 
 For a law, the page starts with the number of countries where it is legal and the share of the world's people who live there. The squares are grouped and coloured by status, the table counts the countries by status, and the list beside it has the five latest changes of status. The years you choose apply to the share.
 
-Two more views show every indicator at once: one place, or all groups. The last button of a place's sheet opens the report of that place, and *Every indicator for the World*, at the end of the page, opens that of the World. There, the button at the top, like *Filter countries* on the map, opens the list of what it can show: one place, or all groups. In both you choose the years of the change (1, 3, 5 or 10) and which indicators to show: all, one theme or one collection. A collection gathers indicators that answer one question, from any theme: ageing, cost of living, climate and energy, digital life, work, and *Is AI improving society?*
+Two more views show every indicator at once: one place, or all groups. The last button of a place's sheet opens the report of that place, and *Every indicator for the World*, at the end of the page, opens that of the World. There, the button at the top opens the list of what it can show: one place, or all groups. In both you choose the years of the change (1, 3, 5 or 10) and which indicators to show: all, one theme or one collection. A collection gathers indicators that answer one question, from any theme: ageing, cost of living, climate and energy, digital life, work, and *Is AI improving society?*
 
 **One place** answers "how is this place doing?". It can be the World, a bloc, a list of powers or a region.
 

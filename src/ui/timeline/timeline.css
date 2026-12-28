@@ -6,41 +6,48 @@
 
 .timeline-content {
   display: grid;
-  grid-template: 'play year slider latest' / auto 76px 1fr auto;
+  grid-template: 'play year slider close' / auto 76px 1fr auto;
   align-items: center;
   gap: 4px 18px;
-  padding: 16px 20px;
+  padding: 16px 12px 16px 20px;
 }
 
-.timeline-play,
-.timeline-latest {
+.years-play {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
   min-width: 44px;
   height: 44px;
+  padding: 0 14px;
   border: 1px solid var(--frame);
   background: none;
   cursor: pointer;
 }
 
-.timeline-play {
+.timeline .years-play {
   grid-area: play;
+}
+
+.timeline-close {
+  grid-area: close;
   display: grid;
   place-items: center;
+  width: 44px;
+  height: 44px;
   padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
 }
 
-.timeline-latest {
-  grid-area: latest;
-  padding: 0 16px;
-  font-size: 16px;
-}
-
-.timeline-play:hover,
-.timeline-latest:hover {
+.years-play:hover,
+.timeline-close:hover {
   background: var(--parchment-dark);
 }
 
-.timeline-play:focus-visible,
-.timeline-latest:focus-visible {
+.years-play:focus-visible,
+.timeline-close:focus-visible {
   outline-offset: 2px;
 }
 
@@ -123,14 +130,24 @@
 
 .timeline-slider input::-webkit-slider-runnable-track {
   height: 4px;
-  background: linear-gradient(var(--ink) 0 0) no-repeat left / calc(var(--share) * 100%) 100%
-    var(--rule);
+  background: linear-gradient(
+      to right,
+      transparent calc(var(--start) * 100%),
+      var(--ink) calc(var(--start) * 100%) calc(var(--share) * 100%),
+      transparent calc(var(--share) * 100%)
+    )
+    var(--frame-inner);
 }
 
 .timeline-slider input::-moz-range-track {
   height: 4px;
-  background: linear-gradient(var(--ink) 0 0) no-repeat left / calc(var(--share) * 100%) 100%
-    var(--rule);
+  background: linear-gradient(
+      to right,
+      transparent calc(var(--start) * 100%),
+      var(--ink) calc(var(--start) * 100%) calc(var(--share) * 100%),
+      transparent calc(var(--share) * 100%)
+    )
+    var(--frame-inner);
 }
 
 .timeline-slider input::-webkit-slider-thumb {
@@ -154,13 +171,17 @@
 
 @container (max-width: 559px) {
   .timeline-content {
-    grid-template: 'play year latest' 'slider slider slider' / auto 1fr auto;
+    grid-template: 'play year close' 'slider slider slider' / auto 1fr auto;
     gap: 2px 14px;
     padding: 10px 16px 6px;
   }
 }
 
 @container (max-width: 420px) {
+  .years-play-text {
+    display: none;
+  }
+
   .timeline-ticks > [data-minor='true'] > span {
     display: none;
   }

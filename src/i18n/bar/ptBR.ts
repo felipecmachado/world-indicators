@@ -1,0 +1,90 @@
+import type { PlaceId } from '../../indicators/places';
+import type { BarWords, PlacePhrase } from '../phrases';
+
+const PLACES: Record<PlaceId, PlacePhrase> = {
+  world: { preposition: 'no', name: 'Mundo' },
+  g7: { preposition: 'no', name: 'G7' },
+  g20: { preposition: 'no', name: 'G20' },
+  eu: { preposition: 'na', name: 'União Europeia' },
+  brics: { preposition: 'no', name: 'BRICS' },
+  greatpowers: { preposition: 'nas', name: 'grandes potências' },
+  middlepowers: { preposition: 'nas', name: 'potências médias' },
+  emergingpowers: { preposition: 'nas', name: 'potências emergentes' },
+  americas: { preposition: 'nas', name: 'Américas' },
+  africa: { preposition: 'na', name: 'África' },
+  asia: { preposition: 'na', name: 'Ásia' },
+  europe: { preposition: 'na', name: 'Europa' },
+  oceania: { preposition: 'na', name: 'Oceania' },
+};
+
+function countYears(years: number): string {
+  return `${years} ${years === 1 ? 'ano' : 'anos'}`;
+}
+
+export const BAR_PT_BR: BarWords = {
+  sentence: 'O que o app mostra',
+  what: 'O quê',
+  where: 'Onde',
+  when: 'Quando',
+  inPlace: (place) => PLACES[place],
+  latestFigure: (period) => `último dado, ${period}`,
+  latestFigures: (from, to) => `últimos dados, ${from} a ${to}`,
+  figureIn: (period) => `em ${period}`,
+  figuresFrom: (from, to) => `de ${from} a ${to}`,
+  changeSince: (from) => `variação desde ${from}`,
+  pastChange: (from, to) => `em ${to}, variação desde ${from}`,
+  changeOver: (years) => `variação em cerca de ${countYears(years)}`,
+  pastChangeOver: (years, to) => `em ${to}, variação em cerca de ${countYears(years)}`,
+  latestQuarter: (period) => `último trimestre, ${period}`,
+  changeOnYear: 'variação em um ano',
+  statusOn: (year) => `em 31 de dezembro de ${year}`,
+  shortChange: (from) => `desde ${from}`,
+  shortPastChange: (from, to) => `de ${from} a ${to}`,
+  shortChangeOver: (years) => `em cerca de ${countYears(years)}`,
+  shortChangeOnYear: 'em um ano',
+  sinceHead: (period) => `Desde ${period}`,
+  whichYear: 'Qual ano',
+  whichQuarter: 'Qual trimestre',
+  latestQuarters: (from, to) =>
+    from === to ? `Mais recente, ${to}` : `Mais recentes, ${from} a ${to}`,
+  quartersNote:
+    'Os países publicam em momentos diferentes, então cada um mostra o seu último trimestre.',
+  play: 'Reproduzir',
+  whatToShow: 'O que mostrar',
+  figureOfYear: 'O valor do ano',
+  latestFigureOnly: 'O último valor',
+  figureOfQuarter: 'O valor do trimestre',
+  lawOnLastDay: 'A lei em 31 de dezembro',
+  changeSinceYear: 'A variação desde…',
+  changeOverYears: 'A variação em cerca de…',
+  changeOnYearEarlier: 'A variação em um ano',
+  notHere: 'não há',
+  valueInPlace: (value, place) => `${value} ${PLACES[place].preposition} ${PLACES[place].name}`,
+  countCountries: (count) => `${count} ${count === 1 ? 'país' : 'países'}`,
+  startYears: 'Variação desde qual ano',
+  spans: 'Variação em quantos anos',
+  countYears,
+  startYearsNote: 'Sempre 1, 3, 5 ou 10 anos antes do ano que você escolheu.',
+  ownYearsNote: 'Cada país tem os seus dois anos, com mais ou menos essa distância.',
+  shortSpansNote:
+    'Os tracejados não podem ser escolhidos: em tão pouco tempo, muitos países quase não mudam.',
+  latestOfEach: (from, to) => `Cada país mostra o seu último valor, de ${from} a ${to}.`,
+  yearlyPlacesNote:
+    'O Mundo e os grupos só têm valores anuais: poucos países publicam por trimestre.',
+  whyNoChange: 'Por que não há variação?',
+  noChangeReasons: {
+    status:
+      'Uma lei tem uma situação, não um valor que sobe ou desce. Reproduza os anos para ver como ela se espalha.',
+    surveys:
+      'Os valores vêm de anos e pesquisas diferentes, ou quase nunca mudam. A variação poderia ser uma que não aconteceu.',
+    'same-map':
+      'A média que é descontada não muda, então este seria o mesmo mapa da variação da temperatura.',
+  },
+  whyNoFigure: 'Por que não há valor?',
+  indexReason:
+    'É um índice, 100 no mesmo ano em todos os países. Ele diz quanto os preços mudaram, nunca onde a moradia custa mais.',
+  frequency: 'Dados',
+  show: 'Mostrar',
+  close: 'Fechar',
+  closeYears: 'Fechar os anos e mostrar o mais recente',
+};

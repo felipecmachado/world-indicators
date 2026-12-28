@@ -11,8 +11,10 @@ export function LanguageSelect() {
     if (option) selectLanguage(option.language);
   };
 
+  const code = LANGUAGE_OPTIONS.find(({ language }) => language === current)?.code;
+
   return (
-    <div className="language-select">
+    <div className="language-select" data-code={code}>
       <select aria-label={messages.chooseLanguage} value={current} onChange={changeLanguage}>
         {LANGUAGE_OPTIONS.map(({ language, name }) => (
           <option key={language} value={language} lang={language}>

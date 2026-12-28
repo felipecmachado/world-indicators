@@ -1,4 +1,4 @@
-import { memo, useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
+import { memo, useMemo, useRef, useState, type PointerEvent } from 'react';
 import { getDisplayName } from '../data/displayName';
 import type { Country, World } from '../data/types';
 import { useLanguage } from '../i18n';
@@ -30,7 +30,6 @@ export interface WorldMapProps {
   focusIso3: string | null;
   panel: string | null;
   onPick: (country: Country | null, isAdding: boolean) => void;
-  onClear: () => void;
   onFirstDraw: () => void;
 }
 
@@ -48,7 +47,7 @@ function moveTooltip(tooltip: HTMLElement, x: number, y: number): void {
 export const WorldMap = memo(function WorldMap(props: WorldMapProps) {
   const { world, label, getFill, getDetail, selectedIso3, compared, focusIso3, panel } = props;
   const { members, isPlaceShown } = props;
-  const { onPick, onClear, onFirstDraw } = props;
+  const { onPick, onFirstDraw } = props;
   const { language } = useLanguage();
   const viewport = useRef<HTMLDivElement>(null);
   const visibleArea = useRef<HTMLDivElement>(null);
@@ -105,15 +104,6 @@ export const WorldMap = memo(function WorldMap(props: WorldMapProps) {
     onTap: pickShape,
     onFirstDraw,
   });
-
-  useEffect(() => {
-    if (selectedIso3 === null && !isPlaceShown) return;
-    const clearOnEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClear();
-    };
-    window.addEventListener('keydown', clearOnEscape);
-    return () => window.removeEventListener('keydown', clearOnEscape);
-  }, [selectedIso3, isPlaceShown, onClear]);
 
   const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
     if (tooltip.current) moveTooltip(tooltip.current, event.clientX, event.clientY);

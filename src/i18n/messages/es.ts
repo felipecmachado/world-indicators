@@ -8,6 +8,7 @@ import type {
   ValueStyle,
 } from '../../indicators/types';
 import { EXPLANATIONS_ES } from '../explanations/es';
+import { BAR_ES } from '../bar/es';
 import { createHeadlineEs } from '../headlines/es';
 import {
   findScale,
@@ -1845,8 +1846,6 @@ export const es: Messages = {
     const tail = before === null ? '' : `, ${describeBefore(indicatorId, before)}`;
     return `${subject} ${move} ${span}${tail}.`;
   },
-  describePlaceMarks: (indicatorId, since) =>
-    `O haz clic en un país del mapa. Las marcas dan el veredicto ${since} para ${getPlaceSubject(indicatorId).replace(/,$/, '')}.`,
   indicatorNotes: {
     'big-macs-per-gdp-per-person':
       'El PIB per cápita es la economía dividida entre el número de habitantes, no un salario: esto muestra, de forma aproximada, hasta dónde llega una parte media de la economía, no lo que gana un trabajador.',
@@ -1862,18 +1861,14 @@ export const es: Messages = {
   },
 
   timeline: 'Línea de tiempo',
-  showTimeline: 'Recorrer los años',
-  noTimeline: 'No disponible en datos trimestrales',
   yearShown: 'Año mostrado en el mapa',
   playYears: 'Reproducir los años',
   pauseYears: 'Pausar',
-  latestYear: 'Más reciente',
   latestIn: (year) => `Más reciente, ${year}`,
 
   legend: 'Leyenda',
   collapseLegend: 'Contraer leyenda',
   showLegend: 'Mostrar leyenda',
-  chooseMode: 'Qué muestra el mapa',
   change: 'Variación',
   chooseStartYear: 'Variación desde qué año',
   startYearBefore: 'Desde',
@@ -1978,6 +1973,7 @@ export const es: Messages = {
       'Compilado para esta app a partir de las leyes y las páginas de organismos oficiales de cada país',
   },
 
+  bar: BAR_ES,
   headline: createHeadlineEs(HEADLINE_GRAMMAR),
   places: PLACES_ES,
   report: REPORT_ES,
@@ -2101,10 +2097,8 @@ export const es: Messages = {
   groupHint: '←→ tema',
   openHint: 'Enter abre',
   swipeHint: 'Desliza la fila de arriba para ver más temas',
-  changeIndicator: 'Cambiar indicador',
   chooseLanguage: 'Idioma',
   copyLink: 'Copiar enlace',
-  toThisView: 'A esta vista',
   copyLinkTo: (names) => `Copiar enlace: ${names}`,
   linkCopied: (names) => `Enlace copiado: ${names}`,
   copyByHand: 'Copia este enlace',

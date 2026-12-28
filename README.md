@@ -7,10 +7,10 @@ A world map, drawn like a 19th-century engraved atlas, that paints every country
 ## Main features
 
 - **A hundred and three indicators on one map.** Labour, economy, trade, finance, health, society, population, environment, energy, agriculture, technology and laws. Press `/` to pick one by theme or by typing a few letters, with a short explanation of each.
-- **Latest or change.** See the figure itself, or how far it moved since a year you pick. Green means getting better and red means getting worse, and a sentence above the legend says what the map shows.
+- **Latest or change.** See the figure itself, or how far it moved since a year you pick, from the sentence at the top of the map. Green means getting better and red means getting worse, and a sentence above the legend says what the map shows.
 - **A sheet for every country.** Click a country for its figure in one sentence, its rank, its history since 2000, its neighbours and its other main indicators.
 - **The World and twelve groups.** G7, G20, EU, BRICS, the great, middle and emerging powers and the regions, each with its figure, a verdict in words and how its members are doing, plus a report of every indicator.
-- **A timeline.** Drag it or press play to watch the map change year by year.
+- **The years in motion.** Press play to watch the map change year by year.
 - **A ranking.** Every country ranked in a table you can sort, filter by region and open as a full page.
 - **A comparison.** Up to ten countries in one chart, with their figures side by side.
 - **A link to any view.** *Copy link* gives the address of exactly what is on screen.
@@ -18,7 +18,7 @@ A world map, drawn like a 19th-century engraved atlas, that paints every country
 
 ![Brazil selected: headline figure, history, neighbours and other indicators](docs/screenshots/country.jpg)
 
-![The G20 chosen in the country filter: its members keep their colours, and its sheet has the group's figure, its history against the world and a table of the members](docs/screenshots/place.jpg)
+![The G20 chosen: its members keep their colours, and its sheet has the group's figure, its history against the world and a table of the members](docs/screenshots/place.jpg)
 
 ![One view of the World report: every indicator in one table, with its figure, its change over ten years and a verdict](docs/screenshots/report.jpg)
 

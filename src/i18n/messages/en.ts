@@ -16,6 +16,7 @@ import type {
   ValueStyle,
 } from '../../indicators/types';
 import { EXPLANATIONS_EN } from '../explanations/en';
+import { BAR_EN } from '../bar/en';
 import { createHeadlineEn } from '../headlines/en';
 import type { Language } from '../languages';
 import { lowerFirst } from '../lowerFirst';
@@ -1744,8 +1745,6 @@ export const en = {
     const tail = before === null ? '' : `, ${describeBefore(before)}`;
     return `${subject} ${move} ${span}${tail}.`;
   },
-  describePlaceMarks: (indicatorId: IndicatorId, since: string) =>
-    `Or click a country on the map. The marks give the verdict ${since} for ${getPlaceSubject(indicatorId).replace(/,$/, '')}.`,
   indicatorNotes: {
     'big-macs-per-gdp-per-person':
       'GDP per person is the economy divided by the number of people, not a salary: this shows roughly how far an average share of the economy goes, not what a worker earns.',
@@ -1761,18 +1760,14 @@ export const en = {
   },
 
   timeline: 'Timeline',
-  showTimeline: 'Move through the years',
-  noTimeline: 'Not for quarterly figures',
   yearShown: 'Year shown on the map',
   playYears: 'Play the years',
   pauseYears: 'Pause',
-  latestYear: 'Latest',
   latestIn: (year: string) => `Latest, ${year}`,
 
   legend: 'Legend',
   collapseLegend: 'Collapse legend',
   showLegend: 'Show legend',
-  chooseMode: 'What the map shows',
   change: 'Change',
   chooseStartYear: 'Change since which year',
   startYearBefore: 'Since',
@@ -1876,6 +1871,7 @@ export const en = {
       'Compiled for this app from the laws and official agency pages of each country',
   } as Record<SeriesSource, string>,
 
+  bar: BAR_EN,
   headline: createHeadlineEn(HEADLINE_GRAMMAR),
   places: PLACES_EN,
   report: REPORT_EN,
@@ -1999,10 +1995,8 @@ export const en = {
   groupHint: '←→ theme',
   openHint: 'Enter opens',
   swipeHint: 'Swipe the row above for more themes',
-  changeIndicator: 'Change indicator',
   chooseLanguage: 'Language',
   copyLink: 'Copy link',
-  toThisView: 'To this view',
   copyLinkTo: (names: string) => `Copy link: ${names}`,
   linkCopied: (names: string) => `Link copied: ${names}`,
   copyByHand: 'Copy this link',

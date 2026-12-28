@@ -10,13 +10,12 @@ import {
 } from 'react';
 import type { PanelName } from '../../app/viewChoice';
 import { useMessages, type Messages } from '../../i18n';
-import { CompareIcon, GlobeIcon, TableIcon, TimelineIcon, ToolsIcon } from '../icons';
+import { CompareIcon, GlobeIcon, TableIcon, ToolsIcon } from '../icons';
 import { getNextIndex, listTools, type Tool, type ToolName, type ToolsState } from './toolList';
 import './tools.css';
 
 export interface ToolsMenuProps extends ToolsState {
   buttonRef: RefObject<HTMLButtonElement | null>;
-  onToggleTimeline: () => void;
   onTogglePanel: (panel: PanelName) => void;
   onToggleReport: () => void;
 }
@@ -32,19 +31,13 @@ interface ToolSwitchProps {
 }
 
 const ICONS: Record<ToolName, ReactNode> = {
-  timeline: <TimelineIcon />,
   ledger: <TableIcon />,
   compare: <CompareIcon />,
   report: <GlobeIcon />,
 };
 
-function getToolWords(messages: Messages, { name, isAvailable }: Tool): ToolWords {
+function getToolWords(messages: Messages, { name }: Tool): ToolWords {
   switch (name) {
-    case 'timeline':
-      return {
-        label: messages.timeline,
-        hint: isAvailable ? messages.showTimeline : messages.noTimeline,
-      };
     case 'ledger':
       return { label: messages.ledger, hint: messages.showLedger };
     case 'compare':
@@ -55,7 +48,7 @@ function getToolWords(messages: Messages, { name, isAvailable }: Tool): ToolWord
 }
 
 function ToolSwitch({ tool, onToggle }: ToolSwitchProps) {
-  const { name, isOn, isAvailable } = tool;
+  const { name, isOn } = tool;
   const { label, hint } = getToolWords(useMessages(), tool);
   return (
     <button
@@ -64,8 +57,7 @@ function ToolSwitch({ tool, onToggle }: ToolSwitchProps) {
       className="tool-switch"
       tabIndex={-1}
       aria-checked={isOn}
-      aria-disabled={!isAvailable}
-      onClick={() => isAvailable && onToggle(name)}
+      onClick={() => onToggle(name)}
     >
       {ICONS[name]}
       <span className="tool-switch-text">
@@ -82,7 +74,7 @@ function isControl(target: Element | null): boolean {
 }
 
 export function ToolsMenu(props: ToolsMenuProps) {
-  const { buttonRef, onToggleTimeline, onTogglePanel, onToggleReport, ...state } = props;
+  const { buttonRef, onTogglePanel, onToggleReport, ...state } = props;
   const messages = useMessages();
   const menuId = useId();
   const [isOpen, setIsOpen] = useState(false);
@@ -122,8 +114,7 @@ export function ToolsMenu(props: ToolsMenuProps) {
   };
 
   const toggleTool = (name: ToolName) => {
-    if (name === 'timeline') onToggleTimeline();
-    else if (name === 'report') {
+    if (name === 'report') {
       setIsOpen(false);
       onToggleReport();
     } else onTogglePanel(name);
@@ -134,7 +125,7 @@ export function ToolsMenu(props: ToolsMenuProps) {
       <button
         ref={buttonRef}
         type="button"
-        className="top-button tools-button"
+        className="bar-button tools-button"
         title={messages.tools}
         aria-haspopup="menu"
         aria-expanded={isOpen}
@@ -142,9 +133,7 @@ export function ToolsMenu(props: ToolsMenuProps) {
         onClick={() => setIsOpen(!isOpen)}
       >
         <ToolsIcon />
-        <span className="top-button-text">
-          <span className="top-button-name">{messages.tools}</span>
-        </span>
+        <span className="bar-button-text">{messages.tools}</span>
       </button>
       {isOpen && (
         <div

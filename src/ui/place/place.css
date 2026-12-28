@@ -49,10 +49,7 @@
 }
 
 .country-filter {
-  grid-area: place;
-  justify-self: start;
   max-width: 100%;
-  pointer-events: auto;
 }
 
 .place-control {
@@ -128,21 +125,6 @@
 .place-option[aria-pressed='true'] {
   background: var(--ink);
   color: #f6ecd4;
-}
-
-.place-option[aria-pressed='true'] .verdict-mark[data-verdict='rising'],
-.place-option[aria-pressed='true'] .verdict-mark[data-verdict='falling'] {
-  background: var(--parchment);
-}
-
-.place-hint {
-  width: 0;
-  min-width: 100%;
-  margin: 0;
-  color: var(--ink-soft);
-  font-size: 15px;
-  font-style: italic;
-  line-height: 1.3;
 }
 
 .place-headline-change {

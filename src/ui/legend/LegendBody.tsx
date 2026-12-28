@@ -107,19 +107,15 @@ export function LegendBody({ view, group, members, bands, isExpanded }: LegendBo
   const showsCount = isHighlighting && (picked === null || !hasDistribution);
 
   const readout = (
-    <div className="legend-readout">
+    <div className="legend-readout" data-highlighting={isHighlighting}>
       <p aria-live="polite">
         {showsCount
           ? messages.countHighlighted(countHighlighted(view, pressed, members))
           : describeReadout(messages, view, picked)}
       </p>
       {isHighlighting && (
-        <button
-          type="button"
-          aria-label={messages.clearHighlight}
-          title={messages.clearHighlight}
-          onClick={clear}
-        >
+        <button type="button" title={messages.clearHighlight} onClick={clear}>
+          <span className="legend-clear-text">{messages.clearHighlight}</span>
           <CloseIcon />
         </button>
       )}

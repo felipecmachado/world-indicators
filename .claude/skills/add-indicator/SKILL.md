@@ -67,7 +67,7 @@ An index is 100 in a base year in every country, so a level map would compare nu
 - **Words.** The `ValueStyle` names the base year (`index-2010`), and its words in each language say *2010 = 100*: `VALUE_UNITS`, `CHANGE_UNITS`, and `axisUnits` for the chart.
 - **Groups.** Decide whether an average by population means anything. When it does not, add the id to `NOT_AVERAGED_IDS` with its reason in `src/i18n/places/`.
 - **Explanation.** `keepInMind` starts with what the index cannot tell: where the figure is higher.
-- **Look at.** The legend has no switch, a link that ends in a year still opens the change, and the ledger, the report and the comparison never rank by the index.
+- **Look at.** *When* offers the change alone and says why, a link that ends in a year still opens the change, and the ledger, the report and the comparison never rank by the index.
 
 ### When the indicator is a status, not a number
 

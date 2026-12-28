@@ -6,7 +6,6 @@ import {
   useState,
   type FocusEvent,
   type KeyboardEvent,
-  type ReactNode,
   type RefObject,
 } from 'react';
 import { useMessages, type Messages } from '../../i18n';
@@ -17,16 +16,9 @@ import {
   REGION_IDS,
   WORLD_PLACE,
   type PlaceId,
-  type Verdict,
 } from '../../indicators';
 import { ChevronIcon, CloseIcon, FilterIcon } from '../icons';
-import { VerdictMark } from './VerdictMark';
 import './place.css';
-
-export interface PlaceMark {
-  verdict: Verdict | null;
-  word: string;
-}
 
 export interface AllGroupsChoice {
   isChosen: boolean;
@@ -36,12 +28,9 @@ export interface AllGroupsChoice {
 export interface PlaceMenuProps {
   buttonRef: RefObject<HTMLButtonElement | null>;
   place: PlaceId;
-  allGroups?: AllGroupsChoice;
-  getMark?: (place: PlaceId) => PlaceMark;
-  hint?: ReactNode;
-  onOpen?: () => void;
+  allGroups: AllGroupsChoice;
   onChoose: (place: PlaceId) => void;
-  onClear?: () => void;
+  onClear: () => void;
 }
 
 interface PlaceRowGroup {
@@ -52,7 +41,6 @@ interface PlaceRowGroup {
 interface PlaceOptionProps {
   name: string;
   isChosen: boolean;
-  mark: PlaceMark | null;
   onChoose: () => void;
 }
 
@@ -65,18 +53,10 @@ function listRowGroups({ places }: Messages): PlaceRowGroup[] {
   ];
 }
 
-function PlaceOption({ name, isChosen, mark, onChoose }: PlaceOptionProps) {
+function PlaceOption({ name, isChosen, onChoose }: PlaceOptionProps) {
   return (
-    <button
-      type="button"
-      className="place-option"
-      aria-pressed={isChosen}
-      title={mark?.word}
-      onClick={onChoose}
-    >
-      {mark && <VerdictMark verdict={mark.verdict} />}
+    <button type="button" className="place-option" aria-pressed={isChosen} onClick={onChoose}>
       {name}
-      {mark && <span className="visually-hidden">, {mark.word}</span>}
     </button>
   );
 }
@@ -92,10 +72,10 @@ function isControl(target: Element | null): boolean {
 }
 
 export function PlaceMenu(props: PlaceMenuProps) {
-  const { buttonRef, place, allGroups, getMark, hint, onOpen, onChoose, onClear } = props;
+  const { buttonRef, place, allGroups, onChoose, onClear } = props;
   const messages = useMessages();
-  const isAllGroups = allGroups?.isChosen ?? false;
-  const canClear = onClear !== undefined && place !== WORLD_PLACE && !isAllGroups;
+  const { isChosen: isAllGroups } = allGroups;
+  const canClear = place !== WORLD_PLACE && !isAllGroups;
   const panelId = useId();
   const [isOpen, setIsOpen] = useState(false);
   const area = useRef<HTMLDivElement>(null);
@@ -121,11 +101,6 @@ export function PlaceMenu(props: PlaceMenuProps) {
     return () => window.removeEventListener('click', closeOnOutsideClick, true);
   }, [isOpen]);
 
-  const toggle = () => {
-    if (!isOpen) onOpen?.();
-    setIsOpen(!isOpen);
-  };
-
   const close = () => {
     setIsOpen(false);
     buttonRef.current?.focus();
@@ -138,12 +113,12 @@ export function PlaceMenu(props: PlaceMenuProps) {
 
   const chooseAllGroups = () => {
     close();
-    allGroups?.onChoose();
+    allGroups.onChoose();
   };
 
   const clear = () => {
     close();
-    onClear?.();
+    onClear();
   };
 
   const closeOnEscape = (event: KeyboardEvent) => {
@@ -171,7 +146,7 @@ export function PlaceMenu(props: PlaceMenuProps) {
           aria-haspopup="dialog"
           aria-expanded={isOpen}
           aria-controls={isOpen ? panelId : undefined}
-          onClick={toggle}
+          onClick={() => setIsOpen(!isOpen)}
         >
           <FilterIcon />
           <span className="top-button-text">
@@ -211,22 +186,19 @@ export function PlaceMenu(props: PlaceMenuProps) {
                     key={placeId}
                     name={getPlaceName(messages, placeId)}
                     isChosen={!isAllGroups && placeId === place}
-                    mark={getMark?.(placeId) ?? null}
                     onChoose={() => choose(placeId)}
                   />
                 ))}
-                {allGroups && ids.includes(WORLD_PLACE) && (
+                {ids.includes(WORLD_PLACE) && (
                   <PlaceOption
                     name={messages.report.allGroups}
                     isChosen={isAllGroups}
-                    mark={null}
                     onChoose={chooseAllGroups}
                   />
                 )}
               </div>
             </div>
           ))}
-          {hint}
         </div>
       )}
     </div>

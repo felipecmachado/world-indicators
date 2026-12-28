@@ -1,4 +1,4 @@
-import type { YearRange } from '../../indicators';
+import type { ChangeWindow, YearRange } from '../../indicators';
 
 export interface YearTick {
   year: number;
@@ -29,4 +29,12 @@ export function listYearTicks(years: YearRange): YearTick[] {
       isMinor: !isEnd && year % MAJOR_STEP !== 0,
     };
   });
+}
+
+export function getSpanStart(
+  years: YearRange,
+  year: number,
+  windowYears: ChangeWindow | null,
+): number {
+  return Math.max(0, getShare(years, year - (windowYears ?? 0)));
 }

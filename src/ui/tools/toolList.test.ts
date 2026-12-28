@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { getNextIndex, listTools, type ToolName, type ToolsState } from './toolList';
 
-const CLOSED: ToolsState = { isTimelineOn: false, hasYears: true, panel: null, isReportOpen: false };
+const CLOSED: ToolsState = { panel: null, isReportOpen: false };
 
 function getToolsOn(state: ToolsState): ToolName[] {
   return listTools(state)
@@ -10,9 +10,8 @@ function getToolsOn(state: ToolsState): ToolName[] {
 }
 
 describe('listTools', () => {
-  it('lists the timeline, the ledger, the comparison and the report, all off at first', () => {
+  it('lists the ledger, the comparison and the report, all off at first', () => {
     expect(listTools(CLOSED).map(({ name }) => name)).toEqual([
-      'timeline',
       'ledger',
       'compare',
       'report',
@@ -20,22 +19,13 @@ describe('listTools', () => {
     expect(getToolsOn(CLOSED)).toEqual([]);
   });
 
-  it('follows the open panel, one at a time, next to the timeline', () => {
+  it('follows the open panel, one at a time', () => {
     expect(getToolsOn({ ...CLOSED, panel: 'ledger' })).toEqual(['ledger']);
     expect(getToolsOn({ ...CLOSED, panel: 'compare' })).toEqual(['compare']);
-    expect(getToolsOn({ ...CLOSED, isTimelineOn: true, panel: 'compare' })).toEqual([
-      'timeline',
-      'compare',
-    ]);
   });
 
   it('shows the panel behind the report as off', () => {
     expect(getToolsOn({ ...CLOSED, panel: 'ledger', isReportOpen: true })).toEqual(['report']);
-  });
-
-  it('has no timeline for an indicator without years', () => {
-    const [timeline] = listTools({ ...CLOSED, isTimelineOn: true, hasYears: false });
-    expect(timeline).toEqual({ name: 'timeline', isOn: false, isAvailable: false });
   });
 });
 

@@ -10,6 +10,7 @@ import type {
   StatusIndicatorId,
 } from '../indicators/types';
 import type { Verdict } from '../indicators/verdict';
+import type { NoChangeReason } from '../indicators/whenOptions';
 
 export type Direction = 'rise' | 'fall';
 
@@ -325,6 +326,67 @@ export interface HeadlineGrammar {
   openLevel: (indicatorId: IndicatorId) => string;
   getMoveVerb: (indicatorId: IndicatorId, direction: Direction) => string;
   getGrowthVerb: (indicatorId: IndicatorId, direction: Direction) => string;
+}
+
+export interface PlacePhrase {
+  preposition: string;
+  name: string;
+}
+
+export interface BarWords {
+  sentence: string;
+  what: string;
+  where: string;
+  when: string;
+  inPlace: (place: PlaceId) => PlacePhrase;
+  latestFigure: (period: string) => string;
+  latestFigures: (from: string, to: string) => string;
+  figureIn: (period: string) => string;
+  figuresFrom: (from: string, to: string) => string;
+  changeSince: (from: string) => string;
+  pastChange: (from: string, to: string) => string;
+  changeOver: (years: number) => string;
+  pastChangeOver: (years: number, to: string) => string;
+  latestQuarter: (period: string) => string;
+  changeOnYear: string;
+  statusOn: (year: string) => string;
+  shortChange: (from: string) => string;
+  shortPastChange: (from: string, to: string) => string;
+  shortChangeOver: (years: number) => string;
+  shortChangeOnYear: string;
+  sinceHead: (period: string) => string;
+  whichYear: string;
+  whichQuarter: string;
+  latestQuarters: (from: string, to: string) => string;
+  quartersNote: string;
+  play: string;
+  whatToShow: string;
+  figureOfYear: string;
+  latestFigureOnly: string;
+  figureOfQuarter: string;
+  lawOnLastDay: string;
+  changeSinceYear: string;
+  changeOverYears: string;
+  changeOnYearEarlier: string;
+  notHere: string;
+  valueInPlace: (value: string, place: PlaceId) => string;
+  countCountries: (count: number) => string;
+  startYears: string;
+  spans: string;
+  countYears: (years: number) => string;
+  startYearsNote: string;
+  ownYearsNote: string;
+  shortSpansNote: string;
+  latestOfEach: (from: string, to: string) => string;
+  yearlyPlacesNote: string;
+  whyNoChange: string;
+  noChangeReasons: Record<NoChangeReason, string>;
+  whyNoFigure: string;
+  indexReason: string;
+  frequency: string;
+  show: string;
+  close: string;
+  closeYears: string;
 }
 
 export interface HeadlineWords {

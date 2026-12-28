@@ -1,0 +1,90 @@
+import type { PlaceId } from '../../indicators/places';
+import type { BarWords } from '../phrases';
+
+const PLACES: Record<PlaceId, string> = {
+  world: 'el Mundo',
+  g7: 'el G7',
+  g20: 'el G20',
+  eu: 'la Unión Europea',
+  brics: 'los BRICS',
+  greatpowers: 'las grandes potencias',
+  middlepowers: 'las potencias medias',
+  emergingpowers: 'las potencias emergentes',
+  americas: 'las Américas',
+  africa: 'África',
+  asia: 'Asia',
+  europe: 'Europa',
+  oceania: 'Oceanía',
+};
+
+function countYears(years: number): string {
+  return `${years} ${years === 1 ? 'año' : 'años'}`;
+}
+
+export const BAR_ES: BarWords = {
+  sentence: 'Qué muestra la app',
+  what: 'Qué',
+  where: 'Dónde',
+  when: 'Cuándo',
+  inPlace: (place) => ({ preposition: 'en', name: PLACES[place] }),
+  latestFigure: (period) => `último dato, ${period}`,
+  latestFigures: (from, to) => `últimos datos, ${from} a ${to}`,
+  figureIn: (period) => `en ${period}`,
+  figuresFrom: (from, to) => `de ${from} a ${to}`,
+  changeSince: (from) => `variación desde ${from}`,
+  pastChange: (from, to) => `en ${to}, variación desde ${from}`,
+  changeOver: (years) => `variación en unos ${countYears(years)}`,
+  pastChangeOver: (years, to) => `en ${to}, variación en unos ${countYears(years)}`,
+  latestQuarter: (period) => `último trimestre, ${period}`,
+  changeOnYear: 'variación en un año',
+  statusOn: (year) => `el 31 de diciembre de ${year}`,
+  shortChange: (from) => `desde ${from}`,
+  shortPastChange: (from, to) => `de ${from} a ${to}`,
+  shortChangeOver: (years) => `en unos ${countYears(years)}`,
+  shortChangeOnYear: 'en un año',
+  sinceHead: (period) => `Desde ${period}`,
+  whichYear: 'Qué año',
+  whichQuarter: 'Qué trimestre',
+  latestQuarters: (from, to) =>
+    from === to ? `Más reciente, ${to}` : `Más recientes, ${from} a ${to}`,
+  quartersNote:
+    'Los países publican en momentos distintos, así que cada uno muestra su último trimestre.',
+  play: 'Reproducir',
+  whatToShow: 'Qué mostrar',
+  figureOfYear: 'El valor del año',
+  latestFigureOnly: 'El último valor',
+  figureOfQuarter: 'El valor del trimestre',
+  lawOnLastDay: 'La ley el 31 de diciembre',
+  changeSinceYear: 'La variación desde…',
+  changeOverYears: 'La variación en unos…',
+  changeOnYearEarlier: 'La variación en un año',
+  notHere: 'no hay',
+  valueInPlace: (value, place) => `${value} en ${PLACES[place]}`,
+  countCountries: (count) => `${count} ${count === 1 ? 'país' : 'países'}`,
+  startYears: 'Variación desde qué año',
+  spans: 'Variación en cuántos años',
+  countYears,
+  startYearsNote: 'Siempre 1, 3, 5 o 10 años antes del año que elegiste.',
+  ownYearsNote: 'Cada país tiene sus dos años, separados más o menos por ese tiempo.',
+  shortSpansNote:
+    'Los de línea discontinua no se pueden elegir: en tan poco tiempo muchos países apenas cambian.',
+  latestOfEach: (from, to) => `Cada país muestra su último valor, de ${from} a ${to}.`,
+  yearlyPlacesNote:
+    'El Mundo y los grupos solo tienen valores anuales: pocos países publican por trimestre.',
+  whyNoChange: '¿Por qué no hay variación?',
+  noChangeReasons: {
+    status:
+      'Una ley tiene una situación, no un valor que sube o baja. Reproduce los años para ver cómo se extiende.',
+    surveys:
+      'Los valores vienen de años y encuestas distintos, o casi nunca cambian. La variación podría ser una que no ocurrió.',
+    'same-map':
+      'El promedio que se descuenta no cambia, así que este sería el mismo mapa de la variación de la temperatura.',
+  },
+  whyNoFigure: '¿Por qué no hay valor?',
+  indexReason:
+    'Es un índice, 100 en el mismo año en todos los países. Dice cuánto cambiaron los precios, nunca dónde la vivienda cuesta más.',
+  frequency: 'Datos',
+  show: 'Mostrar',
+  close: 'Cerrar',
+  closeYears: 'Cerrar los años y mostrar el más reciente',
+};
