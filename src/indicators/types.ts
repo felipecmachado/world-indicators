@@ -75,6 +75,7 @@ export type IndicatorId =
   | 'savings'
   | 'government-consumption'
   | 'pension-spending'
+  | 'central-government-debt'
   | 'agriculture-share'
   | 'manufacturing-share'
   | 'services-share'
@@ -186,6 +187,8 @@ export type OutputStyle =
   | 'co2-tonnes'
   | 'articles';
 
+export type AmountStyle = OutputStyle | 'dollar-amount';
+
 export type ValueStyle =
   | 'percent'
   | 'percent-change'
@@ -214,7 +217,7 @@ export type ValueStyle =
   | 'kg-per-hectare'
   | 'kwh'
   | 'burgers'
-  | OutputStyle;
+  | AmountStyle;
 
 export type GoodDirection = 'up' | 'down';
 
@@ -314,6 +317,7 @@ export type SeriesSource =
   | 'world-bank-comtrade'
   | 'world-bank-imf-payments'
   | 'world-bank-imf-credit'
+  | 'world-bank-imf-public-debt'
   | 'world-bank-wfe'
   | 'world-bank-imf-access'
   | 'world-bank-maternal-mortality'

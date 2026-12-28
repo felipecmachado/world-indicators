@@ -148,6 +148,13 @@ export const EXPLANATIONS_PT_BR: Explanations = {
     keepInMind:
       'Mostra o gasto, não a generosidade: países com mais idosos gastam mais, e a proporção cai quando o PIB salta. A pensão por morte é contada à parte. Só os membros da OCDE e alguns outros países informam.',
   },
+  'central-government-debt': {
+    line: 'Quanto o governo central deve, em dólares',
+    measures:
+      'Tudo o que o governo central (federal) deve no fim do ano, em US$ correntes. As dívidas de estados, províncias e municípios ficam de fora.',
+    keepInMind:
+      'China e países federais podem parecer menores que toda a sua dívida pública. O dólar é o do fim do ano: se o câmbio oscila, o valor muda. Os países informam se quiserem: Índia, Arábia Saudita, Rússia e outros faltam.',
+  },
   'agriculture-share': {
     line: 'O que agropecuária, silvicultura e pesca somam à economia, % do PIB',
     measures:

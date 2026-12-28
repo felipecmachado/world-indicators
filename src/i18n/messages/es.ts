@@ -206,6 +206,11 @@ const PENSION_SPENDING: Grammar = {
   subject: 'gasto público en pensiones de vejez como proporción del PIB',
   moves: RISE_AND_FALL,
 };
+const CENTRAL_GOVERNMENT_DEBT: Grammar = {
+  article: 'la',
+  subject: 'deuda del gobierno central en dólares',
+  moves: RISE_AND_FALL,
+};
 const AGRICULTURE_SHARE: Grammar = {
   article: 'la',
   subject: 'participación de la agricultura en el PIB',
@@ -503,6 +508,7 @@ const GRAMMAR: Record<IndicatorId, Grammar> = {
   savings: SAVINGS,
   'government-consumption': GOVERNMENT_CONSUMPTION,
   'pension-spending': PENSION_SPENDING,
+  'central-government-debt': CENTRAL_GOVERNMENT_DEBT,
   'agriculture-share': AGRICULTURE_SHARE,
   'manufacturing-share': MANUFACTURING_SHARE,
   'services-share': SERVICES_SHARE,
@@ -781,6 +787,7 @@ const VALUE_UNITS: Record<ValueStyle, string> = {
   'kg-per-hectare': 'kg por hectárea',
   kwh: 'kWh',
   burgers: 'hamburguesas',
+  'dollar-amount': '',
   ...OUTPUT_UNITS,
 };
 const CHANGE_UNITS: Record<ValueStyle, string> = {
@@ -928,6 +935,16 @@ export const es: Messages = {
   getChangeUnit: (style) => CHANGE_UNITS[style],
   getSizeUnit: (style, size) => (size === 1 && ONE_UNIT[style]) || CHANGE_UNITS[style],
   outputScales: OUTPUT_SCALES,
+  dollarThresholdScales: [
+    { from: 2e12, divisor: 1e12, minDecimals: 0, maxDecimals: 3, unit: ' billones' },
+    { from: 1e12, divisor: 1e12, minDecimals: 0, maxDecimals: 3, unit: ' billón' },
+    { from: 0, divisor: 1e9, minDecimals: 0, maxDecimals: 3, unit: ' mil millones' },
+  ],
+  dollarTickScales: [
+    { from: 2e12, divisor: 1e12, minDecimals: 0, maxDecimals: 3, unit: '\u00a0billones' },
+    { from: 1e12, divisor: 1e12, minDecimals: 0, maxDecimals: 3, unit: '\u00a0billón' },
+    { from: 0, divisor: 1e9, minDecimals: 0, maxDecimals: 3, unit: '\u00a0mM' },
+  ],
   populationScales: PEOPLE_SCALES,
 
   indicators: {
@@ -1077,6 +1094,13 @@ export const es: Messages = {
       low: 'Menor',
       high: 'Mayor',
       keywords: 'jubilaciones jubilados mayores gobierno estado seguridad social',
+    },
+    'central-government-debt': {
+      name: 'Deuda del gobierno central',
+      unit: 'deuda bruta a fin de año, US$ corrientes',
+      low: 'Menor',
+      high: 'Mayor',
+      keywords: 'pública federal nacional soberana gubernamental endeudamiento dólares tesoro bonos',
     },
     'agriculture-share': {
       name: 'Agricultura en el PIB',
@@ -1695,6 +1719,7 @@ export const es: Messages = {
     'kg-per-hectare': 'kg por hectárea',
     kwh: 'kWh por persona',
     burgers: 'hamburguesas al año',
+    'dollar-amount': 'US$ corrientes',
     ...OUTPUT_UNITS,
     'us-dollars': 'US$ corrientes',
   },
@@ -1941,6 +1966,7 @@ export const es: Messages = {
     'world-bank-comtrade': 'UN Comtrade y WITS, vía Banco Mundial',
     'world-bank-imf-payments': 'Balance of Payments Statistics del FMI, vía Banco Mundial',
     'world-bank-imf-credit': 'FMI (International Financial Statistics), OCDE y Banco Mundial',
+    'world-bank-imf-public-debt': 'Banco Mundial y FMI, Quarterly Public Sector Debt',
     'world-bank-wfe': 'World Federation of Exchanges, vía Banco Mundial',
     'world-bank-imf-access': 'Financial Access Survey del FMI, vía Banco Mundial',
     'world-bank-maternal-mortality':

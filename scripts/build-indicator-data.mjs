@@ -80,6 +80,7 @@ import { buildIlostatSeries, ILOSTAT_CODES } from './ilostat.mjs';
 import { buildLegalStatusSeries, LEGAL_STATUS_CODES } from './legal-statuses.mjs';
 import { buildOecdSeries, OECD_CODES } from './oecd.mjs';
 import { buildOurWorldInDataSeries, OUR_WORLD_IN_DATA_CODES } from './our-world-in-data.mjs';
+import { buildPublicDebtSeries, PUBLIC_DEBT_CODES } from './public-debt.mjs';
 
 const API_URL = 'https://api.worldbank.org/v2/country/all/indicator';
 const DEFAULT_SOURCE = 'world-bank';
@@ -192,6 +193,7 @@ const OTHER_SOURCE_CODES = [
   ...OECD_CODES,
   ...EMBER_CODES,
   ...BIS_CODES,
+  ...PUBLIC_DEBT_CODES,
   ...BIG_MAC_CODES,
   ...LEGAL_STATUS_CODES,
 ];
@@ -284,6 +286,7 @@ const allSeries = [
   ...(await buildOecdSeries(YEARS, mapCodes)),
   ...(await buildEmberSeries(YEARS, mapCodes)),
   ...(await buildBisSeries(YEARS, mapCodes)),
+  ...(await buildPublicDebtSeries(YEARS, mapCodes)),
 ];
 for (const code of SERIES_CODES) {
   if (OTHER_SOURCE_CODES.includes(code) || DERIVED_CODES.includes(code)) continue;

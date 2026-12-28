@@ -146,6 +146,28 @@ describe('format', () => {
     ]);
   });
 
+  it('scales an amount of dollars, its thresholds and its ticks', () => {
+    const debt = makeLevel({ valueStyle: 'dollar-amount' });
+    const format = (write: (messages: (typeof LANGUAGES)[number], value: number) => string) =>
+      LANGUAGES.map((messages) => [10e9, 1e12].map((value) => write(messages, value)));
+    expect(format((messages, value) => formatTick(messages, debt, value))).toEqual([
+      ['10B', '1T'],
+      ['10\u00a0bi', '1\u00a0tri'],
+      ['10\u00a0mM', '1\u00a0billón'],
+    ]);
+    expect(format((messages, value) => formatThreshold(messages, debt, value))).toEqual([
+      ['US$10 billion', 'US$1 trillion'],
+      ['US$\u00a010 bilhões', 'US$\u00a01 trilhão'],
+      ['US$\u00a010 mil millones', 'US$\u00a01 billón'],
+    ]);
+    expect(formatWithUnit(EN, debt.indicator, 168.9e6)).toBe('US$169 million');
+    expect(formatWithUnit(EN, debt.indicator, 36.19e12)).toBe('US$36.2 trillion');
+    expect(getAxisUnit(EN, 'dollar-amount', 36.19e12)).toEqual({
+      divisor: 1e12,
+      name: 'US$ trillion',
+    });
+  });
+
   it('formats populations', () => {
     const format = (value: number) =>
       LANGUAGES.map((messages) => formatPopulation(messages, value));

@@ -10,6 +10,7 @@ import {
   BIG_MACS_PER_GDP_SERIES_CODE,
   BROADBAND_SUBSCRIPTIONS_SERIES_CODE,
   CANNABIS_SERIES_CODE,
+  CENTRAL_GOVERNMENT_DEBT_SERIES_CODE,
   CEREAL_YIELD_SERIES_CODE,
   CO2_EMISSIONS_SERIES_CODE,
   CO2_SERIES_CODE,
@@ -95,6 +96,7 @@ const CODES_WITHOUT_WORLD: readonly string[] = [
   PENSION_SPENDING_SERIES_CODE,
   HEALTH_COVERAGE_SERIES_CODE,
   HOUSE_PRICES_TO_INCOME_SERIES_CODE,
+  CENTRAL_GOVERNMENT_DEBT_SERIES_CODE,
 ];
 const CODES_WITH_LATE_WORLD: readonly string[] = [
   HOUSEHOLD_CONSUMPTION_SERIES_CODE,
@@ -447,6 +449,15 @@ describe('generated snapshot', () => {
     }
   });
 
+  it('leaves out the central government debts written in the wrong unit', () => {
+    const { source, periods, values } = readSeries(CENTRAL_GOVERNMENT_DEBT_SERIES_CODE);
+    expect(source).toBe('world-bank-imf-public-debt');
+    expect(values.MKD).toBeUndefined();
+    expect(values.KOR[periods.indexOf('2024')]).toBeNull();
+    expect(values.KOR[periods.indexOf('2023')]).toBeGreaterThan(8e11);
+    expect(values.USA[periods.indexOf('2025')]).toBeGreaterThan(30e12);
+  });
+
   it('averages the house prices of whole years only, and keeps the World of the source', () => {
     const { periods, values } = readSeries(REAL_HOUSE_PRICES_SERIES_CODE);
     const year2010 = periods.indexOf('2010');
@@ -611,6 +622,7 @@ describe('generated snapshot', () => {
     ['public-employees', '2025', 155],
     ['jobs-exposed-to-ai', '2025', 117],
     ['pension-spending', '2021', 42],
+    ['central-government-debt', '2025', 85],
     ['health-coverage', '2025', 43],
     ['electric-car-sales', '2025', 59],
     ['real-house-prices', '2025', 57],

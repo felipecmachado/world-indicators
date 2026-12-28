@@ -21,6 +21,7 @@ export {
   hasModeSwitch,
   hasMarkedEstimates,
   hasStatuses,
+  isAmount,
   isGrowth,
   isOutput,
   isQuarterly,

@@ -1,19 +1,26 @@
 import type { Messages } from '../i18n/messages';
 import { findScale, type AmountScale } from '../i18n/phrases';
-import { getOutputKind, isAtFloor, isGrowth, isOutput, isOutputStyle } from './lens';
+import {
+  getOutputKind,
+  isAmountStyle,
+  isAtFloor,
+  isGrowth,
+  isOutput,
+  isOutputStyle,
+} from './lens';
 import { hasFlooredEnd, hidesChange, type Measurement } from './measurements';
 import type { Period } from './periods';
 import { getStatus } from './statuses';
-import type { Indicator, IndicatorLens, OutputStyle, Series, ValueStyle } from './types';
+import type { AmountStyle, Indicator, IndicatorLens, Series, ValueStyle } from './types';
 
 const MINUS = '\u2212';
 const WORD_JOINER = '\u2060';
 const THOUSAND = 1e3;
 const THRESHOLD_DECIMALS = 3;
 export const SMALLEST_SHOWN_SHARE = 0.1;
-const DOLLAR_STYLES: readonly ValueStyle[] = ['money', 'price', 'us-dollars'];
+const DOLLAR_STYLES: readonly ValueStyle[] = ['money', 'price', 'us-dollars', 'dollar-amount'];
 const STYLES_WITH_ONE_UNIT_A_RANGE: readonly ValueStyle[] = ['years', 'degrees'];
-const DECIMALS: Record<Exclude<ValueStyle, OutputStyle>, number> = {
+const DECIMALS: Record<Exclude<ValueStyle, AmountStyle>, number> = {
   percent: 1,
   'percent-change': 1,
   money: 0,
@@ -73,6 +80,10 @@ function formatAbsolute(
   return getFormatter(locale, minDecimals, maxDecimals).format(Math.abs(value));
 }
 
+function getAmountScales({ outputScales }: Messages, style: AmountStyle): readonly AmountScale[] {
+  return outputScales[style === 'dollar-amount' ? 'us-dollars' : style];
+}
+
 function formatScaled(
   messages: Messages,
   value: number,
@@ -100,8 +111,8 @@ function getCurrency({ units }: Messages, style: ValueStyle): string {
 }
 
 function formatStyledAbsolute(messages: Messages, value: number, style: ValueStyle): string {
-  const text = isOutputStyle(style)
-    ? formatScaled(messages, value, messages.outputScales[style])
+  const text = isAmountStyle(style)
+    ? formatScaled(messages, value, getAmountScales(messages, style))
     : formatAbsolute(messages, value, DECIMALS[style], DECIMALS[style]);
   return `${getCurrency(messages, style)}${text}`;
 }
@@ -224,7 +235,19 @@ function getScaleSuffix({ units }: Messages, { indicator, windowYears }: Indicat
   return windowYears === null && isOutput(indicator) ? units.percent : '';
 }
 
+function formatDollarThreshold(
+  messages: Messages,
+  threshold: number,
+  scales: readonly AmountScale[],
+): string {
+  const { divisor, unit } = findScale(scales, threshold) ?? { divisor: 1, unit: '' };
+  return `${formatAbsolute(messages, threshold / divisor, 0, THRESHOLD_DECIMALS)}${unit}`;
+}
+
 export function formatTick(messages: Messages, lens: IndicatorLens, threshold: number): string {
+  if (lens.valueStyle === 'dollar-amount') {
+    return formatDollarThreshold(messages, threshold, messages.dollarTickScales);
+  }
   const isCompact = Math.abs(threshold) >= THOUSAND;
   const shown = isCompact ? threshold / THOUSAND : threshold;
   const text = formatAbsolute(messages, shown, 0, THRESHOLD_DECIMALS);
@@ -234,8 +257,8 @@ export function formatTick(messages: Messages, lens: IndicatorLens, threshold: n
 }
 
 export function getAxisUnit(messages: Messages, style: ValueStyle, highest: number): AxisUnit {
-  if (!isOutputStyle(style)) return { ...PLAIN_UNIT, name: messages.axisUnits[style] ?? null };
-  const scales = messages.outputScales[style];
+  if (!isAmountStyle(style)) return { ...PLAIN_UNIT, name: messages.axisUnits[style] ?? null };
+  const scales = getAmountScales(messages, style);
   const divisor = findScale(scales, highest)?.divisor;
   const plural = scales.find((scale) => scale.divisor === divisor);
   if (!plural) return PLAIN_UNIT;
@@ -250,7 +273,7 @@ export function formatAxisValue(
   style: ValueStyle,
   { divisor }: AxisUnit,
 ): string {
-  if (isOutputStyle(style)) return formatAbsolute(messages, value / divisor, 0, 2);
+  if (isAmountStyle(style)) return formatAbsolute(messages, value / divisor, 0, 2);
   const { units } = messages;
   const currency = getCurrency(messages, style);
   const isCompact = currency !== '' && Math.abs(value) >= THOUSAND;
@@ -264,6 +287,10 @@ export function formatThreshold(
   lens: IndicatorLens,
   threshold: number,
 ): string {
+  if (lens.valueStyle === 'dollar-amount') {
+    const amount = formatDollarThreshold(messages, threshold, messages.dollarThresholdScales);
+    return `${messages.units.currency}${amount}`;
+  }
   const text = formatAbsolute(messages, threshold, 0, THRESHOLD_DECIMALS);
   const sign = getSign(threshold, text, lens.scale.type === 'diverging');
   const currency = isOutputStyle(lens.valueStyle) ? '' : getCurrency(messages, lens.valueStyle);

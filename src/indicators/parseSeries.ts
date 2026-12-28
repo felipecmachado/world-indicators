@@ -33,6 +33,7 @@ const SOURCES: readonly unknown[] = [
   'world-bank-comtrade',
   'world-bank-imf-payments',
   'world-bank-imf-credit',
+  'world-bank-imf-public-debt',
   'world-bank-wfe',
   'world-bank-imf-access',
   'world-bank-maternal-mortality',

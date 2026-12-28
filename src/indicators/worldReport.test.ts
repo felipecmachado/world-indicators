@@ -205,6 +205,7 @@ describe('buildPlaceLines', () => {
     expect(isIndexed).toBe(true);
     expect(lines.map(({ history }) => history[0].value)).toEqual(lines.map(() => 100));
     expect(lines[0].history.at(-1)?.value).toBeCloseTo(349, 0);
+    expect(readLines('central-government-debt', 'blocs').isIndexed).toBe(false);
     expect(readLines('coffee-production', 'regions').startless).toEqual(['europe']);
   });
 });

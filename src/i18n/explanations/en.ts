@@ -148,6 +148,13 @@ export const EXPLANATIONS_EN: Explanations = {
     keepInMind:
       "It shows spending, not how generous pensions are: countries with more older people spend more, and the share falls when GDP jumps. Survivors' pensions are counted apart. Only OECD members and a few others report.",
   },
+  'central-government-debt': {
+    line: 'What the central government owes, in US dollars',
+    measures:
+      'All that the central (federal) government owes at the end of the year, in current US$. Debts of states, provinces and local governments are left out.',
+    keepInMind:
+      'China and federal countries can look smaller than their whole public debt. Dollars are at the year-end exchange rate, so a currency swing moves the figure. Reporting is voluntary: India, Saudi Arabia, Russia and others are missing.',
+  },
   'agriculture-share': {
     line: 'What farming, forestry and fishing add to the economy, % of GDP',
     measures:

@@ -33,10 +33,10 @@ function count(groups: readonly FinderGroup[]): [string, number][] {
 describe('listGroups', () => {
   it('counts every group', () => {
     expect(count(EVERYTHING)).toEqual([
-      ['all', 103],
+      ['all', 104],
       ['main', 14],
       ['labour', 6],
-      ['economy', 19],
+      ['economy', 20],
       ['trade', 7],
       ['finance', 4],
       ['health', 16],

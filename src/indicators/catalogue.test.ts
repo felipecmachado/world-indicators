@@ -104,6 +104,7 @@ const LINKED_IDS: readonly string[] = [
   'public-employees',
   'jobs-exposed-to-ai',
   'pension-spending',
+  'central-government-debt',
   'health-coverage',
 ];
 

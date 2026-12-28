@@ -158,6 +158,16 @@ describe('createPlaceReader', () => {
     expect(past.history.find(({ period }) => period === '2024')?.value).toBeCloseTo(81.6, 1);
   });
 
+  it('adds up the debts in dollars, and gives no World without its members', () => {
+    const g7 = report('central-government-debt', 'g7');
+    expect(g7).toMatchObject({ method: 'sum', gap: null, figure: { period: '2025' } });
+    expect(g7.figure?.value).toBeCloseTo(60.77e12, -10);
+    expect(report('central-government-debt', 'world')).toMatchObject({
+      figure: null,
+      gap: 'not-enough-data',
+    });
+  });
+
   it('says why there is no verdict', () => {
     expect(report('inequality', 'g20').gap).toBe('not-averaged');
     expect(report('women-in-parliament', 'g20', 1).gap).toBe('window-not-offered');

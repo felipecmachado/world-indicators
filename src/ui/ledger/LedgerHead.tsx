@@ -5,7 +5,7 @@ import {
   hasChangeEnds,
   hasOwnPeriods,
   hasStatuses,
-  isOutput,
+  isAmount,
   isQuarterly,
   type IndicatorView,
   type Series,
@@ -58,7 +58,7 @@ function getMeasureLabel(messages: Messages, { lens }: IndicatorView): string {
   if (lens.windowYears !== null) {
     return messages.changeIn(messages.getChangeUnit(lens.valueStyle, null));
   }
-  return isOutput(lens.indicator) ? messages.changeUnits[lens.valueStyle] : messages.figure;
+  return isAmount(lens.indicator) ? messages.changeUnits[lens.valueStyle] : messages.figure;
 }
 
 export function LedgerHead(props: LedgerHeadProps) {

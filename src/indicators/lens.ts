@@ -1,4 +1,5 @@
 import type {
+  AmountStyle,
   BalanceId,
   ChangeWindow,
   Indicator,
@@ -76,6 +77,10 @@ export function isOutputStyle(style: ValueStyle): style is OutputStyle {
   return OUTPUT_STYLES.includes(style);
 }
 
+export function isAmountStyle(style: ValueStyle): style is AmountStyle {
+  return style === 'dollar-amount' || isOutputStyle(style);
+}
+
 export function isProductId(id: IndicatorId): id is ProductId {
   return PRODUCT_IDS.includes(id);
 }
@@ -86,6 +91,10 @@ export function isOutputId(id: IndicatorId): id is OutputId {
 
 export function isOutput({ valueStyle }: Indicator): boolean {
   return isOutputStyle(valueStyle);
+}
+
+export function isAmount({ valueStyle }: Indicator): boolean {
+  return isAmountStyle(valueStyle);
 }
 
 export function getOutputKind({ id }: Indicator): OutputKind {

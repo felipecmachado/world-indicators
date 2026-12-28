@@ -193,6 +193,10 @@ const PENSION_SPENDING: Grammar = {
   subject: 'Public spending on old-age pensions as a share of GDP',
   moves: RISE_AND_FALL,
 };
+const CENTRAL_GOVERNMENT_DEBT: Grammar = {
+  subject: 'Central government debt in US dollars',
+  moves: RISE_AND_FALL,
+};
 const AGRICULTURE_SHARE: Grammar = {
   subject: 'The share of agriculture in GDP',
   moves: RISE_AND_FALL,
@@ -400,6 +404,7 @@ const GRAMMAR: Record<IndicatorId, Grammar> = {
   savings: SAVINGS,
   'government-consumption': GOVERNMENT_CONSUMPTION,
   'pension-spending': PENSION_SPENDING,
+  'central-government-debt': CENTRAL_GOVERNMENT_DEBT,
   'agriculture-share': AGRICULTURE_SHARE,
   'manufacturing-share': MANUFACTURING_SHARE,
   'services-share': SERVICES_SHARE,
@@ -614,6 +619,7 @@ const VALUE_UNITS: Record<ValueStyle, string> = {
   'kg-per-hectare': 'kg per hectare',
   kwh: 'kWh',
   burgers: 'burgers',
+  'dollar-amount': '',
   'barrels-a-day': 'barrels a day',
   'cubic-metres': 'm³',
   'coal-tonnes': 'tonnes',
@@ -812,6 +818,14 @@ export const en = {
       { from: 0, divisor: 1, minDecimals: 1, maxDecimals: 1, unit: '' },
     ],
   } as Record<OutputStyle, readonly AmountScale[]>,
+  dollarThresholdScales: [
+    { from: 1e12, divisor: 1e12, minDecimals: 0, maxDecimals: 3, unit: ' trillion' },
+    { from: 0, divisor: 1e9, minDecimals: 0, maxDecimals: 3, unit: ' billion' },
+  ] as readonly AmountScale[],
+  dollarTickScales: [
+    { from: 1e12, divisor: 1e12, minDecimals: 0, maxDecimals: 3, unit: 'T' },
+    { from: 0, divisor: 1e9, minDecimals: 0, maxDecimals: 3, unit: 'B' },
+  ] as readonly AmountScale[],
 
   indicators: {
     unemployment: {
@@ -960,6 +974,13 @@ export const en = {
       low: 'Lower',
       high: 'Higher',
       keywords: 'retirement elderly expenditure social security government state',
+    },
+    'central-government-debt': {
+      name: 'Central government debt',
+      unit: 'gross debt at the end of the year, current US$',
+      low: 'Lower',
+      high: 'Higher',
+      keywords: 'federal public national sovereign owed borrowing dollars USD treasury bonds',
     },
     'agriculture-share': {
       name: 'Agriculture, share of GDP',
@@ -1578,6 +1599,7 @@ export const en = {
     'kg-per-hectare': 'kg per hectare',
     kwh: 'kWh per person',
     burgers: 'burgers a year',
+    'dollar-amount': 'current US$',
     'barrels-a-day': 'barrels a day',
     'cubic-metres': 'm³',
     'coal-tonnes': 'tonnes',
@@ -1839,6 +1861,7 @@ export const en = {
     'world-bank-comtrade': 'UN Comtrade and WITS, via World Bank',
     'world-bank-imf-payments': 'IMF Balance of Payments Statistics, via World Bank',
     'world-bank-imf-credit': 'IMF (International Financial Statistics), OECD and World Bank',
+    'world-bank-imf-public-debt': 'World Bank and IMF, Quarterly Public Sector Debt',
     'world-bank-wfe': 'World Federation of Exchanges, via World Bank',
     'world-bank-imf-access': 'IMF Financial Access Survey, via World Bank',
     'world-bank-maternal-mortality':

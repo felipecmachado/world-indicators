@@ -26,6 +26,7 @@ describe('listKinds', () => {
     ['oil-production', ['world-share']],
     ['gdp', ['world-share']],
     ['inequality', ['lower-better', 'sparse']],
+    ['central-government-debt', ['sparse']],
     ['undernourishment', ['lower-better', 'estimates']],
     ['net-migration', ['estimates']],
     ['gdp-growth', ['higher-better']],

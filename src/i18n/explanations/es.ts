@@ -148,6 +148,13 @@ export const EXPLANATIONS_ES: Explanations = {
     keepInMind:
       'Muestra el gasto, no la generosidad: los países con más personas mayores gastan más, y la proporción baja cuando el PIB salta. Las pensiones de viudedad van aparte. Solo informan los miembros de la OCDE y algunos otros.',
   },
+  'central-government-debt': {
+    line: 'Cuánto debe el gobierno central, en dólares',
+    measures:
+      'Todo lo que el gobierno central (federal) debe a fin de año, en US$ corrientes. Las deudas de estados, provincias y municipios quedan fuera.',
+    keepInMind:
+      'China y los países federales pueden parecer menores que toda su deuda pública. El dólar es el de fin de año: si el cambio oscila, la cifra se mueve. Informar es voluntario: faltan la India, Arabia Saudí, Rusia y otros.',
+  },
   'agriculture-share': {
     line: 'Lo que agricultura, ganadería, bosques y pesca aportan, % del PIB',
     measures:

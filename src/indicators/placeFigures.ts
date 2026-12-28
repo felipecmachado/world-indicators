@@ -1,4 +1,4 @@
-import { createChangeLens, hasStatuses, isAtFloor, isNotAveragedId, isOutput } from './lens';
+import { createChangeLens, hasStatuses, isAtFloor, isAmount, isNotAveragedId } from './lens';
 import {
   compareOutput,
   compareRates,
@@ -97,7 +97,7 @@ export function getPlaceMethod(indicator: Indicator, series: Series, { id }: Pla
   if (id === WORLD_PLACE && hasWorldFigure(series)) return 'source';
   if (isNotAveragedId(indicator.id)) return 'not-averaged';
   if (hasStatuses(indicator)) return 'status-share';
-  if (isOutput(indicator)) return 'sum';
+  if (isAmount(indicator)) return 'sum';
   return DENSITIES.includes(indicator.id) ? 'density' : 'average';
 }
 

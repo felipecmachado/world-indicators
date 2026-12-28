@@ -46,7 +46,7 @@ Press the first part of the sentence, or the `/` key. Groups are on the left and
   A star marks the main indicators, such as GDP, inflation and life expectancy. They come first in each theme, before the sub-headings.
 - **Main** has the starred ones only.
 - **Recent** has the last five indicators you opened from the list. The app remembers them in your browser and never puts them in a link.
-- **All** has the hundred and three.
+- **All** has the hundred and four.
 
 Type a few letters to search all of them, by name, theme, unit, description or related words. Each group then shows how many hits it has. Press a group to keep only its hits.
 
@@ -126,7 +126,7 @@ Expand the legend to see how many countries fall in each band, where the world a
 
 Click a colour of the legend, a status or a bar to keep its countries in colour on the map and dim the others. Click a second one to add it, and click it again to release it. *Clear the highlight*, in the legend, or the Esc key releases all of them. A dimmed country still opens with a click. The other views follow the colour too: see [Countries of a colour](#countries-of-a-colour).
 
-Production indicators (oil, gas, coal, wheat, rice, soybeans, coffee and beef) are painted by each country's share of world output. A country that produces none has its own pale colour, *None*, so it is never confused with a country without data. GDP, population, air passengers, CO2 emissions and scientific articles are painted by share of the world too.
+Production indicators (oil, gas, coal, wheat, rice, soybeans, coffee and beef) are painted by each country's share of world output. A country that produces none has its own pale colour, *None*, so it is never confused with a country without data. GDP, population, air passengers, CO2 emissions and scientific articles are painted by share of the world too. Central government debt in US$ is painted by its size in dollars, because the source has no world total.
 
 For the three indicators about laws, the legend lists the statuses, the most permissive one darkest, with the number of countries in each. A darker colour is not a better one. Same-sex marriage is brown. The two about cannabis are green, a cooler green than the one that means getting better, and *not legal* or *no programme found* is a sand colour. Where the year a status began is not confirmed, the app says so in place of the year.
 
@@ -183,7 +183,7 @@ For undernourishment the source gives no exact figure below 2.5%. A country or a
 **Where the figure of a group comes from.** The app computes it, and the end of the panel says how:
 
 - Rates and averages are weighted by population, so a large country counts more than a small one.
-- Totals, such as GDP or oil production, are added up.
+- Totals, such as GDP, oil production or central government debt in US$, are added up.
 - Population density is all the people divided by all the land.
 - The Gini index is never averaged. It describes how income is spread inside one country.
 - For a law, the figure is the share of the people who live where the status is *Legal*. The panel counts the members by status, not by verdict.

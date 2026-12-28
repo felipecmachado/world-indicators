@@ -205,6 +205,11 @@ const PENSION_SPENDING: Grammar = {
   subject: 'gasto público com aposentadorias como proporção do PIB',
   moves: RISE_AND_FALL,
 };
+const CENTRAL_GOVERNMENT_DEBT: Grammar = {
+  article: 'a',
+  subject: 'dívida do governo central em dólares',
+  moves: RISE_AND_FALL,
+};
 const AGRICULTURE_SHARE: Grammar = {
   article: 'a',
   subject: 'participação da agropecuária no PIB',
@@ -498,6 +503,7 @@ const GRAMMAR: Record<IndicatorId, Grammar> = {
   savings: SAVINGS,
   'government-consumption': GOVERNMENT_CONSUMPTION,
   'pension-spending': PENSION_SPENDING,
+  'central-government-debt': CENTRAL_GOVERNMENT_DEBT,
   'agriculture-share': AGRICULTURE_SHARE,
   'manufacturing-share': MANUFACTURING_SHARE,
   'services-share': SERVICES_SHARE,
@@ -782,6 +788,7 @@ const SINGULAR_UNITS: Record<ValueStyle, string> = {
   'kg-per-hectare': KG_PER_HECTARE,
   kwh: 'kWh',
   burgers: 'hambúrguer',
+  'dollar-amount': '',
   ...OUTPUT_UNITS,
 };
 const PLURAL_UNITS: Record<ValueStyle, string> = {
@@ -812,6 +819,7 @@ const PLURAL_UNITS: Record<ValueStyle, string> = {
   'kg-per-hectare': KG_PER_HECTARE,
   kwh: 'kWh',
   burgers: 'hambúrgueres',
+  'dollar-amount': '',
   ...OUTPUT_UNITS,
 };
 const STYLES_WITH_VALUE_UNIT: readonly ValueStyle[] = [
@@ -973,6 +981,16 @@ export const ptBR: Messages = {
   getChangeUnit: agreeUnit,
   getSizeUnit: agreeUnit,
   outputScales: OUTPUT_SCALES,
+  dollarThresholdScales: [
+    { from: 2e12, divisor: 1e12, minDecimals: 0, maxDecimals: 3, unit: ' trilhões' },
+    { from: 1e12, divisor: 1e12, minDecimals: 0, maxDecimals: 3, unit: ' trilhão' },
+    { from: 2e9, divisor: 1e9, minDecimals: 0, maxDecimals: 3, unit: ' bilhões' },
+    { from: 0, divisor: 1e9, minDecimals: 0, maxDecimals: 3, unit: ' bilhão' },
+  ],
+  dollarTickScales: [
+    { from: 1e12, divisor: 1e12, minDecimals: 0, maxDecimals: 3, unit: '\u00a0tri' },
+    { from: 0, divisor: 1e9, minDecimals: 0, maxDecimals: 3, unit: '\u00a0bi' },
+  ],
   populationScales: PEOPLE_SCALES,
 
   indicators: {
@@ -1122,6 +1140,13 @@ export const ptBR: Messages = {
       low: 'Menor',
       high: 'Maior',
       keywords: 'pensões previdência idosos despesas governo estado',
+    },
+    'central-government-debt': {
+      name: 'Dívida do governo central',
+      unit: 'dívida bruta no fim do ano, US$ correntes',
+      low: 'Menor',
+      high: 'Maior',
+      keywords: 'pública federal nacional soberana governamental endividamento dólares tesouro títulos',
     },
     'agriculture-share': {
       name: 'Agropecuária no PIB',
@@ -1740,6 +1765,7 @@ export const ptBR: Messages = {
     'kg-per-hectare': KG_PER_HECTARE,
     kwh: 'kWh por pessoa',
     burgers: 'hambúrgueres por ano',
+    'dollar-amount': 'US$ correntes',
     ...OUTPUT_UNITS,
     'us-dollars': 'US$ correntes',
   },
@@ -1980,6 +2006,7 @@ export const ptBR: Messages = {
     'world-bank-comtrade': 'UN Comtrade e WITS, via Banco Mundial',
     'world-bank-imf-payments': 'Balance of Payments Statistics do FMI, via Banco Mundial',
     'world-bank-imf-credit': 'FMI (International Financial Statistics), OCDE e Banco Mundial',
+    'world-bank-imf-public-debt': 'Banco Mundial e FMI, Quarterly Public Sector Debt',
     'world-bank-wfe': 'World Federation of Exchanges, via Banco Mundial',
     'world-bank-imf-access': 'Financial Access Survey do FMI, via Banco Mundial',
     'world-bank-maternal-mortality':

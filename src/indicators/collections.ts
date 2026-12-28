@@ -143,6 +143,7 @@ export const SECTIONS: Partial<Record<IndicatorCategory, readonly Section[]>> = 
         'savings',
         'government-consumption',
         'pension-spending',
+        'central-government-debt',
       ],
     },
     {

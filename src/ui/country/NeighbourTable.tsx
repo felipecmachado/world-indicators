@@ -5,7 +5,7 @@ import { useMessages } from '../../i18n';
 import {
   getComparisonPeriod,
   isEstimate,
-  isOutput,
+  isAmount,
   markEstimate,
   selectClosestNeighbours,
   type CountryView,
@@ -28,12 +28,12 @@ const MAX_NEIGHBOURS = 5;
 export function NeighbourTable(props: NeighbourTableProps) {
   const { view, country, headline, countries, onOpen } = props;
   const messages = useMessages();
-  const hasOutput = isOutput(view.lens.indicator);
+  const hasAmount = isAmount(view.lens.indicator);
   const neighbours = selectClosestNeighbours(
     country.neighbours,
     headline.value,
     MAX_NEIGHBOURS,
-    hasOutput && view.lens.windowYears === null,
+    hasAmount && view.lens.windowYears === null,
   );
   if (neighbours.length === 0) return null;
 
@@ -61,7 +61,7 @@ export function NeighbourTable(props: NeighbourTableProps) {
       <table
         className="sheet-table neighbours"
         aria-labelledby="neighbours-title"
-        data-wide-values={hasOutput}
+        data-wide-values={hasAmount}
       >
         <tbody>
           {rows.map((row) => {
