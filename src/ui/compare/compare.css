@@ -2,7 +2,7 @@
   flex: 1 1 auto;
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 8px;
+  gap: 5px 7px;
   min-width: 0;
   margin: 0;
   padding: 0;
@@ -12,23 +12,23 @@
 .compare-chip {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   min-width: 0;
-  height: 44px;
-  padding-left: 12px;
+  height: 40px;
+  padding-left: 11px;
   border: 1px solid var(--frame);
 }
 
 .compare-chip:not(:has(button)) {
-  padding-right: 12px;
+  padding-right: 11px;
 }
 
 .compare-chips[data-compact='true'] .compare-chip:not(:has(button)) {
-  padding-right: 8px;
+  padding-right: 7px;
 }
 
 .compare-name {
-  max-width: 180px;
+  max-width: 162px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -38,8 +38,8 @@
   flex: none;
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 42px;
+  width: 40px;
+  height: 38px;
   padding: 0;
   border: 0;
   background: none;
@@ -52,48 +52,48 @@
 }
 
 .compare-chip .icon {
-  width: 12px;
+  width: 11px;
 }
 
 .compare-chips[data-compact='true'] {
-  gap: 5px 6px;
-  font-size: 15px;
+  gap: 5px 5px;
+  font-size: 13.5px;
 }
 
 .compare-chips[data-compact='true'] .compare-chip {
-  gap: 6px;
-  height: 32px;
-  padding-left: 8px;
+  gap: 5px;
+  height: 29px;
+  padding-left: 7px;
 }
 
 .compare-chips[data-compact='true'] .compare-name {
-  max-width: 130px;
+  max-width: 117px;
 }
 
 .compare-chips[data-compact='true'] .compare-chip button {
-  width: 30px;
-  height: 30px;
+  width: 27px;
+  height: 27px;
 }
 
 .compare-chips[data-compact='true'] .panel-field {
-  height: 32px;
+  height: 29px;
 }
 
 .compare-chips[data-compact='true'] .compare-add {
-  height: 32px;
-  padding: 0 10px;
+  height: 29px;
+  padding: 0 9px;
 }
 
 .compare-swatch {
   flex: none;
   display: inline-block;
-  width: 12px;
-  height: 12px;
+  width: 11px;
+  height: 11px;
 }
 
 .compare-add {
-  height: 44px;
-  padding: 0 14px;
+  height: 40px;
+  padding: 0 13px;
   border: 1px dashed var(--frame);
   background: none;
   white-space: nowrap;
@@ -102,9 +102,9 @@
 
 .compare-hint {
   margin: 0;
-  padding: 22px 0;
+  padding: 20px 0;
   color: var(--ink-soft);
-  font-size: 18px;
+  font-size: 16px;
   font-style: italic;
 }
 
@@ -113,7 +113,7 @@
 }
 
 .country-picker .panel-field {
-  width: 220px;
+  width: 198px;
 }
 
 .country-results {
@@ -122,21 +122,21 @@
   top: calc(100% + 4px);
   left: 0;
   width: 100%;
-  max-height: 268px;
+  max-height: 241px;
   margin: 0;
   padding: 2px 0;
   border: 1px solid var(--frame);
   overflow: auto;
   background: var(--parchment);
-  box-shadow: 0 3px 12px rgb(40 25 10 / 0.35);
+  box-shadow: 0 3px 11px rgb(40 25 10 / 0.35);
   list-style: none;
 }
 
 .country-results li {
   display: flex;
   align-items: center;
-  min-height: 44px;
-  padding: 4px 12px;
+  min-height: 40px;
+  padding: 4px 11px;
   cursor: pointer;
 }
 
@@ -190,12 +190,12 @@
 .compare-readout {
   position: absolute;
   z-index: 2;
-  padding: 5px 10px 7px;
+  padding: 5px 9px 6px;
   border: 1px solid var(--frame);
   background: var(--parchment);
-  box-shadow: 0 3px 12px rgb(40 25 10 / 0.35);
-  font-size: 14px;
-  line-height: 20px;
+  box-shadow: 0 3px 11px rgb(40 25 10 / 0.35);
+  font-size: 12.5px;
+  line-height: 18px;
   white-space: nowrap;
   pointer-events: none;
 }
@@ -204,7 +204,7 @@
   display: grid;
   grid-template-rows: repeat(var(--readout-rows), auto);
   grid-auto-flow: column;
-  column-gap: 18px;
+  column-gap: 16px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -213,7 +213,7 @@
 .compare-readout li {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   margin: 0 -5px;
   padding: 0 5px;
 }
@@ -224,13 +224,13 @@
 
 .compare-readout-key {
   flex: none;
-  width: 9px;
-  height: 9px;
+  width: 8px;
+  height: 8px;
 }
 
 .compare-readout-name {
   flex: 1;
-  max-width: 130px;
+  max-width: 117px;
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -244,13 +244,13 @@
   table-layout: fixed;
   border-collapse: separate;
   border-spacing: 0;
-  font-size: 16px;
+  font-size: 14.5px;
 }
 
 .compare-table th,
 .compare-table td {
-  height: 28px;
-  padding: 1px 0 1px 8px;
+  height: 25px;
+  padding: 1px 0 1px 7px;
   border-bottom: 1px solid var(--rule);
   font-weight: 400;
   line-height: 1.15;
@@ -278,13 +278,13 @@
 }
 
 .compare-table thead .compare-swatch {
-  margin-right: 7px;
+  margin-right: 6px;
 }
 
 .compare-table small {
   display: block;
   color: var(--ink-soft);
-  font-size: 13px;
+  font-size: 11.5px;
 }
 
 .compare-table .compare-missing {
@@ -300,6 +300,6 @@
   flex: none;
   margin: 4px 0 0;
   color: var(--ink-soft);
-  font-size: 14px;
+  font-size: 12.5px;
   line-height: 1.3;
 }

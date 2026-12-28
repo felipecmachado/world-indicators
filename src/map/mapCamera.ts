@@ -1,16 +1,22 @@
+import { prefersReducedMotion } from '../theme/reducedMotion';
 import type { Point } from './polygonGeometry';
 import {
+  centerBounds,
   clampView,
   getDistance,
   clampZoom,
+  getCountryZoom,
   getGroupZoom,
   homeView,
+  measureRoam,
   MIN_ZOOM,
   NO_INSET,
+  NO_ROAM,
   interpolateView,
   panBy,
   revealBesideControls,
   revealBounds,
+  SEA_ROOM,
   zoomTo,
   type Bounds,
   type MapFrame,
@@ -29,6 +35,7 @@ export interface MapCamera {
   fling: (velocity: Point) => void;
   flyHome: () => void;
   reveal: (box: Bounds, area: VisibleArea) => void;
+  center: (box: Bounds, area: VisibleArea) => void;
   revealGroup: (box: Bounds, area: VisibleArea) => void;
   cover: (inset: MapInset) => void;
   stop: () => void;
@@ -40,6 +47,11 @@ export type ViewListener = (view: MapView, frame: MapFrame) => void;
 
 type Motion = (elapsed: number) => boolean;
 
+interface Origin {
+  view: MapView;
+  roam: Point;
+}
+
 const GLIDE_MS = 90;
 const FLING_MS = 300;
 const FLIGHT_MS = 550;
@@ -49,10 +61,6 @@ const MIN_FLING_SPEED = 0.02;
 const REVEAL_MS = 350;
 const UNCOVER_MS = 110;
 const PIXEL_TOLERANCE = 0.5;
-
-function prefersReducedMotion(): boolean {
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-}
 
 function blendInsets(a: MapInset, b: MapInset, blend: (a: number, b: number) => number): MapInset {
   return {
@@ -77,16 +85,41 @@ function easeInOut(t: number): number {
 }
 
 export function createMapCamera(world: Size, screen: Size, onChange: ViewListener): MapCamera {
-  let frame: MapFrame = { world, screen, inset: NO_INSET, minZoom: MIN_ZOOM };
+  let frame: MapFrame = { world, screen, inset: NO_INSET, minZoom: MIN_ZOOM, roam: NO_ROAM };
   let covered = NO_INSET;
   let view = homeView(frame);
+  let origin: Origin | null = null;
+  let isCentered = false;
   let targetZoom = view.zoom;
   let motion: Motion | null = null;
   let frameRequest = 0;
   let lastTick = 0;
 
+  const rememberRoam = () => {
+    frame = { ...frame, roam: measureRoam(view, frame) };
+  };
+
+  const forgetOrigin = () => {
+    origin = null;
+    isCentered = false;
+  };
+
+  const drag = (delta: Point) => {
+    view = panBy(view, delta, frame, SEA_ROOM);
+    forgetOrigin();
+    rememberRoam();
+  };
+
+  const leaveCenter = (): MapView => {
+    if (!isCentered || !origin) return view;
+    isCentered = false;
+    frame = { ...frame, roam: origin.roam };
+    return origin.view;
+  };
+
   const show = (next: MapView) => {
     view = next;
+    rememberRoam();
     onChange(view, frame);
   };
 
@@ -96,6 +129,7 @@ export function createMapCamera(world: Size, screen: Size, onChange: ViewListene
     lastTick = now;
     if (motion && !motion(elapsed)) {
       motion = null;
+      rememberRoam();
       uncoverRest();
     }
     if (motion && !frameRequest) requestTick();
@@ -115,6 +149,7 @@ export function createMapCamera(world: Size, screen: Size, onChange: ViewListene
   const stop = () => {
     motion = null;
     targetZoom = view.zoom;
+    rememberRoam();
   };
 
   const setInset = (inset: MapInset) => {
@@ -153,15 +188,28 @@ export function createMapCamera(world: Size, screen: Size, onChange: ViewListene
     });
   };
 
-  const reveal = (box: Bounds, { bounds, controls, inset }: VisibleArea, zoom: number) => {
+  const reveal = (box: Bounds, area: VisibleArea, pickZoom: (current: number) => number) => {
+    const { bounds, controls, inset } = area;
+    const left = leaveCenter();
+    const zoom = pickZoom(left.zoom);
+    forgetOrigin();
     covered = inset;
     frame = { ...frame, inset, minZoom: Math.min(zoom, MIN_ZOOM) };
-    const from = zoom === view.zoom ? view : clampView({ ...view, zoom }, frame);
+    const from = clampView({ ...left, zoom }, frame);
     const next = controls
       ? revealBesideControls(from, box, bounds, controls, frame)
       : revealBounds(from, box, bounds, frame);
     const isMoved = getDistance(view, next, frame) >= PIXEL_TOLERANCE;
     if (isMoved || next.zoom !== view.zoom) flyTo(next, REVEAL_MS);
+  };
+
+  const center = (box: Bounds, { bounds, inset }: VisibleArea) => {
+    origin ??= { view, roam: frame.roam };
+    isCentered = true;
+    covered = inset;
+    frame = { ...frame, inset, minZoom: MIN_ZOOM };
+    const zoom = getCountryZoom(box, bounds, origin.view.zoom, frame);
+    flyTo(centerBounds({ ...view, zoom }, box, bounds, frame), FLIGHT_MS);
   };
 
   return {
@@ -170,10 +218,12 @@ export function createMapCamera(world: Size, screen: Size, onChange: ViewListene
     stop,
     zoomNow: (factor, anchor) => {
       stop();
+      forgetOrigin();
       show(zoomTo(view, view.zoom * factor, anchor, frame));
       targetZoom = view.zoom;
     },
     glideZoom: (factor, anchor = [frame.screen.width / 2, frame.screen.height / 2]) => {
+      forgetOrigin();
       targetZoom = clampZoom(targetZoom * factor, frame);
       if (prefersReducedMotion()) {
         motion = null;
@@ -188,29 +238,39 @@ export function createMapCamera(world: Size, screen: Size, onChange: ViewListene
         return !isDone;
       });
     },
-    pan: (delta) => show(panBy(view, delta, frame)),
+    pan: (delta) => {
+      drag(delta);
+      onChange(view, frame);
+    },
     fling: (velocity) => {
       if (prefersReducedMotion()) return;
       let [vx, vy] = velocity;
       start((elapsed) => {
         const before = view.center;
-        view = panBy(view, [vx * elapsed, vy * elapsed], frame);
+        drag([vx * elapsed, vy * elapsed]);
         const decay = Math.exp(-elapsed / FLING_MS);
         vx = view.center[0] === before[0] ? 0 : vx * decay;
         vy = view.center[1] === before[1] ? 0 : vy * decay;
         return Math.hypot(vx, vy) > MIN_FLING_SPEED;
       });
     },
-    flyHome: () => flyTo(homeView(frame), FLIGHT_MS),
-    reveal: (box, area) => reveal(box, area, Math.max(view.zoom, MIN_ZOOM)),
+    flyHome: () => {
+      forgetOrigin();
+      flyTo(homeView(frame), FLIGHT_MS);
+    },
+    center,
+    reveal: (box, area) => reveal(box, area, (current) => Math.max(current, MIN_ZOOM)),
     revealGroup: (box, area) =>
-      reveal(box, area, view.zoom > MIN_ZOOM ? view.zoom : getGroupZoom(box, area.bounds, frame)),
+      reveal(box, area, (current) =>
+        current > MIN_ZOOM ? current : getGroupZoom(box, area.bounds, frame),
+      ),
     cover: (inset) => {
       covered = inset;
       frame = { ...frame, minZoom: MIN_ZOOM };
-      if (view.zoom < MIN_ZOOM) {
+      if (isCentered || view.zoom < MIN_ZOOM) {
+        const left = leaveCenter();
         frame = { ...frame, inset };
-        flyTo(clampView(view, frame), REVEAL_MS);
+        flyTo(clampView(left, frame), left === view ? REVEAL_MS : FLIGHT_MS);
         return;
       }
       stop();

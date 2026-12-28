@@ -1,6 +1,8 @@
 import { useLayoutEffect, type RefObject } from 'react';
 
-const FIT_LEVELS = [
+const PHONE = '(max-width: 600px)';
+const FIT_LEVELS = ['full', 'short', 'narrow', 'squeezed', 'icon'];
+const PHONE_FIT_LEVELS = [
   'full',
   'short',
   'stacked',
@@ -9,10 +11,16 @@ const FIT_LEVELS = [
   'stacked-wrap',
 ];
 
+function isWithin({ scrollWidth, clientWidth }: Element): boolean {
+  return scrollWidth <= clientWidth;
+}
+
 function fitBar(bar: HTMLElement): void {
-  for (const level of FIT_LEVELS) {
+  const parts = [bar, ...bar.querySelectorAll('.bar-sentence')];
+  const levels = window.matchMedia(PHONE).matches ? PHONE_FIT_LEVELS : FIT_LEVELS;
+  for (const level of levels) {
     bar.dataset.fit = level;
-    if (bar.scrollWidth <= bar.clientWidth) return;
+    if (parts.every(isWithin)) return;
   }
 }
 

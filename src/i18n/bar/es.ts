@@ -28,6 +28,7 @@ export const BAR_ES: BarWords = {
   view: 'Vista',
   views: { map: 'Mapa', ranking: 'Ranking', time: 'Evolución', summary: 'Resumen' },
   menu: 'Idioma y enlace',
+  inCountry: (name) => ({ preposition: 'en', name }),
   inCountries: (names) => ({
     preposition: 'en',
     name: names.length > NAMES_SHOWN ? `${names[0]} y ${names.length - 1} más` : LIST.format(names),
@@ -75,7 +76,6 @@ export const BAR_ES: BarWords = {
   quarterlyWorldNote:
     'No hay línea para el Mundo ni para un grupo: pocos países informan por trimestre. Elige un país para ver sus trimestres.',
   sentence: 'Qué muestra la app',
-  what: 'Qué',
   where: 'Dónde',
   when: 'Cuándo',
   inPlace: (place) => ({ preposition: 'en', name: PLACES[place] }),

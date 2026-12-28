@@ -29,12 +29,12 @@ interface RankFlag extends RankMark {
   isMain: boolean;
 }
 
-const FLAG_FONT_SIZE = 15;
+const FLAG_FONT_SIZE = 13.5;
 const REGULAR = 400;
 const BOLD = 600;
-const SWATCH_SPACE = FLAG_SWATCH_SIZE + 6;
-const LEADER_TOP = 21;
-const LEADER_BOTTOM = 35;
+const SWATCH_SPACE = FLAG_SWATCH_SIZE + 5;
+const LEADER_TOP = 19;
+const LEADER_BOTTOM = 31;
 
 function RankFlags({ iso3, marks, lines }: RankFlagsProps) {
   const messages = useMessages();

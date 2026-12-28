@@ -4,7 +4,7 @@ export type ChooserName = 'what' | 'where' | 'when';
 
 export type Shortcut = ChooserName | ViewName | 'play';
 
-export type EscapeStep = 'chooser' | 'panel' | 'colours' | 'countries';
+export type EscapeStep = 'chooser' | 'panel' | 'picking' | 'colours' | 'countries';
 
 export interface KeyPress {
   key: string;
@@ -30,7 +30,7 @@ export const VIEW_KEYS: Readonly<Record<ViewName, string>> = {
   summary: '4',
 };
 
-const ESCAPE_ORDER: readonly EscapeStep[] = ['chooser', 'panel', 'colours', 'countries'];
+const ESCAPE_ORDER: readonly EscapeStep[] = ['chooser', 'panel', 'picking', 'colours', 'countries'];
 
 export function readShortcut(press: KeyPress, scope: ShortcutScope): Shortcut | null {
   if (press.hasModifier || press.isTyping) return null;

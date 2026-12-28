@@ -10,6 +10,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "build:map": "node scripts/build-map-data.mjs",
+    "build:relief": "node scripts/build-relief.mjs",
+    "build:coast": "node scripts/build-coast.mjs",
     "build:data": "node scripts/build-indicator-data.mjs",
     "build:peers": "node scripts/build-peers.mjs"
   },
@@ -34,7 +36,6 @@
     "@types/topojson-client": "^3.1.5",
     "@types/topojson-specification": "^1.0.5",
     "@vitejs/plugin-react": "^6.4.0",
-    "d3-contour": "^4.0.3",
     "topojson-server": "^3.0.1",
     "topojson-simplify": "^3.0.3",
     "typescript": "^7.1.2",

@@ -1,0 +1,82 @@
+.sheet-handle {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  bottom: 0;
+  left: -7px;
+  width: 15px;
+  cursor: col-resize;
+  touch-action: none;
+  user-select: none;
+}
+
+.sheet-handle::before {
+  position: absolute;
+  inset: 0 auto 0 6px;
+  width: 4px;
+  background: var(--frame);
+  opacity: 0;
+  transition: opacity 0.12s;
+  content: '';
+}
+
+.sheet-handle::after {
+  position: absolute;
+  top: calc(50% - 21px);
+  left: 2px;
+  width: 11px;
+  height: 42px;
+  border: 1px solid var(--frame);
+  background:
+    linear-gradient(90deg, var(--frame) 1px, transparent 1px 3px, var(--frame) 3px) center / 4px 16px
+      no-repeat,
+    var(--parchment);
+  opacity: 0;
+  transition: opacity 0.12s;
+  content: '';
+}
+
+.sheet-handle:is(:hover, :focus-visible, [data-dragging='true'])::before,
+.sheet-handle:is(:hover, :focus-visible, [data-dragging='true'])::after {
+  opacity: 1;
+}
+
+.sheet-handle:is(:hover, [data-dragging='true'])::after {
+  background-color: var(--parchment-dark);
+}
+
+.sheet-handle:focus-visible {
+  outline: none;
+}
+
+.sheet-handle:focus-visible::after {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}
+
+@media (hover: none) {
+  .sheet-handle::after {
+    opacity: 1;
+  }
+}
+
+@media (pointer: coarse) {
+  .sheet-handle {
+    left: -14px;
+    width: 29px;
+  }
+
+  .sheet-handle::before {
+    left: 13px;
+  }
+
+  .sheet-handle::after {
+    left: 9px;
+  }
+}
+
+@media (max-width: 700px) {
+  .sheet-handle {
+    display: none;
+  }
+}

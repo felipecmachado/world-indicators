@@ -1,5 +1,5 @@
 import type { CountryShape } from './mapGeometry';
-import { ringArea } from './polygonGeometry';
+import { ringArea, type Point, type Ring } from './polygonGeometry';
 import type { Bounds, MapInset } from './viewState';
 
 export interface VisibleArea {
@@ -12,7 +12,10 @@ const MIN_WIDTH = 160;
 const MARGIN = 16;
 const CONTROLS_MARGIN = 6;
 const MIN_SHARE_OF_LARGEST = 0.15;
+const MIN_SHARE_AT_CENTER = 0.5;
 const MIN_SHARE_OF_LARGEST_MEMBER = 0.01;
+const MIN_SHARE_ABOVE = 0.005;
+const MAX_GAP_ABOVE = 0.15;
 
 export interface MapElements {
   viewport: HTMLElement;
@@ -60,10 +63,13 @@ function joinBounds(boxes: readonly Bounds[]): Bounds {
   };
 }
 
-export function getMainlandBounds({ polygons }: CountryShape): Bounds {
+function listLargest({ polygons }: CountryShape, minShare: number): Ring[] {
   const areas = polygons.map(([outline]) => ringArea(outline));
-  const minArea = Math.max(...areas) * MIN_SHARE_OF_LARGEST;
-  const points = polygons.filter((_, index) => areas[index] >= minArea).flatMap(([ring]) => ring);
+  const minArea = Math.max(...areas) * minShare;
+  return polygons.filter((_, index) => areas[index] >= minArea).map(([outline]) => outline);
+}
+
+function getRingBounds(points: Ring): Bounds {
   return points.reduce<Bounds>(
     ({ minX, minY, maxX, maxY }, [x, y]) => ({
       minX: Math.min(minX, x),
@@ -73,6 +79,29 @@ export function getMainlandBounds({ polygons }: CountryShape): Bounds {
     }),
     { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity },
   );
+}
+
+function getBoundsOfLargest(shape: CountryShape, minShare: number): Bounds {
+  return getRingBounds(listLargest(shape, minShare).flat());
+}
+
+export function getMainlandBounds(shape: CountryShape): Bounds {
+  return getBoundsOfLargest(shape, MIN_SHARE_OF_LARGEST);
+}
+
+export function getCentralBounds(shape: CountryShape): Bounds {
+  return getBoundsOfLargest(shape, MIN_SHARE_AT_CENTER);
+}
+
+export function getTopCenter(shape: CountryShape): Point {
+  const { minX, maxX, minY, maxY } = getCentralBounds(shape);
+  const gap = (maxY - minY) * MAX_GAP_ABOVE;
+  const top = listLargest(shape, MIN_SHARE_ABOVE)
+    .map(getRingBounds)
+    .filter((part) => part.minX < maxX && part.maxX > minX)
+    .sort((a, b) => b.maxY - a.maxY)
+    .reduce((y, part) => (part.maxY >= y - gap ? Math.min(y, part.minY) : y), minY);
+  return [(minX + maxX) / 2, top];
 }
 
 function getLargestArea({ polygons }: CountryShape): number {

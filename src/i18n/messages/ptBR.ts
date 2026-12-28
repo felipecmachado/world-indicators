@@ -2243,6 +2243,9 @@ export const ptBR: Messages = {
 
   compare: 'Comparar',
   compareCountry: (country) => `Comparar com outros países: ${country}`,
+  pickToCompare: 'Escolha outro país no mapa para comparar',
+  cancelPicking: 'Cancelar',
+  closeComparison: 'Fechar a comparação',
   openSummary: (country) => `Abrir o resumo: ${country}`,
   addCountry: 'Adicionar país',
   removeCountry: (country) => `Remover: ${country}`,
@@ -2260,6 +2263,7 @@ export const ptBR: Messages = {
   zoomOut: 'Afastar',
   showWorld: 'Mostrar o mundo inteiro',
 
+  resizeSheet: 'Arraste para mudar a largura da ficha',
   closeSheet: (country) => `Fechar a ficha: ${country}`,
   noIndicatorData: 'Sem dados para este indicador',
   noPeriodData: 'Sem dados para este período',

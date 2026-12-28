@@ -1,16 +1,21 @@
 import { describe, expect, it } from 'vitest';
 import type { Point } from './polygonGeometry';
 import {
+  centerBounds,
   clampView,
   followPan,
+  getCountryZoom,
   getGroupZoom,
   homeView,
   interpolateView,
+  measureRoam,
   NO_INSET,
+  NO_ROAM,
   overlaps,
   panBy,
   revealBesideControls,
   revealBounds,
+  SEA_ROOM,
   toScreen,
   toWorld,
   visibleBounds,
@@ -23,6 +28,7 @@ const frame: MapFrame = {
   screen: { width: 1000, height: 900 },
   inset: NO_INSET,
   minZoom: 1,
+  roam: NO_ROAM,
 };
 const home = homeView(frame);
 
@@ -60,6 +66,29 @@ describe('panBy', () => {
     const moved = panBy(view, [40, -25], frame);
     expect(toWorld([540, 425], moved, frame)[0]).toBeCloseTo(grabbed[0]);
     expect(toWorld([540, 425], moved, frame)[1]).toBeCloseTo(grabbed[1]);
+  });
+});
+
+describe('the sea around the world', () => {
+  it('lets a drag carry the map into open sea at every zoom, and no further', () => {
+    for (const zoom of [1, 4, 12]) {
+      const view = { ...home, zoom };
+      const edge = clampView({ zoom, center: [-9999, 9999] }, frame);
+      const dragged = panBy(view, [99999, -99999], frame, SEA_ROOM);
+      expect(dragged.center[0]).toBeCloseTo(edge.center[0] - SEA_ROOM);
+      expect(dragged.center[1]).toBeCloseTo(edge.center[1] + SEA_ROOM);
+    }
+  });
+
+  it('keeps a dragged view where it is, on the side it was dragged to', () => {
+    const dragged = panBy(home, [120, 0], frame, SEA_ROOM);
+    const roamed: MapFrame = { ...frame, roam: measureRoam(dragged, frame) };
+    expect(clampView(dragged, roamed)).toEqual(dragged);
+    expect(clampView({ ...home, center: [9999, 450] }, roamed)).toEqual(home);
+  });
+
+  it('counts nothing as dragged inside the usual limits', () => {
+    expect(measureRoam(clampView({ zoom: 4, center: [0, 0] }, frame), frame)).toEqual([0, 0]);
   });
 });
 
@@ -108,6 +137,35 @@ describe('revealBounds', () => {
     const view = clampView({ zoom: 1, center: [9999, 450] }, covered);
     expect(toScreen([1600, 450], view, covered)[0]).toBeCloseTo(600);
     expect(clampView(view, frame)).toEqual(home);
+  });
+});
+
+describe('centerBounds', () => {
+  it('puts the middle of the box in the middle of the free area, at the same zoom', () => {
+    const area = { minX: 16, minY: 80, maxX: 584, maxY: 884 };
+    for (const zoom of [1, 4]) {
+      const box = { minX: 1400, minY: 600, maxX: 1560, maxY: 860 };
+      const view = centerBounds({ ...home, zoom }, box, area, frame);
+      const [x, y] = toScreen([1480, 730], view, frame);
+      expect(view.zoom).toBe(zoom);
+      expect(x).toBeCloseTo(300);
+      expect(y).toBeCloseTo(482);
+    }
+  });
+});
+
+describe('getCountryZoom', () => {
+  const area = { minX: 0, minY: 0, maxX: 800, maxY: 800 };
+  const makeBox = (size: number) => ({ minX: 0, minY: 0, maxX: size, maxY: size });
+
+  it('comes closer to a small country than to a large one, with limits at both ends', () => {
+    const [tiny, small, large, huge] = [1, 150, 400, 5000].map((size) =>
+      getCountryZoom(makeBox(size), area, 1, frame),
+    );
+    expect(tiny).toBe(5);
+    expect(small).toBeGreaterThan(large);
+    expect(large).toBeGreaterThan(1);
+    expect(huge).toBe(1);
   });
 });
 

@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { MAX_COMPARED } from './app/comparison';
 import type { ChooserName, EscapeStep, Shortcut } from './app/shortcuts';
 import { useAtlas } from './app/useAtlas';
 import { useFirstVisit } from './app/useFirstVisit';
+import { useMapPicking } from './app/useMapPicking';
 import { useRecentIndicators } from './app/useRecentIndicators';
 import { useShortcuts } from './app/useShortcuts';
 import type { ViewName } from './app/viewChoice';
@@ -20,13 +22,14 @@ import {
 import { WorldMap } from './map/WorldMap';
 import { BarSentence } from './ui/bar/BarSentence';
 import { nameCountries } from './ui/bar/nameCountries';
-import { LanguageSelect } from './ui/language/LanguageSelect';
+import { MapBubbles } from './ui/compare/MapBubbles';
 import { Ledger } from './ui/ledger/Ledger';
 import { Legend } from './ui/legend/Legend';
 import { LegendStatus } from './ui/legend/LegendStatus';
 import { useLegendSwitch } from './ui/legend/useLegendSwitch';
 import { PlaceStatus } from './ui/place/PlaceHeadline';
 import { SidePanel } from './ui/sheet/SidePanel';
+import { useSheetWidth } from './ui/sheet/useSheetWidth';
 import { ShareMessage } from './ui/share/ShareMessage';
 import { useCopyLink } from './ui/share/useCopyLink';
 import { Timeline } from './ui/timeline/Timeline';
@@ -35,7 +38,6 @@ import { SummaryView } from './ui/views/SummaryView';
 import { TimeView } from './ui/views/TimeView';
 import { useViewFocus } from './ui/views/useViewFocus';
 import { ViewFrame } from './ui/views/ViewFrame';
-import { ViewTabs } from './ui/views/ViewTabs';
 
 const NARROW_SCREEN = '(max-width: 900px)';
 
@@ -55,12 +57,15 @@ export function App() {
   const [isAskingCountry, setIsAskingCountry] = useState(false);
   const whenButton = useRef<HTMLButtonElement>(null);
   const playButton = useRef<HTMLButtonElement>(null);
+  const bubbles = useRef<HTMLDivElement>(null);
   const isPlayNext = useRef(false);
   const frame = useViewFocus(shownView, places.place);
   const legend = useLegendSwitch();
+  const sheet = useSheetWidth();
   const isFirstVisit = useFirstVisit();
   const { recentIds, addRecent } = useRecentIndicators();
   const isOnMap = shownView === 'map';
+  const picking = useMapPicking(scope, isOnMap);
   const isSheetOpen = selected !== null || isPlaceShown;
   const hasCompared = compared.length > 0;
   const selectedIso3 = selected?.country.iso3 ?? null;
@@ -91,6 +96,7 @@ export function App() {
   const closeChooser = useCallback(() => setOpened(null), []);
 
   const openChooser = (chooser: ChooserName) => {
+    picking.stop();
     if (chooser !== 'what') atlas.hurryPlaces();
     setIsAskingCountry(false);
     setOpened(chooser);
@@ -108,8 +114,28 @@ export function App() {
 
   const compareCountry = (country: Country) => {
     atlas.compareCountry(country);
+    if (isOnMap) {
+      picking.start();
+      return;
+    }
     openChooser('where');
     setIsAskingCountry(true);
+  };
+
+  const pickFromMap = () => {
+    if (selected) compareCountry(selected.country);
+    else picking.start();
+  };
+
+  const stopPicking = () => {
+    picking.stop();
+    if (compared.length === 1) atlas.closeComparison();
+  };
+
+  const closeBubbles = () => {
+    if (picking.isPicking) stopPicking();
+    else if (selected) closeSheet();
+    else atlas.closeComparison();
   };
 
   const openCountrySummary = (country: Country, peerList: PeerListId) => {
@@ -151,8 +177,9 @@ export function App() {
     const steps: Record<EscapeStep, () => void> = {
       chooser: closeChooser,
       panel: closeSheet,
+      picking: stopPicking,
       colours: bands.clear,
-      countries: atlas.clearCountries,
+      countries: atlas.closeComparison,
     };
     steps[step]();
   };
@@ -165,6 +192,7 @@ export function App() {
     open: {
       chooser: opened !== null,
       panel: isSheetOpen,
+      picking: picking.isPicking,
       colours: bands.indexes.length > 0,
       countries: hasCompared,
     },
@@ -174,6 +202,7 @@ export function App() {
 
   return (
     <main
+      ref={sheet.frame}
       data-sheet-open={isSheetOpen}
       data-has-timeline={shownYear !== null}
       data-legend-open={legend.isOpen}
@@ -184,26 +213,39 @@ export function App() {
           world={world}
           label={messages.describeMap(name)}
           getFill={atlas.getFill}
+          getYearFill={atlas.getYearFill}
+          motion={playback.motion}
           getDetail={atlas.getDetail}
           selectedIso3={selectedIso3}
           compared={compared}
           members={members}
           isPlaceShown={isPlaceShown}
+          sheetWidth={sheet.resize.width}
           focusIso3={atlas.focusIso3}
-          onPick={pickCountry}
+          bubbles={bubbles}
+          anchorIso3={atlas.focusIso3 ?? compared.at(-1)?.iso3 ?? null}
+          onPick={picking.isPicking ? picking.pick : pickCountry}
           onFirstDraw={atlas.startBackground}
         />
-      )}
-      {isOnMap && (
-        <div className="map-corner">
-          <LanguageSelect />
-        </div>
       )}
       {hasFailed && (
         <p className="notice" role="alert">
           {messages.mapFailed}
         </p>
       )}
+      <div ref={bubbles} className="map-bubbles">
+        {isOnMap && (selected !== null || hasCompared) && (
+          <MapBubbles
+            openName={countryName}
+            comparedCount={compared.length}
+            canAdd={compared.length < MAX_COMPARED}
+            isPicking={picking.isPicking}
+            onCompare={pickFromMap}
+            onSeeOverTime={() => openView('time')}
+            onClose={closeBubbles}
+          />
+        )}
+      </div>
       <TopBar
         sentence={
           <BarSentence
@@ -219,6 +261,7 @@ export function App() {
             countries={atlas.countries}
             compared={compared}
             peerPicks={atlas.peerPicks}
+            openCountry={isOnMap && selected ? selected.country : null}
             bands={bands}
             colours={atlas.colours}
             isPlaying={playback.isPlaying}
@@ -233,12 +276,14 @@ export function App() {
             onAddCountries={scope.addCountries}
             onClearCountries={atlas.clearCountries}
             onTogglePlay={playFromChooser}
-            onChooseYear={atlas.chooseYear}
+            yearControls={atlas.yearControls}
             onChangeView={changeView}
+            onCopyLink={copyLink}
           />
         }
-        views={<ViewTabs view={shownView} onOpen={openView} />}
+        view={shownView}
         isPending={atlas.isPickPending}
+        onOpenView={openView}
         onCopyLink={copyLink}
       />
       <div className="dock">
@@ -268,7 +313,7 @@ export function App() {
               windowYears={view.lens.windowYears}
               isPlaying={playback.isPlaying}
               onTogglePlay={atlas.togglePlay}
-              onChooseYear={atlas.chooseYear}
+              yearControls={atlas.yearControls}
               onClose={closeYears}
             />
           )}
@@ -305,6 +350,7 @@ export function App() {
           places={places}
           lineSet={atlas.lineSet}
           onChooseLines={atlas.chooseLines}
+          onClose={atlas.closeComparison}
           onAdd={scope.addCountry}
           onRemove={scope.removeCountry}
           onPick={pickCountry}
@@ -350,6 +396,7 @@ export function App() {
           places={places}
           countries={atlas.countries}
           hasOrigin={hasPlace && !hasCompared}
+          resize={sheet.resize}
           onOpenCountry={pickCountry}
           onOpenPlace={openPlace}
           onOpenIndicator={openIndicator}

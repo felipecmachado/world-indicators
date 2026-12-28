@@ -3,8 +3,8 @@ export interface Flag {
   width: number;
 }
 
-export const FLAG_GAP = 16;
-export const FLAG_SWATCH_SIZE = 10;
+export const FLAG_GAP = 14;
+export const FLAG_SWATCH_SIZE = 9;
 
 export function placeFlags(flags: readonly Flag[], room: number): number[] | null {
   const needed = flags.reduce((sum, { width }) => sum + width, FLAG_GAP * (flags.length - 1));

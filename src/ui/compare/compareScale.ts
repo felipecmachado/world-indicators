@@ -77,13 +77,13 @@ interface LabelGroup {
   top: number;
 }
 
-export const LABEL_GAP = 17;
+export const LABEL_GAP = 15;
 const LABEL_BOTTOM_SPACE = 2;
-const LARGEST_NUDGE = 10;
-const LABEL_SPACE = 11;
-const LEADER_SPACE = 26;
-const END_SPACE = 16;
-const LINE_REACH = 14;
+const LARGEST_NUDGE = 9;
+const LABEL_SPACE = 10;
+const LEADER_SPACE = 23;
+const END_SPACE = 14;
+const LINE_REACH = 13;
 
 function isKnown({ value }: PeriodValue): boolean {
   return value !== null;

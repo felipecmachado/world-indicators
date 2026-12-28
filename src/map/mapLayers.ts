@@ -1,9 +1,11 @@
 import type { Layer, LayerProps } from '@deck.gl/core';
-import { PathLayer, TextLayer, type TextLayerProps } from '@deck.gl/layers';
+import { BitmapLayer, PathLayer, TextLayer, type TextLayerProps } from '@deck.gl/layers';
 import type { Country } from '../data/types';
 import { LABEL_INK, pickReadable, type CountryFill } from '../theme/fill';
 import { parseColor, type Rgba } from './color';
+import { getCoastBounds } from './coast';
 import { CrispGlyphLayer, SDF_RADIUS } from './crispGlyphLayer';
+import { getNearestFill, type FillBlend } from './fillBlend';
 import { HatchedPolygonLayer, toStripeAttribute } from './hatchedPolygonLayer';
 import { LABEL_FONT_FAMILY, LABEL_FONT_WEIGHT } from './labelFont';
 import type { CountryGlyph } from './labelGlyphs';
@@ -17,7 +19,9 @@ import {
   type MapGeometry,
   type MapLineSet,
 } from './mapGeometry';
+import { getGridShare } from './oceanGrid';
 import type { Point, Ring } from './polygonGeometry';
+import { getReliefShare, type ReliefImage } from './relief';
 import { overlaps, type Bounds } from './viewState';
 
 export type GetFill = (country: Country) => CountryFill;
@@ -32,7 +36,7 @@ export interface MapScene {
   zoom: number;
   scale: number;
   bounds: Bounds;
-  getFill: GetFill;
+  fillBlend: FillBlend;
   hovered: CountryShape | null;
   selected: CountryShape | null;
   compared: ComparedShape[];
@@ -40,6 +44,9 @@ export interface MapScene {
   labels: VisibleGlyphs;
   isAnimated: boolean;
   hatchOffset: Point;
+  relief: ReliefImage;
+  isReliefReady: boolean;
+  coast: ImageBitmap | null;
 }
 
 export type BuildLayers = (scene: MapScene) => Layer[];
@@ -54,6 +61,7 @@ interface LineStyle {
   widths: number[];
   visible?: boolean;
   hasRoundEnds?: boolean;
+  opacity?: number;
 }
 
 interface Stroke {
@@ -77,6 +85,7 @@ interface Highlight {
 
 const INK = LABEL_INK.ink;
 const WATER_INK = '#3f5c60';
+const SHALLOW_WATER = '#bcdfdb';
 const SHADE = '#4a2f14';
 const CASING = '#fff6dc';
 
@@ -87,12 +96,14 @@ const INK_COLORS = [INK_COLOR, INK_COLOR];
 const INK_WIDTHS: number[] = [];
 INK_WIDTHS[BORDER_RANK] = 0.8;
 INK_WIDTHS[COASTLINE_RANK] = 1.1;
-const WATER_COLORS = [0.85, 0.66, 0.5, 0.34].map((opacity) => parseColor(WATER_INK, opacity));
-const WATER_LINE_WIDTH = 0.6;
+const GRID_COLORS = [parseColor(WATER_INK, 0.3)];
+const GRID_WIDTHS = [0.6];
 const LAYER_OPACITY_GAMMA = 2.2;
 const FINE_DETAIL_SCALE = 2.5;
 const STROKE_MARGIN = 3;
-const FILL_TRANSITION_MS = 600;
+const FADE_IN_MS = 900;
+const RELIEF_FADE: LayerProps['transitions'] = { reliefPresence: FADE_IN_MS };
+const COAST_FADE: LayerProps['transitions'] = { opacity: FADE_IN_MS };
 const COMPARED_OUTLINE_WIDTH = 4;
 const MEMBER_CASING_WIDTH = 3.4;
 const LABEL_OPACITY = 0.9;
@@ -121,7 +132,7 @@ function toLayerOpacity(opacity: number): number {
 }
 
 function lineLayer(id: string, lines: MapLine[], style: LineStyle): Layer {
-  const { colors, widths, visible = true, hasRoundEnds = false } = style;
+  const { colors, widths, visible = true, hasRoundEnds = false, opacity = 1 } = style;
   const hairline = devicePixel();
   const strokes = widths.map((width, rank): Stroke => {
     const [r, g, b, alpha] = colors[rank];
@@ -142,6 +153,7 @@ function lineLayer(id: string, lines: MapLine[], style: LineStyle): Layer {
     widthUnits: 'pixels',
     jointRounded: true,
     capRounded: hasRoundEnds,
+    opacity: toLayerOpacity(opacity),
     antialiasing: true,
     parameters: FLAT,
   });
@@ -153,25 +165,6 @@ function inkLayer({ id, lines, visible }: TileView): Layer {
     widths: INK_WIDTHS,
     visible,
     hasRoundEnds: true,
-  });
-}
-
-function waterLayer({ id, lines, visible, widthScale }: TileView, scale: number): Layer {
-  const hairline = devicePixel();
-  return new PathLayer<MapLine>({
-    id,
-    data: lines,
-    visible,
-    getPath: pathOf,
-    positionFormat: 'XY',
-    getColor: ({ rank }) => WATER_COLORS[rank],
-    widthUnits: 'common',
-    widthScale,
-    widthMinPixels: hairline,
-    opacity: toLayerOpacity(Math.min((widthScale * scale) / hairline, 1)),
-    jointRounded: true,
-    antialiasing: true,
-    parameters: FLAT,
   });
 }
 
@@ -266,15 +259,19 @@ function labelLayer(
 }
 
 export function createLayerBuilder(geometry: MapGeometry): BuildLayers {
-  const { shapes, graticule, coarse, fine } = geometry;
+  const { width, height, shapes, grid, coarse, fine } = geometry;
+  const worldSize: Point = [width, height];
+  const coastBounds = getCoastBounds(height);
   const countryPolygons = shapes.flatMap(({ country, polygons }) =>
     polygons.map((rings): CountryPolygon => ({ country, rings })),
   );
   const characterSet = listLabelCharacters(shapes);
 
   return (scene) => {
-    const { zoom, scale, bounds, getFill, labels, isAnimated, hatchOffset } = scene;
-    const { hovered, selected, compared, members } = scene;
+    const { zoom, scale, bounds, fillBlend, labels, isAnimated, hatchOffset } = scene;
+    const { hovered, selected, compared, members, relief, isReliefReady, coast } = scene;
+    const [getFill, getNextFill] = fillBlend.fills;
+    const getLabelFill = getNearestFill(fillBlend);
     const strokeScale = 1 / Math.sqrt(zoom);
     const isFine = scale >= FINE_DETAIL_SCALE;
 
@@ -297,13 +294,24 @@ export function createLayerBuilder(geometry: MapGeometry): BuildLayers {
       tileLayers('shading', id, width * strokeScale, (tile) => shadeLayer(tile, opacity));
 
     return [
-      lineLayer('graticule', graticule, {
-        colors: [parseColor(INK, 0.16)],
-        widths: [0.6],
+      new BitmapLayer({
+        id: 'coast',
+        image: coast,
+        bounds: coastBounds,
+        tintColor: parseColor(SHALLOW_WATER),
+        opacity: coast ? 1 : 0,
+        transitions: isAnimated ? COAST_FADE : undefined,
+        parameters: FLAT,
       }),
-      ...tileLayers('waterLines', 'water-lines', WATER_LINE_WIDTH * strokeScale, (tile) =>
-        waterLayer(tile, scale),
-      ),
+      ...grid.map(({ step, lines }) => {
+        const share = getGridShare(step, scale);
+        return lineLayer(`grid-${step}`, lines, {
+          colors: GRID_COLORS,
+          widths: GRID_WIDTHS,
+          visible: share > 0,
+          opacity: share,
+        });
+      }),
       new HatchedPolygonLayer<CountryPolygon>({
         id: 'countries',
         data: countryPolygons,
@@ -311,11 +319,21 @@ export function createLayerBuilder(geometry: MapGeometry): BuildLayers {
         positionFormat: 'XY',
         getFillColor: ({ country }) => parseColor(getFill(country).color),
         getLineColor: ({ country }) => toStripeAttribute(getFill(country)),
+        getNextFillColor: ({ country }) => parseColor(getNextFill(country).color),
+        getNextLineColor: ({ country }) => toStripeAttribute(getNextFill(country)),
+        nextShare: fillBlend.share,
         hatchOffset,
-        updateTriggers: { getFillColor: getFill, getLineColor: getFill },
-        transitions: isAnimated
-          ? { getFillColor: FILL_TRANSITION_MS, getLineColor: FILL_TRANSITION_MS }
-          : undefined,
+        relief,
+        reliefPresence: isReliefReady ? 1 : 0,
+        reliefShare: getReliefShare(scale, relief.data.width),
+        worldSize,
+        updateTriggers: {
+          getFillColor: getFill,
+          getLineColor: getFill,
+          getNextFillColor: getNextFill,
+          getNextLineColor: getNextFill,
+        },
+        transitions: isAnimated ? RELIEF_FADE : undefined,
         parameters: FLAT,
       }),
       ...memberLayers(members),
@@ -340,11 +358,11 @@ export function createLayerBuilder(geometry: MapGeometry): BuildLayers {
       ...shadeLayers('shade-wide', 4, 0.12),
       ...shadeLayers('shade-narrow', 1.8, 0.16),
       ...tileLayers('ink', 'ink', 1, inkLayer),
-      labelLayer('labels', labels.regular, getFill, LABEL_OPACITY, characterSet),
+      labelLayer('labels', labels.regular, getLabelFill, LABEL_OPACITY, characterSet),
       labelLayer(
         'labels-oversized',
         labels.oversized,
-        getFill,
+        getLabelFill,
         OVERSIZED_LABEL_OPACITY,
         characterSet,
       ),

@@ -28,7 +28,7 @@ export function VerdictMark({ verdict }: VerdictMarkProps) {
 
 export function SlowingMark() {
   return (
-    <svg className="icon slowing-mark" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+    <svg className="icon slowing-mark" width="13" height="13" viewBox="0 0 14 14" aria-hidden="true">
       {GLYPHS.slowing}
     </svg>
   );

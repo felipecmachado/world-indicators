@@ -19,7 +19,8 @@ export const HATCH_SPACING = 6;
 export const HATCH_STRIPE_WIDTH = 1.6;
 
 const NO_DATA_STRIPE = '#b3ad9f';
-const ESTIMATE_STRIPE_STRENGTH = 0.42;
+const NO_DATA_STRIPE_STRENGTH = 0.3;
+const ESTIMATE_STRIPE_STRENGTH = 0.13;
 const DIM_COLOR = '#c3c4b9';
 const DIM_STRENGTH = 0.74;
 
@@ -52,7 +53,7 @@ function mix(from: string, to: string, share: number): string {
 export function getStripeColor({ color, pattern, stripe }: CountryFill): string {
   if (stripe !== undefined) return stripe;
   if (pattern === 'solid') return color;
-  if (pattern === 'no-data') return NO_DATA_STRIPE;
+  if (pattern === 'no-data') return mix(color, NO_DATA_STRIPE, NO_DATA_STRIPE_STRENGTH);
   return mix(color, pickReadable(color), ESTIMATE_STRIPE_STRENGTH);
 }
 

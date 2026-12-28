@@ -27,12 +27,12 @@ interface SharePlotProps {
 }
 
 const GRID_PERCENTS = [0, 25, 50, 75, 100];
-const AXIS_WIDTH = 40;
-const FIGURE_WIDTH = 72;
-const FIGURE_GAP = 11;
-const TOP_SPACE = 9;
-const AXIS_HEIGHT = 26;
-const LABEL_RISE = 7;
+const AXIS_WIDTH = 36;
+const FIGURE_WIDTH = 65;
+const FIGURE_GAP = 10;
+const TOP_SPACE = 8;
+const AXIS_HEIGHT = 23;
+const LABEL_RISE = 6;
 const MIN_WIDTH = 160;
 
 function describeTally(messages: Messages, { share, year, ...counts }: YearTally): string {

@@ -1,7 +1,7 @@
 .ledger-group-note {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 11px;
 }
 
 .ledger-find {
@@ -11,18 +11,18 @@
 .ledger-key {
   flex: none;
   margin: 0;
-  padding-top: 6px;
+  padding-top: 5px;
   color: var(--ink-soft);
-  font-size: 14px;
+  font-size: 12.5px;
   line-height: 1.3;
 }
 
 .ledger-scroll {
   flex: 1;
   min-height: 0;
-  margin-right: -8px;
+  margin-right: -7px;
   overflow: hidden auto;
-  scroll-padding-top: 34px;
+  scroll-padding-top: 31px;
 }
 
 .ledger-table {
@@ -30,13 +30,13 @@
   table-layout: fixed;
   border-collapse: separate;
   border-spacing: 0;
-  font-size: 17px;
+  font-size: 15.5px;
 }
 
 .ledger-table th,
 .ledger-table td {
-  height: 38px;
-  padding: 0 14px 0 0;
+  height: 34px;
+  padding: 0 13px 0 0;
   border-bottom: 1px solid var(--rule);
   font-weight: 400;
   text-align: left;
@@ -47,12 +47,12 @@
   position: sticky;
   z-index: 1;
   top: 0;
-  height: 34px;
+  height: 31px;
   border-bottom-color: var(--frame-inner);
   background: var(--parchment);
   color: var(--ink-soft);
   font-family: var(--display-font);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -63,7 +63,7 @@
   align-items: center;
   gap: 4px;
   max-width: 100%;
-  min-height: 34px;
+  min-height: 31px;
   padding: 0;
   border: 0;
   background: none;
@@ -82,7 +82,7 @@
 }
 
 .ledger-table thead .icon {
-  width: 12px;
+  width: 11px;
   visibility: hidden;
 }
 
@@ -96,13 +96,13 @@
 }
 
 .ledger-table .ledger-rank {
-  width: 52px;
+  width: 47px;
   color: var(--ink-soft);
   text-align: right;
 }
 
 .ledger-table td.ledger-rank {
-  font-size: 15px;
+  font-size: 13.5px;
 }
 
 .ledger-table .ledger-region {
@@ -113,27 +113,27 @@
 .ledger-table .ledger-to,
 .ledger-table .ledger-share,
 .ledger-table .ledger-period {
-  width: 104px;
+  width: 94px;
   text-align: right;
 }
 
 .ledger-table .ledger-measure {
   width: 24%;
-  padding-left: 14px;
+  padding-left: 13px;
 }
 
 .ledger-table .ledger-history {
-  width: 156px;
+  width: 140px;
 }
 
 .ledger-table .ledger-figures {
-  width: 88px;
+  width: 79px;
   padding-right: 0;
 }
 
 .ledger-table small {
   color: var(--ink-soft);
-  font-size: 13px;
+  font-size: 11.5px;
 }
 
 .ledger-table tbody tr[data-iso3] {
@@ -146,7 +146,7 @@
 
 .ledger-country button {
   max-width: 100%;
-  height: 37px;
+  height: 33px;
   padding: 0;
   border: 0;
   overflow: hidden;
@@ -168,9 +168,9 @@
 
 .ledger-bar {
   display: grid;
-  grid-template-columns: 1fr 88px;
+  grid-template-columns: 1fr 79px;
   align-items: center;
-  gap: 12px;
+  gap: 11px;
 }
 
 .ledger-table[data-wide-values='true'] .ledger-measure {
@@ -178,7 +178,7 @@
 }
 
 .ledger-table[data-wide-values='true'] .ledger-bar {
-  grid-template-columns: 1fr 136px;
+  grid-template-columns: 1fr 122px;
 }
 
 .ledger-table[data-dollar-values='true'] .ledger-measure {
@@ -186,20 +186,20 @@
 }
 
 .ledger-table[data-dollar-values='true'] .ledger-bar {
-  grid-template-columns: 1fr 146px;
+  grid-template-columns: 1fr 131px;
 }
 
 .ledger-table[data-dollar-changes='true'] :is(.ledger-from, .ledger-to) {
-  width: 186px;
+  width: 167px;
 }
 
 .ledger-table[data-dollar-changes='true'] .ledger-measure {
-  width: 220px;
+  width: 198px;
 }
 
 .ledger-table .ledger-share {
-  width: 128px;
-  padding-right: 24px;
+  width: 115px;
+  padding-right: 22px;
 }
 
 .ledger-bar > span {
@@ -271,8 +271,8 @@
 }
 
 .ledger-table .ledger-group th {
-  height: 40px;
-  padding-top: 8px;
+  height: 36px;
+  padding-top: 7px;
   border-bottom: 0;
   color: var(--ink-soft);
   font-style: italic;
@@ -281,7 +281,7 @@
 
 .ledger-empty {
   margin: 0;
-  padding: 22px 0;
+  padding: 20px 0;
   color: var(--ink-soft);
   font-style: italic;
 }
@@ -292,7 +292,7 @@
 
 @container panel (min-width: 701px) and (max-width: 1200px) {
   .ledger-table[data-dollar-changes='true'] .ledger-measure {
-    width: 114px;
+    width: 103px;
     padding-left: 0;
   }
 
@@ -308,7 +308,7 @@
 @container panel (max-width: 1130px) {
   .ledger-table th,
   .ledger-table td {
-    height: 36px;
+    height: 32px;
   }
 }
 
@@ -370,11 +370,11 @@
   }
 
   .ledger-table .ledger-rank {
-    width: 40px;
+    width: 36px;
   }
 
   .ledger-table .ledger-period {
-    width: 84px;
+    width: 76px;
   }
 
   .ledger-table .ledger-measure {
@@ -382,8 +382,8 @@
   }
 
   .ledger-bar {
-    grid-template-columns: 1fr 62px;
-    gap: 8px;
+    grid-template-columns: 1fr 56px;
+    gap: 7px;
   }
 
   .ledger-table[data-wide-values='true'] .ledger-measure {
@@ -391,7 +391,7 @@
   }
 
   .ledger-table[data-wide-values='true'] .ledger-bar {
-    grid-template-columns: 1fr 124px;
+    grid-template-columns: 1fr 112px;
   }
 
   .ledger-table[data-dollar-changes='true'] .ledger-measure {
@@ -399,11 +399,11 @@
   }
 
   .ledger-table[data-dollar-values='true'] .ledger-period {
-    width: 52px;
+    width: 47px;
   }
 
   .ledger-table[data-dollar-values='true'] .ledger-measure {
-    width: 157px;
+    width: 141px;
     padding-right: 0;
   }
 
@@ -417,6 +417,6 @@
 
   .ledger-find {
     flex: 1;
-    min-width: 130px;
+    min-width: 117px;
   }
 }

@@ -37,7 +37,7 @@ function listEntries(zip, label) {
   return entries;
 }
 
-export function readZipEntry(zip, name, label) {
+export function readZipContent(zip, name, label) {
   const entry = listEntries(zip, label).find((other) => other.name === name);
   requireShape(entry !== undefined, label, `no "${name}" in the zip file`);
   const { method, month, packedSize, size, headerOffset } = entry;
@@ -47,5 +47,10 @@ export function readZipEntry(zip, name, label) {
   const packed = zip.subarray(start, start + packedSize);
   const content = method === STORED ? packed : inflateRawSync(packed);
   requireShape(content.length === size, label, `"${name}" is incomplete`);
+  return { content, month };
+}
+
+export function readZipEntry(zip, name, label) {
+  const { content, month } = readZipContent(zip, name, label);
   return { text: content.toString('utf8'), month };
 }

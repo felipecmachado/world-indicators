@@ -1,4 +1,5 @@
 import type { RefObject } from 'react';
+import type { YearControls } from '../../app/usePlayback';
 import type { ChosenYear } from '../../app/viewChoice';
 import { useMessages } from '../../i18n';
 import type { ChangeWindow } from '../../indicators';
@@ -12,15 +13,16 @@ export interface TimelineProps {
   windowYears: ChangeWindow | null;
   isPlaying: boolean;
   onTogglePlay: () => void;
-  onChooseYear: (year: number) => void;
+  yearControls: YearControls;
   onClose: () => void;
 }
 
 export function Timeline(props: TimelineProps) {
   const { playButton, chosenYear, windowYears, isPlaying } = props;
-  const { onTogglePlay, onChooseYear, onClose } = props;
+  const { onTogglePlay, yearControls, onClose } = props;
   const messages = useMessages();
   const { year } = chosenYear;
+  const playLabel = isPlaying ? messages.pauseYears : messages.playYears;
 
   return (
     <section className="timeline panel" aria-label={messages.timeline}>
@@ -29,14 +31,12 @@ export function Timeline(props: TimelineProps) {
           ref={playButton}
           type="button"
           className="years-play"
-          aria-label={isPlaying ? messages.pauseYears : messages.playYears}
+          aria-label={playLabel}
+          title={playLabel}
           aria-keyshortcuts="Space"
           onClick={onTogglePlay}
         >
           {isPlaying ? <PauseIcon /> : <PlayIcon />}
-          <span className="years-play-text">
-            {isPlaying ? messages.pauseYears : messages.bar.play}
-          </span>
         </button>
         <p className="timeline-year">
           <span>{year}</span>
@@ -44,7 +44,7 @@ export function Timeline(props: TimelineProps) {
             <span className="timeline-since">{messages.sincePeriod(`${year - windowYears}`)}</span>
           )}
         </p>
-        <YearSlider chosenYear={chosenYear} windowYears={windowYears} onChooseYear={onChooseYear} />
+        <YearSlider chosenYear={chosenYear} windowYears={windowYears} yearControls={yearControls} />
         <button
           type="button"
           className="timeline-close"

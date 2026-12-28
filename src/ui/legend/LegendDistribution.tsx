@@ -18,7 +18,7 @@ interface WorldLineProps {
   world: WorldMarker;
 }
 
-const TALLEST_BAR = 56;
+const TALLEST_BAR = 50;
 const SHORTEST_BAR = 2;
 const LABEL_FLIP_POSITION = 0.34;
 

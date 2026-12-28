@@ -1,10 +1,10 @@
 .chart {
-  gap: 6px;
+  gap: 5px;
 }
 
 .chart-frame {
   position: relative;
-  height: 190px;
+  height: 171px;
 }
 
 .line-plot {
@@ -19,7 +19,7 @@
 
 .line-plot text {
   fill: var(--ink-soft);
-  font-size: 14px;
+  font-size: 12.5px;
 }
 
 .chart-band {
@@ -143,17 +143,17 @@
 .bridge-key {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   margin: 0;
   color: var(--ink-soft);
-  font-size: 14px;
+  font-size: 12.5px;
   line-height: 1.3;
 }
 
 .bridge-key svg {
   flex: none;
-  width: 22px;
-  height: 6px;
+  width: 20px;
+  height: 5px;
 }
 
 .chart-reader {
@@ -170,30 +170,30 @@
 .chart-key {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 20px;
-  font-size: 15px;
+  gap: 4px 18px;
+  font-size: 13.5px;
 }
 
 .chart-key span {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
 }
 
 .verdict-key {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 18px;
+  gap: 4px 16px;
   margin: 0;
   padding: 0;
-  font-size: 15px;
+  font-size: 13.5px;
   list-style: none;
 }
 
 .verdict-key li {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
 }
 
 .line-sample {
@@ -213,16 +213,16 @@
 }
 
 .chart-switch-space {
-  height: 36px;
+  height: 32px;
   margin-bottom: 4px;
 }
 
 .chart-switch button {
-  min-height: 34px;
-  padding: 0 14px;
+  min-height: 31px;
+  padding: 0 13px;
   border: 0;
   background: none;
-  font-size: 15px;
+  font-size: 13.5px;
   cursor: pointer;
 }
 
@@ -245,6 +245,6 @@
 
 .chart .chart-note {
   color: var(--ink-soft);
-  font-size: 14px;
+  font-size: 12.5px;
   line-height: 1.3;
 }

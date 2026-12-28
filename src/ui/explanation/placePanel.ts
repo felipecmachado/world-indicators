@@ -17,8 +17,8 @@ export interface Position {
 
 export type PanelSide = 'right' | 'below-end';
 
-export const GAP = 12;
-export const MARGIN = 20;
+export const GAP = 11;
+export const MARGIN = 18;
 
 function keepInside(start: number, size: number, available: number): number {
   return Math.max(MARGIN, Math.min(start, available - size - MARGIN));
