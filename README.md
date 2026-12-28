@@ -18,11 +18,11 @@ A world map, drawn like a 19th-century engraved atlas, that paints every country
 
 ![Brazil selected: headline figure, history, neighbours and other indicators](docs/screenshots/country.jpg)
 
-![The G20 chosen: its members keep their colours, and its sheet has the group's figure, its history against the world and a table of the members](docs/screenshots/place.jpg)
+![The G20 chosen: its members keep their colours, and its panel has the group's figure, its history against the world and a table of the members](docs/screenshots/place.jpg)
 
-![Eight countries compared over time](docs/screenshots/compare-full.jpg)
+![Over time: the unemployment of eight countries since 2000, with their figures side by side](docs/screenshots/over-time.jpg)
 
-![Coffee production: each country painted by its share of world output](docs/screenshots/production.jpg)
+![Summary: unemployment is getting better in 72 countries and worse in 33, with one square for each country](docs/screenshots/summary.jpg)
 
 ## Read more
 

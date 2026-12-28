@@ -88,6 +88,8 @@ The first choice follows the kind of the indicator:
 | About a law | *The latest status, 31 December 2025*, or *The law on 31 December 2015* |
 | With a change only, such as real house prices | *The latest figure*, not here |
 
+![*When* open on the latest figure of unemployment, with the slider for a past year and the *Latest* button](screenshots/when.jpg)
+
 What an indicator does not have stays in the list, marked *not here*, and a sentence says why.
 
 The app opens on the change in unemployment since three years ago, and your choice stays when you move to another indicator.
@@ -150,6 +152,8 @@ Unemployment also has a quarterly chart for the countries that publish one. The 
 ## World and groups
 
 The second part of the sentence, *where*, says which countries the views are about. It has three columns: the places, [the countries you pick](#pick-countries) and [the countries of a colour](#countries-of-a-colour).
+
+![*Where* open: the World and its groups, the countries to pick and the colours of the map](screenshots/where.jpg)
 
 A place can be the World, or a group: a bloc (G7, G20, EU, BRICS), a list of powers (great, middle, emerging) or a region (Americas, Africa, Asia, Europe, Oceania). The list shows the figure of each one and how it is doing on the indicator of the map. The app starts with the World, which is every country. Choose the World again to leave a group.
 
@@ -217,6 +221,8 @@ A colour of the legend is a choice of *where* too. Press it in the legend, or in
 
 With a group chosen, the two work together: *3 countries of the G20: a rise of 1 to 2 points*. When no country has the colour, the view says so. For quarterly unemployment, *Summary* shows the yearly figures of the countries that have the colour in their latest quarter.
 
+![Ranking with one colour pressed: the twelve countries where unemployment fell by 1 to 2 points](screenshots/colour.jpg)
+
 The colours stay when you change the year, so the countries follow. They go when you change the indicator, move between the figure and the change, change its start, pick countries, or choose the World in *where*. *Only the highlighted*, in the three other views, and the Esc key clear them. The link does not hold them.
 
 ## The four views
@@ -248,7 +254,7 @@ A group lists its members and countries you pick are listed alone, always with t
 
 For a law, the table has the status and the year it began, with no rank and no history.
 
-![The ranking: oil production, with each country's share of world output](screenshots/ledger-full.jpg)
+![The ranking: oil production, with each country's share of world output](screenshots/ranking.jpg)
 
 ## Over time
 
@@ -264,7 +270,7 @@ Totals such as GDP are drawn as 2000 = 100 for the World and the groups, so that
 
 For a law, there is one strip per picked country, coloured by status, in place of the chart.
 
-![Eight countries compared](screenshots/compare-full.jpg)
+![Over time: the unemployment of eight picked countries, with their figures in the table below](screenshots/over-time.jpg)
 
 ## Summary
 
@@ -276,6 +282,8 @@ For a law, there is one strip per picked country, coloured by status, in place o
 - The chart has the same lines as *Over time*. Picked countries and those of a colour have none here.
 - For the World, a table has the World and its twelve groups: the latest figure, the change, the verdict, and how many countries are getting better, about the same and getting worse. Click a row to make that place the *where* of the sentence.
 - The five countries that moved most on each side, when the squares have no names, and a link to all of them in *Ranking*.
+
+![Summary of unemployment in the World: the verdict, one square per country, the lines of the regions and the table of the groups](screenshots/summary.jpg)
 
 With a single country picked, its place in the ranking takes the place of the squares: a strip with one mark per ranked country, in the colours of the map, and its own standing out. Below are its history, a table of the country beside its groups and the World, and one of its neighbours. An estimate has no strip, because estimates are not ranked. For a law there is the status by year and the neighbours.
 
