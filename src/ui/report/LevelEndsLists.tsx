@@ -1,20 +1,19 @@
 import { getDisplayName } from '../../data/displayName';
 import { useMessages } from '../../i18n';
 import { formatPlaceFigure, listLevelEnds, type LevelEnds } from '../../indicators';
-import { ArrowIcon } from '../icons';
 import type { MoversListsProps } from './MoversLists';
 
 const ENDS: readonly (keyof LevelEnds)[] = ['highest', 'lowest'];
 
-export function LevelEndsLists({ world, countries, onOpen, onOpenLedger }: MoversListsProps) {
+export function LevelEndsLists({ report, countries, onOpen }: MoversListsProps) {
   const messages = useMessages();
-  const { levelEnds, countTied, allInLedger } = messages.report;
-  const { indicator } = world;
-  const ends = listLevelEnds(world);
+  const { levelEnds, countTied } = messages.report;
+  const { indicator } = report;
+  const ends = listLevelEnds(report);
 
   return (
     <div className="movers">
-      {ENDS.map((end) => (
+      {ENDS.filter((end) => ends[end].length > 0).map((end) => (
         <section key={end} aria-label={levelEnds[end]}>
           <p className="movers-head">
             <span>{levelEnds[end]}</span>
@@ -36,7 +35,7 @@ export function LevelEndsLists({ world, countries, onOpen, onOpenLedger }: Mover
               return (
                 country && (
                   <li key={iso3}>
-                    <button type="button" onClick={() => onOpen(iso3)}>
+                    <button type="button" onClick={({ shiftKey }) => onOpen(iso3, shiftKey)}>
                       <span>{getDisplayName(messages.language, country)}</span>
                       <span>
                         {text} <small>{level?.period}</small>
@@ -49,10 +48,6 @@ export function LevelEndsLists({ world, countries, onOpen, onOpenLedger }: Mover
           </ol>
         </section>
       ))}
-      <button type="button" className="report-link" onClick={onOpenLedger}>
-        {allInLedger}
-        <ArrowIcon />
-      </button>
     </div>
   );
 }

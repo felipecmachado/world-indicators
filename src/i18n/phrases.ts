@@ -333,7 +333,31 @@ export interface PlacePhrase {
   name: string;
 }
 
+export interface ViewWords {
+  map: string;
+  ranking: string;
+  time: string;
+  summary: string;
+}
+
+export interface CountriesLabel extends PlacePhrase {
+  shortName: string;
+}
+
 export interface BarWords {
+  view: string;
+  views: ViewWords;
+  menu: string;
+  inCountries: (names: readonly string[]) => CountriesLabel;
+  countries: string;
+  countPicked: (count: number) => string;
+  clearPicked: string;
+  pickedNote: string;
+  notPicked: string;
+  seeOverTime: string;
+  worldAnd: (name: string) => string;
+  pickForLine: string;
+  quarterlyWorldNote: string;
   sentence: string;
   what: string;
   where: string;
@@ -576,17 +600,9 @@ export interface MoverWords {
   fell: string;
 }
 
-export interface ReportViewWords {
-  indicator: string;
-  place: string;
-  groups: string;
-}
-
 export interface ReportWords {
   title: string;
-  menuHint: string;
   allGroups: string;
-  viewHints: ReportViewWords;
   show: string;
   theme: string;
   indicator: string;

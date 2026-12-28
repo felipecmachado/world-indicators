@@ -92,14 +92,6 @@
   cursor: pointer;
 }
 
-.compare-limit {
-  flex: none;
-  margin: 0;
-  color: var(--ink-soft);
-  font-size: 15px;
-  font-style: italic;
-}
-
 .compare-hint {
   margin: 0;
   padding: 22px 0;
@@ -122,7 +114,7 @@
   top: calc(100% + 4px);
   left: 0;
   width: 100%;
-  max-height: min(268px, calc(var(--panel-height) - 112px));
+  max-height: 268px;
   margin: 0;
   padding: 2px 0;
   border: 1px solid var(--frame);
@@ -148,15 +140,6 @@
   color: var(--ink-soft);
   font-style: italic;
   cursor: default;
-}
-
-.compare-body {
-  flex: 1;
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-  gap: 28px;
-  min-height: 0;
-  padding-top: 8px;
 }
 
 .compare-history {
@@ -248,32 +231,6 @@
   color: var(--ink-soft);
 }
 
-.compare-side {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-}
-
-.compare-all {
-  flex: none;
-  align-self: flex-start;
-  min-height: 32px;
-  margin-top: 6px;
-  padding: 0 14px;
-  border: 1px solid var(--frame);
-  background: none;
-  cursor: pointer;
-}
-
-.compare-all:hover {
-  background: var(--parchment-dark);
-}
-
-.compare-figures {
-  min-height: 0;
-  overflow: auto;
-}
-
 .compare-table {
   width: 100%;
   table-layout: fixed;
@@ -285,7 +242,7 @@
 .compare-table th,
 .compare-table td {
   height: 28px;
-  padding: 1px 0 1px 12px;
+  padding: 1px 0 1px 8px;
   border-bottom: 1px solid var(--rule);
   font-weight: 400;
   line-height: 1.15;
@@ -327,33 +284,14 @@
   font-style: italic;
 }
 
-@container panel (max-width: 760px) {
-  .compare-limit {
-    display: none;
-  }
+.compare-side {
+  display: none;
+}
 
-  .compare-body {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    overflow: hidden auto;
-  }
-
-  .compare-history,
-  .compare-side {
-    flex: none;
-  }
-
-  .compare-frame {
-    flex: none;
-    height: 190px;
-  }
-
-  .compare-table {
-    font-size: 15px;
-  }
-
-  .compare-table:has(th:nth-child(5)) {
-    min-width: 440px;
-  }
+.compare-note {
+  flex: none;
+  margin: 4px 0 0;
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.3;
 }

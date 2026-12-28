@@ -97,12 +97,14 @@ export function listStatusChanges(
   indicator: Indicator,
   series: Series,
   countryCodes: readonly string[],
+  until: Period | null = null,
 ): StatusChange[] {
   return countryCodes
     .flatMap((iso3) =>
       listStatusRuns(indicator, series, iso3).flatMap((run, index, runs): StatusChange[] => {
         const before = runs[index - 1]?.status ?? null;
-        return before === null || run.status === null || run.isStartUnconfirmed
+        return (until !== null && run.from > until) ||
+          before === null || run.status === null || run.isStartUnconfirmed
           ? []
           : [{ iso3, period: run.from, from: before, to: run.status }];
       }),

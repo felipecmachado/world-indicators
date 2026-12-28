@@ -21,7 +21,8 @@ import { FigureCells, MemberCell } from './ReportCells';
 export interface PlacesTableProps {
   indicator: Indicator;
   reports: readonly PlaceReport[];
-  windowYears: ChangeWindow;
+  windowYears: ChangeWindow | null;
+  chosenYear: Period | null;
   onOpen: (place: PlaceId) => void;
 }
 
@@ -37,18 +38,24 @@ function describePlaceRow(messages: Messages, name: string, indicator: Indicator
   return messages.report.openOnMap(`${name}, ${messages.indicators[indicator.id].name}`);
 }
 
-function describeMembersHead({ report, statuses }: Messages, indicator: Indicator): string {
+function describeMembersHead(
+  { report, statuses }: Messages,
+  indicator: Indicator,
+  hasMoves: boolean,
+): string {
   if (hasStatuses(indicator)) return statuses.countriesByStatus;
-  if (!hasChange(indicator)) return report.countriesByLevel;
+  if (!hasMoves) return report.countriesByLevel;
   return hasGoodDirection(indicator) ? report.countriesJudged : report.countriesMoved;
 }
 
-export function PlacesTable({ indicator, reports, windowYears, onOpen }: PlacesTableProps) {
+export function PlacesTable(props: PlacesTableProps) {
+  const { indicator, reports, windowYears, chosenYear, onOpen } = props;
   const messages = useMessages();
   const words = messages.report;
   const hasFigures = reports.some(({ method }) => method !== 'not-averaged');
   const hasLevels = hasFigures && hasLevelMap(indicator);
-  const hasMoves = hasFigures && hasChange(indicator);
+  const isMove = windowYears !== null && hasChange(indicator);
+  const hasMoves = hasFigures && isMove;
   const columnCount =
     PLAIN_COLUMN_COUNT + Number(hasLevels) + (hasMoves ? CHANGE_COLUMN_COUNT : 0);
   const figureYear = findShared(reports.map(({ figure }) => figure?.period));
@@ -76,10 +83,12 @@ export function PlacesTable({ indicator, reports, windowYears, onOpen }: PlacesT
           </th>
           {hasLevels && (
             <th scope="col" className="report-figure">
-              {words.nowIn(figureYear)}
+              {chosenYear === null
+                ? words.nowIn(figureYear)
+                : (figureYear ?? messages.places.latest)}
             </th>
           )}
-          {hasMoves && (
+          {hasMoves && windowYears !== null && (
             <>
               <th scope="col" className="report-change">
                 {baseYear === null ? words.changeOver(windowYears) : words.changeSince(baseYear)}
@@ -90,7 +99,7 @@ export function PlacesTable({ indicator, reports, windowYears, onOpen }: PlacesT
             </>
           )}
           <th scope="col" className="report-members">
-            {describeMembersHead(messages, indicator)}
+            {describeMembersHead(messages, indicator, isMove)}
           </th>
         </tr>
       </thead>

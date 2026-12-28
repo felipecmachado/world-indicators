@@ -86,7 +86,7 @@ export function ReportControls({ report, onChange }: ReportControlsProps) {
   const messages = useMessages();
   return (
     <>
-      <h2 className="bottom-panel-title">{messages.report.title}</h2>
+      <h2 className="page-heading">{messages.report.title}</h2>
       <PlaceFilter report={report} onChange={onChange} />
       <div className="report-options">
         <FilterSelect report={report} onChange={onChange} />

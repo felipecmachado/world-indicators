@@ -1,10 +1,10 @@
 import type { CountriesByCode } from '../../app/atlasData';
 import { getDisplayName } from '../../data/displayName';
 import { matchesCountry } from '../../data/searchCountries';
-import type { Continent, Country } from '../../data/types';
+import type { Country } from '../../data/types';
 import type { Messages } from '../../i18n';
 import type { Language } from '../../i18n/languages';
-import { LEDGER_GROUPS, type GroupId, type IndicatorView, type LedgerEntry } from '../../indicators';
+import { LEDGER_GROUPS, type IndicatorView, type LedgerEntry } from '../../indicators';
 
 export interface LedgerRow extends LedgerEntry {
   country: Country;
@@ -19,21 +19,7 @@ export interface LedgerSort {
   isDescending: boolean;
 }
 
-export interface LedgerFilter {
-  continent: Continent | null;
-  query: string;
-}
-
 type CompareRows = (a: LedgerRow, b: LedgerRow) => number;
-
-export const REGIONS: readonly Continent[] = [
-  'Africa',
-  'Asia',
-  'Europe',
-  'North America',
-  'Oceania',
-  'South America',
-];
 
 export const RANK_SORT: LedgerSort = { key: 'rank', isDescending: false };
 export const STATUS_SORT: LedgerSort = { key: 'measure', isDescending: false };
@@ -53,12 +39,8 @@ export function buildRows(
   });
 }
 
-export function keepMembers(
-  rows: LedgerRow[],
-  group: GroupId | null,
-  members: readonly string[],
-): LedgerRow[] {
-  if (group === null) return rows;
+export function keepMembers(rows: LedgerRow[], members: readonly string[]): LedgerRow[] {
+  if (members.length === 0) return rows;
   const inside = new Set(members);
   return rows.filter(({ iso3 }) => inside.has(iso3));
 }
@@ -75,13 +57,9 @@ export function keepBands(
 export function filterRows(
   language: Language,
   rows: readonly LedgerRow[],
-  { continent, query }: LedgerFilter,
+  query: string,
 ): LedgerRow[] {
-  return rows.filter(
-    ({ country }) =>
-      (continent === null || country.continent === continent) &&
-      matchesCountry(language, country, query),
-  );
+  return rows.filter(({ country }) => matchesCountry(language, country, query));
 }
 
 export function toggleSort(current: LedgerSort, key: SortKey): LedgerSort {

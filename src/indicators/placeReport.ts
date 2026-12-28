@@ -50,6 +50,11 @@ export interface PlaceReport {
   rows: readonly MemberReport[];
 }
 
+export type MembersReport = Pick<
+  PlaceReport,
+  'indicator' | 'series' | 'windowYears' | 'members' | 'rows'
+>;
+
 export type PlaceVerdict = Pick<PlaceReport, 'indicator' | 'method' | 'verdict' | 'gap'>;
 
 export interface PlaceReports {
@@ -185,9 +190,20 @@ function buildReport(found: PlaceSource, request: PlaceRequest): PlaceReport {
     windowYears,
     coverage: figure?.coverage ?? reader.getCoverage(table.year ?? series.periods[0]),
     history: getPlaceHistory(source, reader),
-    members: countMembers(table, indicator),
+    members: countMembers(table, indicator, windowYears),
     rows: table.rows,
   };
+}
+
+export function pickMembers(report: MembersReport, countryCodes: readonly string[]): MembersReport {
+  const { indicator, series, windowYears, members } = report;
+  const known = new Map(report.rows.map((row) => [row.iso3, row]));
+  const rows = countryCodes.map(
+    (iso3): MemberReport =>
+      known.get(iso3) ?? { iso3, level: null, change: null, verdict: null },
+  );
+  const table = { year: members.year, rows };
+  return { indicator, series, windowYears, members: countMembers(table, indicator, windowYears), rows };
 }
 
 export function isComputedWorld({ placeId, method }: PlaceReport): boolean {

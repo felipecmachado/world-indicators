@@ -2143,16 +2143,10 @@ export const ptBR: Messages = {
   copyByHand: 'Copie este link',
   closeLink: 'Fechar o link',
 
-  tools: 'Ferramentas',
 
-  openFullPage: 'Abrir em página inteira',
   backToMap: 'Voltar ao mapa',
 
   ledger: 'Ranking',
-  showLedger: 'Países em ordem',
-  closeLedger: 'Fechar o ranking',
-  chooseRegion: 'Região',
-  allRegions: 'Todas as regiões',
   findCountry: 'Buscar um país',
   noCountryFound: 'Nenhum país aqui tem esse nome.',
   rankFrom: { lowest: 'Posição, a partir do menor', highest: 'Posição, a partir do maior' },
@@ -2178,16 +2172,10 @@ export const ptBR: Messages = {
   worldShare: '% do mundo',
 
   compare: 'Comparar',
-  compareCountries: 'Comparar países',
-  showComparison: 'Lado a lado',
-  closeComparison: 'Fechar a comparação',
   compareCountry: (country) => `Comparar com outros países: ${country}`,
   addCountry: 'Adicionar país',
   removeCountry: (country) => `Remover: ${country}`,
   countryLimit: 'Até dez países',
-  comparisonHint: 'Clique em países no mapa ou adicione um aqui.',
-  addComparedHint: 'Adicione países para vê-los lado a lado.',
-  seeAllCountries: (count) => `Ver os ${count} países`,
   comparedFigures: 'Dados lado a lado',
   changeBetween: (periods, unit) =>
     unit === '' ? `Variação, ${periods}` : `Variação, ${periods}, ${unit}`,

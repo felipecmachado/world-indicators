@@ -13,9 +13,16 @@ import {
   isReportFilter,
   type IndicatorId,
   type IndicatorLens,
+  type PlaceId,
 } from '../indicators';
 import { OPENING_REPORT, type ReportChoice } from './reportChoice';
-import { OPENING_VIEW, resolveView } from './viewChoice';
+import {
+  OPENING_VIEW,
+  resolveView,
+  VIEW_NAMES,
+  type ViewChoice,
+  type ViewName,
+} from './viewChoice';
 import {
   formatReportLink,
   formatViewLink,
@@ -33,22 +40,64 @@ const LENSES: IndicatorLens[] = INDICATORS.flatMap((indicator) => [
   ),
 ]);
 
-type PanelPart = Omit<LinkedView, 'lens' | 'pastYear'>;
+type ViewPart = Omit<LinkedView, 'lens' | 'pastYear'>;
 
 interface LinkCase extends LinkedView {
   link: string;
 }
 
-const NO_PANEL: PanelPart = {
+type OldPanel = 'ledger' | 'compare' | null;
+
+interface OldPart {
+  place: PlaceId | null;
+  iso3: string | null;
+  panel: OldPanel;
+  compared: readonly string[];
+  isFullPage: boolean;
+}
+
+const PLAIN: ViewPart = {
+  view: 'map',
   iso3: null,
-  panel: null,
-  isFullPage: false,
   changeWindow: 3,
   compared: [],
   place: null,
+  lineSet: 'regions',
 };
 const TEN = ['BRA', 'ARG', 'MEX', 'CHL', 'PER', 'BOL', 'URY', 'PRY', 'COL', 'ECU'];
-const PANELS: PanelPart[] = [
+const SCOPES: Partial<ViewPart>[] = [
+  {},
+  { iso3: 'BRA' },
+  { place: 'world' },
+  { place: 'g20' },
+  { place: 'eu', iso3: 'BRA' },
+  { place: 'greatpowers' },
+  { compared: ['BRA'] },
+  { compared: ['BRA', 'IND'], iso3: 'CAN' },
+  { compared: TEN },
+  { compared: ['PER'], place: 'world' },
+];
+const VIEWS: ViewPart[] = [
+  ...VIEW_NAMES.flatMap((view) => SCOPES.map((scope) => ({ ...PLAIN, ...scope, view }))),
+  { ...PLAIN, view: 'time', lineSet: 'blocs' },
+  { ...PLAIN, view: 'time', lineSet: 'none', place: 'world' },
+  { ...PLAIN, view: 'summary', lineSet: 'powers' },
+  { ...PLAIN, view: 'summary', lineSet: 'none', iso3: 'BRA' },
+];
+
+const LINKS: LinkCase[] = LENSES.flatMap((lens) =>
+  [null, 2019].flatMap((pastYear) =>
+    VIEWS.map((view) => ({
+      link: formatViewLink({ lens, pastYear, ...view }),
+      lens,
+      pastYear,
+      ...view,
+    })),
+  ),
+);
+
+const NO_PANEL: OldPart = { place: null, iso3: null, panel: null, compared: [], isFullPage: false };
+const OLD_PARTS: OldPart[] = [
   NO_PANEL,
   { ...NO_PANEL, iso3: 'BRA' },
   { ...NO_PANEL, panel: 'ledger' },
@@ -59,106 +108,81 @@ const PANELS: PanelPart[] = [
   { ...NO_PANEL, panel: 'ledger', isFullPage: true },
   { ...NO_PANEL, iso3: 'BRA', panel: 'ledger', isFullPage: true },
   { ...NO_PANEL, panel: 'compare', isFullPage: true },
-  { ...NO_PANEL, panel: 'compare', isFullPage: true, compared: TEN },
+  { ...NO_PANEL, panel: 'compare', compared: TEN, isFullPage: true },
   { ...NO_PANEL, place: 'world' },
   { ...NO_PANEL, place: 'g20' },
   { ...NO_PANEL, place: 'eu', iso3: 'BRA' },
   { ...NO_PANEL, place: 'africa', panel: 'ledger' },
   { ...NO_PANEL, place: 'oceania', panel: 'ledger', isFullPage: true },
   { ...NO_PANEL, place: 'brics', panel: 'compare', compared: ['BRA', 'IND'] },
-  { ...NO_PANEL, place: 'greatpowers' },
   { ...NO_PANEL, place: 'middlepowers', iso3: 'CAN' },
   { ...NO_PANEL, place: 'emergingpowers', panel: 'ledger' },
 ];
+const OLD_VIEWS: Record<Exclude<OldPanel, null>, ViewName> = { ledger: 'ranking', compare: 'time' };
 
-const LINKS: LinkCase[] = LENSES.flatMap((lens) =>
-  [null, 2019].flatMap((pastYear) =>
-    PANELS.map((panel) => ({
-      link: formatViewLink({ lens, pastYear, ...panel }),
-      lens,
-      pastYear,
-      ...panel,
-    })),
-  ),
-);
+function formatOldLink(lens: IndicatorLens, pastYear: number | null, part: OldPart): string {
+  const { place, iso3, panel, compared, isFullPage } = part;
+  const words = [
+    lens.indicator.id,
+    lens.windowYears !== null && `change-${lens.windowYears}y`,
+    pastYear !== null && `${pastYear}`,
+    place,
+    iso3?.toLowerCase(),
+    panel === 'ledger' && 'ledger',
+    ...(panel === 'compare' ? ['vs', ...compared.map((code) => code.toLowerCase())] : []),
+    isFullPage && 'full',
+  ];
+  return words.filter(Boolean).join('-');
+}
 
 describe('formatViewLink', () => {
+  const [unemployment] = INDICATORS;
+  const level = createLevelLens(unemployment);
+  const change = createChangeLens(unemployment, 3);
+
   it('leaves out the defaults', () => {
-    const [unemployment] = INDICATORS;
-    const level = createLevelLens(unemployment);
-    const change = createChangeLens(unemployment, 3);
-    expect(formatViewLink({ lens: level, pastYear: null, ...NO_PANEL })).toBe('unemployment');
-    expect(formatViewLink({ lens: change, pastYear: 2019, ...NO_PANEL, iso3: 'BRA' })).toBe(
+    expect(formatViewLink({ lens: level, pastYear: null, ...PLAIN })).toBe('unemployment');
+    expect(formatViewLink({ lens: change, pastYear: 2019, ...PLAIN, iso3: 'BRA' })).toBe(
       'unemployment-change-3y-2019-bra',
     );
   });
 
-  it('names the open panel after the view', () => {
-    const lens = createChangeLens(INDICATORS[0], 3);
-    const view: LinkedView = { lens, pastYear: null, ...NO_PANEL };
-    expect(formatViewLink({ ...view, panel: 'ledger' })).toBe('unemployment-change-3y-ledger');
-    expect(formatViewLink({ ...view, panel: 'compare', compared: ['BRA', 'ARG', 'MEX'] })).toBe(
-      'unemployment-change-3y-vs-bra-arg-mex',
+  it('names the view after the place and the country, and the picked countries last', () => {
+    const linked: LinkedView = { lens: change, pastYear: 2019, ...PLAIN, view: 'ranking' };
+    expect(formatViewLink(linked)).toBe('unemployment-change-3y-2019-ranking');
+    expect(formatViewLink({ ...linked, place: 'g20', iso3: 'BRA' })).toBe(
+      'unemployment-change-3y-2019-g20-bra-ranking',
+    );
+    expect(formatViewLink({ ...linked, view: 'time', compared: ['BRA', 'ARG'], iso3: 'MEX' })).toBe(
+      'unemployment-change-3y-2019-mex-time-picked-bra-arg',
+    );
+    expect(formatViewLink({ ...linked, view: 'map', compared: ['BRA'] })).toBe(
+      'unemployment-change-3y-2019-picked-bra',
     );
   });
 
-  it('ends with a word of its own when the panel fills the page', () => {
-    const view: LinkedView = {
-      lens: createLevelLens(INDICATORS[0]),
-      pastYear: null,
-      ...NO_PANEL,
-      isFullPage: true,
-    };
-    expect(formatViewLink({ ...view, iso3: 'BRA', panel: 'ledger' })).toBe(
-      'unemployment-bra-ledger-full',
+  it('names the lines only for the World, where they can be chosen', () => {
+    const linked: LinkedView = { lens: change, pastYear: null, ...PLAIN, lineSet: 'blocs' };
+    expect(formatViewLink({ ...linked, view: 'time' })).toBe('unemployment-change-3y-time-blocs');
+    expect(formatViewLink({ ...linked, view: 'summary' })).toBe(
+      'unemployment-change-3y-summary-blocs',
     );
-    expect(formatViewLink({ ...view, panel: 'compare', compared: ['BRA', 'ARG'] })).toBe(
-      'unemployment-vs-bra-arg-full',
+    expect(formatViewLink({ ...linked, view: 'ranking' })).toBe('unemployment-change-3y-ranking');
+    expect(formatViewLink({ ...linked, view: 'time', place: 'g7' })).toBe(
+      'unemployment-change-3y-g7-time',
+    );
+    expect(formatViewLink({ ...linked, view: 'time', compared: ['BRA'] })).toBe(
+      'unemployment-change-3y-time-picked-bra',
     );
   });
 
-  it('keeps the window of the change column when a level is compared', () => {
-    const view: LinkedView = {
-      lens: createLevelLens(INDICATORS[0]),
-      pastYear: null,
-      ...NO_PANEL,
-      changeWindow: 10,
-    };
-    const link = formatViewLink({ ...view, panel: 'compare', compared: ['BRA'] });
-    expect(link).toBe('unemployment-10y-vs-bra');
+  it('keeps the window of a level where a change is shown beside it', () => {
+    const linked: LinkedView = { lens: level, pastYear: null, ...PLAIN, changeWindow: 10 };
+    expect(formatViewLink(linked)).toBe('unemployment');
+    expect(formatViewLink({ ...linked, place: 'world' })).toBe('unemployment-10y-world');
+    const link = formatViewLink({ ...linked, view: 'time', compared: ['BRA'] });
+    expect(link).toBe('unemployment-10y-time-picked-bra');
     expect(parseViewLink(link)).toMatchObject({ mode: 'level', windowYears: 10, compared: ['BRA'] });
-    expect(formatViewLink(view)).toBe('unemployment');
-  });
-
-  it('names the place before the country and the panel', () => {
-    const view: LinkedView = {
-      lens: createChangeLens(INDICATORS[0], 5),
-      pastYear: 2019,
-      ...NO_PANEL,
-      place: 'g20',
-    };
-    expect(formatViewLink(view)).toBe('unemployment-change-5y-2019-g20');
-    expect(formatViewLink({ ...view, iso3: 'BRA' })).toBe('unemployment-change-5y-2019-g20-bra');
-    expect(formatViewLink({ ...view, panel: 'ledger' })).toBe(
-      'unemployment-change-5y-2019-g20-ledger',
-    );
-  });
-
-  it('keeps the window of a place on a level', () => {
-    const view: LinkedView = {
-      lens: createLevelLens(INDICATORS[0]),
-      pastYear: null,
-      ...NO_PANEL,
-      place: 'world',
-    };
-    expect(formatViewLink(view)).toBe('unemployment-world');
-    expect(formatViewLink({ ...view, changeWindow: 10 })).toBe('unemployment-10y-world');
-    expect(parseViewLink('unemployment-10y-world')).toMatchObject({
-      mode: 'level',
-      windowYears: 10,
-      place: 'world',
-      isPlaceOpen: true,
-    });
   });
 
   it('gives every view its own link', () => {
@@ -170,9 +194,9 @@ describe('parseViewLink', () => {
   it.each(INDICATORS)('restores every link of $id', (indicator) => {
     const windows = CHANGE_WINDOWS.filter((window) => indicator.change.thresholds[window]);
     const links = LINKS.filter(({ lens }) => lens.indicator === indicator);
-    expect(links).toHaveLength((1 + windows.length) * 2 * PANELS.length);
+    expect(links).toHaveLength((1 + windows.length) * 2 * VIEWS.length);
     for (const linked of links) {
-      const { link, lens, pastYear, iso3, panel, isFullPage, compared, place } = linked;
+      const { link, lens, pastYear, view, iso3, compared, place, lineSet } = linked;
       const choice = parseViewLink(link);
       const resolved = resolveView(choice, { years: { first: 2000, last: 2025 }, windows });
       const isShown = lens.windowYears === null ? hasLevelMap(indicator) : hasChangeMap(indicator);
@@ -182,16 +206,63 @@ describe('parseViewLink', () => {
       expect(resolved.lens, link).toEqual(isShown ? lens : other);
       expect(choice, link).toMatchObject({
         year: pastYear,
+        view,
         iso3,
-        panel,
-        isFullPage,
         compared,
+        lineSet,
         place: place ?? 'world',
-        isPlaceOpen: place !== null && panel !== 'compare',
+        isPlaceOpen: place === 'world' || (place !== null && view === 'map'),
       });
       expect(link).toMatch(/^[a-z0-9-]+$/);
       expect(link).not.toMatch(RESERVED);
     }
+  });
+
+  it.each(INDICATORS)('opens every link of $id from before the four views', (indicator) => {
+    for (const lens of LENSES.filter((other) => other.indicator === indicator)) {
+      for (const part of OLD_PARTS) {
+        const link = formatOldLink(lens, 2019, part);
+        const { place, iso3, panel, compared } = part;
+        expect(parseViewLink(link), link).toMatchObject({
+          indicator: { id: indicator.id },
+          mode: lens.windowYears === null ? 'level' : 'change',
+          windowYears: lens.windowYears ?? 3,
+          year: 2019,
+          view: panel === null ? 'map' : OLD_VIEWS[panel],
+          iso3,
+          compared,
+          place: compared.length > 0 ? 'world' : (place ?? 'world'),
+        });
+      }
+    }
+  });
+
+  it.each<[string, Partial<ViewChoice>]>([
+    ['unemployment-ledger', { view: 'ranking', iso3: null }],
+    ['unemployment-bra-ledger-full', { view: 'ranking', iso3: 'BRA' }],
+    ['unemployment-g20-ledger', { view: 'ranking', place: 'g20', isPlaceOpen: false }],
+    ['unemployment-vs-bra-arg', { view: 'time', compared: ['BRA', 'ARG'] }],
+    ['unemployment-vs-bra-arg-full', { view: 'time', compared: ['BRA', 'ARG'] }],
+    ['unemployment-bra-vs-arg', { view: 'time', iso3: null, compared: ['BRA', 'ARG'] }],
+    ['unemployment-g7-vs', { view: 'time', place: 'g7', compared: [] }],
+    ['unemployment-g7-vs-bra', { view: 'time', place: 'world', compared: ['BRA'] }],
+    ['unemployment-world-bra', { view: 'map', iso3: 'BRA', isPlaceOpen: true }],
+    ['everywhere-poverty-5y-powers', { view: 'summary', windowYears: 5, lineSet: 'powers' }],
+    ['everywhere-poverty', { view: 'summary', windowYears: 10, lineSet: 'regions' }],
+    ['report-g20-3y-work', { view: 'summary', place: 'g20', windowYears: 3, isPlaceOpen: false }],
+    ['report-world-10y', { view: 'summary', place: 'world', windowYears: 10 }],
+    ['groups-1y-cost-of-living-full', { view: 'summary', place: 'world', windowYears: 1 }],
+  ])('opens the old link %s in the view that replaces it', (link, expected) => {
+    expect(parseViewLink(link)).toMatchObject(expected);
+  });
+
+  it('opens the old reports on their indicator, and the others on the first one', () => {
+    expect(parseViewLink('everywhere-poverty-5y')).toMatchObject({
+      indicator: { id: 'poverty' },
+      mode: 'change',
+    });
+    expect(parseViewLink('report-g20-3y').indicator).toBe(OPENING_VIEW.indicator);
+    expect(parseViewLink('groups-3y-full').indicator).toBe(OPENING_VIEW.indicator);
   });
 
   it('opens the level of an indicator without a change map when a link asks for its change', () => {
@@ -274,28 +345,38 @@ describe('parseViewLink', () => {
     expect(parseViewLink(link)).toMatchObject({ indicator: { id }, iso3 });
   });
 
-  it('reads the panel after the view', () => {
+  it('ignores what comes after the word that ended the old links', () => {
     expect(parseViewLink('unemployment-change-5y-2019-bra-vs-arg-chl-panel-ranking')).toMatchObject({
       windowYears: 5,
       year: 2019,
       iso3: null,
-      panel: 'compare',
+      view: 'time',
       compared: ['BRA', 'ARG', 'CHL'],
     });
-    expect(parseViewLink('poverty-bra-panel-ranking')).toMatchObject({ iso3: 'BRA', panel: null });
+    expect(parseViewLink('poverty-bra-panel-ranking')).toMatchObject({ iso3: 'BRA', view: 'map' });
   });
 
   it('compares each country once and at most ten', () => {
     const link = `poverty-vs-bra-brazil-${TEN.join('-').toLowerCase()}-ven-full`;
-    expect(parseViewLink(link)).toMatchObject({ compared: TEN, isFullPage: true });
+    expect(parseViewLink(link)).toMatchObject({ compared: TEN });
+    expect(parseViewLink(link.replace('vs', 'time-picked'))).toMatchObject({ compared: TEN });
   });
 
-  it('fills the page only with an open panel', () => {
-    expect(parseViewLink('poverty-full')).toMatchObject({ panel: null, isFullPage: false });
-    expect(parseViewLink('poverty-vs-bra-panel-full')).toMatchObject({
+  it('shows the picked countries instead of a group', () => {
+    expect(parseViewLink('poverty-g20-summary-picked-bra')).toMatchObject({
+      view: 'summary',
+      place: 'world',
       compared: ['BRA'],
-      isFullPage: false,
     });
+  });
+});
+
+describe('the words of the views', () => {
+  it('are in no indicator, no place and no filter of the old report', () => {
+    const words = [...INDICATORS, ...REPORT_GROUPS].flatMap(({ id }) => id.split('-'));
+    const named = [...VIEW_NAMES, ...LINE_SETS, 'picked', 'ledger', 'vs'];
+    expect(named.filter((word) => words.includes(word))).toEqual([]);
+    expect(PLACE_IDS.filter((place) => named.includes(place))).toEqual([]);
   });
 });
 
@@ -391,6 +472,5 @@ describe('the links of the report', () => {
   it('is told apart from the links of the map', () => {
     expect(INDICATORS.map(({ id }) => parseReportLink(id)).filter(Boolean)).toEqual([]);
     expect(parseReportLink('')).toBeNull();
-    expect(parseViewLink('report-g20-3y')).toBe(OPENING_VIEW);
   });
 });

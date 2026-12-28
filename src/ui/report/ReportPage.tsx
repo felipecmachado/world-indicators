@@ -14,7 +14,7 @@ import {
   type KindMark,
   type PlaceReports,
 } from '../../indicators';
-import '../bottom-panel/bottom-panel.css';
+import '../full-page/full-page.css';
 import { FullPage } from '../full-page/FullPage';
 import { MarkIcon } from '../icons';
 import { GroupMatrix } from './GroupMatrix';

@@ -77,19 +77,10 @@ export function CompareIcon() {
   );
 }
 
-export function ToolsIcon() {
+export function MenuIcon() {
   return (
     <svg className="icon" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
-      <path d="M2 4.5h14M2 9h14M2 13.5h14" strokeWidth="1.4" />
-      <path d="M12 2.5v4M5.5 7v4M10 11.5v4" strokeWidth="3" />
-    </svg>
-  );
-}
-
-export function ExpandIcon() {
-  return (
-    <svg className="icon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
-      <path d="M9.5 2.5h4v4M13.5 2.5l-5 5M6.5 13.5h-4v-4M2.5 13.5l5-5" strokeWidth="1.6" />
+      <path d="M2.5 4.5h13M2.5 9h13M2.5 13.5h13" strokeWidth="1.6" />
     </svg>
   );
 }

@@ -7,13 +7,13 @@ import {
   describeHeadline,
   getHeadline,
   getHistoryCodes,
-  getMode,
   WORLD_PLACE,
   type ChangeWindow,
   type ComparisonRow,
   type CountryView,
   type Indicator,
   type IndicatorView,
+  type LineSet,
   type PlaceId,
   type Series,
 } from '../indicators';
@@ -26,38 +26,29 @@ import { readHash } from './address';
 import { buildView, createDataBuilder, indexCountries, type CountriesByCode, type FactsById } from './atlasData';
 import { getPlaceCodes, isHistoryPending } from './loadOrder';
 import {
-  backToPlace,
   choosePlace,
+  clearCompared,
   closeSheets,
-  collapsePanel,
   leaveGroup,
-  openLedger,
-} from './panelChoice';
-import {
-  openAllCountries,
-  openCell,
   openCountry,
-  type ReportCell,
-  type ReportChoice,
-  type ReportCountry,
-  type ReportView,
-} from './reportChoice';
+  openPlace,
+  openView,
+} from './scope';
 import { createIsHighlighted } from './bandSelection';
 import { useBandSelection, type BandSelection } from './useBandSelection';
-import { usePanels, type Panels } from './usePanels';
 import { usePlaces, type PlacesState } from './usePlaces';
 import { usePlayback, type Playback } from './usePlayback';
-import { useReport, type ChangeReport } from './useReport';
+import { useScope, type Scope } from './useScope';
 import { useSeries } from './useSeries';
 import { useViewAddress } from './useViewAddress';
 import {
   getPastYear,
-  pickWindow,
   resolveView,
   type ChosenYear,
   type ViewChoice,
+  type ViewName,
 } from './viewChoice';
-import { formatReportLink, formatViewLink, parseReportLink, parseViewLink } from './viewLink';
+import { formatViewLink, parseViewLink } from './viewLink';
 import { keepsStripOpen, leaveYears } from './yearStrip';
 
 export type ChangeView = (change: Partial<Pick<ViewChoice, 'indicator' | 'mode' | 'windowYears'>>) => void;
@@ -69,10 +60,12 @@ export interface SelectedCountry {
 }
 
 export interface Atlas {
+  shownView: ViewName;
   indicator: Indicator;
   picked: Indicator;
   isPickPending: boolean;
   view: IndicatorView | null;
+  yearlyView: IndicatorView | null;
   windows: readonly ChangeWindow[];
   changeWindow: ChangeWindow | null;
   chosenYear: ChosenYear | null;
@@ -81,9 +74,11 @@ export interface Atlas {
   facts: FactsById;
   countries: CountriesByCode;
   selected: SelectedCountry | null;
-  panels: Panels;
+  scope: Scope;
   places: PlacesState;
+  members: readonly string[];
   isPlaceShown: boolean;
+  lineSet: LineSet;
   bands: BandSelection;
   comparison: readonly ComparisonRow[];
   annualSeries: Series | null;
@@ -92,29 +87,22 @@ export interface Atlas {
   hasFailed: boolean;
   getFill: GetFill;
   getDetail: GetDetail;
-  report: ReportChoice | null;
-  reportWindows: readonly ChangeWindow[];
-  hasReportFailed: boolean;
   startBackground: () => void;
   hurry: (indicator: Indicator) => void;
   changeView: ChangeView;
+  openView: (view: ViewName) => void;
+  chooseLines: (lineSet: LineSet) => void;
   chooseYear: (year: number) => void;
   togglePlay: () => void;
   closeYears: () => void;
   closeSheet: () => void;
   choosePlace: (place: PlaceId) => void;
-  backToPlace: () => void;
+  openPlace: (place: PlaceId) => void;
+  openCountry: (iso3: string) => void;
   leaveGroup: () => void;
+  clearCountries: () => void;
+  compareCountry: (country: Country) => void;
   hurryPlaces: () => void;
-  openPlaceLedger: (closesSheet: boolean) => void;
-  openWorldReport: () => void;
-  openPlaceReport: () => void;
-  changeReport: ChangeReport;
-  closeReport: () => void;
-  openReportCell: (cell: ReportCell) => void;
-  openReportCountry: (country: ReportCountry) => void;
-  openReportLedger: (indicator: Indicator) => void;
-  retryReport: () => void;
   retry: () => void;
 }
 
@@ -145,13 +133,10 @@ function createGetDetail(messages: Messages, view: IndicatorView | null): GetDet
 export function useAtlas(world: World | null): Atlas {
   const messages = useMessages();
   const [choice, setChoice] = useState(() => parseViewLink(readHash()));
-  const reportState = useReport();
-  const { report: chosenReport, close: closeReport, followLink: followReport } = reportState;
-  const series = useSeries(choice, chosenReport);
-  const { allSeries, failed, retry, loadAhead, loadRest, hurry: hurryFile } = series;
+  const { allSeries, failed, retry, loadRest, hurry: hurryFile } = useSeries(choice);
   const [isMapDrawn, setIsMapDrawn] = useState(false);
   const topology = world?.topology;
-  const { indicator: picked, mode, windowYears, year, iso3 } = choice;
+  const { indicator: picked, mode, windowYears, year, iso3, view: shownView, lineSet } = choice;
   const hasFailed = failed.has(picked.seriesCode);
   const isPickSettled = hasFailed || allSeries.has(picked.seriesCode);
   const [settled, setSettled] = useState(picked);
@@ -186,18 +171,27 @@ export function useAtlas(world: World | null): Atlas {
     (code) => allSeries.has(code) || failed.has(code),
   );
   const places = usePlaces({ choice, indicator, countries, data, allSeries, failed });
-  const { members } = places;
-  const reportWindows = data?.byIndicator.get(places.indicator.id)?.coverage.windows ?? NO_WINDOWS;
-  const report = useMemo(
-    () =>
-      chosenReport?.view === 'indicator'
-        ? {
-            ...chosenReport,
-            windowYears:
-              pickWindow(reportWindows, chosenReport.windowYears) ?? chosenReport.windowYears,
-          }
-        : chosenReport,
-    [chosenReport, reportWindows],
+  const { indicator: yearlyIndicator } = places;
+  const yearlyData = data?.byIndicator.get(yearlyIndicator.id);
+  const yearlyView = useMemo(() => {
+    if (yearlyIndicator === indicator) return view;
+    if (!yearlyData || !countryCodes) return null;
+    const yearly = resolveView(
+      { indicator: yearlyIndicator, mode, windowYears, year },
+      yearlyData.coverage,
+    );
+    return buildView(yearly, yearlyData.series, countryCodes);
+  }, [indicator, yearlyIndicator, view, yearlyData, countryCodes, mode, windowYears, year]);
+  const changeScope = useCallback(
+    ({ iso3, compared, place, isPlaceOpen }: ViewChoice) =>
+      setChoice((current) => ({ ...current, iso3, compared, place, isPlaceOpen })),
+    [],
+  );
+  const scope = useScope(choice, countries, changeScope);
+  const { compared, followView } = scope;
+  const members = useMemo(
+    () => (compared.length > 0 ? compared.map(({ iso3: code }) => code) : places.members),
+    [compared, places.members],
   );
   const bands = useBandSelection(resolved?.lens ?? null);
   const { indexes: bandIndexes } = bands;
@@ -212,28 +206,13 @@ export function useAtlas(world: World | null): Atlas {
     const countryView = buildCountryView(messages, view, country.iso3, neighbours, source);
     return { country, view: countryView, isHistoryPending: isChartPending };
   }, [messages, iso3, countries, view, neighbours, source, isChartPending]);
-  const changePanels = useCallback(
-    ({ iso3, panel, isFullPage, compared, place, isPlaceOpen }: ViewChoice) =>
-      setChoice((current) => ({
-        ...current,
-        iso3,
-        panel,
-        isFullPage,
-        compared,
-        place,
-        isPlaceOpen,
-      })),
-    [],
-  );
-  const panels = usePanels(choice, countries, changePanels);
-  const { panel, isFullPage, compared, followView } = panels;
   const [isStripOpen, setIsStripOpen] = useState(() => keepsStripOpen(false, choice));
   const changeWindow = resolved?.changeWindow ?? null;
   const comparison = useMemo(() => {
-    if (panel !== 'compare' || !view || !countryCodes || !source) return NO_ROWS;
+    if (shownView !== 'time' || !view || !countryCodes || !source) return NO_ROWS;
     const codes = compared.map(({ iso3: code }) => code);
     return buildComparison(messages, { view, codes, changeWindow, countryCodes, source });
-  }, [messages, panel, compared, view, changeWindow, countryCodes, source]);
+  }, [messages, shownView, compared, view, changeWindow, countryCodes, source]);
   const chosenYear = resolved?.chosenYear ?? null;
   const last = chosenYear?.years.last;
   const showYear = useCallback(
@@ -259,6 +238,7 @@ export function useAtlas(world: World | null): Atlas {
   );
   const togglePlay = () => {
     playback.toggle();
+    setChoice((current) => openView(current, 'map'));
     setIsStripOpen(true);
   };
   const closeYears = () => {
@@ -270,68 +250,31 @@ export function useAtlas(world: World | null): Atlas {
     (opening: string) => {
       stop();
       const opened = parseViewLink(opening);
-      const linked = parseReportLink(opening);
-      if (linked?.view === 'indicator') {
-        setChoice((current) => ({ ...current, indicator: opened.indicator }));
-      }
-      if (followReport(opening)) return;
       setChoice(opened);
       followView(opened);
       setIsStripOpen((shown) => keepsStripOpen(shown, opened));
     },
-    [stop, followReport, followView],
+    [stop, followView],
   );
   const selectedIso3 = selected?.country.iso3 ?? null;
-  const mapLink =
+  const link =
     resolved &&
     formatViewLink({
       lens: resolved.lens,
       pastYear: getPastYear(resolved),
+      view: shownView,
       iso3: selectedIso3,
-      panel,
-      isFullPage,
       changeWindow,
       compared: compared.map(({ iso3: code }) => code),
       place: places.isOpen || places.place !== WORLD_PLACE ? places.place : null,
+      lineSet,
     });
-  const link = report ? formatReportLink(report, picked) : mapLink;
-  useViewAddress(report || isPickSettled ? link : null, playback.isPlaying, openLink);
+  useViewAddress(isPickSettled ? link : null, playback.isPlaying, openLink);
   const closeSheet = useCallback(() => setChoice(closeSheets), []);
-  const openPlace = useCallback(
-    (place: PlaceId) => setChoice((current) => choosePlace(current, place)),
-    [],
-  );
-  const openPlaceLedger = (closesSheet: boolean) =>
-    setChoice((current) => openLedger(closesSheet ? closeSheets(current) : current));
-  const openReport = (view: ReportView, place: PlaceId) => {
-    stop();
-    setChoice(collapsePanel);
-    const isChangeShown = resolved !== null && getMode(resolved.lens) === 'change';
-    reportState.open(view, place, isChangeShown || places.isOpen ? places.windowYears : null);
+  const showView = (shown: ViewName) => {
+    if (shown !== 'map') stop();
+    setChoice((current) => openView(current, shown));
   };
-  const leaveReport = useCallback(
-    (open: (current: ViewChoice, windowYears: ChangeWindow) => ViewChoice) => {
-      if (!report) return;
-      setChoice((current) => open(current, report.windowYears));
-      closeReport();
-    },
-    [report, closeReport],
-  );
-  const openReportCell = useCallback(
-    (cell: ReportCell) =>
-      leaveReport((current, windowYears) => openCell(current, cell, windowYears)),
-    [leaveReport],
-  );
-  const openReportCountry = useCallback(
-    (country: ReportCountry) =>
-      leaveReport((current, windowYears) => openCountry(current, country, windowYears)),
-    [leaveReport],
-  );
-  const openReportLedger = useCallback(
-    (listed: Indicator) =>
-      leaveReport((current, windowYears) => openAllCountries(current, listed, windowYears)),
-    [leaveReport],
-  );
   const isCountryOpen = iso3 !== null && (countries.size === 0 || countries.has(iso3));
   const hurryPlaces = () => getPlaceCodes(indicator).forEach(hurryFile);
   const hurry = useCallback(({ seriesCode }: Indicator) => hurryFile(seriesCode), [hurryFile]);
@@ -344,10 +287,12 @@ export function useAtlas(world: World | null): Atlas {
   }, [hasView, isMapDrawn]);
 
   return {
+    shownView,
     indicator,
     picked,
     isPickPending: hasView && !isPickSettled,
     view,
+    yearlyView,
     windows: coverage?.windows ?? NO_WINDOWS,
     changeWindow,
     chosenYear,
@@ -356,40 +301,38 @@ export function useAtlas(world: World | null): Atlas {
     facts: data?.facts ?? NO_FACTS,
     countries,
     selected,
-    panels,
+    scope,
     places,
+    members,
+    lineSet,
     isPlaceShown: places.isOpen && !isCountryOpen,
     bands,
     comparison,
     annualSeries: allSeries.get(getHistoryCodes(indicator).annual) ?? null,
-    focusIso3: panel === 'compare' ? panels.lastAdded : selectedIso3,
+    focusIso3: selectedIso3 ?? (compared.length > 0 ? scope.lastAdded : null),
     link,
     hasFailed,
     getFill,
     getDetail,
-    report,
-    reportWindows,
-    hasReportFailed: failed.size > 0,
     startBackground,
     hurry,
     changeView,
+    openView: showView,
+    chooseLines: (chosen) => setChoice((current) => ({ ...current, lineSet: chosen })),
     chooseYear,
     togglePlay,
     closeYears,
     closeSheet,
-    choosePlace: openPlace,
-    backToPlace: () => setChoice(backToPlace),
+    choosePlace: (place) => setChoice((current) => choosePlace(current, place)),
+    openPlace: (place) => setChoice((current) => openPlace(current, place)),
+    openCountry: (code) => setChoice((current) => openCountry(current, code)),
     leaveGroup: () => setChoice(leaveGroup),
+    clearCountries: () => setChoice(clearCompared),
+    compareCountry: (country) => {
+      scope.addCountry(country);
+      setChoice(closeSheets);
+    },
     hurryPlaces,
-    openPlaceLedger,
-    openWorldReport: () => openReport('indicator', WORLD_PLACE),
-    openPlaceReport: () => openReport('place', places.place),
-    changeReport: reportState.change,
-    closeReport,
-    openReportCell,
-    openReportCountry,
-    openReportLedger,
-    retryReport: loadAhead,
     retry,
   };
 }

@@ -12,11 +12,12 @@ import {
   type IndicatorId,
   type ReportFilter,
 } from '../indicators';
+import { listCompared } from './comparison';
 import type { ViewChoice } from './viewChoice';
 
 export type LoadChoice = Pick<
   ViewChoice,
-  'indicator' | 'iso3' | 'panel' | 'place' | 'isPlaceOpen'
+  'indicator' | 'view' | 'iso3' | 'compared' | 'place' | 'isPlaceOpen'
 >;
 
 function listHistoryCodes(indicator: Indicator): string[] {
@@ -46,25 +47,30 @@ export function getPlaceCodes(indicator: Indicator): string[] {
   return dropRepeats([getHistoryCodes(indicator).annual, POPULATION_SERIES_CODE]);
 }
 
-export function hasPlaceFigures({ place, isPlaceOpen }: LoadChoice): boolean {
-  return isPlaceOpen || place !== WORLD_PLACE;
+export function hasPlaceFigures({ view, place, isPlaceOpen }: LoadChoice): boolean {
+  return isPlaceOpen || place !== WORLD_PLACE || view === 'time' || view === 'summary';
 }
 
-export function getNeededCodes(
-  choice: LoadChoice,
-  hasPlace: boolean = hasPlaceFigures(choice),
-): string[] {
-  const { indicator, iso3, panel } = choice;
-  const hasHistory = iso3 !== null || panel !== null;
+export function hasHistory({ view, iso3 }: LoadChoice): boolean {
+  return iso3 !== null || view === 'ranking' || view === 'time';
+}
+
+export function hasComparison({ view, compared }: LoadChoice): boolean {
+  return view === 'time' && listCompared(compared).length > 0;
+}
+
+export function getNeededCodes(choice: LoadChoice): string[] {
+  const { indicator } = choice;
   return dropRepeats([
     indicator.seriesCode,
-    ...(hasPlace ? getPlaceCodes(indicator) : []),
-    ...(hasHistory ? listHistoryCodes(indicator) : []),
+    ...(hasPlaceFigures(choice) ? getPlaceCodes(indicator) : []),
+    ...(hasHistory(choice) ? listHistoryCodes(indicator) : []),
   ]);
 }
 
-export function getRestCodes({ indicator, panel }: Pick<LoadChoice, 'indicator' | 'panel'>): string[] {
-  const lists = panel === 'compare' ? [COMPARED_CODES, LISTED_CODES] : [LISTED_CODES, COMPARED_CODES];
+export function getRestCodes(choice: LoadChoice): string[] {
+  const { indicator } = choice;
+  const lists = hasComparison(choice) ? [COMPARED_CODES, LISTED_CODES] : [LISTED_CODES, COMPARED_CODES];
   return dropRepeats([...listHistoryCodes(indicator), ...lists.flat(), ...SERIES_CODES]);
 }
 

@@ -83,12 +83,10 @@ describe('toggleSort', () => {
 });
 
 describe('filterRows', () => {
-  it('filters by region and by name, and keeps the ranks', () => {
-    const europe = filterRows('en', ROWS, { continent: 'Europe', query: '' });
-    expect(europe.map(({ iso3, rank }) => [iso3, rank])).toEqual([['ALB', 3]]);
-    const named = filterRows('en', ROWS, { continent: null, query: 'mexico' });
-    expect(named.map(({ iso3 }) => iso3)).toEqual(['MEX']);
-    expect(filterRows('en', ROWS, { continent: 'Europe', query: 'peru' })).toEqual([]);
+  it('filters by name and keeps the ranks', () => {
+    const named = filterRows('en', ROWS, 'mexico');
+    expect(named.map(({ iso3, rank }) => [iso3, rank])).toEqual([['MEX', 2]]);
+    expect(filterRows('en', ROWS, '')).toHaveLength(ROWS.length);
   });
 });
 
@@ -110,12 +108,12 @@ describe('keepBands', () => {
 });
 
 describe('keepMembers', () => {
-  it('lists the members of the group with their world ranks', () => {
-    const members = keepMembers(ROWS, 'americas', ['PER', 'MEX', 'BRA']);
+  it('lists the members with their world ranks', () => {
+    const members = keepMembers(ROWS, ['PER', 'MEX', 'BRA']);
     expect(members.map(({ iso3, rank }) => [iso3, rank])).toEqual([
       ['PER', 1],
       ['MEX', 2],
     ]);
-    expect(keepMembers(ROWS, null, [])).toBe(ROWS);
+    expect(keepMembers(ROWS, [])).toBe(ROWS);
   });
 });

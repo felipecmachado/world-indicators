@@ -1,13 +1,14 @@
-.full-page-header .indicator-button {
-  gap: 10px;
-  min-height: 44px;
-  padding: 3px 14px;
-  box-shadow: none;
+.report-scroll .legend-headline {
+  margin: 0;
+  padding-top: 12px;
 }
 
-.indicator-button .icon + .top-button-text + .icon {
-  margin-left: 12px;
-  transform: rotate(180deg);
+.report-scroll .legend-headline p {
+  margin: 0;
+}
+
+.report-scroll .legend-detail {
+  font-size: 16px;
 }
 
 .indicator-summary {
@@ -37,14 +38,94 @@
 
 .country-squares {
   flex: 0 1 auto;
-  max-width: min(440px, 100%);
+  max-width: min(540px, 100%);
 }
 
 .country-squares .report-clusters {
   --square: 13px;
   --square-rows: 9;
   flex-wrap: wrap;
-  gap: 9px 12px;
+  gap: 9px 14px;
+}
+
+.report-cluster-label {
+  display: block;
+  width: min-content;
+  min-width: 100%;
+  margin-top: 5px;
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.15;
+}
+
+.named-clusters {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(204px, 1fr));
+  gap: 14px 26px;
+}
+
+.named-cluster-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  padding-bottom: 5px;
+  border-bottom: 1px solid var(--frame-inner);
+  color: var(--ink-soft);
+  line-height: 1.15;
+}
+
+.named-cluster-head .report-cluster-count {
+  color: var(--ink);
+}
+
+.named-clusters ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.named-clusters li button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 27px;
+  padding: 0;
+  border: 0;
+  background: none;
+  line-height: 1.15;
+  text-align: left;
+  cursor: pointer;
+}
+
+.named-clusters li button:hover {
+  background: var(--parchment-dark);
+}
+
+.named-clusters .report-square {
+  flex: none;
+  width: 13px;
+  height: 13px;
+}
+
+.named-value {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.country-squares[data-named='true'] {
+  flex: 1 1 480px;
+  max-width: 100%;
+}
+
+.indicator-summary[data-named='true'] {
+  flex-wrap: wrap;
+}
+
+.indicator-summary[data-named='true'] .place-lines {
+  flex-basis: 100%;
 }
 
 .country-squares .report-square {
@@ -159,6 +240,16 @@
   padding-top: 10px;
 }
 
+.movers:only-child {
+  flex: 1;
+  flex-flow: row wrap;
+  gap: 14px 44px;
+}
+
+.movers:only-child section {
+  flex: 0 1 340px;
+}
+
 .movers-head {
   display: flex;
   justify-content: space-between;
@@ -263,6 +354,7 @@
 
 @media (pointer: coarse) {
   .movers li button,
+  .named-clusters li button,
   .report-link {
     min-height: 44px;
   }

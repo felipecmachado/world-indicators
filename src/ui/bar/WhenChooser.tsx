@@ -27,7 +27,6 @@ export interface WhenChooserProps {
   chosenYear: ChosenYear | null;
   places: PlacesState;
   isPlaying: boolean;
-  canPlay: boolean;
   onTogglePlay: () => void;
   onChooseYear: (year: number) => void;
   onChangeView: ChangeView;
@@ -38,7 +37,6 @@ interface YearPartProps {
   chosenYear: ChosenYear;
   windowYears: ChangeWindow | null;
   isPlaying: boolean;
-  canPlay: boolean;
   onTogglePlay: () => void;
   onChooseYear: (year: number) => void;
 }
@@ -116,7 +114,7 @@ function readValues(
 }
 
 function YearPart(props: YearPartProps) {
-  const { chosenYear, windowYears, isPlaying, canPlay, onTogglePlay, onChooseYear } = props;
+  const { chosenYear, windowYears, isPlaying, onTogglePlay, onChooseYear } = props;
   const messages = useMessages();
   const { years, year, isLatest } = chosenYear;
   const latest = messages.latestIn(`${years.last}`);
@@ -136,17 +134,15 @@ function YearPart(props: YearPartProps) {
         )}
       </div>
       <div className="when-years">
-        {canPlay && (
-          <button
-            type="button"
-            className="years-play"
-            aria-label={isPlaying ? messages.pauseYears : messages.playYears}
-            onClick={onTogglePlay}
-          >
-            {isPlaying ? <PauseIcon /> : <PlayIcon />}
-            {isPlaying ? messages.pauseYears : messages.bar.play}
-          </button>
-        )}
+        <button
+          type="button"
+          className="years-play"
+          aria-label={isPlaying ? messages.pauseYears : messages.playYears}
+          onClick={onTogglePlay}
+        >
+          {isPlaying ? <PauseIcon /> : <PlayIcon />}
+          {isPlaying ? messages.pauseYears : messages.bar.play}
+        </button>
         <YearSlider chosenYear={chosenYear} windowYears={windowYears} onChooseYear={onChooseYear} />
       </div>
     </section>
@@ -251,7 +247,7 @@ function FrequencyPart({ frequencies, current, onChoose }: FrequencyPartProps) {
 }
 
 export function WhenChooser(props: WhenChooserProps) {
-  const { view, windows, chosenYear, places, isPlaying, canPlay } = props;
+  const { view, windows, chosenYear, places, isPlaying } = props;
   const { onTogglePlay, onChooseYear, onChangeView, onClose } = props;
   const messages = useMessages();
   const { bar } = messages;
@@ -270,7 +266,6 @@ export function WhenChooser(props: WhenChooserProps) {
           chosenYear={chosenYear}
           windowYears={windowYears}
           isPlaying={isPlaying}
-          canPlay={canPlay}
           onTogglePlay={onTogglePlay}
           onChooseYear={onChooseYear}
         />

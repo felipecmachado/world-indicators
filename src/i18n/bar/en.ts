@@ -6,7 +6,28 @@ function countYears(years: number): string {
   return `${years} ${years === 1 ? 'year' : 'years'}`;
 }
 
+const NAMES_SHOWN = 3;
+const LIST = new Intl.ListFormat('en-GB');
+
 export const BAR_EN: BarWords = {
+  view: 'View',
+  views: { map: 'Map', ranking: 'Ranking', time: 'Over time', summary: 'Summary' },
+  menu: 'Language and link',
+  inCountries: (names) => ({
+    preposition: 'in',
+    name: names.length > NAMES_SHOWN ? `${names[0]} and ${names.length - 1} more` : LIST.format(names),
+    shortName: names.length === 1 ? names[0] : `${names.length} countries`,
+  }),
+  countries: 'Countries',
+  countPicked: (count) => `${count} of 10 picked`,
+  clearPicked: 'Clear',
+  pickedNote: 'Up to ten. Shift-click on a country, in any view, does the same.',
+  notPicked: 'Not picked',
+  seeOverTime: 'See them over time',
+  worldAnd: (name) => `World and ${name}`,
+  pickForLine: 'Pick a country here and it becomes “where”, with its line on this chart.',
+  quarterlyWorldNote:
+    'There is no line for the World or a group: too few countries report by quarter. Pick a country to see its quarters.',
   sentence: 'What the app shows',
   what: 'What',
   where: 'Where',
@@ -56,7 +77,7 @@ export const BAR_EN: BarWords = {
   whyNoChange: 'Why no change?',
   noChangeReasons: {
     status:
-      'A law has a status, not a figure that goes up or down. Play the years to see it spread.',
+      'A law has a status, not a figure that goes up or down. Play the years to see it spread. Summary lists the latest changes.',
     surveys:
       'The figures come from different years and surveys, or hardly ever move. A change could be one that did not happen.',
     'same-map':

@@ -24,6 +24,7 @@ export interface BarChooserProps {
   children: ReactNode;
 }
 
+const ASKED_STOP = '[data-first-stop="true"]';
 const FIRST_STOP = '[aria-current="true"], input:checked';
 
 function keepInside(panel: HTMLElement, button: HTMLElement): void {
@@ -56,7 +57,10 @@ export function BarChooser(props: BarChooserProps) {
     if (!isOpen) return;
     const opened = panel.current;
     const button = buttonRef.current;
-    const first = opened?.querySelector<HTMLElement>(FIRST_STOP) ?? opened;
+    const first =
+      opened?.querySelector<HTMLElement>(ASKED_STOP) ??
+      opened?.querySelector<HTMLElement>(FIRST_STOP) ??
+      opened;
     first?.focus();
     return () => {
       const { activeElement } = document;

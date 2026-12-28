@@ -2,7 +2,7 @@ import { getBandIndex, getBands, type Band } from './bands';
 import { createLevelLens, isOutput } from './lens';
 import { hidesChange, isEstimate } from './measurements';
 import type { MemberReport } from './placeMembers';
-import type { PlaceReport } from './placeReport';
+import type { MembersReport, PlaceReport } from './placeReport';
 import { BLOC_IDS, POWER_IDS, REGION_IDS, WORLD_PLACE, type PlaceId } from './places';
 import type { Indicator, PeriodValue } from './types';
 import type { Verdict } from './verdict';
@@ -89,7 +89,7 @@ export function hasGoodDirection({ change }: Indicator): boolean {
   return change.goodDirection !== null;
 }
 
-export function listCountryClusters({ indicator, rows }: PlaceReport): CountryCluster[] {
+export function listCountryClusters({ indicator, rows }: MembersReport): CountryCluster[] {
   const ids = hasGoodDirection(indicator) ? JUDGED_CLUSTERS : UNJUDGED_CLUSTERS;
   const bySize = rows.toSorted((a, b) => {
     const [first, second] = [getSize(a), getSize(b)];
@@ -103,7 +103,7 @@ export function listCountryClusters({ indicator, rows }: PlaceReport): CountryCl
     .filter(({ members }) => members.length > 0);
 }
 
-export function listMovers({ rows }: PlaceReport): Movers {
+export function listMovers({ rows }: MembersReport): Movers {
   const moved = rows.filter(
     ({ change, verdict }) => change !== null && verdict !== null && Number.isFinite(change.value),
   );
@@ -115,7 +115,7 @@ export function listMovers({ rows }: PlaceReport): Movers {
   return { up: pick(1), down: pick(-1) };
 }
 
-export function listLevelBands({ indicator, rows }: PlaceReport): LevelBand[] {
+export function listLevelBands({ indicator, rows }: MembersReport): LevelBand[] {
   const { scale } = createLevelLens(indicator);
   const known = rows
     .filter(({ level }) => level !== null)
@@ -139,7 +139,7 @@ function pickLevelEnd(entries: readonly LevelEntry[]): LevelEntry[] {
   return picked;
 }
 
-export function listLevelEnds({ rows }: PlaceReport): LevelEnds {
+export function listLevelEnds({ rows }: MembersReport): LevelEnds {
   const observed = rows.filter(({ level }) => level !== null && !isEstimate(level));
   const values = [...new Set(observed.flatMap(({ level }) => level?.value ?? []))];
   const rising = values

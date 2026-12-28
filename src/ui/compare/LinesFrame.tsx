@@ -1,6 +1,6 @@
-import { useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { useState, type KeyboardEvent, type MouseEvent, type PointerEvent } from 'react';
 import { useMessages } from '../../i18n';
-import type { Period } from '../../indicators';
+import { getPeriodLabel, isQuarter, type Period } from '../../indicators';
 import { BridgeKey } from '../chart/BridgeKey';
 import { getGutter } from '../chart/ChartAxes';
 import { describeLine, type FormatSeriesValue } from '../chart/describeHistory';
@@ -16,7 +16,7 @@ import {
   findYearIndex,
   type ComparedLines,
 } from './compareScale';
-import type { Emphasise } from './emphasis';
+import type { Emphasise, OpenLine } from './emphasis';
 import { labelEnds } from './endLabels';
 import { useElementSize } from './useElementSize';
 import { describeYearFigures, listYearFigures } from './yearFigures';
@@ -34,14 +34,16 @@ export interface LinesFrameProps {
   format: FormatSeriesValue;
   formatAxis: FormatSeriesValue;
   onEmphasise: Emphasise;
+  onOpen: OpenLine;
 }
 
 const MIN_WIDTH = 160;
 const MIN_HEIGHT = 60;
+const OPEN_REACH = 14;
 
 export function LinesFrame(props: LinesFrameProps) {
   const { className, title, compared, chosenYear, isYearMarked, mainId, maxLabelShare } = props;
-  const { emphasised, format, formatAxis, onEmphasise } = props;
+  const { emphasised, format, formatAxis, onEmphasise, onOpen } = props;
   const messages = useMessages();
   const measure = useTextWidth();
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
@@ -61,6 +63,7 @@ export function LinesFrame(props: LinesFrameProps) {
     labelWidth: labels.width + swatchSpace,
   });
   const { lines, area, periods, chosenIndex } = chart;
+  const isQuarterly = isQuarter(periods[0]);
   const lastIndex = periods.length - 1;
   const restIndex = chosenIndex ?? lastIndex;
   const activeIndex = hoveredIndex === null ? null : Math.min(hoveredIndex, lastIndex);
@@ -76,6 +79,12 @@ export function LinesFrame(props: LinesFrameProps) {
     const [x, y] = [clientX - box.left, clientY - box.top];
     setHoveredIndex(findYearIndex(x, area, periods.length));
     onEmphasise(findLineAt(chart, x, y)?.iso3 ?? null);
+  };
+
+  const openLine = ({ currentTarget, clientX, clientY, shiftKey }: MouseEvent<HTMLDivElement>) => {
+    const box = currentTarget.getBoundingClientRect();
+    const line = findLineAt(chart, clientX - box.left, clientY - box.top, OPEN_REACH);
+    if (line) onOpen(line.iso3, shiftKey);
   };
 
   const leave = () => {
@@ -100,6 +109,7 @@ export function LinesFrame(props: LinesFrameProps) {
       ArrowDown: () => stepLine(1),
       Home: () => showYear(0),
       End: () => showYear(lastIndex),
+      Enter: () => shownEmphasis !== null && onOpen(shownEmphasis, event.shiftKey),
     };
     const action = actions[event.key];
     if (!action) return;
@@ -126,16 +136,19 @@ export function LinesFrame(props: LinesFrameProps) {
               className="chart-reader"
               role="slider"
               tabIndex={0}
-              aria-label={messages.yearShownFor(title)}
+              aria-label={
+                isQuarterly ? messages.quarterShownFor(title) : messages.yearShownFor(title)
+              }
               aria-valuemin={0}
               aria-valuemax={lastIndex}
               aria-valuenow={shownIndex}
-              aria-valuetext={`${periods[shownIndex]}: ${describeYearFigures(messages, figures)}`}
+              aria-valuetext={`${getPeriodLabel(messages, periods[shownIndex])}: ${describeYearFigures(messages, figures)}`}
               onFocus={() => setHoveredIndex((index) => index ?? restIndex)}
               onBlur={leave}
               onPointerMove={readPointer}
               onPointerDown={readPointer}
               onPointerLeave={leave}
+              onClick={openLine}
               onKeyDown={readKey}
             />
             {activeIndex !== null && (
@@ -152,7 +165,9 @@ export function LinesFrame(props: LinesFrameProps) {
         )}
       </div>
       <VerdictKey verdicts={listVerdicts(lines.map(({ judged }) => judged))} />
-      {lines.some(({ points }) => hasBridges(points)) && <BridgeKey text={messages.bridgedYears} />}
+      {lines.some(({ points }) => hasBridges(points)) && (
+        <BridgeKey text={isQuarterly ? messages.bridgedQuarters : messages.bridgedYears} />
+      )}
     </>
   );
 }

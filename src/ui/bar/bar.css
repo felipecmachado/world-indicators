@@ -3,6 +3,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  margin-right: auto;
 }
 
 .bar-chip {
@@ -404,6 +405,81 @@
   font-size: 16px;
   line-height: 1.3;
   text-wrap: pretty;
+}
+
+.country-picks {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--frame-inner);
+}
+
+.country-picks-head {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  color: var(--ink-soft);
+  font-size: 15px;
+}
+
+.country-picks-head button {
+  margin-left: auto;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.country-picks .compare-chips {
+  flex: none;
+}
+
+.country-picks .compare-chip {
+  height: 34px;
+  padding-left: 9px;
+}
+
+.country-picks .compare-chip button {
+  width: 32px;
+  height: 32px;
+}
+
+.country-picks .panel-field {
+  width: 100%;
+}
+
+.country-picks .chooser-note {
+  margin: 0;
+}
+
+.country-pick {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 30px;
+  cursor: pointer;
+}
+
+.country-pick input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--ink);
+}
+
+.country-pick:hover {
+  background: var(--parchment-dark);
+}
+
+@media (pointer: coarse) {
+  .country-pick,
+  .country-picks-head button {
+    min-height: 44px;
+  }
 }
 
 @media (pointer: coarse) {

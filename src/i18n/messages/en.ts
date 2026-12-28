@@ -2002,16 +2002,10 @@ export const en = {
   copyByHand: 'Copy this link',
   closeLink: 'Close the link',
 
-  tools: 'Tools',
 
-  openFullPage: 'Open full page',
   backToMap: 'Back to map',
 
   ledger: 'Ranking',
-  showLedger: 'Rank the countries',
-  closeLedger: 'Close the ranking',
-  chooseRegion: 'Region',
-  allRegions: 'All regions',
   findCountry: 'Find a country',
   noCountryFound: 'No country here has that name.',
   rankFrom: {
@@ -2043,16 +2037,10 @@ export const en = {
   worldShare: 'World share',
 
   compare: 'Compare',
-  compareCountries: 'Compare countries',
-  showComparison: 'Side by side',
-  closeComparison: 'Close the comparison',
   compareCountry: (country: string) => `Compare ${country} with other countries`,
   addCountry: 'Add country',
   removeCountry: (country: string) => `Remove ${country}`,
   countryLimit: 'Up to ten countries',
-  comparisonHint: 'Click countries on the map, or add one here.',
-  addComparedHint: 'Add countries to see them side by side.',
-  seeAllCountries: (count: number) => `See all ${count} countries`,
   comparedFigures: 'Figures side by side',
   changeBetween: (periods: string, unit: string) =>
     unit === '' ? `Change, ${periods}` : `Change, ${periods}, ${unit}`,

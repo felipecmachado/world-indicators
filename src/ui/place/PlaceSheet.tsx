@@ -19,7 +19,7 @@ import {
   type PlaceReport,
 } from '../../indicators';
 import '../country/country.css';
-import { ArrowIcon, CloseIcon, GlobeIcon, LinkIcon, TableIcon } from '../icons';
+import { ArrowIcon, CloseIcon, LinkIcon, TableIcon } from '../icons';
 import { StatusTable } from '../status/StatusTable';
 import { MembersBar } from './MembersBar';
 import { PlaceChart } from './PlaceChart';
@@ -35,7 +35,6 @@ export interface PlaceSheetProps {
   onOpenCountry: (country: Country) => void;
   onChoose: (place: PlaceId) => void;
   onOpenLedger: () => void;
-  onOpenReport: () => void;
   onCopyLink: (() => void) | null;
   onRetry: () => void;
   onClose: () => void;
@@ -119,7 +118,7 @@ function PlaceList({ report, places, countries, onOpenCountry, onChoose }: Place
 
 export function PlaceSheet(props: PlaceSheetProps) {
   const { places, countries, isQuarterlyShown, onOpenCountry, onChoose } = props;
-  const { onOpenLedger, onOpenReport, onCopyLink, onRetry, onClose } = props;
+  const { onOpenLedger, onCopyLink, onRetry, onClose } = props;
   const messages = useMessages();
   const { place, chosenYear, memberCount } = places;
   const report = places.getReport(place);
@@ -180,11 +179,6 @@ export function PlaceSheet(props: PlaceSheetProps) {
               {isWorld
                 ? messages.places.openAllInLedger
                 : messages.places.openMembersInLedger(report.members.of)}
-              <ArrowIcon />
-            </button>
-            <button type="button" className="place-action" onClick={onOpenReport}>
-              <GlobeIcon />
-              {messages.report.openPlace(place)}
               <ArrowIcon />
             </button>
             <p className="place-basis">

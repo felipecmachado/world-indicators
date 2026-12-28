@@ -6,7 +6,13 @@ import { createLevelLens, hasChange, hasStatuses } from './lens';
 import { getBandIndex } from './bands';
 import { isEstimate } from './measurements';
 import { parseSeries } from './parseSeries';
-import { createPlaceReader, PLACE_INDICATORS, type PlaceReport, type PlaceReports } from './placeReport';
+import {
+  createPlaceReader,
+  pickMembers,
+  PLACE_INDICATORS,
+  type PlaceReport,
+  type PlaceReports,
+} from './placeReport';
 import { PLACE_IDS, type PlaceId } from './places';
 import type { Indicator, IndicatorId } from './types';
 import {
@@ -190,5 +196,39 @@ describe('buildPlaceLines', () => {
     expect(lines.map(({ history }) => history[0].value)).toEqual(lines.map(() => 100));
     expect(lines[0].history.at(-1)?.value).toBeCloseTo(349, 0);
     expect(readLines('coffee-production', 'regions').startless).toEqual(['europe']);
+  });
+});
+
+describe('pickMembers', () => {
+  const PICKED = ['BRA', 'ARG', 'AFG'];
+
+  it('keeps the picked countries in their order and counts them again', () => {
+    const picked = pickMembers(read('unemployment'), PICKED);
+    expect(picked.rows.map(({ iso3 }) => iso3)).toEqual(PICKED);
+    const { of, improving, steady, worsening, missing } = picked.members;
+    expect([of, improving + steady + worsening + missing]).toEqual([3, 3]);
+    const listed = listCountryClusters(picked).flatMap(({ members }) => members);
+    expect(listed).toHaveLength(of - missing);
+  });
+
+  it('has a row without data for a country that the World does not count', () => {
+    const picked = pickMembers(read('big-mac-price'), ['BRA', 'ZZZ']);
+    expect(picked.rows[1]).toEqual({ iso3: 'ZZZ', level: null, change: null, verdict: null });
+    expect(picked.members).toMatchObject({ of: 2, missing: 1 });
+  });
+
+  it('counts by figure when no change is shown', () => {
+    const indicator = findIndicator('unemployment') as Indicator;
+    const level = reports.getReport({
+      indicator,
+      placeId: 'world',
+      windowYears: null,
+      chosenYear: '2015',
+    }) as PlaceReport;
+    const { year, of, missing, improving, estimates } = level.members;
+    const known = level.rows.filter((row) => row.level !== null);
+    expect([year, improving, of - missing]).toEqual(['2015', 0, known.length]);
+    expect(estimates).toBe(known.filter((row) => row.level && isEstimate(row.level)).length);
+    expect(listLevelBands(level).reduce((sum, { count }) => sum + count, 0)).toBe(known.length);
   });
 });

@@ -251,6 +251,16 @@ describe('listStatusChanges', () => {
     expect(changes.some(({ iso3 }) => iso3 === 'NCL')).toBe(false);
   });
 
+  it('stops at the chosen year', () => {
+    const marriage = findIndicator('same-sex-marriage')!;
+    const series = readSeries('same-sex-marriage');
+    const years = listStatusChanges(marriage, series, countryCodes, '2015').map(
+      ({ period }) => period,
+    );
+    expect(years[0]).toBe('2015');
+    expect(years.every((year) => year <= '2015')).toBe(true);
+  });
+
   it('leaves out a change whose year is not confirmed', () => {
     const medical = findIndicator('medical-cannabis')!;
     const changes = listStatusChanges(medical, readSeries('medical-cannabis'), countryCodes);

@@ -54,7 +54,7 @@ Work on one indicator at a time, so a failing test points at one cause. The sure
    It prints where the levels and the changes of the latest year fall. A sequential level needs 5 thresholds; a level with two sides and every change need 4 or 6, written with `mirror(a, b, c)`. Money and amounts change in percent, everything else in its own unit. Round to numbers a person can read. No band may hold more than 40% of the countries. When most countries do not move in a window, or the figures cannot be compared across years, drop that window (`FEWER_WINDOWS` in `snapshot.test.ts`) instead of bending the thresholds. An indicator with no window left has no change at all: leave `thresholds` empty and read *No change at all* in `docs/development.md`. An exception to the 40% needs a reason and a line in `MAX_LEVEL_BAND_SHARES` or `MAX_CHANGE_BAND_SHARES`.
 5. **Words.** In `src/i18n/messages/en.ts`, `ptBR.ts` and `es.ts`: name, unit, the words for the two ends of the scale, and search keywords. A new unit needs a `ValueStyle`, its decimals in `src/indicators/format.ts` and its words in each language. A new source needs its credit. The type check lists what is missing. When the source marks single figures as estimated or provisional, use `estimates: 'marked'`: `'some'` says that the ILO's model made them.
 6. **Explanation.** In the three files of `src/i18n/explanations/`, in catalogue order: `line` (up to 70 characters, no full stop), `measures` (up to 160) and `keepInMind` (up to 240). Say what the source says the figure is, and what it does not tell. Plain words, no jargon. Portuguese says "PIB per capita"; Spanish says "PIB per cápita" and "zona del euro", and addresses the reader as "tú".
-7. **Finder and report.** In `src/indicators/collections.ts`, add the id to a section when its theme has sub-headings, which the finder shows. Add it to a collection when it answers that collection's question: collections are a filter of the World report, not of the finder.
+7. **Finder and report.** In `src/indicators/collections.ts`, add the id to a section when its theme has sub-headings, which the finder shows. Add it to a collection when it answers that collection's question: collections belong to the report of every indicator, which no button opens now, not to the finder.
 8. **Tests.** `src/indicators/snapshot.test.ts` checks the spread of the level and of every change for each indicator by itself, and keeps lists by id: the latest well-covered year with its minimum of countries, and the special cases. Add the new id wherever a similar one appears, and in `FEWER_COUNTRIES` when fewer countries report than the tests ask for. A series that ends before 2023 goes in `EARLIER_LATEST_YEARS` with its year. Add the id to the list in `src/indicators/catalogue.test.ts` too.
 9. **Docs.** A row in its theme and a row for its source and licence in `docs/indicators.md`; the data table of `docs/development.md` when the source or the series is of a new kind. The count of indicators is written in words in `README.md`, `docs/features.md` and `docs/indicators.md`: update all three.
 
@@ -67,7 +67,7 @@ An index is 100 in a base year in every country, so a level map would compare nu
 - **Words.** The `ValueStyle` names the base year (`index-2010`), and its words in each language say *2010 = 100*: `VALUE_UNITS`, `CHANGE_UNITS`, and `axisUnits` for the chart.
 - **Groups.** Decide whether an average by population means anything. When it does not, add the id to `NOT_AVERAGED_IDS` with its reason in `src/i18n/places/`.
 - **Explanation.** `keepInMind` starts with what the index cannot tell: where the figure is higher.
-- **Look at.** *When* offers the change alone and says why, a link that ends in a year still opens the change, and the ledger, the report and the comparison never rank by the index.
+- **Look at.** *When* offers the change alone and says why, a link that ends in a year still opens the change, and *Ranking*, *Over time* and *Summary* never rank by the index.
 
 ### When the indicator is a status, not a number
 
@@ -78,7 +78,7 @@ A law that is legal, partly legal or not legal has no level and no change. Give 
 - **Bands.** Skip `spread.mjs`. `valueStyle` and `change` describe the share of a group's people who live under the first status. `goodDirection` is `null`.
 - **Words.** The names of the statuses and their rules go in `src/i18n/statuses/`, and the subject of the share in `src/i18n/messages/`. The explanation says what the first status takes.
 - **Tests.** The counts of the latest year, the share of the World and a few known countries, in `statuses.test.ts` and `scripts/legal-statuses.test.mjs`. The spread tests skip this kind.
-- **Look at.** The strip of a country that changed twice, a group, the World report, the ledger and the comparison.
+- **Look at.** The strip of a country that changed twice, a group, and the four views.
 
 ## 3. Check
 

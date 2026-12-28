@@ -1,5 +1,8 @@
 import type { KeyboardEvent } from 'react';
+import type { CountriesByCode } from '../../app/atlasData';
 import type { PlacesState } from '../../app/usePlaces';
+import type { ComparedCountry } from '../../app/useScope';
+import type { Country } from '../../data/types';
 import { useMessages, type Messages } from '../../i18n';
 import {
   BLOC_IDS,
@@ -14,12 +17,19 @@ import {
 } from '../../indicators';
 import { buildGroupRow, type PlaceCell, type PlaceRow } from '../place/placeRows';
 import { VerdictMark } from '../place/VerdictMark';
-import { getNextIndex } from '../tools/toolList';
+import { CountryPicks } from './CountryPicks';
+import { getNextIndex } from '../listFocus';
 
 export interface WhereChooserProps {
   places: PlacesState;
+  countries: CountriesByCode;
+  compared: readonly ComparedCountry[];
   isQuarterlyShown: boolean;
+  isAskingCountry: boolean;
   onChoose: (place: PlaceId) => void;
+  onToggleCountry: (country: Country) => void;
+  onClearCountries: () => void;
+  onClose: () => void;
 }
 
 interface PlaceSection {
@@ -117,7 +127,9 @@ function moveFocus(event: KeyboardEvent<HTMLElement>): void {
   options[next].focus();
 }
 
-export function WhereChooser({ places, isQuarterlyShown, onChoose }: WhereChooserProps) {
+export function WhereChooser(props: WhereChooserProps) {
+  const { places, countries, compared, isQuarterlyShown, isAskingCountry } = props;
+  const { onChoose, onToggleCountry, onClearCountries, onClose } = props;
   const messages = useMessages();
   const { indicator, hasFailed } = places;
   const rows = new Map(
@@ -134,39 +146,54 @@ export function WhereChooser({ places, isQuarterlyShown, onChoose }: WhereChoose
     figurePeriod: findShared(shown.map((row) => row?.figure)),
     changePeriod: findShared(shown.map((row) => row?.change)),
   };
+  const hasPicked = compared.length > 0;
   return (
-    <div className="where-places" onKeyDown={moveFocus}>
-      {isPending && <p className="chooser-note">{messages.loadingData}</p>}
-      <p className="where-columns" aria-hidden="true">
-        {columns.hasFigure && (
-          <span className="where-figure" data-column="figure">
-            {columns.figurePeriod ?? messages.places.latest}
-          </span>
-        )}
-        {columns.hasChange && (
-          <span className="where-figure" data-column="change">
-            {columns.changePeriod === null
-              ? messages.change
-              : messages.bar.sinceHead(columns.changePeriod)}
-          </span>
-        )}
-      </p>
-      {listSections(messages).map(({ title, ids }) => (
-        <div key={ids[0]} role="group" aria-label={title ?? messages.places.names.world}>
-          {title && <p className="where-title">{title}</p>}
-          {ids.map((id) => (
-            <PlaceButton
-              key={id}
-              name={getPlaceName(messages, id)}
-              row={rows.get(id) ?? null}
-              columns={columns}
-              isChosen={id === places.place}
-              onChoose={() => onChoose(id)}
-            />
-          ))}
-        </div>
-      ))}
-      {isQuarterlyShown && <p className="chooser-note">{messages.places.yearlyFigures}</p>}
-    </div>
+    <>
+      <CountryPicks
+        countries={countries}
+        compared={compared}
+        isFirstStop={isAskingCountry || hasPicked}
+        onToggle={onToggleCountry}
+        onClear={onClearCountries}
+      />
+      <div className="where-places" onKeyDown={moveFocus}>
+        {isPending && <p className="chooser-note">{messages.loadingData}</p>}
+        <p className="where-columns" aria-hidden="true">
+          {columns.hasFigure && (
+            <span className="where-figure" data-column="figure">
+              {columns.figurePeriod ?? messages.places.latest}
+            </span>
+          )}
+          {columns.hasChange && (
+            <span className="where-figure" data-column="change">
+              {columns.changePeriod === null
+                ? messages.change
+                : messages.bar.sinceHead(columns.changePeriod)}
+            </span>
+          )}
+        </p>
+        {listSections(messages).map(({ title, ids }) => (
+          <div key={ids[0]} role="group" aria-label={title ?? messages.places.names.world}>
+            {title && <p className="where-title">{title}</p>}
+            {ids.map((id) => (
+              <PlaceButton
+                key={id}
+                name={getPlaceName(messages, id)}
+                row={rows.get(id) ?? null}
+                columns={columns}
+                isChosen={id === places.place && !hasPicked}
+                onChoose={() => onChoose(id)}
+              />
+            ))}
+          </div>
+        ))}
+        {isQuarterlyShown && <p className="chooser-note">{messages.places.yearlyFigures}</p>}
+      </div>
+      {hasPicked && (
+        <button type="button" className="chooser-show" onClick={onClose}>
+          {messages.bar.show}
+        </button>
+      )}
+    </>
   );
 }

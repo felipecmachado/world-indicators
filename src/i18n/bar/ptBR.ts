@@ -21,7 +21,29 @@ function countYears(years: number): string {
   return `${years} ${years === 1 ? 'ano' : 'anos'}`;
 }
 
+const NAMES_SHOWN = 3;
+const LIST = new Intl.ListFormat('pt-BR');
+
 export const BAR_PT_BR: BarWords = {
+  view: 'Vista',
+  views: { map: 'Mapa', ranking: 'Ranking', time: 'Evolução', summary: 'Resumo' },
+  menu: 'Idioma e link',
+  inCountries: (names) => {
+    const count = `${names.length} ${names.length === 1 ? 'país' : 'países'}`;
+    const listed =
+      names.length > NAMES_SHOWN ? `${names[0]} e mais ${names.length - 1}` : LIST.format(names);
+    return { preposition: 'em', name: `${count}: ${listed}`, shortName: count };
+  },
+  countries: 'Países',
+  countPicked: (count) => (count === 1 ? '1 de 10 escolhido' : `${count} de 10 escolhidos`),
+  clearPicked: 'Limpar',
+  pickedNote: 'Até dez. Shift + clique em um país, em qualquer vista, faz o mesmo.',
+  notPicked: 'Não escolhido',
+  seeOverTime: 'Ver a evolução deles',
+  worldAnd: (name) => `Mundo e ${name}`,
+  pickForLine: 'Escolha um país aqui e ele passa a ser o “onde”, com a sua linha neste gráfico.',
+  quarterlyWorldNote:
+    'Não há linha para o Mundo nem para um grupo: poucos países informam por trimestre. Escolha um país para ver os trimestres dele.',
   sentence: 'O que o app mostra',
   what: 'O quê',
   where: 'Onde',
@@ -74,7 +96,7 @@ export const BAR_PT_BR: BarWords = {
   whyNoChange: 'Por que não há variação?',
   noChangeReasons: {
     status:
-      'Uma lei tem uma situação, não um valor que sobe ou desce. Reproduza os anos para ver como ela se espalha.',
+      'Uma lei tem uma situação, não um valor que sobe ou desce. Reproduza os anos para ver como ela se espalha. O Resumo lista as últimas mudanças.',
     surveys:
       'Os valores vêm de anos e pesquisas diferentes, ou quase nunca mudam. A variação poderia ser uma que não aconteceu.',
     'same-map':

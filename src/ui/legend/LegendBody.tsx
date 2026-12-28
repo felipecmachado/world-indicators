@@ -44,7 +44,7 @@ interface StatusLegendProps {
 
 interface GroupMarksProps {
   view: IndicatorView;
-  group: GroupId;
+  group: GroupId | null;
 }
 
 interface LegendMarkProps {
@@ -74,7 +74,8 @@ function StatusLegend({ view, bands }: StatusLegendProps) {
   );
 }
 
-function describeOutside({ places }: Messages, group: GroupId): string {
+function describeOutside({ places, bar }: Messages, group: GroupId | null): string {
+  if (group === null) return bar.notPicked;
   if (isPowerId(group)) return places.outsidePowers[group];
   return isRegionId(group) ? places.outsideRegion : places.outsideBloc;
 }
@@ -86,7 +87,7 @@ function GroupMarks({ view, group }: GroupMarksProps) {
   const member: CountryFill = { color, pattern: 'solid' };
   return (
     <div className="legend-marks legend-group">
-      {!hasStatuses(view.lens.indicator) && (
+      {group !== null && !hasStatuses(view.lens.indicator) && (
         <LegendMark fill={member} text={messages.places.insideLabels[group]} />
       )}
       <LegendMark fill={dimFill(member)} text={describeOutside(messages, group)} />
@@ -102,7 +103,7 @@ export function LegendBody({ view, group, members, bands, isExpanded }: LegendBo
   const euroArea = describeEuroArea(messages, view);
   const isScale = !hasStatuses(lens.indicator);
   const hasDistribution = isExpanded && isScale;
-  const picked = pressed.length === 1 && group === null ? view.bands[pressed[0]] : null;
+  const picked = pressed.length === 1 && members.length === 0 ? view.bands[pressed[0]] : null;
   const isHighlighting = pressed.length > 0;
   const showsCount = isHighlighting && (picked === null || !hasDistribution);
 
@@ -133,7 +134,7 @@ export function LegendBody({ view, group, members, bands, isExpanded }: LegendBo
       ) : (
         <StatusLegend view={view} bands={bands} />
       )}
-      {group && <GroupMarks view={view} group={group} />}
+      {members.length > 0 && <GroupMarks view={view} group={group} />}
       {hasDistribution && readout}
       <div className="legend-foot" data-covered={isHighlighting && !hasDistribution}>
         <div className="legend-marks">

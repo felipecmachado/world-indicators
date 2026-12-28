@@ -52,6 +52,13 @@ describe('buildCompareChart', () => {
     expect(chart?.chosenIndex).toBeNull();
   });
 
+  it('names the years of a quarterly history at their first quarters', () => {
+    const periods = ['2023-Q3', '2023-Q4', '2024-Q1', '2024-Q2', '2024-Q3', '2024-Q4', '2025-Q1'];
+    const history = periods.map((period, index) => ({ period, value: index, isEstimate: false }));
+    const chart = draw([{ iso3: 'AAA', name: 'AAA', color: null, history, judged: null }]);
+    expect(chart?.ticks.map(({ text }) => text)).toEqual(['2024', '2025']);
+  });
+
   it('has a band for the window, and reaches its last year', () => {
     const chart = draw([makeCompared('AAA', [1, 2, null])], null, { from: '2001', to: '2002' });
     expect(chart?.periods.at(-1)).toBe('2002');

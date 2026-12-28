@@ -13,11 +13,11 @@ How the app is put together, for anyone changing it. The [README](../README.md) 
 
 ## Loading the data
 
-The map waits for one series only: the one of the indicator in the link. `getNeededCodes` (`src/app/loadOrder.ts`) lists it, plus the other of the yearly and quarterly unemployment files when a country, the ledger or the comparison is open. Once the map is drawn, `getRestCodes` gives the order of the others: the same pair, the indicators the sheet and the comparison always list (`LISTED_LEVELS` and `COMPARED_LEVELS`), then the rest.
+The map waits for one series only: the one of the indicator in the link. `getNeededCodes` (`src/app/loadOrder.ts`) lists it, plus the other of the yearly and quarterly unemployment files when a country, *Ranking* or *Over time* is open. Once the map is drawn, `getRestCodes` gives the order of the others: the same pair, the indicators the sheet and the comparison always list (`LISTED_LEVELS` and `COMPARED_LEVELS`), then the rest.
 
 - `createSeriesLoader` (`src/indicators/seriesLoader.ts`) requests the wanted files at once and the others four at a time. While a wanted file is on its way, no other one starts. Background files reach the app in groups, at most every half second.
 - A background file that fails is tried again later, with a longer wait each time, and nothing is shown. The failure message is only for the file of the indicator on the map.
-- `createDataBuilder` (`src/app/atlasData.ts`) builds the data of an indicator once, when its series arrives. `figures` changes only when a series in `FIGURE_CODES` arrives, so the others do not rebuild the sheet or the comparison. An indicator that a fixed part lists belongs in that list.
+- `createDataBuilder` (`src/app/atlasData.ts`) builds the data of an indicator once, when its series arrives. `figures` changes only when a series in `FIGURE_CODES` arrives, so the others do not rebuild the sheet or the table of picked countries. An indicator that a fixed part lists belongs in that list.
 - `WorldMap` is memoised: a new function in its props repaints or renders the map again on every arrival.
 - `hurry` puts one file ahead of the queue without making it a wanted one. The finder calls it for the highlighted indicator, after a short pause, so its explanation can fill in.
 - An indicator picked before its file is in keeps the previous map, legend and panels, and the last part of the sentence says *Loading…*.
@@ -33,11 +33,11 @@ The map waits for one series only: the one of the indicator in the link. `getNee
 
 An indicator seen as a level or as a change is an `IndicatorLens` (`src/indicators/lens.ts`). The map, legend, sheet and chart take the lens and never ask which indicator it is. `getCoverage` works out which years and windows a series can show.
 
-`src/app/viewChoice.ts` keeps what the person chose (indicator, mode, window, year, country) and turns it into what the app can show. A window or a year the indicator does not have falls back to the nearest one, and the choice itself is kept for the next indicator.
+`src/app/viewChoice.ts` keeps what the person chose (indicator, mode, window, year, view, place, countries) and turns it into what the app can show. A window or a year the indicator does not have falls back to the nearest one, and the choice itself is kept for the next indicator.
 
 **Totals.** Oil, gas, coal, wheat, rice, soybeans, coffee, beef, GDP, population, air passengers, CO2 emissions and scientific articles are amounts, not rates. The first eight are productions (`ProductId`) and the others plain totals (`TotalId`): `getOutputKind` tells them apart, because a country without a production is *None* and one without passengers is *Zero*, and the sentences follow. An indicator is a total when its `valueStyle` is an `OutputStyle` (`isOutput` in `lens.ts`), and these rules follow:
 
-- The level thresholds are percentages of the world total: the country divided by `WLD` in the same year (`worldShare` in `measurements.ts`). The value itself stays the amount, and the sheet, the ledger and the comparison show it in real units, scaled by `outputScales` in each language file.
+- The level thresholds are percentages of the world total: the country divided by `WLD` in the same year (`worldShare` in `measurements.ts`). The value itself stays the amount, and the sheet, *Ranking* and *Over time* show it in real units, scaled by `outputScales` in each language file.
 - A country with a zero is not in any band. It gets `NO_OUTPUT_FILL` and its own legend entry, which shows only when a country has a zero, and it is not ranked. The rule that no band takes more than 40% counts the producers only. Soybeans are the exception: three countries grow almost 80% of the world's, so nearly half of the producers fall in the lowest band of the level.
 - The sentences take their words from the indicator (`OutputId`), because several products share the unit `farm-tonnes`.
 - The change is in percent. A country at zero in both years is *None*. One that started has no percentage: it goes in the highest band without a rank. One that stopped is at −100%, in the lowest band. The sheet says both in words.
@@ -59,13 +59,13 @@ An indicator seen as a level or as a change is an `IndicatorLens` (`src/indicato
 
 An estimate is never the highest or the lowest, and the second line says how many there are. Countries that share the euro area's figure count once, except inside a group. The sentences are in `src/i18n/headlines/`, one file per language, whole and never joined in a component. The verbs come from the `HEADLINE_GRAMMAR` of the language file, which reads the same words as the sheets, so a new indicator needs no sentence.
 
-**The start of a change.** `getLastYear` in `countryView.ts` gives the year that *when* counts back from, *2024, 2022, 2020, 2015*. It is null for sparse and quarterly indicators, and a sparse one then offers a number of years, as the World report always does. `needsBothPeriods` says when a text names both ends: a series that ended or a year of the timeline reads *from 2019 to 2022*, never *since 2019*.
+**The start of a change.** `getLastYear` in `countryView.ts` gives the year that *when* counts back from, *2024, 2022, 2020, 2015*. It is null for sparse and quarterly indicators, and a sparse one then offers a number of years. `needsBothPeriods` says when a text names both ends: a series that ended or a year of the timeline reads *from 2019 to 2022*, never *since 2019*.
 
-**No change map.** `isLevelOnly` in the catalogue takes the Change view off the map, as for temperature against 1991–2020, whose change is the same as that of temperature. `hasChangeMap` in `lens.ts` is false for these and for the statuses: *when* says why, and a link that asks for a change opens the level. The thresholds in `change` stay, because the places, the comparison and the World report use them.
+**No change map.** `isLevelOnly` in the catalogue takes the Change view off the map, as for temperature against 1991–2020, whose change is the same as that of temperature. `hasChangeMap` in `lens.ts` is false for these and for the statuses: *when* says why, and a link that asks for a change opens the level. The thresholds in `change` stay, because the sheets of the places use them.
 
 **No level map.** `isChangeOnly` is the mirror of `isLevelOnly`, for an index such as real house prices or house prices against incomes: it is 100 in one year in every country, so two countries cannot be compared by it. Ask these helpers, never the id:
 
-- `hasLevelMap` in `lens.ts` is false for them. `pickLens` then always gives the change, also for a link that asks for the level or for a year. The ledger, the place's table and the World report show the change alone, the comparison leaves out the row of the level, and *How to read it* says that there is no level map.
+- `hasLevelMap` in `lens.ts` is false for them. `pickLens` then always gives the change, also for a link that asks for the level or for a year. *Ranking*, the place's table and *Summary* show the change alone, the table of picked countries leaves out the row of the level, and *How to read it* says that there is no level map.
 - `hasModeSwitch` in `lens.ts` says whether an indicator has both maps. *How to read it* explains the colours of one or of both.
 - `hasChangeEnds` in `ledger.ts` says whether the ledger lists the figures of the two years of a change.
 
@@ -73,11 +73,11 @@ The charts draw the index. Its axis reads *index, 2010 = 100*, from `axisUnits` 
 
 A better side that is the app's own reading and not the source's is said in *How to read it*: `readingNotes` in each language file has one optional sentence per indicator.
 
-**No change at all.** An entry whose `change.thresholds` is empty has no window, so `hasChange` in `lens.ts` is false: older people with a pension, public employees, jobs exposed to generative AI, and government or compulsory health cover. Their figures come from rounds or surveys that cannot be compared, or hardly move. The country sheet, the ledger and the comparison follow by themselves, because `getCoverage` finds no window. The other places ask `hasChange`:
+**No change at all.** An entry whose `change.thresholds` is empty has no window, so `hasChange` in `lens.ts` is false: older people with a pension, public employees, jobs exposed to generative AI, and government or compulsory health cover. Their figures come from rounds or surveys that cannot be compared, or hardly move. The country sheet, *Ranking* and *Over time* follow by themselves, because `getCoverage` finds no window. The other places ask `hasChange`:
 
 - `describeGap` says that the indicator shows the latest figures only, and `countMembers` counts who has a figure instead of who has a change.
-- Where others count improving, steady and worsening countries, `listLevelBands` counts them by the bands of the map. The tables of a place and of the one-indicator report have no change and no verdict column.
-- The one-indicator report has no years to choose, one square per country in the colour of its band, and the highest and lowest figures (`listLevelEnds`, without the estimates; countries tied at one figure count as one line when they do not fit).
+- Where others count improving, steady and worsening countries, `listLevelBands` counts them by the bands of the map. The tables of a place and of *Summary* have no change and no verdict column.
+- *Summary* has one square per country in the colour of its band, and the highest and lowest figures (`listLevelEnds`, without the estimates; countries tied at one figure count as one line when they do not fit).
 - A group has no line, because the countries behind it differ from year to year. The World keeps its line when the source gives the figure.
 
 **Statuses.** Same-sex marriage, cannabis for adult use and medical cannabis give each country a named status, not a figure. An entry with `statuses`, an ordered list from the most to the least permissive, is of this kind (`hasStatuses` in `lens.ts`). The series holds the position in that list, 0 for the first, so the file, the loader, the timeline and the map work as they do for numbers. These rules follow:
@@ -234,12 +234,12 @@ Keep the ids stable: they are part of the links people share.
 
 ## Line charts
 
-`src/ui/chart/` has what every line chart shares: `chartScale.ts` places the values, the years and the change window, `linePath.ts` draws the lines, also those of the ledger (`sparkline.ts`), `ChartAxes` draws the grid, the ticks and the band, and `ChartLine` one line with its dots. `LineChart` puts them together for the two sheets, and `LinesFrame` in `src/ui/compare/` for the comparison and the World report.
+`src/ui/chart/` has what every line chart shares: `chartScale.ts` places the values, the years and the change window, `linePath.ts` draws the lines, also those of the ledger (`sparkline.ts`), `ChartAxes` draws the grid, the ticks and the band, and `ChartLine` one line with its dots. `LineChart` puts them together for the two sheets, and `LinesFrame` in `src/ui/compare/` for *Over time* and *Summary*.
 
 - **Curve.** `traceCurve` is a monotone cubic curve through the figures: between two years it never leaves the range of their two values.
 - **Gaps.** The solid line stops where a figure is missing, and `buildBridgePath` joins the two sides with a dotted line, never before the first figure or after the last. A series with a gap gets a dot at every figure. The bridge is only drawn: pointing at a year inside it says there is no figure, and `describeHistory.ts` reads out the real figures alone. No other line is dashed or dotted. `BridgeKey` explains the dots below a chart that has any.
 - **Axis.** `getAxisUnit` in `src/indicators/format.ts` picks the scale the texts use (billions of m³, millions of barrels) from the highest value in the chart. The heading names it, and the axis has plain numbers. `pickValueAxis` chooses three or four round steps and lets the axis end half a step away from a label. `listYearTicks` puts a tick every five years, or fewer on a narrow chart, and adds the last year when its label has room.
-- **Window.** A chart whose view has a change shows its years as a band. `ChartLine` cuts a line at both ends of its own window and paints the part inside with the colour of its verdict, with a dark edge for the two pale colours. `getJudgedSpan` gives the window and the verdict of a place, and `judged` in `CountryView` those of a country. A line without a verdict keeps its ink. `VerdictKey` lists the colours on the chart with their marks and words. The comparison has the band but no verdict colours.
+- **Window.** A chart whose view has a change shows its years as a band. `ChartLine` cuts a line at both ends of its own window and paints the part inside with the colour of its verdict, with a dark edge for the two pale colours. `getJudgedSpan` gives the window and the verdict of a place, and `judged` in `CountryView` those of a country. A line without a verdict keeps its ink. `VerdictKey` lists the colours on the chart with their marks and words. Picked countries have the band but no verdict colours.
 
 ## Places
 
@@ -262,43 +262,45 @@ The rest of the map fades through `dimFill` in `src/theme/fill.ts`. Opening a pl
 
 - **Words** are in `src/i18n/bar/`, one file per language. `inPlace` gives the preposition and the name of each place, because Portuguese and Spanish join it with the article: *no Mundo*, *na União Europeia*, *en el Mundo*. Read the whole sentence aloud when you change a part.
 - **Where** shows the figure and the verdict of each place from the same reports as the sheet. A figure of another year than the map's has its year beside it.
-- **Keys.** `src/app/shortcuts.ts` has all of them and the order of Escape: chooser, report, panel or sheet, full page, colours. `useShortcuts` is the only listener on the window. It leaves the key to an open dialog, to a field someone is typing in, and to a component that has already handled it. Space plays only when no button has the focus. Add a key there, not in a component.
+- **Picked countries** are the first part of *where* (`CountryPicks`), with a field that ticks countries. They and a group exclude each other: `src/app/scope.ts` has the rules, and `src/app/comparison.ts` the ten slots. A country keeps its slot, and so its colour, when another one leaves.
+- **Keys.** `src/app/shortcuts.ts` has all of them and the order of Escape: chooser, sheet, colours, picked countries. `useShortcuts` is the only listener on the window. It leaves the key to an open dialog, to a field someone is typing in, and to a component that has already handled it. Space plays only when no button has the focus. Add a key there, not in a component.
 
-## Tools: ledger, comparison and report
+## The four views
 
-The Tools menu (`src/ui/tools/`), at the right of the top bar, has a switch for each; `toolList.ts` turns the state of the app into the state of the switches. The ledger and the comparison share one slot at the bottom, so opening one closes the other. When one closes, the focus goes back to the Tools button. `src/app/panelChoice.ts` has the rules for opening and closing them, `src/app/comparison.ts` the ten slots of the comparison: a country keeps its slot, and so its colour, when another one leaves. The frame is `src/ui/bottom-panel/`; it handles Escape while the focus is inside, the close button and the focus.
+`view` in the view choice is `map`, `ranking`, `time` or `summary`. `ViewTabs` draws the strip, `ViewFrame` (`src/ui/views/`) is the shell of the three that cover the map, and `useViewFocus` moves the focus into the new view when the element that had it is gone. The map stays mounted but hidden under them. All four take the same `IndicatorView`, so none has an indicator, a scope or years of its own.
 
-- **Ledger** (`src/ui/ledger/`), *Ranking* on screen: `buildLedger` in `src/indicators/ledger.ts` turns the current view into ranked entries, estimates last and without a rank. Rank 1 is the lowest figure when falling is good and the highest otherwise, the same as in the sheet. Filters and sorting never change a rank. The neighbours in the sheet (`selectNeighbours.ts`) run from the lowest figure to the highest, except that the level of a total lists the largest producer first.
-- **Comparison** (`src/ui/compare/`): `buildComparison` in `src/indicators/comparison.ts` gives the figures. The tray shows the first four countries in its table and all of them in its chart. `CompareHistory` draws the chart for the tray and the page: `compareScale.ts` places the lines and spreads the labels at their ends, `endLabels.ts` writes them, and `emphasis.ts` holds the country under the pointer or the focus, which the chart, the chips and the table share.
+What each one shows depends on the scope, which is the World, a group, or the picked countries. `pickCountry` in `useScope` is the only way to press a country: a plain press opens its sheet, and one with Shift picks it. Pass the Shift key along in any new list of countries.
+
+- **Ranking** (`src/ui/ledger/`): `buildLedger` in `src/indicators/ledger.ts` turns the current view into ranked entries, estimates last and without a rank. Rank 1 is the lowest figure when falling is good and the highest otherwise, the same as in the sheet. Filters and sorting never change a rank. The neighbours in the sheet (`selectNeighbours.ts`) run from the lowest figure to the highest, except that the level of a total lists the largest producer first. `ledgerRows.ts` keeps the rows of the scope.
+- **Over time** (`TimeView`): the World and the groups use `PlaceLinesChart`, the picked countries `CompareHistory` and `CompareTable` (`src/ui/compare/`), with the figures of `buildComparison` in `src/indicators/comparison.ts`. `compareScale.ts` places the lines and spreads the labels at their ends, `endLabels.ts` writes them, and `emphasis.ts` holds the line under the pointer or the focus, which the chart, the chips and the table share. Only picked countries have quarters. `describeNoLine` in `noLine.ts` says why there is no chart.
+- **Summary** (`SummaryView`, with the parts in `src/ui/report/`): `src/indicators/worldReport.ts` has its rules, as functions of the reports of `createPlaceReader`: the sets of places, the clusters of countries, the countries that moved most and the lines of the chart. `getShownReport` gives the report for what *when* shows. Its `windowYears` is null for the figure of a year, and then the countries count by band. `pickMembers` cuts the World's report down to the picked countries. Quarterly unemployment uses the view of its yearly twin.
+
+**The squares.** `VerdictSquares` draws one per country, and `NamedClusters` lists the names beside them for a group or picked countries up to thirty. A country below the reporting floor in both years has a pale square, and one that produces nothing or has no data has none. The sentence at the top counts the same countries as the squares. The line under them has the only count of estimates on the page, so `describeReportBasis` and the bars of the table leave theirs out.
+
+**The lines of the places.** `PlaceLinesChart` uses the frame of the chart of the picked countries, with the World as the main line and the verdict of each place as its colour. Totals are divided by their figure in 2000, so a place with nothing in 2000 has no line. The caption names the places without a line.
 
 **The ten colours** are in `src/theme/comparedColors.ts`, in slot order. They were checked against the parchment for contrast and for colour-blind readers. The first eight can be told apart together with the names; the last two are close to earlier ones. A colour never stands alone: each line has its name at its end, and each chip and row has the name beside the colour. When you change one, check all the pairs again.
 
-**Full page.** The ledger and the comparison can cover the map. `isFullPage` in the view choice says so, and it only counts while one of the two is open. `src/ui/full-page/FullPage.tsx` is the shared shell: the header with *Back to map* and the focus, which goes to *Back to map* and then to the expand button of the panel. The map stays mounted but hidden, the legend, the timeline, the zoom buttons and the language list beside them go away, and opening the page stops the playback. In the ledger the country sheet opens beside the table, and Escape closes the sheet first. On a phone the comparison is one scrolling column.
+**The map around a panel.** The CSS variables on `main` (`theme.css`) say how much of the map the sheet, the timeline and the legend cover. The map reads the free area from the `.visible-area` element, keeps the open or last picked country inside it, and lets the person pan the edges out from under the panels. A group wider than that area shrinks the map until it fits (`revealGroup`), never below `MIN_GROUP_ZOOM` and only when the person has not zoomed in. Closing the sheet brings the whole map back.
 
-**The map around a panel.** The CSS variables on `main` (`theme.css`) say how much of the map the sheet, the panel, the timeline and the legend cover. The map reads the free area from the `.visible-area` element, keeps the open or last added country inside it, and lets the person pan the edges out from under the panels. A group wider than that area shrinks the map until it fits (`revealGroup`), never below `MIN_GROUP_ZOOM` and only when the person has not zoomed in. Closing the sheet brings the whole map back.
+**Small windows.** Below 900 px the strip of views goes to the bottom, and an open sheet covers the view but leaves the strip in reach. When there is little room the legend gets shorter: the second line of the headline goes first, then the headline. Ranking drops columns as it narrows: region and figures, then the history, then the two values behind a change.
 
-**Small windows.** Below 900 px the panel hides while the country sheet is open and returns when it closes. When there is little room above the panel the legend gets shorter: the second line of the headline goes first, then the headline, and on a phone it is hidden until the panel closes. The ledger drops columns as it narrows: region and figures, then the history, then the two values behind a change.
+**The top bar.** The sentence is on the left and the views on the right. The name of the app is an `<h1>` that only screen readers get. `useFitLevel` measures the bar and steps down until it fits: the short words of *when* first, then the sentence in rows of its own, then tighter parts, then *when* in a third row. `--top-bar-space` in `theme.css` is the room that the legend and the views leave for the bar.
 
-**The top bar.** The sentence is on the left; Tools and *Copy link* are on the right. The name of the app is an `<h1>` that only screen readers get. `useFitLevel` measures the bar and steps down until it fits: Tools and *Copy link* as icons, then the short words of *when*, then the sentence in two rows, with *where* and *when* in the second, then the same with short words, then with tighter parts, then *when* in a third row. A full page of the ranking or the comparison keeps the sentence. `--top-bar-space` in `theme.css` is the room the legend leaves for the bar.
-
-**The language list on the map** (`.map-language` in `theme.css`) sits left of the zoom buttons and follows the same variables, or takes the corner alone on a phone. The timeline leaves room for it (`--timeline-end`). Where the timeline would get too narrow, the list goes above it, and where the legend would reach the list, `--corner-space` lifts the legend and the timeline. Below 900 px it goes away with the zoom buttons while a sheet is open.
+**Language and *Copy link*** are a pair in the corner of the map (`.map-corner`), left of the zoom buttons. In the other views they are at the end of the bar, and up to 600 px in the ≡ menu (`PhoneMenu`). The timeline leaves room for the pair (`--timeline-end`). Where the timeline would get too narrow, the pair goes above it, and where the legend would reach it, `--corner-space` lifts the legend and the timeline.
 
 **What is remembered.** The collapsed legend is kept in the browser's local storage (`src/app/savedSwitch.ts`), not in the address. The last five indicators opened from the finder are there too, under `world-indicators.recent`.
 
-## World report
+## The report of every indicator
 
-`src/ui/report/` has the three views of the page, in the shell of the full pages: `IndicatorReport` for one indicator everywhere, which Tools opens, and `ReportPage` for every indicator, with `PlaceReportTable` for one place and `GroupMatrix` for all groups.
+`ReportPage` in `src/ui/report/` has two more pages, one place with every indicator (`PlaceReportTable`) and all the groups side by side (`GroupMatrix`). Nothing in the app opens them now: the modules, with `useReport.ts`, `useReportRows` and `useYearTallies`, compile but have no entry point.
 
-- **One indicator.** `src/indicators/worldReport.ts` has its rules, as functions of the reports of `createPlaceReader`: the sets of places, the clusters of countries, the countries that moved most and the lines of the chart. The indicator is the one of the map, so the finder on the page changes both. The years are those of the page, or the nearest shorter span the indicator offers. The page needs only the yearly series of that indicator and the population.
-- **Its squares.** `VerdictSquares` draws them for countries here and for indicators in the other view. A country below the reporting floor in both years has a pale square, and one that produces nothing or has no data has none. The line under the squares has the only count of estimates on the page, so `describeReportBasis` and the bars of the table leave theirs out.
-- **Its lines.** `PlaceLinesChart` uses the frame of the comparison chart, with the World as the main line and the verdict of each place as its colour. Totals are divided by their figure in 2000, so a place with nothing in 2000 has no line. The caption names the places without a line.
-
-- **State.** The page has its own state (`src/app/useReport.ts`), apart from the view of the map. Opening it changes nothing in the view, so the map is not drawn again and *Back to map* finds it as it was. What lies under the page stays mounted and hidden. `openCell`, `openCountry` and `openAllCountries` in `reportChoice.ts` turn a click into a view of the map.
+- **State.** The page has its own state (`src/app/useReport.ts`), apart from the view of the map. `openCell`, `openCountry` and `openAllCountries` in `reportChoice.ts` turn a click into a view of the map.
 - **Rows.** `useReportRows` builds them in slices of a few milliseconds and keeps the ones whose series did not change. They come from the same `createPlaceReader` as the sheet, so the two always agree. The tallies wait for every indicator on the page.
 - **Summary.** `VerdictSquares` draws one square per indicator with a verdict, in the order of `listVerdictClusters`; those with no good direction use the mark of the table. `ShareChart` draws the share getting better, improving and slowing together, because slowing cannot exist in the early years.
 - **Years of the line.** `createYearCounter` in `src/indicators/yearTallies.ts` counts each year as the report of that year, through `getVerdict`, and ends with the current report. The line starts at the first year that judges at least half as many indicators as now. A later year below that has no share, so the line stops there and dots join the two sides. `useYearTallies` counts in slices after the first paint and keeps the result until a report on the page changes.
 - **Loading.** `loadAhead` in the series loader takes the series of the report before the rest, more at a time and with a normal priority, and publishes them in groups. The indicators of the filter come first (`getReportCodes`).
-- **Place.** The button that picks the place is `PlaceMenu` (`src/ui/place/`), which only the report uses. It shows the names alone, because it has no single indicator. The panel moves left when it would pass the edge of the page. *All groups* is one more choice in the first row of the panel in the report only (`allGroups`), and it shows the matrix.
+- **Place.** The button that picks the place is `PlaceMenu` (`src/ui/place/`), which only the report uses. It shows the names alone, because it has no single indicator. The panel moves left when it would pass the edge of the page. *All groups* is one more choice in the first row of the panel (`allGroups`), and it shows the matrix.
 - **Filter.** `reportFilter.ts` lists the collections and the themes, without the quarterly indicator. The collections are `COLLECTIONS` in `src/indicators/collections.ts`, lists of ids, with their names under `collections` in each language file. The finder does not show them.
 - **Cells.** `matrixCell.ts` picks the colour from the bands of the change map. Arrow keys, Home and End move between the cells, and Tab enters and leaves the table.
 - **Words** are whole sentences for each language, in `src/i18n/report/`.
@@ -308,8 +310,7 @@ The Tools menu (`src/ui/tools/`), at the right of the top bar, has a switch for 
 The part of the address after `#` holds the view (`src/app/viewLink.ts`):
 
 ```
-<indicator>[-change[-<1|3|5|10>y]][-<year>][-<place>][-<country code>][-ledger[-full]]
-<indicator>[-change[-<1|3|5|10>y]][-<year>][-<place>]-vs[-<country code>]…[-full]
+<indicator>[-change][-<1|3|5|10>y][-<year>][-<place>][-<country code>][-<view>][-<lines>][-picked-<country code>…]
 ```
 
 | Link | Opens |
@@ -320,33 +321,25 @@ The part of the address after `#` holds the view (`src/app/viewLink.ts`):
 | `#life-expectancy-greatpowers` | Life expectancy, with the sheet of the great powers open |
 | `#life-expectancy-change-10y-g20-bra` | The same with Brazil open and a way back to the G20 |
 | `#poverty-2012` | Poverty level in 2012, with the years on the map |
-| `#unemployment-change-3y-ledger` | The same map with the ledger open |
-| `#unemployment-change-3y-vs-bra-arg-mex` | The same map comparing Brazil, Argentina and Mexico |
-| `#unemployment-change-3y-vs-bra-arg-mex-full` | The same comparison as a full page |
-| `#unemployment-change-3y-ledger-full` | The ledger as a full page |
-| `#unemployment-10y-vs-bra-arg` | The level, with the change over ten years in the comparison's table |
+| `#unemployment-change-3y-g20-ranking` | The ranking of the G20 |
+| `#unemployment-change-3y-time-blocs` | The World over time, with the lines of the blocs |
+| `#unemployment-change-3y-2015-summary` | The summary of the change from 2012 to 2015 |
+| `#unemployment-change-3y-picked-bra-arg` | The map with Brazil and Argentina picked |
+| `#unemployment-change-3y-time-picked-bra-arg-mex` | Three countries over time |
 | `#unemployment-quarterly-change-aus` | Quarterly unemployment on a year earlier, with Australia open |
 
-What is left out has a default: level, the latest year, the World with its sheet closed, no country. The places are `world`, `g7`, `g20`, `eu`, `brics`, `greatpowers`, `middlepowers`, `emergingpowers`, `americas`, `africa`, `asia`, `europe` and `oceania`. A level only carries the years of the change when a comparison is open or a place is in the link, and they are not the usual three. An unknown word is ignored, a year out of range moves to the nearest one, and an unknown indicator opens the default view. Only ASCII letters, digits and hyphens are used. A comparison takes the first ten countries it knows, in order, and the first gets the first colour. The word `full` counts only after `ledger` or `vs`, and its four letters keep it apart from the country codes. The word `panel` is reserved for a later section: the reader stops at it.
+What is left out has a default: level, the latest year, the World with its sheet closed, no country, the map, the lines of the regions. The views are `ranking`, `time` and `summary`, and the lines `blocs`, `powers` and `none`, which only the World has, in *Over time* and *Summary*. The places are `world`, `g7`, `g20`, `eu`, `brics`, `greatpowers`, `middlepowers`, `emergingpowers`, `americas`, `africa`, `asia`, `europe` and `oceania`; `world` means that its sheet is open. A link to a group opens its sheet on the map only. A level carries the years of the change only in *Over time* and *Summary* or with a place in the link, and when they are not the usual three. An unknown word is ignored, a year out of range moves to the nearest one, and an unknown indicator opens the default view. Only ASCII letters, digits and hyphens are used. After `picked` come the first ten countries it knows, in order, and the first gets the first colour; a group in the same link is ignored. The word `panel` is reserved for a later section: the reader stops at it.
 
-The World report has links of its own, and the word that starts them is never the id of an indicator:
+**Links from earlier versions** open the view that took the place of the old page. The app never writes them, and `viewLink.test.ts` has each one:
 
-```
-everywhere-<indicator>-<1|3|5|10>y[-<blocs|powers|none>]
-report-<place>-<1|3|5|10>y[-<collection or theme>]
-groups-<1|3|5|10>y[-<collection or theme>]-full
-```
-
-| Link | Report |
+| Old link | Opens |
 | --- | --- |
-| `#everywhere-unemployment-10y` | One indicator everywhere, over ten years, with the lines of the regions |
-| `#everywhere-gdp-per-capita-3y-powers` | Over three years, with the lines of the powers |
-| `#report-world-10y` | One place: the World, over ten years |
-| `#report-g20-3y-climate-and-energy` | The G20 over three years, with one collection |
-| `#groups-10y-full` | All groups |
-| `#groups-5y-health-full` | All groups over five years, with one theme |
-
-Without a place it is the World, without years it is ten, and without a collection or theme it shows everything. A collection keeps the hyphens of its id, and the longest id that fits wins. The link does not hold the map under the page, so *Back to map* goes to the default view after someone opens one, on the indicator of the link if it names one.
+| `<view>-ledger`, `<view>-ledger-full` | *Ranking* |
+| `<view>-vs-bra-arg`, `<view>-vs-bra-arg-full` | *Over time* with those countries |
+| `<view>-g7-vs` | *Over time* of the G7 |
+| `everywhere-<indicator>-5y[-powers]` | *Summary* of that indicator, the change over five years |
+| `report-<place>-5y[-<collection or theme>]` | *Summary* of unemployment for that place |
+| `groups-5y[-<collection or theme>]-full` | *Summary* of unemployment for the World |
 
 The address follows the view with `location.replace`, so moving around adds nothing to the browser's history, and it stays still during playback. Editing it by hand or changing it from outside moves the view.
 

@@ -10,12 +10,15 @@ import {
   type Indicator,
   type IndicatorLens,
   type IndicatorMode,
+  type LineSet,
   type PlaceId,
   type YearRange,
 } from '../indicators';
 import type { ComparedSlots } from './comparison';
 
-export type PanelName = 'ledger' | 'compare';
+export type ViewName = 'map' | 'ranking' | 'time' | 'summary';
+
+export const VIEW_NAMES: readonly ViewName[] = ['map', 'ranking', 'time', 'summary'];
 
 export interface MapChoice {
   indicator: Indicator;
@@ -25,12 +28,12 @@ export interface MapChoice {
 }
 
 export interface ViewChoice extends MapChoice {
+  view: ViewName;
   iso3: string | null;
-  panel: PanelName | null;
-  isFullPage: boolean;
   compared: ComparedSlots;
   place: PlaceId;
   isPlaceOpen: boolean;
+  lineSet: LineSet;
 }
 
 export interface ChosenYear {
@@ -51,17 +54,19 @@ export function getPastYear({ chosenYear }: ResolvedView): number | null {
 
 export const DEFAULT_WINDOW: ChangeWindow = 3;
 
+export const OPENING_LINES: LineSet = 'regions';
+
 export const OPENING_VIEW: ViewChoice = {
   indicator: INDICATORS[0],
   mode: 'change',
   windowYears: DEFAULT_WINDOW,
   year: null,
+  view: 'map',
   iso3: null,
-  panel: null,
-  isFullPage: false,
   compared: [],
   place: WORLD_PLACE,
   isPlaceOpen: false,
+  lineSet: OPENING_LINES,
 };
 
 export function pickWindow(windows: readonly ChangeWindow[], wanted: ChangeWindow): ChangeWindow | undefined {

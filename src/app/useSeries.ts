@@ -1,40 +1,28 @@
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { createSeriesLoader, type LoadedSeries } from '../indicators';
-import { getNeededCodes, getReportCodes, getRestCodes, hasPlaceFigures } from './loadOrder';
-import type { ReportChoice } from './reportChoice';
+import { getNeededCodes, getRestCodes, hasHistory, hasPlaceFigures } from './loadOrder';
 import type { ViewChoice } from './viewChoice';
 
 export interface SeriesState extends LoadedSeries {
   retry: () => void;
-  loadAhead: () => void;
   loadRest: () => void;
   hurry: (code: string) => void;
 }
 
-const NO_CODES: readonly string[] = [];
-
-export function useSeries(choice: ViewChoice, report: ReportChoice | null): SeriesState {
-  const { indicator, iso3, panel } = choice;
-  const isOneIndicator = report?.view === 'indicator';
-  const reportFilter = report && !isOneIndicator ? report.filter : null;
+export function useSeries(choice: ViewChoice): SeriesState {
+  const { indicator } = choice;
   const [loader] = useState(() => createSeriesLoader());
   const loaded = useSyncExternalStore(loader.subscribe, loader.getLoaded);
-  const hasDetails = iso3 !== null || panel !== null;
-  const hasPlace = isOneIndicator || hasPlaceFigures(choice);
+  const hasDetails = hasHistory(choice);
+  const hasPlace = hasPlaceFigures(choice);
   const needed = useMemo(
-    () => getNeededCodes(choice, hasPlace),
+    () => getNeededCodes(choice),
     [indicator, hasDetails, hasPlace],
   );
-  const ahead = useMemo(
-    () => (reportFilter === null ? NO_CODES : getReportCodes(reportFilter)),
-    [reportFilter],
-  );
   const retry = useCallback(() => loader.want(needed), [loader, needed]);
-  const loadAhead = useCallback(() => loader.loadAhead(ahead), [loader, ahead]);
-  const loadRest = () => loader.loadRest(getRestCodes({ indicator, panel }));
+  const loadRest = () => loader.loadRest(getRestCodes(choice));
 
   useEffect(retry, [retry]);
-  useEffect(loadAhead, [loadAhead]);
 
-  return { ...loaded, retry, loadAhead, loadRest, hurry: loader.hurry };
+  return { ...loaded, retry, loadRest, hurry: loader.hurry };
 }

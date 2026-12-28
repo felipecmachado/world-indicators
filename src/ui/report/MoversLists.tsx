@@ -7,15 +7,13 @@ import {
   listMovers,
   markEstimate,
   type MemberReport,
-  type PlaceReport,
+  type MembersReport,
 } from '../../indicators';
-import { ArrowIcon } from '../icons';
 
 export interface MoversListsProps {
-  world: PlaceReport;
+  report: MembersReport;
   countries: CountriesByCode;
-  onOpen: (iso3: string) => void;
-  onOpenLedger: () => void;
+  onOpen: (iso3: string, isAdding: boolean) => void;
 }
 
 interface MoverList {
@@ -23,12 +21,12 @@ interface MoverList {
   members: readonly MemberReport[];
 }
 
-export function MoversLists({ world, countries, onOpen, onOpenLedger }: MoversListsProps) {
+export function MoversLists({ report, countries, onOpen }: MoversListsProps) {
   const messages = useMessages();
-  const { movers, changeIn, allInLedger } = messages.report;
-  const { indicator, windowYears } = world;
+  const { movers, changeIn } = messages.report;
+  const { indicator, windowYears } = report;
   const { goodDirection, valueStyle } = indicator.change;
-  const { up, down } = listMovers(world);
+  const { up, down } = listMovers(report);
   const lists: MoverList[] = {
     up: [
       { title: movers.better, members: up },
@@ -62,7 +60,7 @@ export function MoversLists({ world, countries, onOpen, onOpenLedger }: MoversLi
                     change &&
                     windowYears !== null && (
                       <li key={iso3}>
-                        <button type="button" onClick={() => onOpen(iso3)}>
+                        <button type="button" onClick={({ shiftKey }) => onOpen(iso3, shiftKey)}>
                           <span>{getDisplayName(messages.language, country)}</span>
                           <span>
                             {markEstimate(
@@ -80,10 +78,6 @@ export function MoversLists({ world, countries, onOpen, onOpenLedger }: MoversLi
             </section>
           ),
       )}
-      <button type="button" className="report-link" onClick={onOpenLedger}>
-        {allInLedger}
-        <ArrowIcon />
-      </button>
     </div>
   );
 }

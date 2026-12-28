@@ -1,19 +1,18 @@
 import type { CountriesByCode } from '../../app/atlasData';
 import { getDisplayName } from '../../data/displayName';
 import { useMessages } from '../../i18n';
-import { listStatusChanges, type PlaceReport } from '../../indicators';
-import { ArrowIcon } from '../icons';
+import { listStatusChanges, type MembersReport, type Period } from '../../indicators';
 
 export interface StatusChangesProps {
-  world: PlaceReport;
+  report: MembersReport;
+  chosenYear: Period | null;
   countries: CountriesByCode;
-  onOpen: (iso3: string) => void;
-  onOpenLedger: () => void;
+  onOpen: (iso3: string, isAdding: boolean) => void;
 }
 
 const SHOWN_CHANGES = 5;
 
-export function StatusChanges({ world, countries, onOpen, onOpenLedger }: StatusChangesProps) {
+export function StatusChanges({ report, chosenYear, countries, onOpen }: StatusChangesProps) {
   const messages = useMessages();
   const { names, recentChanges, year, describeChange, noChanges } = messages.statuses;
   const { compare } = new Intl.Collator(messages.locale);
@@ -21,10 +20,13 @@ export function StatusChanges({ world, countries, onOpen, onOpenLedger }: Status
     const country = countries.get(iso3);
     return country ? getDisplayName(messages.language, country) : iso3;
   };
-  const codes = world.rows
+  const codes = report.rows
     .map(({ iso3 }) => iso3)
     .toSorted((a, b) => compare(nameOf(a), nameOf(b)));
-  const changes = listStatusChanges(world.indicator, world.series, codes).slice(0, SHOWN_CHANGES);
+  const changes = listStatusChanges(report.indicator, report.series, codes, chosenYear).slice(
+    0,
+    SHOWN_CHANGES,
+  );
 
   return (
     <div className="movers">
@@ -37,7 +39,11 @@ export function StatusChanges({ world, countries, onOpen, onOpenLedger }: Status
         <ol>
           {changes.map(({ iso3, period, from, to }) => (
             <li key={`${iso3} ${period}`}>
-              <button type="button" className="status-change" onClick={() => onOpen(iso3)}>
+              <button
+                type="button"
+                className="status-change"
+                onClick={({ shiftKey }) => onOpen(iso3, shiftKey)}
+              >
                 <span>
                   {nameOf(iso3)}
                   <small>{describeChange(names[from], names[to])}</small>
@@ -48,10 +54,6 @@ export function StatusChanges({ world, countries, onOpen, onOpenLedger }: Status
           ))}
         </ol>
       </section>
-      <button type="button" className="report-link" onClick={onOpenLedger}>
-        {messages.report.allInLedger}
-        <ArrowIcon />
-      </button>
     </div>
   );
 }

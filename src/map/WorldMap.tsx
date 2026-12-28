@@ -28,7 +28,6 @@ export interface WorldMapProps {
   members: readonly string[];
   isPlaceShown: boolean;
   focusIso3: string | null;
-  panel: string | null;
   onPick: (country: Country | null, isAdding: boolean) => void;
   onFirstDraw: () => void;
 }
@@ -45,7 +44,7 @@ function moveTooltip(tooltip: HTMLElement, x: number, y: number): void {
 }
 
 export const WorldMap = memo(function WorldMap(props: WorldMapProps) {
-  const { world, label, getFill, getDetail, selectedIso3, compared, focusIso3, panel } = props;
+  const { world, label, getFill, getDetail, selectedIso3, compared, focusIso3 } = props;
   const { members, isPlaceShown } = props;
   const { onPick, onFirstDraw } = props;
   const { language } = useLanguage();
@@ -99,7 +98,6 @@ export const WorldMap = memo(function WorldMap(props: WorldMapProps) {
     members: memberShapes,
     isPlaceShown,
     focus: findShape(focusIso3),
-    panel,
     onHover: setHovered,
     onTap: pickShape,
     onFirstDraw,

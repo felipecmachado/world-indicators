@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import type { ComparedCountry } from '../../app/usePanels';
+import type { ComparedCountry } from '../../app/useScope';
 import { getMapLabel } from '../../data/displayName';
 import { useMessages } from '../../i18n';
 import {
@@ -11,20 +11,24 @@ import {
   getSeriesTitle,
   hasStatuses,
   isQuarterly,
+  WORLD_CODE,
   type IndicatorView,
+  type PeriodValue,
   type Series,
 } from '../../indicators';
 import { CompareStatuses } from '../status/CompareStatuses';
 import { collectLines, type ComparedHistory } from './compareScale';
-import type { Emphasise } from './emphasis';
+import type { Emphasise, OpenLine } from './emphasis';
 import { LinesFrame } from './LinesFrame';
 
 export interface CompareHistoryProps {
   view: IndicatorView;
   series: Series;
+  world: readonly PeriodValue[] | null;
   compared: readonly ComparedCountry[];
   emphasised: string | null;
   onEmphasise: Emphasise;
+  onOpen: OpenLine;
 }
 
 const MAX_LABEL_SHARE = 0.4;
@@ -38,7 +42,7 @@ export function CompareHistory(props: CompareHistoryProps) {
 }
 
 function CompareNumbers(props: CompareHistoryProps) {
-  const { view, series, compared, emphasised, onEmphasise } = props;
+  const { view, series, world, compared, emphasised, onEmphasise, onOpen } = props;
   const messages = useMessages();
   const { indicator, windowYears } = view.lens;
   const lines = useMemo(() => {
@@ -49,8 +53,15 @@ function CompareNumbers(props: CompareHistoryProps) {
       history: getHistory(series, iso3),
       judged: null,
     }));
-    return collectLines(histories, getChangeSpan(view));
-  }, [messages, view, series, compared]);
+    const worldLine: ComparedHistory | null = world && {
+      iso3: WORLD_CODE,
+      color: null,
+      name: messages.world,
+      history: world,
+      judged: null,
+    };
+    return collectLines(worldLine ? [...histories, worldLine] : histories, getChangeSpan(view));
+  }, [messages, view, series, world, compared]);
   const title = getSeriesTitle(messages, indicator);
   if (!lines) {
     return (
@@ -80,7 +91,9 @@ function CompareNumbers(props: CompareHistoryProps) {
         format={(value) => formatLevel(messages, indicator, value)}
         formatAxis={(value) => formatAxisValue(messages, value, indicator.valueStyle, unit)}
         onEmphasise={onEmphasise}
+        onOpen={onOpen}
       />
+      {isQuarterly(indicator) && <p className="compare-note">{messages.quarterlyNote}</p>}
     </div>
   );
 }

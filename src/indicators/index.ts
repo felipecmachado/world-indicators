@@ -115,6 +115,8 @@ export {
   LEDGER_GROUPS,
 } from './ledger';
 export type { LedgerEntry, LedgerGroup } from './ledger';
+export { isQuarter } from './periods';
+export { WORLD_CODE } from './series';
 export { selectClosestNeighbours } from './selectNeighbours';
 export type { KnownNeighbour } from './selectNeighbours';
 export {
@@ -158,9 +160,11 @@ export {
   getJudgedSpan,
   getPlaceIndicator,
   isComputedWorld,
+  pickMembers,
   PLACE_INDICATORS,
 } from './placeReport';
 export type {
+  MembersReport,
   PlaceReport,
   PlaceReports,
   PlaceRequest,

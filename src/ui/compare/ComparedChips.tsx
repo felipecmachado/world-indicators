@@ -1,26 +1,23 @@
-import { useMemo, type MouseEvent } from 'react';
-import type { CountriesByCode } from '../../app/atlasData';
-import { MAX_COMPARED } from '../../app/comparison';
-import type { ComparedCountry } from '../../app/usePanels';
+import type { MouseEvent, ReactNode } from 'react';
+import type { ComparedCountry } from '../../app/useScope';
 import { getDisplayName } from '../../data/displayName';
 import type { Country } from '../../data/types';
 import { useMessages } from '../../i18n';
 import { CloseIcon } from '../icons';
-import { CountryPicker } from './CountryPicker';
 import type { Emphasise } from './emphasis';
+import './compare.css';
 
 export interface ComparedChipsProps {
-  countries: CountriesByCode;
   compared: readonly ComparedCountry[];
-  onAdd: (country: Country) => void;
   onRemove: (country: Country) => void;
-  onEmphasise: Emphasise;
+  onEmphasise?: Emphasise;
+  children?: ReactNode;
 }
 
 interface ComparedChipProps {
   compared: ComparedCountry;
   onRemove: (country: Country) => void;
-  onEmphasise: Emphasise;
+  onEmphasise?: Emphasise;
 }
 
 const MANY_COUNTRIES = 5;
@@ -31,18 +28,18 @@ function ComparedChip({ compared, onRemove, onEmphasise }: ComparedChipProps) {
   const name = getDisplayName(messages.language, country);
 
   const remove = ({ currentTarget }: MouseEvent<HTMLElement>) => {
-    currentTarget.closest('section')?.focus({ preventScroll: true });
-    onEmphasise(null);
+    currentTarget.closest<HTMLElement>('.full-page, [role="dialog"]')?.focus({ preventScroll: true });
+    onEmphasise?.(null);
     onRemove(country);
   };
 
   return (
     <li
       className="compare-chip"
-      onPointerEnter={() => onEmphasise(iso3)}
-      onPointerLeave={() => onEmphasise(null)}
-      onFocus={() => onEmphasise(iso3)}
-      onBlur={() => onEmphasise(null)}
+      onPointerEnter={() => onEmphasise?.(iso3)}
+      onPointerLeave={() => onEmphasise?.(null)}
+      onFocus={() => onEmphasise?.(iso3)}
+      onBlur={() => onEmphasise?.(null)}
     >
       <span className="compare-swatch" style={{ background: color }} />
       <span className="compare-name" title={name}>
@@ -56,12 +53,7 @@ function ComparedChip({ compared, onRemove, onEmphasise }: ComparedChipProps) {
 }
 
 export function ComparedChips(props: ComparedChipsProps) {
-  const { countries, compared, onAdd, onRemove, onEmphasise } = props;
-  const others = useMemo(
-    () => [...countries.values()].filter((country) => !compared.some(({ iso3 }) => iso3 === country.iso3)),
-    [countries, compared],
-  );
-
+  const { compared, onRemove, onEmphasise, children } = props;
   return (
     <ul className="compare-chips" data-compact={compared.length >= MANY_COUNTRIES}>
       {compared.map((country) => (
@@ -72,11 +64,7 @@ export function ComparedChips(props: ComparedChipsProps) {
           onEmphasise={onEmphasise}
         />
       ))}
-      {compared.length < MAX_COMPARED && (
-        <li>
-          <CountryPicker countries={others} onPick={onAdd} />
-        </li>
-      )}
+      {children && <li>{children}</li>}
     </ul>
   );
 }

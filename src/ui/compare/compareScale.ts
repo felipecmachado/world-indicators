@@ -1,4 +1,10 @@
-import type { ChangeSpan, JudgedSpan, Period, PeriodValue } from '../../indicators';
+import {
+  isQuarter,
+  type ChangeSpan,
+  type JudgedSpan,
+  type Period,
+  type PeriodValue,
+} from '../../indicators';
 import type { ChartBand } from '../chart/ChartAxes';
 import {
   AXIS_HEIGHT,
@@ -6,6 +12,7 @@ import {
   findNearestIndex,
   getValueRange,
   getX,
+  listQuarterTicks,
   listYearTicks,
   pickValueAxis,
   placeGridLines,
@@ -193,7 +200,7 @@ export function buildCompareChart(
     })),
     area,
     gridLines: placeGridLines(axis, area),
-    ticks: listYearTicks(periods, area),
+    ticks: (isQuarter(periods[0]) ? listQuarterTicks : listYearTicks)(periods, area),
     band: window && span && { years: window, span },
     chosenIndex:
       chosenYear !== null && periods.includes(chosenYear) ? periods.indexOf(chosenYear) : null,
@@ -216,7 +223,12 @@ function getHeightAt(points: readonly ChartPoint[], x: number): number | null {
   return before.y + share * (after.y - before.y);
 }
 
-export function findLineAt(chart: CompareChart, x: number, y: number): ComparedLine | null {
+export function findLineAt(
+  chart: CompareChart,
+  x: number,
+  y: number,
+  plotReach: number = Number.MAX_VALUE,
+): ComparedLine | null {
   const { lines, labelGap, area, periods } = chart;
   const index = findYearIndex(x, area, periods.length);
   const yearX = index === null ? null : getX(index, periods.length, area);
@@ -225,6 +237,6 @@ export function findLineAt(chart: CompareChart, x: number, y: number): ComparedL
     return lineY === null ? Infinity : Math.abs(lineY - y);
   });
   const nearest = Math.min(...distances);
-  const reach = yearX === null ? labelGap / 2 : Number.MAX_VALUE;
+  const reach = yearX === null ? labelGap / 2 : plotReach;
   return nearest <= reach ? lines[distances.indexOf(nearest)] : null;
 }

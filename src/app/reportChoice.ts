@@ -6,8 +6,8 @@ import {
   type PlaceId,
   type ReportFilter,
 } from '../indicators';
-import { choosePlace, clearPlace, closePanel, closeSheets, openLedger } from './panelChoice';
-import type { ViewChoice } from './viewChoice';
+import { openPlace } from './scope';
+import { OPENING_LINES, type ViewChoice } from './viewChoice';
 
 export type ReportView = 'indicator' | 'place' | 'groups';
 
@@ -24,11 +24,6 @@ export interface ReportCell {
   place: PlaceId;
 }
 
-export interface ReportCountry {
-  indicator: Indicator;
-  iso3: string;
-}
-
 export const REPORT_WINDOW: ChangeWindow = 10;
 
 export const OPENING_REPORT: ReportChoice = {
@@ -36,7 +31,7 @@ export const OPENING_REPORT: ReportChoice = {
   place: WORLD_PLACE,
   windowYears: REPORT_WINDOW,
   filter: 'all',
-  lineSet: 'regions',
+  lineSet: OPENING_LINES,
 };
 
 export function clearReportPlace(report: ReportChoice): ReportChoice {
@@ -56,22 +51,5 @@ export function openCell(
   { indicator, place }: ReportCell,
   windowYears: ChangeWindow,
 ): ViewChoice {
-  return showChange(choosePlace(choice, place), indicator, windowYears);
-}
-
-export function openCountry(
-  choice: ViewChoice,
-  { indicator, iso3 }: ReportCountry,
-  windowYears: ChangeWindow,
-): ViewChoice {
-  const uncompared = choice.panel === 'compare' ? closePanel(choice) : choice;
-  return { ...showChange(clearPlace(uncompared), indicator, windowYears), iso3 };
-}
-
-export function openAllCountries(
-  choice: ViewChoice,
-  indicator: Indicator,
-  windowYears: ChangeWindow,
-): ViewChoice {
-  return showChange(openLedger(clearPlace(closeSheets(choice))), indicator, windowYears);
+  return showChange(openPlace({ ...choice, view: 'map' }, place), indicator, windowYears);
 }

@@ -31,10 +31,10 @@ function readControls(controls: HTMLElement, left: number, top: number): Bounds 
   };
 }
 
-export function readVisibleArea(elements: MapElements, hasPanel: boolean): VisibleArea | null {
+export function readVisibleArea(elements: MapElements): VisibleArea | null {
   const area = elements.visibleArea.getBoundingClientRect();
   if (area.width < MIN_WIDTH) return null;
-  const { left, top, right, bottom } = elements.viewport.getBoundingClientRect();
+  const { left, top, right } = elements.viewport.getBoundingClientRect();
   return {
     controls: readControls(elements.controls, left, top),
     bounds: {
@@ -46,7 +46,7 @@ export function readVisibleArea(elements: MapElements, hasPanel: boolean): Visib
     inset: {
       left: area.left - left,
       right: right - area.right,
-      bottom: hasPanel ? bottom - area.bottom : 0,
+      bottom: 0,
     },
   };
 }

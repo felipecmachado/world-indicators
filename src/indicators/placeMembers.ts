@@ -88,11 +88,15 @@ export function listMembers(
   };
 }
 
-export function countMembers({ year, rows }: MemberTable, indicator: Indicator): MemberCounts {
+export function countMembers(
+  { year, rows }: MemberTable,
+  indicator: Indicator,
+  windowYears: ChangeWindow | null,
+): MemberCounts {
   const count = (verdict: Verdict) => rows.filter((row) => row.verdict === verdict).length;
-  const isLevel = hasStatuses(indicator) || !hasChange(indicator);
+  const isLevel = windowYears === null || hasStatuses(indicator) || !hasChange(indicator);
   const estimates = rows.filter(({ level, change, verdict }) =>
-    hasChange(indicator) ? verdict && change && isEstimate(change) : level && isEstimate(level),
+    windowYears !== null && hasChange(indicator) ? verdict && change && isEstimate(change) : level && isEstimate(level),
   );
   const slowing = count('slowing');
   const noOutput = rows.filter(({ change }) => change?.output?.state === 'none').length;

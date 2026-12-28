@@ -1,7 +1,7 @@
 import { lowerFirst } from '../i18n/lowerFirst';
 import type { Messages } from '../i18n/messages';
 import type { CountedNoun, CountriesPhrase, Direction } from '../i18n/phrases';
-import { needsBothPeriods } from './countryView';
+import { getHeadline, needsBothPeriods } from './countryView';
 import {
   formatChangeSize,
   formatMeasurement,
@@ -38,7 +38,13 @@ import type { PlaceReport } from './placeReport';
 import { isRegionId, WORLD_PLACE, type GroupId } from './places';
 import { WORLD_CODE } from './series';
 import { countChangeYears, judgeMeasurement, type Verdict } from './verdict';
-import { capitalize, describeBandRange, getBandMove, markEstimate } from './wording';
+import {
+  capitalize,
+  describeBandRange,
+  describeHeadline,
+  getBandMove,
+  markEstimate,
+} from './wording';
 
 export type GetCountryName = (iso3: string) => string;
 
@@ -46,6 +52,7 @@ export interface HeadlineRequest {
   view: IndicatorView;
   group: GroupId | null;
   members: readonly string[];
+  counted?: readonly string[];
   pressed: readonly number[];
   report: PlaceReport | null;
   getName: GetCountryName;
@@ -74,32 +81,38 @@ type Sentence = string | null;
 
 const NAMES_SHOWN = 4;
 
-function listRows({ view, members, group }: HeadlineRequest): CountryRow[] {
+function isWorld({ members }: Pick<HeadlineRequest, 'members'>): boolean {
+  return members.length === 0;
+}
+
+function listRows({ view, members, counted: codes = members }: HeadlineRequest): CountryRow[] {
+  const hasEveryone = isWorld({ members });
   const counted = new Set(
-    group === null ? dropEuroAreaRepeats(view.measurements.values()) : view.measurements.values(),
+    hasEveryone ? dropEuroAreaRepeats(view.measurements.values()) : view.measurements.values(),
   );
-  const inside = group === null ? null : new Set(members);
+  const inside = codes.length === 0 ? null : new Set(codes);
   return [...view.measurements]
     .filter(([iso3, measurement]) => counted.has(measurement) && (inside?.has(iso3) ?? true))
     .map(([iso3, measurement]) => ({ iso3, measurement }));
 }
 
-function getNoun({ lens }: IndicatorView, group: GroupId | null): CountedNoun {
+function getNoun({ view: { lens }, group, members }: Scope): CountedNoun {
   if (hasStatuses(lens.indicator)) {
-    return group === null || isRegionId(group) ? 'territories' : 'countries';
+    return isWorld({ members }) || (group !== null && isRegionId(group)) ? 'territories' : 'countries';
   }
   return isOutput(lens.indicator) && getOutputKind(lens.indicator) === 'production'
     ? 'producers'
     : 'countries';
 }
 
-function toCountries({ view, group, members }: Scope, count: number, total: number): CountriesPhrase {
+function toCountries(scope: Scope, count: number, total: number): CountriesPhrase {
+  const { group, members } = scope;
   return {
     count,
     total,
-    noun: getNoun(view, group),
+    noun: getNoun(scope),
     place: group ?? WORLD_PLACE,
-    isWhole: group !== null && total === members.length,
+    isWhole: total === members.length,
   };
 }
 
@@ -133,9 +146,14 @@ function describeWhen(messages: Messages, view: IndicatorView): string {
     : describeSpan(messages, span.from, span.to, needsBothPeriods(view));
 }
 
-function getPlaceFigure({ view, group, report }: Scope): PlaceReport['figure'] {
+function hasOwnReport({ view, group, members, report }: Scope): boolean {
+  const isPlace = group !== null || isWorld({ members });
   const isSame = report?.indicator.id === view.lens.indicator.id;
-  return isSame && report.placeId === (group ?? WORLD_PLACE) ? report.figure : null;
+  return isPlace && isSame && report.placeId === (group ?? WORLD_PLACE);
+}
+
+function getPlaceFigure(scope: Scope): PlaceReport['figure'] {
+  return hasOwnReport(scope) && scope.report ? scope.report.figure : null;
 }
 
 function describeGroupChange(messages: Messages, scope: Scope): Sentence {
@@ -284,7 +302,7 @@ function readWorld({ view }: Scope): Measurement | null {
 
 function getShownFigure(messages: Messages, scope: Scope): ShownFigure | null {
   const { indicator } = scope.view.lens;
-  const world = scope.group === null ? readWorld(scope) : null;
+  const world = isWorld(scope) ? readWorld(scope) : null;
   const figure =
     world === null
       ? getPlaceFigure(scope)
@@ -358,7 +376,7 @@ function describeLevel(messages: Messages, scope: Scope): HeadlineText | null {
 
 function describeStatusShare(messages: Messages, scope: Scope): Sentence {
   const { report, group, view } = scope;
-  if (report?.indicator.id !== view.lens.indicator.id) return null;
+  if (!report || !hasOwnReport(scope)) return null;
   const place = group ?? WORLD_PLACE;
   const { headline } = messages;
   const { figure, gap, coverage } = report;
@@ -445,7 +463,7 @@ function describeBands(messages: Messages, scope: Scope): HeadlineText {
       })
     : headline.describeBands({
         count: rows.length,
-        noun: getNoun(view, group),
+        noun: getNoun(scope),
         place: group ?? WORLD_PLACE,
         names: [...pressed].sort((a, b) => a - b).map((index) => describeBandName(messages, view, index)),
       });
@@ -460,12 +478,25 @@ function describeBands(messages: Messages, scope: Scope): HeadlineText {
   };
 }
 
+function describeOneCountry(
+  messages: Messages,
+  { view, getName }: HeadlineRequest,
+  iso3: string,
+): HeadlineText {
+  const headline = getHeadline(messages, view, iso3);
+  const text = headline ? describeHeadline(headline) : lowerFirst(messages.noData);
+  return { lead: `${messages.headline.describeCountry(getName(iso3), text)}.`, detail: '' };
+}
+
 export function describeLegendHeadline(
   messages: Messages,
   request: HeadlineRequest,
 ): HeadlineText | null {
-  const { view, pressed } = request;
+  const { view, group, members, pressed } = request;
   const { lens } = view;
+  if (group === null && members.length === 1 && pressed.length === 0) {
+    return describeOneCountry(messages, request, members[0]);
+  }
   const scope: Scope = {
     ...request,
     rows: listRows(request).filter(

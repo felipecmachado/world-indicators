@@ -5,27 +5,36 @@ import {
   isPlaceId,
   isQuarterly,
   LINE_SETS,
+  PLACE_IDS,
   REPORT_GROUPS,
   WORLD_PLACE,
   type ChangeWindow,
   type Indicator,
   type IndicatorLens,
+  type LineSet,
   type PlaceId,
   type ReportFilter,
 } from '../indicators';
 import { toSlots } from './comparison';
 import { OPENING_REPORT, REPORT_WINDOW, type ReportChoice } from './reportChoice';
-import { DEFAULT_WINDOW, OPENING_VIEW, type PanelName, type ViewChoice } from './viewChoice';
+import {
+  DEFAULT_WINDOW,
+  OPENING_LINES,
+  OPENING_VIEW,
+  VIEW_NAMES,
+  type ViewChoice,
+  type ViewName,
+} from './viewChoice';
 
 export interface LinkedView {
   lens: IndicatorLens;
   pastYear: number | null;
+  view: ViewName;
   iso3: string | null;
-  panel: PanelName | null;
-  isFullPage: boolean;
   changeWindow: ChangeWindow | null;
   compared: readonly string[];
   place: PlaceId | null;
+  lineSet: LineSet;
 }
 
 interface IndicatorReportLink {
@@ -33,42 +42,48 @@ interface IndicatorReportLink {
   report: ReportChoice;
 }
 
-type PanelView = Pick<ViewChoice, 'iso3' | 'panel' | 'isFullPage' | 'compared'>;
-
-type PlaceView = Pick<ViewChoice, 'place' | 'isPlaceOpen'>;
+interface LinkWords {
+  shown: readonly string[];
+  compared: readonly string[];
+  isOldComparison: boolean;
+}
 
 const SEPARATOR = '-';
 const CHANGE_WORD = 'change';
-const LEDGER_WORD = 'ledger';
-const COMPARE_WORD = 'vs';
-const FULL_PAGE_WORD = 'full';
+const COMPARED_WORD = 'picked';
+const OLD_RANKING_WORD = 'ledger';
+const OLD_COMPARE_WORD = 'vs';
+const OLD_FULL_PAGE_WORD = 'full';
 const REPORT_WORD = 'report';
 const GROUPS_WORD = 'groups';
 const EVERYWHERE_WORD = 'everywhere';
-const SECTION_WORDS: readonly string[] = [COMPARE_WORD, LEDGER_WORD, 'panel'];
+const END_WORD = 'panel';
+const NAMED_WORDS: readonly string[] = [
+  ...PLACE_IDS,
+  ...VIEW_NAMES,
+  ...LINE_SETS,
+  OLD_RANKING_WORD,
+  OLD_FULL_PAGE_WORD,
+];
 const YEAR = /^20\d{2}$/;
 const COUNTRY = /^[a-z]{3}$/;
 
-function listPanelWords({ panel, isFullPage, compared }: LinkedView): string[] {
-  if (panel === null) return [];
-  const words =
-    panel === 'ledger'
-      ? [LEDGER_WORD]
-      : [COMPARE_WORD, ...compared.map((iso3) => iso3.toLowerCase())];
-  return isFullPage ? [...words, FULL_PAGE_WORD] : words;
+export function hasLineSet({ view, place, compared }: Pick<LinkedView, 'view' | 'place' | 'compared'>): boolean {
+  const isWorld = (place ?? WORLD_PLACE) === WORLD_PLACE && compared.length === 0;
+  return isWorld && (view === 'time' || view === 'summary');
 }
 
-function getLinkedWindow({ lens, panel, changeWindow, place }: LinkedView): ChangeWindow | null {
+function getLinkedWindow({ lens, view, changeWindow, place }: LinkedView): ChangeWindow | null {
   if (isQuarterly(lens.indicator)) return null;
   if (lens.windowYears !== null) return lens.windowYears;
-  const hasChanges = panel === 'compare' || place !== null;
+  const hasChanges = view === 'time' || view === 'summary' || place !== null;
   return hasChanges && changeWindow !== DEFAULT_WINDOW ? changeWindow : null;
 }
 
-export function formatViewLink(view: LinkedView): string {
-  const { lens, pastYear, iso3, place } = view;
+export function formatViewLink(linked: LinkedView): string {
+  const { lens, pastYear, view, iso3, place, compared, lineSet } = linked;
   const { indicator } = lens;
-  const window = getLinkedWindow(view);
+  const window = getLinkedWindow(linked);
   const words = [
     indicator.id,
     getMode(lens) === 'change' && CHANGE_WORD,
@@ -76,7 +91,9 @@ export function formatViewLink(view: LinkedView): string {
     pastYear !== null && `${pastYear}`,
     place,
     iso3?.toLowerCase(),
-    ...listPanelWords(view),
+    view !== OPENING_VIEW.view && view,
+    hasLineSet(linked) && lineSet !== OPENING_LINES && lineSet,
+    ...(compared.length > 0 ? [COMPARED_WORD, ...compared.map((code) => code.toLowerCase())] : []),
   ];
   return words.filter(Boolean).join(SEPARATOR);
 }
@@ -91,9 +108,13 @@ export function formatReportLink(
   const words = {
     indicator: [EVERYWHERE_WORD, indicator.id, years, shownLines],
     place: [REPORT_WORD, place, years, shownFilter],
-    groups: [GROUPS_WORD, years, shownFilter, FULL_PAGE_WORD],
+    groups: [GROUPS_WORD, years, shownFilter, OLD_FULL_PAGE_WORD],
   };
   return words[view].filter(Boolean).join(SEPARATOR);
+}
+
+function findLineSet(words: readonly string[]): LineSet {
+  return LINE_SETS.find((lineSet) => words.includes(lineSet)) ?? OPENING_LINES;
 }
 
 function findWindow(words: readonly string[]): ChangeWindow | undefined {
@@ -124,7 +145,7 @@ function parseIndicatorReport(link: string): IndicatorReportLink {
       ...OPENING_REPORT,
       view: 'indicator',
       windowYears: findWindow(words) ?? REPORT_WINDOW,
-      lineSet: LINE_SETS.find((lineSet) => words.includes(lineSet)) ?? OPENING_REPORT.lineSet,
+      lineSet: findLineSet(words),
     },
   };
 }
@@ -144,50 +165,73 @@ export function parseReportLink(link: string): ReportChoice | null {
   };
 }
 
-function takeUntilSection(words: string[]): string[] {
-  const end = words.findIndex((word) => SECTION_WORDS.includes(word));
-  return end === -1 ? words : words.slice(0, end);
-}
-
 function readCountry(word: string | undefined): string | null {
   return word !== undefined && COUNTRY.test(word) ? word.toUpperCase() : null;
 }
 
-function readPanel(iso3: string | null, words: string[]): PanelView {
-  const section = words.find((word) => word === COMPARE_WORD || word === LEDGER_WORD);
-  if (section === undefined) return { iso3, panel: null, isFullPage: false, compared: [] };
-  const sectionWords = takeUntilSection(words.slice(words.indexOf(section) + 1));
-  const isFullPage = sectionWords.includes(FULL_PAGE_WORD);
-  if (section === LEDGER_WORD) return { iso3, panel: 'ledger', isFullPage, compared: [] };
-  const compared = [iso3, ...sectionWords.map(readCountry)].filter((code) => code !== null);
-  return { iso3: null, panel: 'compare', isFullPage, compared: toSlots(compared) };
+function splitWords(text: string): LinkWords {
+  const [words] = `${text}${SEPARATOR}`.split(`${SEPARATOR}${END_WORD}${SEPARATOR}`);
+  const all = words.split(SEPARATOR).filter(Boolean);
+  const start = all.findIndex((word) => word === COMPARED_WORD || word === OLD_COMPARE_WORD);
+  if (start === -1) return { shown: all, compared: [], isOldComparison: false };
+  return {
+    shown: all.slice(0, start),
+    compared: all.slice(start + 1),
+    isOldComparison: all[start] === OLD_COMPARE_WORD,
+  };
 }
 
-function readPlace(words: string[], panel: PanelName | null): PlaceView {
-  const place = words.find(isPlaceId);
-  return { place: place ?? WORLD_PLACE, isPlaceOpen: place !== undefined && panel !== 'compare' };
+function readView({ shown, isOldComparison }: LinkWords): ViewName {
+  if (isOldComparison) return 'time';
+  if (shown.includes(OLD_RANKING_WORD)) return 'ranking';
+  return VIEW_NAMES.find((view) => shown.includes(view)) ?? OPENING_VIEW.view;
+}
+
+function openReport({ view, place, windowYears, lineSet }: ReportChoice, indicator: Indicator): ViewChoice {
+  return {
+    ...OPENING_VIEW,
+    indicator,
+    view: 'summary',
+    windowYears,
+    place: view === 'place' ? place : WORLD_PLACE,
+    lineSet,
+  };
 }
 
 export function parseViewLink(link: string): ViewChoice {
   const text = link.toLowerCase();
   const report = parseReportLink(text);
-  if (report?.view === 'indicator') {
-    return { ...OPENING_VIEW, indicator: parseIndicatorReport(text).indicator };
+  if (report !== null) {
+    const isOneIndicator = report.view === 'indicator';
+    return openReport(
+      report,
+      isOneIndicator ? parseIndicatorReport(text).indicator : OPENING_VIEW.indicator,
+    );
   }
-  if (report !== null) return OPENING_VIEW;
   const indicator = findLinkedIndicator(text);
-  const allWords = text.slice(indicator?.id.length ?? 0).split(SEPARATOR).filter(Boolean);
-  const words = takeUntilSection(allWords);
-  const year = words.find((word) => YEAR.test(word));
-  const isChange = indicator ? words.includes(CHANGE_WORD) : OPENING_VIEW.mode === 'change';
-  const countryWord = words.filter((word) => !isPlaceId(word)).at(-1);
-  const panelView = readPanel(readCountry(countryWord), allWords);
+  const words = splitWords(text.slice(indicator?.id.length ?? 0));
+  const { shown, isOldComparison } = words;
+  const view = readView(words);
+  const year = shown.find((word) => YEAR.test(word));
+  const isChange = indicator ? shown.includes(CHANGE_WORD) : OPENING_VIEW.mode === 'change';
+  const country = readCountry(shown.filter((word) => !NAMED_WORDS.includes(word)).at(-1));
+  const codes = words.compared.map(readCountry);
+  const compared = toSlots(
+    [isOldComparison ? country : null, ...codes].filter((iso3) => iso3 !== null),
+  );
+  const place = shown.find(isPlaceId);
+  const isWorldNamed = place === WORLD_PLACE;
+  const hasGroup = place !== undefined && !isWorldNamed && compared.length === 0;
   return {
     indicator: indicator ?? OPENING_VIEW.indicator,
     mode: isChange ? 'change' : 'level',
-    windowYears: findWindow(words) ?? DEFAULT_WINDOW,
+    windowYears: findWindow(shown) ?? DEFAULT_WINDOW,
     year: year === undefined ? null : Number(year),
-    ...panelView,
-    ...readPlace(words, panelView.panel),
+    view,
+    iso3: isOldComparison ? null : country,
+    compared,
+    place: hasGroup ? place : WORLD_PLACE,
+    isPlaceOpen: isWorldNamed ? !isOldComparison : hasGroup && view === 'map',
+    lineSet: findLineSet(shown),
   };
 }

@@ -88,7 +88,7 @@
 .zoom-controls {
   position: absolute;
   right: calc(var(--map-inset-right, 0px) + 20px);
-  bottom: calc(var(--panel-space, 0px) + 20px);
+  bottom: calc(var(--views-space, 0px) + 20px);
   display: flex;
   flex-direction: column;
   border: 1px solid var(--frame);

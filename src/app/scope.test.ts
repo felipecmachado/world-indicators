@@ -1,0 +1,108 @@
+import { describe, expect, it } from 'vitest';
+import {
+  addCompared,
+  choosePlace,
+  clearCompared,
+  closeSheets,
+  hasCompared,
+  leaveGroup,
+  openCountry,
+  openPlace,
+  openView,
+  removeCompared,
+  toggleCompared,
+} from './scope';
+import { OPENING_VIEW, type ViewChoice } from './viewChoice';
+
+const BRAZIL: ViewChoice = { ...OPENING_VIEW, iso3: 'BRA' };
+const NINE = ['BRA', 'ARG', 'MEX', 'PER', 'BOL', 'URY', 'PRY', 'COL', 'ECU'];
+
+describe('openView', () => {
+  it('changes only the view', () => {
+    expect(openView(BRAZIL, 'ranking')).toEqual({ ...BRAZIL, view: 'ranking' });
+  });
+});
+
+describe('addCompared', () => {
+  it('starts with the open country, then the pressed one', () => {
+    expect(addCompared(BRAZIL, 'ARG')?.compared).toEqual(['BRA', 'ARG']);
+    expect(addCompared(BRAZIL, 'BRA')?.compared).toEqual(['BRA']);
+    expect(addCompared(OPENING_VIEW, 'ARG')?.compared).toEqual(['ARG']);
+  });
+
+  it('leaves the open country out when others are already picked', () => {
+    const picked: ViewChoice = { ...BRAZIL, compared: ['MEX'] };
+    expect(addCompared(picked, 'ARG')?.compared).toEqual(['MEX', 'ARG']);
+    expect(addCompared(picked, 'MEX')).toBe(picked);
+  });
+
+  it('takes the place of a group', () => {
+    const group = choosePlace(OPENING_VIEW, 'g20');
+    expect(addCompared(group, 'ARG')).toMatchObject({ place: 'world', isPlaceOpen: false });
+  });
+
+  it('refuses an eleventh country', () => {
+    const full: ViewChoice = { ...OPENING_VIEW, compared: [...NINE, 'CHL'] };
+    expect(addCompared(full, 'VEN')).toBeNull();
+    expect(toggleCompared(full, 'VEN')).toBeNull();
+    expect(toggleCompared(full, 'CHL')?.compared).toEqual([...NINE, null]);
+  });
+});
+
+describe('toggleCompared', () => {
+  it('adds a country, then removes it and keeps the colours of the others', () => {
+    const added = toggleCompared(BRAZIL, 'ARG');
+    expect(added?.compared).toEqual(['BRA', 'ARG']);
+    expect(added && toggleCompared(added, 'BRA')?.compared).toEqual([null, 'ARG']);
+  });
+
+  it('goes back to the World with the last country', () => {
+    const one: ViewChoice = { ...OPENING_VIEW, compared: [null, 'ARG'] };
+    expect(removeCompared(one, 'ARG')).toEqual(OPENING_VIEW);
+    expect(clearCompared(one)).toEqual(OPENING_VIEW);
+    expect(hasCompared(one)).toBe(true);
+    expect(hasCompared(OPENING_VIEW)).toBe(false);
+  });
+});
+
+describe('choosePlace', () => {
+  it('opens the panel of the place on the map, instead of the one of the country', () => {
+    expect(choosePlace(BRAZIL, 'g20')).toMatchObject({ place: 'g20', isPlaceOpen: true, iso3: null });
+  });
+
+  it('opens it in another view only when the place was already chosen', () => {
+    const ranking = choosePlace(openView(BRAZIL, 'ranking'), 'eu');
+    expect(ranking).toMatchObject({ view: 'ranking', place: 'eu', isPlaceOpen: false });
+    expect(choosePlace(ranking, 'eu').isPlaceOpen).toBe(true);
+  });
+
+  it('clears the picked countries', () => {
+    const picked: ViewChoice = { ...OPENING_VIEW, view: 'time', compared: ['BRA'] };
+    expect(choosePlace(picked, 'world')).toMatchObject({ compared: [], isPlaceOpen: false });
+  });
+});
+
+describe('the panels', () => {
+  const group = choosePlace(OPENING_VIEW, 'africa');
+
+  it('leave the group in “where” when they close, and come back', () => {
+    const closed = closeSheets(group);
+    expect(closed).toMatchObject({ place: 'africa', isPlaceOpen: false, iso3: null });
+    expect(openPlace(openCountry(closed, 'KEN'), 'africa')).toEqual(group);
+  });
+
+  it('give way to the World when the group is left', () => {
+    expect(leaveGroup(closeSheets(group))).toEqual(OPENING_VIEW);
+  });
+
+  it('open in every view', () => {
+    const summary = openView(OPENING_VIEW, 'summary');
+    expect(openPlace(summary, 'g7')).toMatchObject({ place: 'g7', isPlaceOpen: true });
+    expect(openCountry(summary, 'BRA')).toMatchObject({ view: 'summary', iso3: 'BRA' });
+  });
+
+  it('keep the picked countries when the World is opened beside them', () => {
+    const picked: ViewChoice = { ...OPENING_VIEW, view: 'time', compared: ['BRA'] };
+    expect(openPlace(picked, 'world')).toMatchObject({ compared: ['BRA'], isPlaceOpen: true });
+  });
+});

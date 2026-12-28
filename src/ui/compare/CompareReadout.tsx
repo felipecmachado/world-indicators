@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 import { useMessages } from '../../i18n';
-import type { Period } from '../../indicators';
+import { getPeriodLabel, type Period } from '../../indicators';
 import type { ChartArea } from '../chart/chartScale';
 import type { YearFigure } from './yearFigures';
 
@@ -39,7 +39,7 @@ export function CompareReadout(props: CompareReadoutProps) {
 
   return (
     <div className="compare-readout" style={style} aria-hidden="true">
-      <strong>{period}</strong>
+      <strong>{getPeriodLabel(messages, period)}</strong>
       <ul>
         {figures.map(({ iso3, name, color, text }) => (
           <li key={iso3} data-emphasised={iso3 === emphasised}>

@@ -2,7 +2,7 @@
   position: absolute;
   top: 0;
   right: 0;
-  bottom: 0;
+  bottom: var(--views-space);
   width: var(--sheet-width);
   border-left: 1px solid var(--frame);
   background: var(--parchment);

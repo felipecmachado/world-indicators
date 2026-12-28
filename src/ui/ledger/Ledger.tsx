@@ -5,12 +5,13 @@ import {
   useState,
   type KeyboardEvent,
   type MouseEvent,
-  type ReactNode,
   type Ref,
 } from 'react';
 import type { CountriesByCode } from '../../app/atlasData';
 import type { BandSelection } from '../../app/useBandSelection';
-import type { Continent, Country } from '../../data/types';
+import type { ComparedCountry } from '../../app/useScope';
+import { getDisplayName } from '../../data/displayName';
+import type { Country } from '../../data/types';
 import { useMessages, type Messages } from '../../i18n';
 import {
   buildLedger,
@@ -31,12 +32,12 @@ import {
   type LedgerGroup,
   type Series,
 } from '../../indicators';
-import { BottomPanel } from '../bottom-panel/BottomPanel';
-import type { PanelButtons } from '../bottom-panel/usePanelFocus';
 import { BridgeKey } from '../chart/BridgeKey';
+import { ComparedChips } from '../compare/ComparedChips';
+import { CountryPicker } from '../compare/CountryPicker';
 import { createBarScale } from '../country/barScale';
 import { CloseIcon } from '../icons';
-import { FullPage } from '../full-page/FullPage';
+import { ViewFrame } from '../views/ViewFrame';
 import { LedgerHead } from './LedgerHead';
 import {
   buildRows,
@@ -44,7 +45,6 @@ import {
   keepBands,
   keepMembers,
   RANK_SORT,
-  REGIONS,
   sortRows,
   STATUS_SORT,
   type LedgerRow,
@@ -52,24 +52,25 @@ import {
 } from './ledgerRows';
 import { LedgerRowView } from './LedgerRowView';
 import { buildSparkline, type Sparkline } from './sparkline';
+import '../compare/compare-page.css';
+import '../views/views.css';
 import './ledger.css';
 
 export interface LedgerProps {
   ref: Ref<HTMLElement>;
-  buttons: PanelButtons;
-  isFullPage: boolean;
   view: IndicatorView;
   annualSeries: Series | null;
   countries: CountriesByCode;
   selectedIso3: string | null;
   group: GroupId | null;
   members: readonly string[];
+  compared: readonly ComparedCountry[];
   bands: BandSelection;
   onLeaveGroup: () => void;
-  onSelect: (country: Country) => void;
-  onExpand: () => void;
-  onBack: () => void;
-  onClose: () => void;
+  onAdd: (country: Country) => void;
+  onRemove: (country: Country) => void;
+  onPick: (country: Country, isAdding: boolean) => void;
+  onSeeOverTime: () => void;
 }
 
 interface LedgerRowGroup {
@@ -79,70 +80,19 @@ interface LedgerRowGroup {
 }
 
 interface GroupNoteProps {
-  highlight: ReactNode;
   group: GroupId;
   onLeaveGroup: () => void;
 }
 
-interface LedgerFiltersProps {
-  highlight: ReactNode;
-  group: GroupId | null;
-  onLeaveGroup: () => void;
-  continent: Continent | null;
-  query: string;
-  onChangeContinent: (continent: Continent | null) => void;
-  onChangeQuery: (query: string) => void;
-}
-
-const ALL_REGIONS: readonly (Continent | null)[] = [null, ...REGIONS];
-
-function GroupNote({ highlight, group, onLeaveGroup }: GroupNoteProps) {
+function GroupNote({ group, onLeaveGroup }: GroupNoteProps) {
   const { places } = useMessages();
   return (
-    <div className="ledger-regions ledger-group-note">
-      {highlight}
+    <div className="ledger-group-note">
       <span>{places.onlyLabels[group]}</span>
       <button type="button" className="ledger-chip" onClick={onLeaveGroup}>
         {places.showAllCountries}
       </button>
     </div>
-  );
-}
-
-function LedgerFilters(props: LedgerFiltersProps) {
-  const { highlight, group, continent, query, onChangeContinent, onChangeQuery, onLeaveGroup } = props;
-  const messages = useMessages();
-  return (
-    <>
-      {group ? (
-        <GroupNote highlight={highlight} group={group} onLeaveGroup={onLeaveGroup} />
-      ) : (
-        <div className="ledger-regions" role="group" aria-label={messages.chooseRegion}>
-          {highlight}
-          {ALL_REGIONS.map((option) => (
-            <button
-              key={option}
-              type="button"
-              className="ledger-chip"
-              aria-pressed={option === continent}
-              onClick={() => onChangeContinent(option)}
-            >
-              {option === null ? messages.allRegions : messages.continents[option]}
-            </button>
-          ))}
-        </div>
-      )}
-      <input
-        type="search"
-        className="panel-field"
-        aria-label={messages.findCountry}
-        placeholder={messages.findCountry}
-        autoComplete="off"
-        spellCheck={false}
-        value={query}
-        onChange={({ target }) => onChangeQuery(target.value)}
-      />
-    </>
   );
 }
 
@@ -196,11 +146,10 @@ function moveFocus(event: KeyboardEvent<HTMLTableElement>): void {
 }
 
 export function Ledger(props: LedgerProps) {
-  const { ref, buttons, isFullPage, view, annualSeries, countries, selectedIso3 } = props;
-  const { group, members, bands, onLeaveGroup, onSelect, onExpand, onBack, onClose } = props;
+  const { ref, view, annualSeries, countries, selectedIso3, group, members, compared } = props;
+  const { bands, onLeaveGroup, onAdd, onRemove, onPick, onSeeOverTime } = props;
   const messages = useMessages();
   const [sort, setSort] = useState<LedgerSort>(RANK_SORT);
-  const [continent, setContinent] = useState<Continent | null>(null);
   const [query, setQuery] = useState('');
   const scroller = useRef<HTMLDivElement>(null);
   const { indicator, windowYears } = view.lens;
@@ -212,8 +161,8 @@ export function Ledger(props: LedgerProps) {
   const { language, locale } = messages;
 
   const allRows = useMemo(
-    () => keepMembers(buildRows(messages, buildLedger(messages, view), countries), group, members),
-    [messages, view, countries, group, members],
+    () => keepMembers(buildRows(messages, buildLedger(messages, view), countries), members),
+    [messages, view, countries, members],
   );
   const shownRows = useMemo(
     () => keepBands(allRows, bands.indexes, view.getBandIndex),
@@ -227,26 +176,33 @@ export function Ledger(props: LedgerProps) {
   const isSortShown = hasChangeEnds(view)
     ? sort.key !== 'period'
     : sort.key !== 'from' && sort.key !== 'to';
-  const shownContinent = group ? null : continent;
   const openingSort = isStatus ? STATUS_SORT : RANK_SORT;
   const shownSort = isSortShown && sort.key !== 'rank' ? sort : openingSort;
   const rows = useMemo(
-    () => sortRows(filterRows(language, shownRows, { continent: shownContinent, query }), shownSort, locale),
-    [language, locale, shownRows, shownContinent, query, shownSort],
+    () => sortRows(filterRows(language, shownRows, compared.length > 0 ? '' : query), shownSort, locale),
+    [language, locale, shownRows, compared, query, shownSort],
   );
   const hasSelectedRow = rows.some(({ iso3 }) => iso3 === selectedIso3);
   const tabStop = hasSelectedRow ? selectedIso3 : rows.at(0)?.iso3;
   const name = messages.indicators[indicator.id].name;
+  const ranked = new Set(allRows.map(({ iso3 }) => iso3));
+  const withoutData = compared
+    .filter(({ iso3 }) => !ranked.has(iso3))
+    .map(({ country }) => getDisplayName(language, country));
 
   useEffect(() => {
     if (selectedIso3 === null) return;
     scroller.current?.querySelector('[data-selected="true"]')?.scrollIntoView({ block: 'nearest' });
-  }, [selectedIso3, rows, isFullPage]);
+  }, [selectedIso3, rows]);
 
   const selectRow = (event: MouseEvent<HTMLElement>) => {
     const iso3 = event.target instanceof Element && event.target.closest('tr')?.dataset.iso3;
     const country = iso3 && countries.get(iso3);
-    if (country) onSelect(country);
+    if (country) onPick(country, event.shiftKey);
+  };
+
+  const keepText = (event: MouseEvent) => {
+    if (event.shiftKey) event.preventDefault();
   };
 
   const renderRow = (row: LedgerRow) => (
@@ -264,15 +220,16 @@ export function Ledger(props: LedgerProps) {
     />
   );
 
-  const label = `${messages.ledger}: ${name}`;
-  const header = (
-    <>
-      <h2 id="ledger-title" className="bottom-panel-title">
-        {name}, {describeLedgerPeriod(messages, view)}
-      </h2>
-      <LedgerFilters
-        highlight={
-          bands.indexes.length > 0 && (
+  return (
+    <ViewFrame
+      ref={ref}
+      label={`${messages.bar.views.ranking}: ${name}`}
+      header={
+        <>
+          <h2 id="ledger-title" className="page-heading">
+            {name}, {describeLedgerPeriod(messages, view)}
+          </h2>
+          {bands.indexes.length > 0 && (
             <button
               type="button"
               className="ledger-chip ledger-highlight"
@@ -283,19 +240,32 @@ export function Ledger(props: LedgerProps) {
               {messages.onlyHighlighted}
               <CloseIcon />
             </button>
-          )
-        }
-        continent={shownContinent}
-        group={group}
-        query={query}
-        onChangeContinent={setContinent}
-        onLeaveGroup={onLeaveGroup}
-        onChangeQuery={setQuery}
-      />
-    </>
-  );
-  const table = (
-    <>
+          )}
+          {group && <GroupNote group={group} onLeaveGroup={onLeaveGroup} />}
+          {compared.length > 0 ? (
+            <>
+              <ComparedChips compared={compared} onRemove={onRemove}>
+                <CountryPicker countries={countries} compared={compared} onPick={onAdd} />
+              </ComparedChips>
+              <button type="button" className="view-action" onClick={onSeeOverTime}>
+                {messages.bar.seeOverTime}
+              </button>
+            </>
+          ) : (
+            <input
+              type="search"
+              className="panel-field ledger-find"
+              aria-label={messages.findCountry}
+              placeholder={messages.findCountry}
+              autoComplete="off"
+              spellCheck={false}
+              value={query}
+              onChange={({ target }) => setQuery(target.value)}
+            />
+          )}
+        </>
+      }
+    >
       <div ref={scroller} className="ledger-scroll">
         <table
           className="ledger-table"
@@ -313,7 +283,7 @@ export function Ledger(props: LedgerProps) {
             onSort={setSort}
           />
           {groupRows(messages, indicator, rows).map(({ group, title, rows: groupedRows }) => (
-            <tbody key={group} onClick={selectRow}>
+            <tbody key={group} onMouseDown={keepText} onClick={selectRow}>
               {title !== null && (
                 <tr className="ledger-group">
                   <th scope="rowgroup" colSpan={2}>
@@ -329,6 +299,11 @@ export function Ledger(props: LedgerProps) {
           {rows.length === 0 && messages.noCountryFound}
         </p>
       </div>
+      {withoutData.length > 0 && (
+        <p className="view-gap">
+          {messages.noData}: {withoutData.join(', ')}
+        </p>
+      )}
       {rows.some(({ isEuroAreaFigure }) => isEuroAreaFigure) && (
         <p className="ledger-key">{messages.euroAreaShare}</p>
       )}
@@ -337,27 +312,6 @@ export function Ledger(props: LedgerProps) {
           <BridgeKey text={messages.bridgedYears} />
         </div>
       )}
-    </>
-  );
-
-  if (isFullPage) {
-    return (
-      <FullPage backButton={buttons.backButton} label={label} header={header} onBack={onBack}>
-        {table}
-      </FullPage>
-    );
-  }
-  return (
-    <BottomPanel
-      ref={ref}
-      expandButton={buttons.expandButton}
-      label={label}
-      closeLabel={messages.closeLedger}
-      header={header}
-      onExpand={onExpand}
-      onClose={onClose}
-    >
-      {table}
-    </BottomPanel>
+    </ViewFrame>
   );
 }

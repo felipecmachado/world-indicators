@@ -29,7 +29,6 @@ export interface MapRendererRequest {
   members: readonly CountryShape[];
   isPlaceShown: boolean;
   focus: CountryShape | null;
-  panel: string | null;
   onHover: (shape: CountryShape | null) => void;
   onTap: (shape: CountryShape | null, hasShift: boolean) => void;
   onFirstDraw: () => void;
@@ -41,20 +40,20 @@ export interface MapZoomControls {
   reset: () => void;
 }
 
-type AreaRequest = Pick<MapRendererRequest, 'viewport' | 'visibleArea' | 'controls' | 'panel'>;
+type AreaRequest = Pick<MapRendererRequest, 'viewport' | 'visibleArea' | 'controls'>;
 
 type SubjectRequest = AreaRequest & Pick<MapRendererRequest, 'focus' | 'members' | 'isPlaceShown'>;
 
 const BUTTON_ZOOM_FACTOR = 1.7;
 
-function readArea({ viewport, visibleArea, controls, panel }: AreaRequest): VisibleArea | null {
+function readArea({ viewport, visibleArea, controls }: AreaRequest): VisibleArea | null {
   if (!viewport.current || !visibleArea.current || !controls.current) return null;
   const elements: MapElements = {
     viewport: viewport.current,
     visibleArea: visibleArea.current,
     controls: controls.current,
   };
-  return readVisibleArea(elements, panel !== null);
+  return readVisibleArea(elements);
 }
 
 function revealWorld(camera: MapCamera, area: VisibleArea): void {
@@ -63,18 +62,18 @@ function revealWorld(camera: MapCamera, area: VisibleArea): void {
 }
 
 function revealSubject(camera: MapCamera, request: SubjectRequest): void {
-  const { focus, members, isPlaceShown, panel } = request;
+  const { focus, members, isPlaceShown } = request;
   const area = readArea(request);
   const hasGroup = isPlaceShown && members.length > 0;
   if (focus && area) camera.reveal(getMainlandBounds(focus), area);
   else if (hasGroup && area) camera.revealGroup(getGroupBounds(members), area);
-  else if ((panel || isPlaceShown) && area && camera.view().zoom <= MIN_ZOOM) revealWorld(camera, area);
+  else if (isPlaceShown && area && camera.view().zoom <= MIN_ZOOM) revealWorld(camera, area);
   else camera.cover(area?.inset ?? NO_INSET);
 }
 
 export function useMapRenderer(request: MapRendererRequest): MapZoomControls {
   const { viewport, visibleArea, controls, geometry, glyphs, getFill } = request;
-  const { hovered, selected, compared, members, isPlaceShown, focus, panel } = request;
+  const { hovered, selected, compared, members, isPlaceShown, focus } = request;
   const latest = useRef(request);
   const cameraRef = useRef<MapCamera | null>(null);
   const rendererRef = useRef<MapRenderer | null>(null);
@@ -144,8 +143,8 @@ export function useMapRenderer(request: MapRendererRequest): MapZoomControls {
   useEffect(() => {
     const camera = cameraRef.current;
     if (!camera) return;
-    revealSubject(camera, { focus, members, isPlaceShown, panel, viewport, visibleArea, controls });
-  }, [geometry, focus, members, isPlaceShown, panel, viewport, visibleArea, controls]);
+    revealSubject(camera, { focus, members, isPlaceShown, viewport, visibleArea, controls });
+  }, [geometry, focus, members, isPlaceShown, viewport, visibleArea, controls]);
 
   useEffect(() => rendererRef.current?.highlight({ hovered, selected, compared, members }), [
     hovered,

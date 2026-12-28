@@ -7,10 +7,13 @@ import {
   getAxisUnit,
   getJudgedSpan,
   getPlaceName,
+  isPlaceId,
   LINE_SETS,
   WORLD_PLACE,
+  type GroupId,
   type Indicator,
   type LineSet,
+  type Period,
   type PlaceId,
   type PlaceReport,
 } from '../../indicators';
@@ -22,8 +25,11 @@ import { LinesFrame } from '../compare/LinesFrame';
 export interface PlaceLinesChartProps {
   indicator: Indicator;
   reports: readonly PlaceReport[];
+  group: GroupId | null;
   lineSet: LineSet;
+  chosenYear: Period | null;
   onChange: (lineSet: LineSet) => void;
+  onOpen: (place: PlaceId) => void;
 }
 
 const MAX_LABEL_SHARE = 0.48;
@@ -34,7 +40,7 @@ function formatIndex({ locale }: Messages, value: number): string {
 }
 
 export function PlaceLinesChart(props: PlaceLinesChartProps) {
-  const { indicator, reports, lineSet, onChange } = props;
+  const { indicator, reports, group, lineSet, chosenYear, onChange, onOpen } = props;
   const messages = useMessages();
   const { report: words, places: placeWords } = messages;
   const [emphasised, setEmphasised] = useState<string | null>(null);
@@ -56,7 +62,10 @@ export function PlaceLinesChart(props: PlaceLinesChartProps) {
   const listNames = (ids: readonly PlaceId[]) =>
     ids.map((placeId) => getPlaceName(messages, placeId)).join(', ');
   const unitText = isIndexed ? INDEX_CAPTION : messages.indicators[indicator.id].unit;
-  const title = `${words.lineTitles[lineSet]}, ${unitText}`;
+  const lineTitle = group
+    ? messages.bar.worldAnd(getPlaceName(messages, group))
+    : words.lineTitles[lineSet];
+  const title = `${lineTitle}, ${unitText}`;
   const caption = [
     title,
     ...(notAveraged.length > 0 ? [`${listNames(notAveraged)}: ${words.notAveraged}`] : []),
@@ -81,32 +90,35 @@ export function PlaceLinesChart(props: PlaceLinesChartProps) {
     <div className="place-lines">
       <div className="place-lines-head">
         <p>{caption}</p>
-        <div className="chart-switch" role="group" aria-label={words.chooseLines}>
-          {LINE_SETS.map((option) => (
-            <button
-              key={option}
-              type="button"
-              aria-pressed={option === lineSet}
-              onClick={() => onChange(option)}
-            >
-              {buttonWords[option]}
-            </button>
-          ))}
-        </div>
+        {group === null && (
+          <div className="chart-switch" role="group" aria-label={words.chooseLines}>
+            {LINE_SETS.map((option) => (
+              <button
+                key={option}
+                type="button"
+                aria-pressed={option === lineSet}
+                onClick={() => onChange(option)}
+              >
+                {buttonWords[option]}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
       {compared && (
         <LinesFrame
           className="place-lines-frame"
           title={title}
           compared={compared}
-          chosenYear={null}
-          isYearMarked={false}
-          mainId={WORLD_PLACE}
+          chosenYear={chosenYear}
+          isYearMarked={chosenYear !== null && compared.window === null}
+          mainId={group ?? WORLD_PLACE}
           maxLabelShare={MAX_LABEL_SHARE}
           emphasised={emphasised}
           format={format}
           formatAxis={formatAxis}
           onEmphasise={setEmphasised}
+          onOpen={(id) => isPlaceId(id) && onOpen(id)}
         />
       )}
     </div>

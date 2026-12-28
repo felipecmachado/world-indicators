@@ -20,13 +20,7 @@ export const PLACES_IN_TEXT_EN: Record<PlaceId, string> = {
 
 export const REPORT_EN: ReportWords = {
   title: 'World report',
-  menuHint: 'One indicator, in the World, its groups and every country',
   allGroups: 'All groups',
-  viewHints: {
-    indicator: 'One indicator, everywhere',
-    place: 'Every indicator for one place',
-    groups: 'Every indicator, every group',
-  },
   show: 'Show',
   theme: 'Theme',
   indicator: 'Indicator',
@@ -115,7 +109,7 @@ export const REPORT_EN: ReportWords = {
   noDataForLines: (places) => `Not enough data: ${places}`,
   noStartForLines: (places) => `Nothing in 2000 to compare with: ${places}`,
   noAverageLine:
-    'No line: without an average there is no figure for the world to follow. The squares and the table still count the countries.',
+    'No line: without an average there is no figure for the World or a group to follow. The squares in Summary still count the countries.',
   noChangeLine:
     'No line: the countries that report and their surveys differ from year to year, so a line could show a change that did not happen.',
   movers: {

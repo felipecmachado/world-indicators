@@ -9,6 +9,7 @@ import {
   isOutput,
   isStatusIndicatorId,
   markEstimate,
+  WORLD_PLACE,
 } from '../../indicators';
 import { PlaceMove } from '../place/PlaceHeadline';
 import type { ReportPartProps } from './ReportCells';
@@ -17,7 +18,7 @@ const PERCENT_START = /^% /;
 
 export function ReportHeadline({ report }: ReportPartProps) {
   const messages = useMessages();
-  const { indicator, method, figure, change } = report;
+  const { indicator, placeId, method, figure, change, windowYears } = report;
   const isStatus = isStatusIndicatorId(indicator.id);
   const estimatedCaption = (caption: string) =>
     method === 'source'
@@ -44,7 +45,10 @@ export function ReportHeadline({ report }: ReportPartProps) {
             {`${messages.statuses.countLegal[indicator.id](countFirstStatus(report))}, ${figure.period}`}
           </p>
           <p className="sheet-caption">
-            <strong>{level}</strong> {messages.statuses.ofWorldPeople}
+            <strong>{level}</strong>{' '}
+            {placeId === WORLD_PLACE
+              ? messages.statuses.ofWorldPeople
+              : `${messages.statuses.ofPeople[indicator.id]} ${messages.inPeriod(figure.period)}`}
           </p>
         </>
       )}
@@ -63,7 +67,7 @@ export function ReportHeadline({ report }: ReportPartProps) {
           <strong>{moved}</strong> {messages.sincePeriod(change.basePeriod)}
         </p>
       )}
-      <PlaceMove report={report} />
+      {(windowYears !== null || figure === null) && <PlaceMove report={report} />}
     </div>
   );
 }

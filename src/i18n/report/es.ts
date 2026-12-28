@@ -20,13 +20,7 @@ export const OF_PLACES_ES: Record<PlaceId, string> = {
 
 export const REPORT_ES: ReportWords = {
   title: 'Informe mundial',
-  menuHint: 'Un indicador en el mundo, en los grupos y en cada país',
   allGroups: 'Todos los grupos',
-  viewHints: {
-    indicator: 'Un indicador, en todas partes',
-    place: 'Todos los indicadores de un lugar',
-    groups: 'Todos los indicadores, todos los grupos',
-  },
   show: 'Mostrar',
   theme: 'Tema',
   indicator: 'Indicador',
@@ -115,7 +109,7 @@ export const REPORT_ES: ReportWords = {
   noDataForLines: (places) => `Datos insuficientes: ${places}`,
   noStartForLines: (places) => `Nada en 2000 con que comparar: ${places}`,
   noAverageLine:
-    'Sin línea: sin un promedio no hay un valor del mundo que seguir. Los cuadrados y la tabla siguen contando los países.',
+    'Sin línea: sin un promedio, no hay un valor del Mundo ni de un grupo que seguir. Los cuadrados del Resumen siguen contando los países.',
   noChangeLine:
     'Sin línea: los países que informan y sus encuestas cambian de un año a otro, y una línea podría mostrar una variación que no hubo.',
   movers: {

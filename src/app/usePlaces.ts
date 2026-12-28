@@ -40,19 +40,25 @@ export interface PlacesState {
   hasFailed: boolean;
   reports: PlaceReports | null;
   getReport: (placeId: PlaceId) => PlaceReport | null;
+  getShownReport: (placeId: PlaceId) => PlaceReport | null;
 }
 
-type PlaceScope = Pick<PlaceRequest, 'windowYears' | 'chosenYear'>;
+interface PlaceScope extends Pick<PlaceRequest, 'windowYears' | 'chosenYear'> {
+  shownWindow: ChangeWindow | null;
+}
 
 const LEVEL_WINDOW: ChangeWindow = 10;
 const NO_MEMBERS: readonly string[] = [];
 
 function pickScope(choice: MapChoice, coverage: Coverage | undefined): PlaceScope {
-  if (!coverage) return { windowYears: choice.windowYears, chosenYear: null };
+  if (!coverage) {
+    return { windowYears: choice.windowYears, shownWindow: null, chosenYear: null };
+  }
   const resolved = resolveView(choice, coverage);
   const pastYear = getPastYear(resolved);
   return {
     windowYears: resolved.changeWindow ?? LEVEL_WINDOW,
+    shownWindow: resolved.lens.windowYears,
     chosenYear: pastYear === null ? null : `${pastYear}`,
   };
 }
@@ -71,7 +77,7 @@ export function usePlaces(request: PlacesRequest): PlacesState {
     [countries],
   );
   const reports = useMemo(() => read?.(allSeries) ?? null, [read, allSeries]);
-  const { windowYears, chosenYear } = pickScope(
+  const { windowYears, shownWindow, chosenYear } = pickScope(
     { indicator, mode, windowYears: wanted, year },
     coverage,
   );
@@ -79,6 +85,11 @@ export function usePlaces(request: PlacesRequest): PlacesState {
     (placeId: PlaceId) =>
       reports?.getReport({ indicator, placeId, windowYears, chosenYear }) ?? null,
     [reports, indicator, windowYears, chosenYear],
+  );
+  const getShownReport = useCallback(
+    (placeId: PlaceId) =>
+      reports?.getReport({ indicator, placeId, windowYears: shownWindow, chosenYear }) ?? null,
+    [reports, indicator, shownWindow, chosenYear],
   );
 
   const known = reports ? listPlaceCountries(indicator, reports.places[place]) : undefined;
@@ -95,5 +106,6 @@ export function usePlaces(request: PlacesRequest): PlacesState {
     hasFailed: getPlaceCodes(indicator).some((code) => failed.has(code)),
     reports,
     getReport,
+    getShownReport,
   };
 }

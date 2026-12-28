@@ -7,10 +7,11 @@ import { getMessages } from '../i18n/messages';
 import { findIndicator, INDICATORS, SERIES_CODES } from './catalogue';
 import { describeLegendHeadline, type HeadlineText } from './headline';
 import { buildIndicatorView } from './indicatorView';
-import { createChangeLens, createLevelLens, hasChangeMap, hasLevelMap, hasStatuses } from './lens';
+import { createChangeLens, createLevelLens, hasChangeMap, hasLevelMap } from './lens';
 import { parseSeries } from './parseSeries';
 import { createPlaceReader } from './placeReport';
 import { WORLD_PLACE, type GroupId } from './places';
+import { listPlaceCountries } from './statuses';
 import type { ChangeWindow, IndicatorId, IndicatorLens, Series } from './types';
 
 interface Shown {
@@ -18,12 +19,14 @@ interface Shown {
   windowYears?: ChangeWindow;
   year?: string;
   group?: GroupId;
+  picked?: readonly string[];
   pressed?: readonly number[];
   language?: Language;
 }
 
 type Example = [name: string, shown: Shown, lead: string, detail: string];
 
+const PICKED: readonly string[] = ['BRA', 'ARG', 'AFG'];
 const WINDOWS: readonly ChangeWindow[] = [3, 5, 10, 1];
 
 function readData<T>(file: string): T {
@@ -56,19 +59,19 @@ function describeShown({
   windowYears,
   year,
   group,
+  picked = [],
   pressed = [],
   language = 'en',
 }: Shown): HeadlineText | null {
   const indicator = findIndicator(id)!;
   const lens = windowYears ? createChangeLens(indicator, windowYears) : createLevelLens(indicator);
   const view = buildIndicatorView(lens, seriesByCode.get(indicator.seriesCode)!, countryCodes, year);
-  const { members, uncounted } = places.places[group ?? WORLD_PLACE];
   return describeLegendHeadline(getMessages(language), {
     view,
     group: group ?? null,
-    members: hasStatuses(indicator) ? [...members, ...uncounted] : members,
+    members: group ? listPlaceCountries(indicator, places.places[group]) : picked,
     pressed,
-    report: places.getReport({
+    report: picked.length > 0 ? null : places.getReport({
       indicator,
       placeId: group ?? WORLD_PLACE,
       windowYears: windowYears ?? 10,
@@ -208,6 +211,54 @@ describe('describeLegendHeadline', () => {
       '',
     ],
     [
+      'says the change of one picked country',
+      { id: 'unemployment', windowYears: 3, picked: ['BRA'] },
+      'Brazil, −3.4 points since 2022.',
+      '',
+    ],
+    [
+      'says the figure of one picked country',
+      { id: 'unemployment', picked: ['BRA'] },
+      'Brazil, 5.8% in 2025.',
+      '',
+    ],
+    [
+      'marks an estimate of one picked country',
+      { id: 'unemployment', picked: ['CHN'] },
+      'China, 4.7% in 2025, ILO estimate.',
+      '',
+    ],
+    [
+      'marks an estimated change of one picked country',
+      { id: 'unemployment', windowYears: 3, picked: ['CHN'] },
+      'China, −0.3 points since 2022, ILO estimate.',
+      '',
+    ],
+    [
+      'says that one picked country has no data',
+      { id: 'big-mac-price', picked: ['AFG'] },
+      'Afghanistan, no data.',
+      '',
+    ],
+    [
+      'counts the picked countries',
+      { id: 'unemployment', windowYears: 3, picked: ['BRA', 'ARG', 'MEX'] },
+      'Unemployment fell in 2 of the 3 countries since 2022.',
+      'Clearly better in 2, worse in 1.',
+    ],
+    [
+      'gives the ends of the picked countries',
+      { id: 'unemployment', picked: ['BRA', 'ARG', 'MEX'] },
+      'Unemployment was between 2.5% and 7.4% in the 3 countries in 2025.',
+      'Highest: Argentina. Lowest: Mexico.',
+    ],
+    [
+      'counts a status among the picked countries',
+      { id: 'same-sex-marriage', picked: ['BRA', 'ARG', 'POL'] },
+      'Same-sex marriage is legal in 2 of the 3 countries.',
+      '',
+    ],
+    [
       'speaks Portuguese',
       { id: 'unemployment', windowYears: 3, group: 'g20', language: 'pt-BR' },
       'O desemprego caiu em 12 dos 19 países do G20 desde 2022.',
@@ -227,8 +278,8 @@ describe('describeLegendHeadline', () => {
     for (const { windowYears } of listLenses(id)) {
       for (const { language } of LANGUAGE_OPTIONS) {
         for (const pressed of [[], [1], [0, 1]]) {
-          for (const group of [undefined, 'g7', 'africa'] as const) {
-            const shown = { id, windowYears: windowYears ?? undefined, group, pressed, language };
+          for (const scope of [{}, { group: 'g7' }, { group: 'africa' }, { picked: PICKED }] as const) {
+            const shown = { id, windowYears: windowYears ?? undefined, ...scope, pressed, language };
             const { lead, detail } = describeShown(shown) ?? { lead: '-.', detail: '' };
             expect(lead).toMatch(/^[\p{Lu}\d-].*\.$/u);
             expect(detail).toMatch(/^$|^(eSwatini|[\p{Lu}\d]).*\.$/u);

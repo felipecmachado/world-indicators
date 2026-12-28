@@ -8,16 +8,19 @@ export interface VerdictSquare {
   text: string;
 }
 
+export type OpenSquare = (id: string, isAdding: boolean) => void;
+
 export interface SquareCluster {
   verdict: Verdict | null;
   isJudged: boolean;
   color?: string;
+  label?: string;
   squares: readonly VerdictSquare[];
 }
 
 export interface VerdictSquaresProps {
   clusters: readonly SquareCluster[];
-  onOpen?: (id: string) => void;
+  onOpen?: OpenSquare;
 }
 
 interface SquareProps extends HTMLAttributes<HTMLElement> {
@@ -55,7 +58,7 @@ export function VerdictSquares({ clusters, onOpen }: VerdictSquaresProps) {
 
   return (
     <div className="report-clusters" onKeyDown={moveSquareFocus}>
-      {clusters.map(({ verdict, isJudged, color, squares }) => (
+      {clusters.map(({ verdict, isJudged, color, label, squares }) => (
         <div key={`${verdict} ${isJudged} ${color}`}>
           <span className="report-cluster-count">{squares.length}</span>
           <div className="report-squares">
@@ -76,7 +79,12 @@ export function VerdictSquares({ clusters, onOpen }: VerdictSquaresProps) {
               };
               const mark = !isJudged && <VerdictMark verdict={verdict} />;
               return onOpen ? (
-                <button key={id} type="button" {...shared} onClick={() => onOpen(id)}>
+                <button
+                  key={id}
+                  type="button"
+                  {...shared}
+                  onClick={({ shiftKey }) => onOpen(id, shiftKey)}
+                >
                   {mark}
                 </button>
               ) : (
@@ -86,6 +94,7 @@ export function VerdictSquares({ clusters, onOpen }: VerdictSquaresProps) {
               );
             })}
           </div>
+          {label !== undefined && <span className="report-cluster-label">{label}</span>}
         </div>
       ))}
       {tip && <ReportTip {...tip} />}

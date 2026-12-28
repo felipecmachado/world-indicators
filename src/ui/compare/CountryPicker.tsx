@@ -7,17 +7,24 @@ import {
   type ChangeEvent,
   type KeyboardEvent,
 } from 'react';
+import type { CountriesByCode } from '../../app/atlasData';
+import { MAX_COMPARED } from '../../app/comparison';
+import type { ComparedCountry } from '../../app/useScope';
 import { getDisplayName } from '../../data/displayName';
 import { searchCountries } from '../../data/searchCountries';
 import type { Country } from '../../data/types';
 import { useMessages } from '../../i18n';
+import './compare.css';
 
 export interface CountryPickerProps {
-  countries: readonly Country[];
+  countries: CountriesByCode;
+  compared: readonly ComparedCountry[];
   onPick: (country: Country) => void;
 }
 
-interface CountryFieldProps extends CountryPickerProps {
+interface CountryFieldProps {
+  countries: readonly Country[];
+  onPick: (country: Country) => void;
   onEscape: () => void;
   onBlur: () => void;
 }
@@ -106,12 +113,16 @@ function CountryField({ countries, onPick, onEscape, onBlur }: CountryFieldProps
   );
 }
 
-export function CountryPicker({ countries, onPick }: CountryPickerProps) {
+export function CountryPicker({ countries, compared, onPick }: CountryPickerProps) {
   const messages = useMessages();
   const [isOpen, setIsOpen] = useState(false);
   const field = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const shouldRefocus = useRef(false);
+  const others = useMemo(() => {
+    const picked = new Set(compared.map(({ iso3 }) => iso3));
+    return [...countries.values()].filter(({ iso3 }) => !picked.has(iso3));
+  }, [countries, compared]);
 
   useEffect(() => {
     if (isOpen || !shouldRefocus.current) return;
@@ -125,16 +136,17 @@ export function CountryPicker({ countries, onPick }: CountryPickerProps) {
   };
 
   const pick = (country: Country) => {
-    field.current?.closest('section')?.focus({ preventScroll: true });
+    field.current?.closest<HTMLElement>('.full-page')?.focus({ preventScroll: true });
     closeAndRefocus();
     onPick(country);
   };
 
+  if (compared.length >= MAX_COMPARED) return null;
   if (isOpen) {
     return (
       <div ref={field}>
         <CountryField
-          countries={countries}
+          countries={others}
           onPick={pick}
           onEscape={closeAndRefocus}
           onBlur={() => setIsOpen(false)}

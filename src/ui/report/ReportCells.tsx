@@ -114,9 +114,9 @@ function LevelCell({ report }: ReportPartProps) {
 
 export function MemberCell({ report, hasEstimates }: MemberCellProps) {
   const messages = useMessages();
-  const { indicator, members } = report;
+  const { indicator, windowYears, members } = report;
   if (hasStatuses(indicator)) return <StatusCell report={report} />;
-  if (!hasChange(indicator)) return <LevelCell report={report} />;
+  if (windowYears === null || !hasChange(indicator)) return <LevelCell report={report} />;
   const { improving, steady, worsening, rising, falling, estimates, belowFloor } = members;
   const isJudged = indicator.change.goodDirection !== null;
   const counts = isJudged ? [improving, steady, worsening] : [rising, steady, falling];

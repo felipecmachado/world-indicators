@@ -2104,16 +2104,10 @@ export const es: Messages = {
   copyByHand: 'Copia este enlace',
   closeLink: 'Cerrar el enlace',
 
-  tools: 'Herramientas',
 
-  openFullPage: 'Abrir a página completa',
   backToMap: 'Volver al mapa',
 
   ledger: 'Ranking',
-  showLedger: 'Países en orden',
-  closeLedger: 'Cerrar el ranking',
-  chooseRegion: 'Región',
-  allRegions: 'Todas las regiones',
   findCountry: 'Buscar un país',
   noCountryFound: 'Ningún país de esta tabla tiene ese nombre.',
   rankFrom: { lowest: 'Posición, desde el menor', highest: 'Posición, desde el mayor' },
@@ -2140,16 +2134,10 @@ export const es: Messages = {
   worldShare: '% del mundo',
 
   compare: 'Comparar',
-  compareCountries: 'Comparar países',
-  showComparison: 'Lado a lado',
-  closeComparison: 'Cerrar la comparación',
   compareCountry: (country) => `Comparar con otros países: ${country}`,
   addCountry: 'Añadir país',
   removeCountry: (country) => `Quitar: ${country}`,
   countryLimit: 'Hasta diez países',
-  comparisonHint: 'Haz clic en países del mapa o añade uno aquí.',
-  addComparedHint: 'Añade países para verlos lado a lado.',
-  seeAllCountries: (count) => `Ver los ${count} países`,
   comparedFigures: 'Datos lado a lado',
   changeBetween: (periods, unit) =>
     unit === '' ? `Variación, ${periods}` : `Variación, ${periods}, ${unit}`,
