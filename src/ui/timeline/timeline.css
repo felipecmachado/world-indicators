@@ -1,25 +1,25 @@
 .timeline {
-  flex: 1;
   container-type: inline-size;
+  width: min(440px, 100%);
   min-width: 0;
 }
 
 .timeline-content {
   display: grid;
-  grid-template: 'play year slider close' / auto 76px 1fr auto;
+  grid-template: 'play year slider close' 38px / auto minmax(42px, auto) 1fr auto;
   align-items: center;
-  gap: 4px 18px;
-  padding: 16px 12px 16px 20px;
+  gap: 0 9px;
+  padding: 6px 7px;
 }
 
 .years-play {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  min-width: 44px;
-  height: 44px;
-  padding: 0 14px;
+  gap: 9px;
+  min-width: 40px;
+  height: 40px;
+  padding: 0 13px;
   border: 1px solid var(--frame);
   background: none;
   cursor: pointer;
@@ -27,14 +27,19 @@
 
 .timeline .years-play {
   grid-area: play;
+  width: 28px;
+  min-width: 0;
+  height: 28px;
+  padding: 0;
+  border: 0;
 }
 
 .timeline-close {
   grid-area: close;
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: 28px;
+  height: 28px;
   padding: 0;
   border: 0;
   background: none;
@@ -57,26 +62,41 @@
   flex-direction: column;
   margin: 0;
   font-family: var(--display-font);
-  font-size: 28px;
+  font-size: 18px;
   font-weight: 500;
   line-height: 1;
 }
 
 .timeline-since {
-  margin-top: 4px;
+  margin-top: 1px;
+  padding-right: 10px;
   color: var(--ink-soft);
   font-family: 'EB Garamond', Georgia, serif;
-  font-size: 15px;
+  font-size: 11px;
   font-weight: 400;
   white-space: nowrap;
 }
 
 .timeline-slider {
-  --thumb-width: 14px;
-  --track-top: 18px;
+  --thumb-width: 13px;
+  --thumb-height: 29px;
+  --track-top: 16px;
+  --tick-height: 9px;
+  --label-top: 22px;
+  --label-size: 12.5px;
   grid-area: slider;
   position: relative;
-  height: 50px;
+  height: 45px;
+}
+
+.timeline .timeline-slider {
+  --thumb-width: 9px;
+  --thumb-height: 17px;
+  --track-top: 13px;
+  --tick-height: 5px;
+  --label-top: 15px;
+  --label-size: 10.5px;
+  height: 100%;
 }
 
 .timeline-ticks {
@@ -86,102 +106,76 @@
 
 .timeline-ticks > span {
   position: absolute;
-  top: calc(var(--track-top) - 10px);
+  top: calc(var(--track-top) - var(--tick-height));
   left: calc(var(--share) * 100%);
-  height: 10px;
+  height: var(--tick-height);
   border-left: 1px solid var(--frame-inner);
 }
 
 .timeline-ticks > span > span {
   position: absolute;
-  top: 24px;
+  top: var(--label-top);
   color: var(--ink-soft);
-  font-size: 14px;
+  font-size: var(--label-size);
   line-height: 1;
   transform: translateX(-50%);
 }
 
+.timeline-track {
+  position: absolute;
+  inset: calc(var(--track-top) - 2px) 0 auto;
+  height: 4px;
+  background: linear-gradient(
+      to right,
+      transparent calc(var(--start) * 100%),
+      var(--ink) calc(var(--start) * 100%) calc(var(--share) * 100%),
+      transparent calc(var(--share) * 100%)
+    )
+    var(--frame-inner);
+}
+
+.timeline-thumb {
+  position: absolute;
+  top: calc(var(--track-top) - var(--thumb-height) / 2);
+  left: calc(var(--share) * (100% - var(--thumb-width)));
+  width: var(--thumb-width);
+  height: var(--thumb-height);
+  border: 2px solid var(--ink);
+  background: var(--parchment);
+  pointer-events: none;
+}
+
 .timeline-slider input {
   position: absolute;
-  top: calc(var(--track-top) - 22px);
+  top: calc(var(--track-top) - 20px);
   left: 0;
   width: 100%;
-  height: 44px;
+  height: 40px;
   margin: 0;
-  background: none;
+  opacity: 0;
   appearance: none;
   cursor: pointer;
   touch-action: none;
 }
 
-.timeline-slider input:focus-visible {
-  outline: none;
-}
-
-.timeline-slider input:focus-visible::-webkit-slider-thumb {
+.timeline-slider input:focus-visible + .timeline-thumb {
   outline: 2px solid var(--ink);
   outline-offset: 3px;
-}
-
-.timeline-slider input:focus-visible::-moz-range-thumb {
-  outline: 2px solid var(--ink);
-  outline-offset: 3px;
-}
-
-.timeline-slider input::-webkit-slider-runnable-track {
-  height: 4px;
-  background: linear-gradient(
-      to right,
-      transparent calc(var(--start) * 100%),
-      var(--ink) calc(var(--start) * 100%) calc(var(--share) * 100%),
-      transparent calc(var(--share) * 100%)
-    )
-    var(--frame-inner);
-}
-
-.timeline-slider input::-moz-range-track {
-  height: 4px;
-  background: linear-gradient(
-      to right,
-      transparent calc(var(--start) * 100%),
-      var(--ink) calc(var(--start) * 100%) calc(var(--share) * 100%),
-      transparent calc(var(--share) * 100%)
-    )
-    var(--frame-inner);
 }
 
 .timeline-slider input::-webkit-slider-thumb {
   width: var(--thumb-width);
-  height: 32px;
-  margin-top: -14px;
-  border: 2px solid var(--ink);
-  border-radius: 0;
-  background: var(--parchment);
+  height: var(--thumb-height);
   appearance: none;
 }
 
 .timeline-slider input::-moz-range-thumb {
   box-sizing: border-box;
   width: var(--thumb-width);
-  height: 32px;
-  border: 2px solid var(--ink);
-  border-radius: 0;
-  background: var(--parchment);
+  height: var(--thumb-height);
 }
 
-@container (max-width: 559px) {
-  .timeline-content {
-    grid-template: 'play year close' 'slider slider slider' / auto 1fr auto;
-    gap: 2px 14px;
-    padding: 10px 16px 6px;
-  }
-}
-
-@container (max-width: 420px) {
-  .years-play-text {
-    display: none;
-  }
-
+@container (max-width: 360px) {
   .timeline-ticks > [data-minor='true'] > span {
     display: none;
   }

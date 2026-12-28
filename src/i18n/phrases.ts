@@ -359,6 +359,7 @@ export interface BarWords {
   view: string;
   views: ViewWords;
   menu: string;
+  inCountry: (name: string) => PlacePhrase;
   inCountries: (names: readonly string[]) => CountriesLabel;
   inColours: (phrase: ColoursPhrase) => CountriesLabel;
   whereTabs: string;
@@ -383,7 +384,6 @@ export interface BarWords {
   pickForLine: string;
   quarterlyWorldNote: string;
   sentence: string;
-  what: string;
   where: string;
   when: string;
   inPlace: (place: PlaceId) => PlacePhrase;

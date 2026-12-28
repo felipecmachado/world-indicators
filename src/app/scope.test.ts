@@ -5,6 +5,7 @@ import {
   clearCompared,
   closeSheets,
   hasCompared,
+  leaveComparison,
   leaveGroup,
   openCountry,
   openCountrySummary,
@@ -47,6 +48,29 @@ describe('addCompared', () => {
     expect(addCompared(full, 'VEN')).toBeNull();
     expect(toggleCompared(full, 'VEN')).toBeNull();
     expect(toggleCompared(full, 'CHL')?.compared).toEqual([...NINE, null]);
+  });
+});
+
+describe('leaveComparison', () => {
+  const comparison: ViewChoice = { ...OPENING_VIEW, view: 'time', year: 2010, compared: ['BRA', 'ARG'] };
+
+  it('goes back to the country that was open, with the year of the comparison', () => {
+    expect(leaveComparison(comparison, BRAZIL)).toEqual({ ...BRAZIL, year: 2010 });
+  });
+
+  it('goes back to the group or to the World', () => {
+    const group = choosePlace(OPENING_VIEW, 'g20');
+    expect(leaveComparison(comparison, group)).toEqual({ ...group, year: 2010 });
+    expect(leaveComparison(comparison, OPENING_VIEW)).toEqual({ ...OPENING_VIEW, year: 2010 });
+  });
+
+  it('goes back to the view it started in, and to the map from the lines themselves', () => {
+    expect(leaveComparison(comparison, openView(BRAZIL, 'ranking')).view).toBe('ranking');
+    expect(leaveComparison(comparison, openView(BRAZIL, 'time')).view).toBe('map');
+  });
+
+  it('goes to the map of the World when a link opened the comparison', () => {
+    expect(leaveComparison(comparison, null)).toEqual({ ...OPENING_VIEW, year: 2010 });
   });
 });
 

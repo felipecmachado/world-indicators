@@ -9,7 +9,7 @@ export interface EndLabels {
   width: number;
 }
 
-export const LABEL_FONT_SIZE = 15;
+export const LABEL_FONT_SIZE = 13.5;
 const BOLD = 600;
 
 function describeEnd(

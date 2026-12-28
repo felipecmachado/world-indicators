@@ -24,12 +24,12 @@ interface BandProps {
   band: ChartBand;
 }
 
-const TICK_FONT_SIZE = 14;
-const GUTTER_GAP = 9;
+const TICK_FONT_SIZE = 12.5;
+const GUTTER_GAP = 8;
 const TICK_HEIGHT = 5;
-const LABEL_DROP = 19;
-const BAND_RISE = 21;
-const BAND_LABEL_RISE = 6;
+const LABEL_DROP = 17;
+const BAND_RISE = 19;
+const BAND_LABEL_RISE = 5;
 
 export function getGutter(
   measure: MeasureText,

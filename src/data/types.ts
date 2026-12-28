@@ -31,11 +31,8 @@ export type WorldObjects = Record<'countries', GeometryCollection<Country>>;
 
 export type WorldTopology = Topology<WorldObjects>;
 
-export type WaterLineTiles = string[];
-
 export interface World {
   topology: WorldTopology;
-  waterLines: WaterLineTiles[];
 }
 
 export type CountryGeometry = Polygon | MultiPolygon;

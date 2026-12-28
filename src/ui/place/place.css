@@ -2,15 +2,15 @@
   flex: none;
   display: inline-grid;
   place-items: center;
-  width: 17px;
-  height: 17px;
+  width: 15px;
+  height: 15px;
   border: 1px solid var(--frame-inner);
   color: #150b04;
 }
 
 .verdict-mark .icon {
-  width: 13px;
-  height: 13px;
+  width: 12px;
+  height: 12px;
 }
 
 .verdict-mark[data-verdict='improving'] {
@@ -40,7 +40,7 @@
 .verdict-word {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   white-space: nowrap;
 }
 
@@ -59,7 +59,7 @@
 .place-control .place-clear {
   flex: none;
   justify-content: center;
-  min-width: 46px;
+  min-width: 41px;
   margin-left: -1px;
   padding: 0;
 }
@@ -84,35 +84,35 @@
 .place-chooser {
   position: absolute;
   z-index: 1;
-  top: calc(100% + 8px);
+  top: calc(100% + 7px);
   left: 0;
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: 8px;
   width: max-content;
-  max-width: min(100%, 640px);
-  padding: 15px 18px 12px;
+  max-width: min(100%, 576px);
+  padding: 14px 16px 11px;
 }
 
 .place-row {
   display: grid;
-  grid-template-columns: 86px minmax(0, 1fr);
+  grid-template-columns: 77px minmax(0, 1fr);
   align-items: center;
-  gap: 10px;
+  gap: 9px;
 }
 
 .place-options {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 5px;
 }
 
 .place-option {
   display: flex;
   align-items: center;
-  gap: 8px;
-  min-height: 36px;
-  padding: 0 11px;
+  gap: 7px;
+  min-height: 32px;
+  padding: 0 10px;
   border: 1px solid var(--frame);
   background: none;
   cursor: pointer;
@@ -130,19 +130,19 @@
 .place-headline-change {
   margin-left: auto;
   color: var(--ink-soft);
-  font-size: 16px;
+  font-size: 14.5px;
 }
 
 .place-headline-change strong {
   color: var(--ink);
-  font-size: 22px;
+  font-size: 20px;
   font-weight: 500;
 }
 
 .place-sentence {
   display: flex;
-  gap: 10px;
-  margin-top: 8px;
+  gap: 9px;
+  margin-top: 7px;
   line-height: 1.35;
 }
 
@@ -155,23 +155,23 @@
 }
 
 .place-sentence .verdict-mark {
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
 }
 
 .place-sentence .verdict-mark .icon {
-  width: 16px;
-  height: 16px;
+  width: 14px;
+  height: 14px;
 }
 
 .members-section {
-  gap: 6px;
+  gap: 5px;
 }
 
 .members-bar {
   display: flex;
   gap: 2px;
-  height: 16px;
+  height: 14px;
 }
 
 .members-bar span {
@@ -212,30 +212,30 @@
 .members-counts {
   display: flex;
   flex-wrap: wrap;
-  gap: 2px 14px;
+  gap: 2px 13px;
   margin: 0;
   padding: 0;
-  font-size: 15px;
+  font-size: 13.5px;
   list-style: none;
 }
 
 .members-counts li {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
 }
 
 .members-key {
   flex: none;
-  width: 10px;
-  height: 10px;
+  width: 9px;
+  height: 9px;
   border: 1px solid rgb(74 53 36 / 0.45);
 }
 
 .place-scroll[data-long='true'] {
-  max-height: 568px;
-  margin-right: -10px;
-  padding-right: 10px;
+  max-height: 511px;
+  margin-right: -9px;
+  padding-right: 9px;
   overflow: auto;
 }
 
@@ -243,13 +243,13 @@
   width: 100%;
   border-collapse: separate;
   border-spacing: 0;
-  font-size: 16px;
+  font-size: 14.5px;
 }
 
 .place-table th,
 .place-table td {
-  height: 27px;
-  padding: 0 0 0 12px;
+  height: 24px;
+  padding: 0 0 0 11px;
   border-bottom: 1px solid var(--rule);
   font-weight: 400;
   text-align: right;
@@ -264,16 +264,16 @@
 
 .place-table .place-verdict {
   width: 1%;
-  padding-left: 16px;
+  padding-left: 14px;
   text-align: left;
 }
 
 .place-table[data-wide='true'] {
-  font-size: 14px;
+  font-size: 12.5px;
 }
 
 .place-table[data-wide='true'] :is(th, td) {
-  padding-left: 8px;
+  padding-left: 7px;
 }
 
 .place-table[data-wide='true'] th:first-child {
@@ -282,7 +282,7 @@
 
 .place-table[data-wide='true'] :is(small, thead th) {
   margin-left: 3px;
-  font-size: 12px;
+  font-size: 11px;
 }
 
 .place-table[data-wide='true'] .verdict-word {
@@ -295,7 +295,7 @@
   top: 0;
   background: var(--parchment);
   color: var(--ink-soft);
-  font-size: 15px;
+  font-size: 13.5px;
 }
 
 .place-table button {
@@ -310,7 +310,7 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  min-height: 27px;
+  min-height: 24px;
 }
 
 .place-table thead [aria-sort='ascending'],
@@ -320,7 +320,7 @@
 }
 
 .place-table thead .icon {
-  width: 11px;
+  width: 10px;
   opacity: 0.35;
 }
 
@@ -346,16 +346,16 @@
 .place-table small {
   margin-left: 5px;
   color: var(--ink-soft);
-  font-size: 13px;
+  font-size: 11.5px;
 }
 
 .place-action {
   align-self: flex-start;
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  min-height: 40px;
-  padding: 0 14px;
+  gap: 9px;
+  min-height: 36px;
+  padding: 0 13px;
   border: 1px solid var(--frame);
   background: none;
   cursor: pointer;
@@ -366,10 +366,10 @@
 }
 
 .sheet .place-basis {
-  padding-top: 10px;
+  padding-top: 9px;
   border-top: 1px solid var(--rule);
   color: var(--ink-soft);
-  font-size: 14px;
+  font-size: 12.5px;
   line-height: 1.35;
 }
 
@@ -377,9 +377,9 @@
   align-self: flex-start;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  min-height: 36px;
-  margin: -8px 0 -4px;
+  gap: 7px;
+  min-height: 32px;
+  margin: -7px 0 -4px;
   padding: 0;
   border: 0;
   background: none;
@@ -403,8 +403,8 @@
 
 @media (max-width: 444px) {
   .place-button {
-    gap: 8px;
-    padding: 4px 11px;
+    gap: 7px;
+    padding: 4px 10px;
   }
 
   .place-button .icon:first-child {
@@ -412,7 +412,7 @@
   }
 
   .place-chooser {
-    padding: 12px 14px 10px;
+    padding: 11px 13px 9px;
   }
 
   .place-row {
@@ -421,11 +421,11 @@
   }
 
   .place-table .place-verdict {
-    padding-left: 10px;
+    padding-left: 9px;
   }
 
   .place-table th,
   .place-table td {
-    padding-left: 8px;
+    padding-left: 7px;
   }
 }

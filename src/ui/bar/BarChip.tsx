@@ -21,7 +21,7 @@ export function BarChip(props: BarChipProps) {
       ref={buttonRef}
       type="button"
       className="bar-chip"
-      title={name}
+      title={`${name}: ${label.text}`}
       aria-haspopup="dialog"
       aria-expanded={isOpen}
       aria-controls={isOpen ? panelId : undefined}

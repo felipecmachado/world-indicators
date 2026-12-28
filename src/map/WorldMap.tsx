@@ -1,4 +1,5 @@
-import { memo, useMemo, useRef, useState, type PointerEvent } from 'react';
+import { memo, useMemo, useRef, useState, type PointerEvent, type RefObject } from 'react';
+import type { YearMotion } from '../app/yearMotion';
 import { getDisplayName } from '../data/displayName';
 import type { Country, World } from '../data/types';
 import { useLanguage } from '../i18n';
@@ -9,6 +10,8 @@ import { useMapGeometry } from './useMapGeometry';
 import { useMapRenderer } from './useMapRenderer';
 import { ZoomControls } from './ZoomControls';
 import './map.css';
+
+export type GetYearFill = (year: number | null) => GetFill;
 
 export type GetDetail = (country: Country) => string | null;
 
@@ -22,17 +25,22 @@ export interface WorldMapProps {
   world: World;
   label: string;
   getFill: GetFill;
+  getYearFill: GetYearFill;
+  motion: YearMotion;
   getDetail: GetDetail;
   selectedIso3: string | null;
   compared: readonly ComparedOutline[];
   members: readonly string[];
   isPlaceShown: boolean;
+  sheetWidth: number;
   focusIso3: string | null;
+  bubbles: RefObject<HTMLDivElement | null>;
+  anchorIso3: string | null;
   onPick: (country: Country | null, isAdding: boolean) => void;
   onFirstDraw: () => void;
 }
 
-const TOOLTIP_OFFSET = 16;
+const TOOLTIP_OFFSET = 14;
 
 function moveTooltip(tooltip: HTMLElement, x: number, y: number): void {
   const { offsetWidth, offsetHeight, style } = tooltip;
@@ -45,8 +53,8 @@ function moveTooltip(tooltip: HTMLElement, x: number, y: number): void {
 
 export const WorldMap = memo(function WorldMap(props: WorldMapProps) {
   const { world, label, getFill, getDetail, selectedIso3, compared, focusIso3 } = props;
-  const { members, isPlaceShown } = props;
-  const { onPick, onFirstDraw } = props;
+  const { members, isPlaceShown, sheetWidth, getYearFill, motion } = props;
+  const { bubbles, anchorIso3, onPick, onFirstDraw } = props;
   const { language } = useLanguage();
   const viewport = useRef<HTMLDivElement>(null);
   const visibleArea = useRef<HTMLDivElement>(null);
@@ -89,15 +97,20 @@ export const WorldMap = memo(function WorldMap(props: WorldMapProps) {
     viewport,
     visibleArea,
     controls,
+    bubbles,
     geometry,
     glyphs,
     getFill,
+    getYearFill,
+    motion,
     hovered,
     selected,
     compared: comparedShapes,
     members: memberShapes,
     isPlaceShown,
+    sheetWidth,
     focus: findShape(focusIso3),
+    anchor: findShape(anchorIso3),
     onHover: setHovered,
     onTap: pickShape,
     onFirstDraw,
@@ -120,7 +133,6 @@ export const WorldMap = memo(function WorldMap(props: WorldMapProps) {
         <div className="canvas" />
       </div>
       <div ref={visibleArea} className="visible-area" aria-hidden="true" />
-      <div className="paper-grain" aria-hidden="true" />
       <div className="paper-vignette" aria-hidden="true" />
       <div ref={tooltip} className="tooltip" data-visible={hovered !== null}>
         {hovered && <span className="tooltip-name">{getDisplayName(language, hovered.country)}</span>}

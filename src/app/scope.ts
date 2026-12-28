@@ -1,6 +1,6 @@
 import { WORLD_PLACE, type PlaceId } from '../indicators';
 import { addToSlots, isFull, listCompared, removeFromSlots, toSlots } from './comparison';
-import type { ViewChoice, ViewName } from './viewChoice';
+import { OPENING_VIEW, type ViewChoice, type ViewName } from './viewChoice';
 
 export function openView(choice: ViewChoice, view: ViewName): ViewChoice {
   return { ...choice, view };
@@ -38,6 +38,17 @@ export function toggleCompared(choice: ViewChoice, iso3: string): ViewChoice | n
 
 export function clearCompared(choice: ViewChoice): ViewChoice {
   return { ...choice, compared: [] };
+}
+
+export function leaveComparison(choice: ViewChoice, before: ViewChoice | null): ViewChoice {
+  const { view, place, iso3, isPlaceOpen } = before ?? OPENING_VIEW;
+  return {
+    ...clearCompared(choice),
+    view: view === 'time' ? 'map' : view,
+    place,
+    iso3,
+    isPlaceOpen,
+  };
 }
 
 export function choosePlace(choice: ViewChoice, place: PlaceId): ViewChoice {

@@ -6,7 +6,6 @@ import { geoStitch } from 'd3-geo-projection';
 import { neighbors, quantize } from 'topojson-client';
 import { topology } from 'topojson-server';
 import { presimplify, simplify } from 'topojson-simplify';
-import { buildWaterLines } from './water-lines.mjs';
 
 const SOURCE_URL =
   'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_admin_0_countries_lakes.geojson';
@@ -14,7 +13,6 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CACHE_DIR = path.join(ROOT, '.cache', 'natural-earth');
 const OUTPUT_DIR = path.join(ROOT, 'public', 'data');
 const WORLD_FILE = path.join(OUTPUT_DIR, 'world.topo.json');
-const WATER_LINES_FILE = path.join(OUTPUT_DIR, 'water-lines.json');
 
 const MIN_TRIANGLE_AREA_DEG2 = 8e-4;
 const MIN_POINTS_CLOSED_ARC = 10;
@@ -191,11 +189,9 @@ const full = topology({ countries });
 const simplified = simplify(protectSmallShapes(presimplify(full)), MIN_TRIANGLE_AREA_DEG2);
 const output = quantize(simplified, QUANTIZATION);
 const worldJson = JSON.stringify(output);
-const waterLinesJson = JSON.stringify(buildWaterLines(output));
 
 await mkdir(OUTPUT_DIR, { recursive: true });
 await writeFile(WORLD_FILE, worldJson);
-await writeFile(WATER_LINES_FILE, waterLinesJson);
 
 const { geometries } = output.objects.countries;
 const countPoints = (topo) => topo.arcs.reduce((sum, arc) => sum + arc.length, 0);
@@ -207,7 +203,7 @@ const missingIso3 = geometries
 
 console.log(`Countries: ${geometries.length} (from ${features.length} source features)`);
 console.log(`Points: ${countPoints(full)} -> ${countPoints(simplified)}`);
-console.log(`Files: world.topo.json ${sizeOf(worldJson)}, water-lines.json ${sizeOf(waterLinesJson)}`);
+console.log(`Files: world.topo.json ${sizeOf(worldJson)}`);
 console.log(`Without iso3: ${list(missingIso3)}`);
 console.log(`Without geometry: ${list(geometries.filter((g) => !g.arcs?.length).map((g) => g.properties.name))}`);
 console.log(`Names not from Intl.DisplayNames: ${list(nameFallbacks)}`);

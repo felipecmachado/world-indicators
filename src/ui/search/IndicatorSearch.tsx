@@ -1,4 +1,12 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type MouseEvent,
+  type RefObject,
+} from 'react';
 import type { FactsById } from '../../app/atlasData';
 import { useMessages } from '../../i18n';
 import { countThemes, type Indicator, type IndicatorId } from '../../indicators';
@@ -8,12 +16,14 @@ import { CloseIcon, SearchIcon } from '../icons';
 import { FinderFooter } from './FinderFooter';
 import { GroupList } from './GroupList';
 import { getGroupName } from './groupWords';
+import { placeFinder } from './placeFinder';
 import { ResultList } from './ResultList';
 import { getResultId } from './SearchResult';
 import { useFinder } from './useFinder';
 import './search.css';
 
 export interface IndicatorSearchProps {
+  field: RefObject<HTMLElement | null>;
   current: Indicator;
   facts: FactsById;
   recentIds: readonly IndicatorId[];
@@ -30,8 +40,23 @@ interface ExplainedRow {
 const LIST_ID = 'indicator-results';
 const HURRY_PAUSE_MS = 200;
 
+function openAtField(dialog: HTMLElement, field: HTMLElement): void {
+  const box = field.getBoundingClientRect();
+  const bar = (field.offsetParent ?? field).getBoundingClientRect();
+  const { top, left } = placeFinder(box, bar, dialog.offsetWidth, window.innerWidth);
+  const places = {
+    '--field-top': box.top,
+    '--field-left': box.left,
+    '--field-width': box.width,
+    '--field-height': box.height,
+    '--finder-top': top,
+    '--finder-left': left,
+  };
+  for (const [name, value] of Object.entries(places)) dialog.style.setProperty(name, `${value}px`);
+}
+
 export function IndicatorSearch(props: IndicatorSearchProps) {
-  const { current, facts, recentIds, onHurry, onPick, onClose } = props;
+  const { field, current, facts, recentIds, onHurry, onPick, onClose } = props;
   const messages = useMessages();
   const dialog = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -46,9 +71,16 @@ export function IndicatorSearch(props: IndicatorSearchProps) {
   const previewed = active ?? current;
   const isPreviewKnown = facts.has(previewed.id);
 
-  useEffect(() => {
-    if (!dialog.current?.open) dialog.current?.showModal();
-  }, []);
+  useLayoutEffect(() => {
+    const finder = dialog.current;
+    const anchor = field.current;
+    if (!finder || !anchor) return;
+    if (!finder.open) finder.showModal();
+    const align = () => openAtField(finder, anchor);
+    align();
+    window.addEventListener('resize', align);
+    return () => window.removeEventListener('resize', align);
+  }, [field]);
 
   useEffect(() => {
     if (isPreviewKnown) return;
@@ -109,7 +141,7 @@ export function IndicatorSearch(props: IndicatorSearchProps) {
     >
       <div className="search-content">
         <div className="search-field">
-          <SearchIcon size={20} />
+          <SearchIcon size={18} />
           <input
             ref={input}
             type="search"

@@ -30,17 +30,17 @@ The bar says what is on screen in one sentence, such as *Unemployment in the Wor
 | Where | `W` | [The World, a region or a group](#world-and-groups), [the countries you pick](#pick-countries) or [the countries of a colour](#countries-of-a-colour) |
 | When | `T` | [The latest figure, that of a past year or a change](#latest-or-change), and *Play* |
 
-Next to the sentence are [the four views](#the-four-views) of it: *Map*, *Ranking*, *Over time* and *Summary*.
+The sentence is in the middle of the bar and ends with *Copy link*. At the right are a list with [the four views](#the-four-views) of it, *Map*, *Ranking*, *Over time* and *Summary*, and the language.
 
-Unemployment also has *Annual* or *Quarterly* in *when*. The space bar plays and pauses while the years are on the map. Esc closes one thing at a time: the open list, then the panel at the side, then the colours, then the countries you picked. A group stays until you choose the World.
+Unemployment also has *Annual* or *Quarterly* in *when*. The space bar plays and pauses while the years are on the map. Esc closes one thing at a time: the open list, then the panel at the side, then the choice of a country to compare, then the colours, then the countries you picked. A group stays until you choose the World.
 
-On a narrow window the sentence takes two or three rows, and below 900 pixels the views move to the bottom of the screen. On a phone each list opens as a sheet from the bottom, *where* has its three parts in tabs, and the ≡ button has the language and *Copy link*.
+The bar stays in one row. When there is less room, as with the panel at the side open, the search field gets shorter and long words are cut. *Copy link* leaves the bar only then, because the panel has one too. Below 900 pixels the views move to the bottom of the screen. On a phone the sentence takes two or three rows, each list opens as a sheet from the bottom, *where* has its three parts in tabs, and the ≡ button has the language and *Copy link*.
 
 The first time you open the app, the sentence above the legend is larger and has one hint: press a country to see its story. Your first click or key brings it to its normal size, and the app remembers that. A link never opens this way.
 
 ## Choose an indicator
 
-Press the first part of the sentence, or the `/` key. Groups are on the left and the indicators of the chosen group are on the right, each with one line about what it is and its latest year. The list opens on the theme of the indicator on the map.
+Click the search field, the first part of the sentence, or press the `/` key, and type. The field shows the indicator on the map until then. Groups are on the left and the indicators of the chosen group are on the right, each with one line about what it is and its latest year. The list opens on the theme of the indicator on the map.
 
 - **Themes** hold every indicator once, in twelve groups. Economy, health and population have sub-headings, because they are long.
   A star marks the main indicators, such as GDP, inflation and life expectancy. They come first in each theme, before the sub-headings.
@@ -136,7 +136,11 @@ The source of undernourishment gives no exact figure below 2.5%. On its change m
 
 ## Open a country
 
-Click any country to open it in the panel at the side:
+Click any country to open it in the panel at the side. The map comes closer, with the country in the middle of the space that stays free. When you close the panel it goes back to where it was, unless you have moved or zoomed it in the meantime.
+
+Drag the edge of the panel to make it wider or narrower. A small handle shows when the pointer is over the edge, and always on a touch screen. The map, the bar and the charts follow, and the app remembers the width. With the keyboard, move to the edge and use the arrow keys. A double click brings back the usual width. On a phone the panel fills the screen.
+
+The panel has:
 
 - its figure in one sentence, and its rank among the countries that can be compared
 - its history since 2000 against the world. On a change, a shaded band marks the years of the change, and inside it the country's line has the colour of its verdict
@@ -153,7 +157,7 @@ Unemployment also has a quarterly chart for the countries that publish one. The 
 
 ## World and groups
 
-The second part of the sentence, *where*, says which countries the views are about. It has three columns: the places, [the countries you pick](#pick-countries) and [the countries of a colour](#countries-of-a-colour).
+The second part of the sentence, *where*, says which countries the views are about. On the map it has the name of the country that is open, until you close it. A long name is cut, and the whole of it appears when the pointer rests there. It has three columns: the places, [the countries you pick](#pick-countries) and [the countries of a colour](#countries-of-a-colour).
 
 ![*Where* open: the World and its groups, the countries to pick and the colours of the map](screenshots/where.jpg)
 
@@ -200,15 +204,18 @@ A weighted average of shares of GDP, such as trade or credit, is the figure of t
 
 ## Pick countries
 
-*Where* can also hold up to ten countries of your choice, in place of a group. There are three ways to pick them:
+*Where* can also hold up to ten countries of your choice, in place of a group. There are four ways to pick them:
 
+- Open a country on the map and press *Compare* in the bubbles above it. The panel closes, and the next country you click joins the first one. *Add country* does it again.
 - Hold Shift and click a country, on the map or in any other view. If a country is open, it joins the one you click.
-- Press the compare button in a country's panel.
+- Press the compare button in a country's panel. On the map it works like *Compare* in the bubbles, and in the other views it opens the list of *where*.
 - Open *where* and tick them in the list. Each one has its figure and its verdict beside it, and the field above finds them by name.
 
-Each one has its own colour, which outlines it on the map and draws its line in *Over time*. The other countries fade. The chips in *where* take one out, and *Clear*, the Esc key, another place or a colour takes them all out.
+Each one has its own colour, which outlines it on the map and draws its line in *Over time*. The other countries fade. The chips in *where* take one out, and *Clear*, another place or a colour takes them all out.
 
-A plain click never picks a country. It only opens it.
+With two or more, the bubbles on the map also have *See them over time*. The × there, the × of *Over time* and the Esc key close the comparison and go back to what you had before it: the country that was open, the group or the World. The indicator and the years stay as you left them.
+
+Outside of *Compare*, a plain click never picks a country. It only opens it, and the rest of the map fades while it is open. The × in the bubbles closes it.
 
 ## Countries of a colour
 
@@ -229,7 +236,7 @@ The colours stay when you change the year, so the countries follow. They go when
 
 ## The four views
 
-The views show the same sentence in four ways. Press one in the bar, or its key:
+The views show the same sentence in four ways. Choose one in the list at the right of the bar, or press its key:
 
 | View | Key | Shows |
 | --- | --- | --- |
@@ -242,7 +249,7 @@ All of them follow *where* and *when*, so a view of the G20 in 2015 stays in the
 
 ## Timeline
 
-Open *when* and press *Play*, in any view, to watch the map change year by year from the early 2000s. A strip with the years appears at the bottom of the map. Drag it to stop at a year, and press *Play* or *Pause*, or the space bar. On a change, the dark part of the strip marks the years of the change. The legend, the panel and the charts follow the year.
+Open *when* and press *Play*, in any view, to watch the map change from the early 2000s. The slider and the colours move smoothly from one year to the next, and the numbers are always those of the year shown. A small strip with the years appears at the bottom of the map. Drag it to stop at a year, and press *Play* or *Pause*, or the space bar. On a change, the dark part of the strip marks the years of the change. The legend, the panel and the charts follow the year.
 
 The strip stays when it reaches the last year. Its × closes it and brings back the newest figures. A link to a past year opens with the strip.
 
@@ -309,12 +316,12 @@ In the charts, the lines are smoothed: they go through every figure and never ab
 
 ## Share a view
 
-*Copy link* copies the address of what is on screen: the indicator, the latest figure or the change, the year, the group or the countries you picked, the open country, the view and the lines of its chart. The button is in the bar at the top, left of the views, and on a phone in the ≡ menu. Whoever opens the link sees the same view. The panel has its own copy button. The colours pressed in the legend are not in the link.
+*Copy link* copies the address of what is on screen: the indicator, the latest figure or the change, the year, the group or the countries you picked, the open country, the view and the lines of its chart. The button is at the end of the sentence, and on a phone in the ≡ menu. Whoever opens the link sees the same view. The panel has its own copy button. The colours pressed in the legend are not in the link.
 
 Links copied from earlier versions still work, and open the view that took the place of the old page.
 
 ## Languages
 
-English, Brazilian Portuguese and Spanish, including the country names on the map. The app opens in your browser's language. The list at the bottom right of the map, beside the zoom buttons, changes it, and the app remembers your choice. The other views do not show it. On a phone it is in the ≡ menu, in every view.
+English, Brazilian Portuguese and Spanish, including the country names on the map. The app opens in your browser's language. The list at the right of the bar, *EN*, *PT* or *ES*, changes it in every view, and the app remembers your choice. On a phone it is in the ≡ menu.
 
 ![GDP per capita, in Portuguese](screenshots/gdp-per-capita-pt.jpg)

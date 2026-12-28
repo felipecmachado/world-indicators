@@ -1,8 +1,9 @@
-import { geoGraticule, type GeoProjection } from 'd3-geo';
+import type { GeoProjection } from 'd3-geo';
 import { geoMiller } from 'd3-geo-projection';
 import type { FeatureCollection } from 'geojson';
 
 export const WORLD_WIDTH = 1600;
+export const COAST_MARGIN = 120;
 
 const BERING_STRAIT_ROTATION = -11;
 const SIDE_MARGIN = 14;
@@ -26,5 +27,3 @@ export function createWorldProjection(land: FeatureCollection): WorldProjection 
   projection.translate([x + SIDE_MARGIN, y + TOP_MARGIN - top]);
   return { projection, height: bottom - top + 2 * TOP_MARGIN };
 }
-
-export const graticule = geoGraticule().step([15, 15])();

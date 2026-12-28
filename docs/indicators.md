@@ -467,6 +467,7 @@ Ten places have *no data* in every year, because no official text that could be 
 | Cannabis for adult use | Compiled for this app from the laws and court rulings, with a source for [each row](#cannabis-for-adult-use-country-by-country) |
 | Medical cannabis | Compiled for this app from the laws and official agency pages, with a source for [each row](#medical-cannabis-country-by-country) |
 | Country shapes and names | [Natural Earth](https://www.naturalearthdata.com/), public domain |
+| Relief under the colours | [Natural Earth](https://www.naturalearthdata.com/), shaded relief, public domain |
 
 The Economist's licence covers only the data it generates itself. The file also has columns from other organisations, such as the GDP per person of the International Monetary Fund and the exchange rates, and columns worked out from them. The app does not use or store any of those.
 

@@ -2174,6 +2174,9 @@ export const es: Messages = {
 
   compare: 'Comparar',
   compareCountry: (country) => `Comparar con otros países: ${country}`,
+  pickToCompare: 'Elige otro país en el mapa para comparar',
+  cancelPicking: 'Cancelar',
+  closeComparison: 'Cerrar la comparación',
   openSummary: (country) => `Abrir el resumen: ${country}`,
   addCountry: 'Añadir país',
   removeCountry: (country) => `Quitar: ${country}`,
@@ -2191,6 +2194,7 @@ export const es: Messages = {
   zoomOut: 'Alejar',
   showWorld: 'Mostrar el mundo entero',
 
+  resizeSheet: 'Arrastra para cambiar el ancho de la ficha',
   closeSheet: (country) => `Cerrar la ficha: ${country}`,
   noIndicatorData: 'Sin datos para este indicador',
   noPeriodData: 'Sin datos para este periodo',

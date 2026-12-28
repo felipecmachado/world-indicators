@@ -25,6 +25,7 @@ import { CompareTable } from '../compare/CompareTable';
 import { CountryPicker } from '../compare/CountryPicker';
 import { CountryRows } from '../compare/CountryRows';
 import type { Emphasise, OpenLine } from '../compare/emphasis';
+import { CloseIcon } from '../icons';
 import { PlaceStatus } from '../place/PlaceHeadline';
 import { PlaceLinesChart } from '../report/PlaceLinesChart';
 import { describeNoLine } from '../report/noLine';
@@ -47,6 +48,7 @@ export interface TimeViewProps {
   places: PlacesState;
   lineSet: LineSet;
   onChooseLines: (lineSet: LineSet) => void;
+  onClose: () => void;
   onAdd: (country: Country) => void;
   onRemove: (country: Country) => void;
   onPick: (country: Country, isAdding: boolean) => void;
@@ -136,7 +138,7 @@ function CountryLines(props: CountryLinesProps) {
 export function TimeView(props: TimeViewProps) {
   const { ref, view, annualSeries, countries, compared, rows, places, lineSet } = props;
   const { bands, colours } = props;
-  const { onChooseLines, onAdd, onRemove, onPick, onOpenPlace, onRetry } = props;
+  const { onChooseLines, onClose, onAdd, onRemove, onPick, onOpenPlace, onRetry } = props;
   const messages = useMessages();
   const { bar } = messages;
   const [emphasised, setEmphasised] = useState<string | null>(null);
@@ -163,6 +165,17 @@ export function TimeView(props: TimeViewProps) {
           <h2 className="page-heading">
             {name}, {describeLedgerPeriod(messages, view)}
           </h2>
+          {hasCompared && (
+            <button
+              type="button"
+              className="full-page-close"
+              aria-label={messages.closeComparison}
+              title={messages.closeComparison}
+              onClick={onClose}
+            >
+              <CloseIcon />
+            </button>
+          )}
           {hasCompared ? (
             <ComparedChips compared={compared} onRemove={onRemove} onEmphasise={setEmphasised}>
               {picker}

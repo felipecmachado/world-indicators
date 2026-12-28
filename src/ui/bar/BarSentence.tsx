@@ -5,6 +5,7 @@ import type { ChooserName } from '../../app/shortcuts';
 import type { ChangeView } from '../../app/useAtlas';
 import type { BandSelection } from '../../app/useBandSelection';
 import type { PlacesState } from '../../app/usePlaces';
+import type { YearControls } from '../../app/usePlayback';
 import type { ComparedCountry } from '../../app/useScope';
 import type { ChosenYear } from '../../app/viewChoice';
 import { getDisplayName } from '../../data/displayName';
@@ -13,7 +14,6 @@ import { useMessages, type Messages } from '../../i18n';
 import {
   describeColours,
   describeWhen,
-  getSeriesTitle,
   type ChangeWindow,
   type Indicator,
   type IndicatorId,
@@ -22,9 +22,9 @@ import {
   type WhenLabel,
 } from '../../indicators';
 import type { CountriesLabel } from '../../i18n/phrases';
-import { IndicatorSearch } from '../search/IndicatorSearch';
-import { BarChip } from './BarChip';
+import { LinkButton } from '../share/LinkButton';
 import { BarChooser } from './BarChooser';
+import { BarSearch } from './BarSearch';
 import { WhenChooser } from './WhenChooser';
 import { WhereChooser } from './WhereChooser';
 
@@ -40,6 +40,7 @@ export interface BarSentenceProps {
   places: PlacesState;
   countries: CountriesByCode;
   compared: readonly ComparedCountry[];
+  openCountry: Country | null;
   bands: BandSelection;
   colours: ColourScope | null;
   isPlaying: boolean;
@@ -53,11 +54,12 @@ export interface BarSentenceProps {
   onToggleCountry: (country: Country) => void;
   onClearCountries: () => void;
   onTogglePlay: () => void;
-  onChooseYear: (year: number) => void;
+  yearControls: YearControls;
   onChangeView: ChangeView;
+  onCopyLink: (() => void) | null;
 }
 
-type WhereScope = Pick<BarSentenceProps, 'view' | 'places' | 'compared' | 'colours'>;
+type WhereScope = Pick<BarSentenceProps, 'view' | 'places' | 'compared' | 'openCountry' | 'colours'>;
 
 function repeat(text: string): WhenLabel {
   return { text, short: text };
@@ -65,8 +67,12 @@ function repeat(text: string): WhenLabel {
 
 function nameWhere(messages: Messages, scope: WhereScope): CountriesLabel {
   const { bar, language } = messages;
-  const { view, places, compared, colours } = scope;
+  const { view, places, compared, openCountry, colours } = scope;
   const { group, members, place } = places;
+  if (openCountry && compared.length === 0) {
+    const phrase = bar.inCountry(getDisplayName(language, openCountry));
+    return { ...phrase, shortName: phrase.name };
+  }
   if (view && colours) {
     const request = { view, group, members, pressed: colours.indexes };
     return describeColours(messages, request, colours.count);
@@ -80,47 +86,32 @@ function nameWhere(messages: Messages, scope: WhereScope): CountriesLabel {
 
 export function BarSentence(props: BarSentenceProps) {
   const { whenButton, indicator, isPending, facts, recentIds, view, windows, chosenYear, places } = props;
-  const { countries, compared, bands, colours, isAskingCountry, isPlaying, opened, onOpen, onClose, onHurry, onPick, onChoosePlace } = props;
-  const { onToggleCountry, onClearCountries, onTogglePlay, onChooseYear, onChangeView } = props;
+  const { countries, compared, openCountry, bands, colours, isAskingCountry, isPlaying, opened, onOpen, onClose, onHurry, onPick, onChoosePlace } = props;
+  const { onToggleCountry, onClearCountries, onTogglePlay, yearControls, onChangeView, onCopyLink } = props;
   const messages = useMessages();
   const { bar } = messages;
-  const what = useRef<HTMLButtonElement>(null);
   const where = useRef<HTMLButtonElement>(null);
   const { preposition, name, shortName } = nameWhere(messages, {
     view,
     places,
     compared,
+    openCountry,
     colours,
   });
   const isLoading = isPending || view === null;
 
-  const closeFinder = () => {
-    onClose();
-    what.current?.focus();
-  };
-
   return (
     <div className="bar-sentence" role="group" aria-label={bar.sentence}>
-      <div className="bar-part bar-what">
-        <BarChip
-          buttonRef={what}
-          name={bar.what}
-          label={repeat(getSeriesTitle(messages, indicator))}
-          shortcut="/"
-          isOpen={opened === 'what'}
-          onPress={() => onOpen('what')}
-        />
-        {opened === 'what' && (
-          <IndicatorSearch
-            current={indicator}
-            facts={facts}
-            recentIds={recentIds}
-            onHurry={onHurry}
-            onPick={onPick}
-            onClose={closeFinder}
-          />
-        )}
-      </div>
+      <BarSearch
+        indicator={indicator}
+        facts={facts}
+        recentIds={recentIds}
+        isOpen={opened === 'what'}
+        onOpen={() => onOpen('what')}
+        onClose={onClose}
+        onHurry={onHurry}
+        onPick={onPick}
+      />
       <div className="bar-rest">
         <span className="bar-in">{preposition}</span>
         <BarChooser
@@ -165,12 +156,13 @@ export function BarSentence(props: BarSentenceProps) {
               places={places}
               isPlaying={isPlaying}
               onTogglePlay={onTogglePlay}
-              onChooseYear={onChooseYear}
+              yearControls={yearControls}
               onChangeView={onChangeView}
               onClose={onClose}
             />
           )}
         </BarChooser>
+        {onCopyLink && <LinkButton onCopyLink={onCopyLink} />}
       </div>
     </div>
   );

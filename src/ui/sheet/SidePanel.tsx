@@ -17,6 +17,7 @@ import { CountryDetails } from '../country/CountryDetails';
 import { CompareIcon, ExpandIcon } from '../icons';
 import { PlaceDetails } from '../place/PlaceDetails';
 import { SheetFrame } from './SheetFrame';
+import type { SheetResize } from './useSheetWidth';
 
 export interface SidePanelProps {
   view: IndicatorView | null;
@@ -25,6 +26,7 @@ export interface SidePanelProps {
   places: PlacesState;
   countries: CountriesByCode;
   hasOrigin: boolean;
+  resize: SheetResize;
   onOpenCountry: (country: Country, isAdding: boolean) => void;
   onOpenPlace: (place: PlaceId) => void;
   onOpenIndicator: (indicator: Indicator) => void;
@@ -37,7 +39,7 @@ export interface SidePanelProps {
 }
 
 export function SidePanel(props: SidePanelProps) {
-  const { view, selected, indicator, places, countries, hasOrigin } = props;
+  const { view, selected, indicator, places, countries, hasOrigin, resize } = props;
   const { onOpenCountry, onOpenPlace, onOpenIndicator, onOpenLedger } = props;
   const { onOpenSummary, onCompare, onCopyLink, onRetry, onClose } = props;
   const messages = useMessages();
@@ -75,6 +77,7 @@ export function SidePanel(props: SidePanelProps) {
             </button>
           </>
         }
+        resize={resize}
         onCopyLink={onCopyLink}
         onClose={onClose}
       >
@@ -99,6 +102,7 @@ export function SidePanel(props: SidePanelProps) {
       name={placeName}
       caption={memberCount === null ? messages.loading : describeSize(memberCount)}
       origin={null}
+      resize={resize}
       onCopyLink={onCopyLink}
       onClose={onClose}
     >

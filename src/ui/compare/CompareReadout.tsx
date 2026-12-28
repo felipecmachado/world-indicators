@@ -17,10 +17,10 @@ interface ReadoutStyle extends CSSProperties {
   '--readout-rows': number;
 }
 
-const ROW_HEIGHT = 20;
-const FRAME_HEIGHT = 40;
-const OFFSET = 14;
-const TOP = 26;
+const ROW_HEIGHT = 18;
+const FRAME_HEIGHT = 36;
+const OFFSET = 13;
+const TOP = 23;
 
 export function CompareReadout(props: CompareReadoutProps) {
   const { period, figures, x, area, width, emphasised } = props;

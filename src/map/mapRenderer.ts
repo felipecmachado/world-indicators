@@ -1,10 +1,13 @@
 import { Deck, OrthographicView } from '@deck.gl/core';
+import { prefersReducedMotion } from '../theme/reducedMotion';
 import { parseColor } from './color';
+import { createFillBlend, getNearestFill, moveFill, restFill, type FillBlend, type FillLeg } from './fillBlend';
 import { selectVisibleGlyphs, zoomBucket, type VisibleGlyphs } from './labelVisibility';
 import type { CountryGlyph } from './labelGlyphs';
 import type { CountryShape, MapGeometry } from './mapGeometry';
 import { createLayerBuilder, type ComparedShape, type GetFill } from './mapLayers';
 import type { Point } from './polygonGeometry';
+import { createFlatRelief, type ReliefImage } from './relief';
 import {
   followPan,
   screenScale,
@@ -36,9 +39,13 @@ export interface MapRenderer {
   highlight: (highlight: MapHighlight) => void;
   label: (glyphs: CountryGlyph[]) => void;
   paint: (getFill: GetFill) => void;
+  blend: (leg: FillLeg) => void;
+  raise: (relief: ReliefImage) => void;
+  lightenCoast: (coast: ImageBitmap) => void;
   dispose: () => void;
 }
 
+const PAINT_MS = 600;
 const NO_LABELS: VisibleGlyphs = { bucket: NaN, regular: [], oversized: [] };
 
 function oceanColor(element: HTMLElement): number[] {
@@ -48,18 +55,35 @@ function oceanColor(element: HTMLElement): number[] {
 export function createMapRenderer(options: MapRendererOptions): MapRenderer {
   const { parent, geometry, onResize, onDraw } = options;
   const buildLayers = createLayerBuilder(geometry);
-  const isAnimated = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let { getFill, glyphs } = options;
+  const isAnimated = !prefersReducedMotion();
+  let { glyphs } = options;
+  let fillBlend = createFillBlend(options.getFill);
   let highlight: MapHighlight = { hovered: null, selected: null, compared: [], members: [] };
   let labels = NO_LABELS;
   let zoom = 1;
   let hatchOffset: Point = [0, 0];
+  let relief = createFlatRelief();
+  let isReliefReady = false;
+  let coast: ImageBitmap | null = null;
   let shown: MapView | null = null;
+  let paintFrame = 0;
   let scale = 1;
   let bounds: Bounds = { minX: 0, minY: 0, maxX: geometry.width, maxY: geometry.height };
 
   const layers = () =>
-    buildLayers({ zoom, scale, bounds, getFill, labels, isAnimated, hatchOffset, ...highlight });
+    buildLayers({
+      zoom,
+      scale,
+      bounds,
+      fillBlend,
+      labels,
+      isAnimated,
+      hatchOffset,
+      relief,
+      isReliefReady,
+      coast,
+      ...highlight,
+    });
 
   const deck = new Deck<OrthographicView>({
     parent,
@@ -72,6 +96,11 @@ export function createMapRenderer(options: MapRendererOptions): MapRenderer {
     onResize,
     onAfterRender: onDraw,
   });
+
+  const showFills = (next: FillBlend) => {
+    fillBlend = next;
+    deck.setProps({ layers: layers() });
+  };
 
   return {
     showView: (view, frame) => {
@@ -100,10 +129,37 @@ export function createMapRenderer(options: MapRendererOptions): MapRenderer {
       labels = selectVisibleGlyphs(glyphs, zoomBucket(scale));
       deck.setProps({ layers: layers() });
     },
-    paint: (next) => {
-      getFill = next;
+    paint: (getFill) => {
+      cancelAnimationFrame(paintFrame);
+      const from = getNearestFill(fillBlend);
+      if (from === getFill || !isAnimated) {
+        showFills(restFill(fillBlend, getFill));
+        return;
+      }
+      const startedAt = performance.now();
+      const step = (now: number) => {
+        const share = Math.min(1, Math.max(0, now - startedAt) / PAINT_MS);
+        if (share < 1) paintFrame = requestAnimationFrame(step);
+        showFills(moveFill(fillBlend, { from, to: getFill, share }));
+      };
+      paintFrame = requestAnimationFrame(step);
+    },
+    blend: (leg) => {
+      cancelAnimationFrame(paintFrame);
+      showFills(moveFill(fillBlend, leg));
+    },
+    raise: (next) => {
+      relief = next;
+      isReliefReady = true;
       deck.setProps({ layers: layers() });
     },
-    dispose: () => deck.finalize(),
+    lightenCoast: (next) => {
+      coast = next;
+      deck.setProps({ layers: layers() });
+    },
+    dispose: () => {
+      cancelAnimationFrame(paintFrame);
+      deck.finalize();
+    },
   };
 }
