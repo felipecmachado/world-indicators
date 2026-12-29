@@ -16,7 +16,7 @@ A world map, drawn like a 19th-century engraved atlas, that paints every country
 - **A link to any view.** *Copy link* gives the address of exactly what is on screen.
 - **Three languages.** English, Brazilian Portuguese and Spanish.
 
-![Brazil selected: headline figure, history, peers and other indicators](docs/screenshots/country.jpg)
+![Brazil selected: headline figure, history and peers](docs/screenshots/country.jpg)
 
 ![The G20 chosen: its members keep their colours, and its panel has the group's figure, its history against the world and a table of the members](docs/screenshots/place.jpg)
 

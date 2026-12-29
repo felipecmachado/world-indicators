@@ -153,7 +153,7 @@ For a law, the panel says the status and since when, and a strip coloured by sta
 
 Unemployment also has a quarterly chart for the countries that publish one. The map moves so the panel never covers the country you picked. The same panel shows a group, so a country opened from a group has a button at the top, *Back to G20*.
 
-![Brazil selected: headline figure, history, peers and other indicators](screenshots/country.jpg)
+![Brazil selected: headline figure, history and peers](screenshots/country.jpg)
 
 ### Peers
 
@@ -319,6 +319,8 @@ With a single country picked, or with the expand button of its panel, the page i
 - You can change the list on the page, up to ten countries with the country itself. The × of a peer takes it out, and *+ Add country* adds one, which takes a free colour and says *added by you*. The buttons of the lists then give way to *Your list*, and *Back to the app's choice* brings the peers back. The panel always has the app's lists.
 - The chart has a line for the country, for each peer and for the World. For unemployment, *Quarterly* shows the ones that publish quarters. Beside it, a bar per country has its figure and the reason it is a peer.
 - Two tables follow: the main figures of the country and its peers, the same as in *Over time*, and the country beside its groups and the World.
+
+![The page of Brazil: its place and that of its peers among all countries, the lists of peers, their unemployment since 2000 and a bar for each country](screenshots/country-page.jpg)
 
 A peer without a figure keeps its row, with *no data*, and has no line. A country without a figure still shows its peers. One without peers has its own history and the last table, and *+ Add country* starts a list. For a law, there is a strip of years and a row with the status for each country, in place of the lines and the bars. On a phone everything is in one column: the lines have no names at their ends, and the bars under them say which colour is which.
 
