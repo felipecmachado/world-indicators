@@ -83,7 +83,7 @@ export const EXPLANATIONS_PT_BR: Explanations = {
     measures:
       'Quanto mudou, em relação ao ano anterior, o custo da cesta de bens e serviços de uma família típica.',
     keepInMind:
-      'Inflação menor quer dizer que os preços sobem mais devagar, não que caem. Cada país tem a sua cesta, e a média pode ser bem diferente do que uma família paga. Não diz se o país é caro ou barato.',
+      'Inflação menor quer dizer que os preços sobem mais devagar, não que caem. Cada país tem a sua cesta, e a média pode ser bem diferente do que uma família paga. Não diz se o país é caro ou barato. O número de 2025 dos Estados Unidos vem do Bureau of Labor Statistics, o órgão de estatísticas do trabalho do país, e usa a média de onze meses, porque o índice de outubro de 2025 nunca foi publicado.',
   },
   'big-mac-price': {
     line: 'Quanto custa um Big Mac em cada país, em US$',

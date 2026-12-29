@@ -40,6 +40,7 @@ import {
   ICT_SERVICE_EXPORTS_SERIES_CODE,
   IMMIGRANTS_SERIES_CODE,
   INFANT_MORTALITY_SERIES_CODE,
+  INFLATION_SERIES_CODE,
   INTERNET_USERS_SERIES_CODE,
   INVESTMENT_SERIES_CODE,
   MANUFACTURING_SHARE_SERIES_CODE,
@@ -82,6 +83,7 @@ import { buildOecdSeries, OECD_CODES } from './oecd.mjs';
 import { buildOurWorldInDataSeries, OUR_WORLD_IN_DATA_CODES } from './our-world-in-data.mjs';
 import { writePeers } from './peers.mjs';
 import { buildPublicDebtSeries, PUBLIC_DEBT_CODES } from './public-debt.mjs';
+import { fillUsInflation } from './us-inflation.mjs';
 
 const API_URL = 'https://api.worldbank.org/v2/country/all/indicator';
 const DEFAULT_SOURCE = 'world-bank';
@@ -291,7 +293,8 @@ const allSeries = [
 ];
 for (const code of SERIES_CODES) {
   if (OTHER_SOURCE_CODES.includes(code) || DERIVED_CODES.includes(code)) continue;
-  allSeries.push(await buildSeries(code, mapCodes));
+  const series = await buildSeries(code, mapCodes);
+  allSeries.push(code === INFLATION_SERIES_CODE ? fillUsInflation(series) : series);
 }
 const population = allSeries.find(({ code }) => code === POPULATION_SERIES_CODE);
 allSeries.push(await buildNetMigration(mapCodes, population));

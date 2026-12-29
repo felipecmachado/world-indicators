@@ -82,7 +82,13 @@ describe('the published figures', () => {
   });
 
   it('compares inflation in the Americas between the same members', () => {
-    expect(report('inflation', 'americas').change?.value).toBeCloseTo(-0.2, 1);
+    const { change } = read({
+      indicator: getIndicator('inflation'),
+      placeId: 'americas',
+      windowYears: 10,
+      chosenYear: '2024',
+    });
+    expect(change?.value).toBeCloseTo(-0.2, 1);
   });
 });
 

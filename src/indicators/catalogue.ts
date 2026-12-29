@@ -32,6 +32,7 @@ export const BEEF_SERIES_CODE = 'beef-production';
 export const GDP_SERIES_CODE = 'NY.GDP.MKTP.CD';
 export const GDP_PER_CAPITA_SERIES_CODE = 'NY.GDP.PCAP.CD';
 export const GDP_PER_CAPITA_PPP_SERIES_CODE = 'NY.GDP.PCAP.PP.CD';
+export const INFLATION_SERIES_CODE = 'FP.CPI.TOTL.ZG';
 export const HOUSEHOLD_CONSUMPTION_SERIES_CODE = 'NE.CON.PRVT.PC.KD';
 export const INVESTMENT_SERIES_CODE = 'NE.GDI.TOTL.ZS';
 export const GOVERNMENT_CONSUMPTION_SERIES_CODE = 'NE.CON.GOVT.ZS';
@@ -307,7 +308,7 @@ export const INDICATORS: readonly Indicator[] = [
   {
     id: 'inflation',
     category: 'economy',
-    seriesCode: 'FP.CPI.TOTL.ZG',
+    seriesCode: INFLATION_SERIES_CODE,
     timing: { type: 'yearly' },
     valueStyle: 'percent',
     scale: { type: 'sequential', thresholds: [2, 4, 6, 10, 20] },

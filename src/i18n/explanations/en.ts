@@ -83,7 +83,7 @@ export const EXPLANATIONS_EN: Explanations = {
     measures:
       "How much the cost of a typical household's basket of goods and services changed compared with the year before.",
     keepInMind:
-      'Lower inflation means prices rise more slowly, not that they fall. Each country has its own basket, and the average can differ a lot from what one family pays. It does not say whether a country is cheap or expensive.',
+      'Lower inflation means prices rise more slowly, not that they fall. Each country has its own basket, and the average can differ a lot from what one family pays. It does not say whether a country is cheap or expensive. The 2025 figure of the United States comes from the US Bureau of Labor Statistics and uses the average of eleven months, because the index for October 2025 was never published.',
   },
   'big-mac-price': {
     line: 'What one Big Mac costs in each country, in US$',

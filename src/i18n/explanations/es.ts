@@ -83,7 +83,7 @@ export const EXPLANATIONS_ES: Explanations = {
     measures:
       'Cuánto cambió, respecto al año anterior, el costo de la canasta de bienes y servicios de un hogar típico.',
     keepInMind:
-      'Una inflación menor significa que los precios suben más despacio, no que bajan. Cada país tiene su propia canasta, y el promedio puede ser muy distinto de lo que paga una familia. No dice si el país es caro o barato.',
+      'Una inflación menor significa que los precios suben más despacio, no que bajan. Cada país tiene su propia canasta, y el promedio puede ser muy distinto de lo que paga una familia. No dice si el país es caro o barato. La cifra de 2025 de Estados Unidos viene del Bureau of Labor Statistics, el organismo de estadísticas laborales del país, y usa el promedio de once meses, porque el índice de octubre de 2025 nunca se publicó.',
   },
   'big-mac-price': {
     line: 'Cuánto cuesta un Big Mac en cada país, en US$',

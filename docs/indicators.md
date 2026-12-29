@@ -185,6 +185,8 @@ These three give each country a status instead of a figure.
 
 **GDP.** The map is painted by each country's share of world GDP. The country sheet, the ledger and the comparison show the amounts, in current US dollars, so a change includes inflation and the exchange rate.
 
+**Inflation.** The figures are the World Bank's, except the one of the United States for 2025. The index of consumer prices for October 2025 was never published there, so the World Bank has no figure for that year. The app uses the yearly averages of the US Bureau of Labor Statistics: 321.943 for 2025, from the eleven published months, against 313.689 for 2024, which is 2.63%. Once the World Bank has a figure, the app uses that one.
+
 **Big Mac price.** The price of one burger in US dollars, from The Economist's Big Mac index. It uses the market exchange rate, so the figure moves with the currency as much as with the price in the shop: a burger can get cheaper in dollars while it gets dearer for the people who live there. The index comes out once or twice a year, and the app uses the last edition of each year, which is July since 2009. Only about 55 economies are in it, so each country shows its latest figure from the last two years.
 
 **The euro area in the Big Mac figures.** The Economist publishes one price for the whole euro area. The app repeats it in every country that was a member in that year, and the country sheet says that it is not the country's own price. In the ranks and in the counts of the legend the euro area is one country: its members share one place, and the ledger marks them. A member is only compared with a year in which it already had the euro.
@@ -418,6 +420,7 @@ Ten places have *no data* in every year, because no official text that could be 
 | Electric and plug-in hybrid car sales | Ember (2026), [Monthly EV sales](https://ember-energy.org/data/monthly-ev-sales-data/), [CC BY 4.0](https://ember-energy.org/creative-commons/). The yearly share is computed for this app |
 | Real house prices | BIS (2026), [Selected residential property prices](https://data.bis.org/topics/RPP), [BIS terms](https://data.bis.org/help/legal). The yearly mean is computed for this app |
 | GDP per capita, GDP growth, inflation, life expectancy, poverty, inequality, fertility | [World Bank, World Development Indicators](https://data.worldbank.org/), CC BY 4.0 |
+| Inflation of the United States in 2025 | U.S. Bureau of Labor Statistics, [consumer price index](https://data.bls.gov/timeseries/CUUR0000SA0) for all urban consumers, all items, not seasonally adjusted (`CUUR0000SA0`), public domain. The change between the yearly averages of 2024 and 2025 is computed for this app |
 | Homicide rate | UN Office on Drugs and Crime (UNODC), via the [World Bank](https://data.worldbank.org/indicator/VC.IHR.PSRC.P5), CC BY 4.0 |
 | Central government debt, central government debt, % of GDP | World Bank and International Monetary Fund, [Quarterly Public Sector Debt](https://datacatalog.worldbank.org/search/dataset/0037906), November 2026, CC BY 4.0. Changed here: the fourth quarter stands for the year, and the figures in a wrong unit are left out |
 | Household consumption, savings, government consumption, manufacturing, services, exports | World Bank, World Development Indicators, CC BY 4.0 |

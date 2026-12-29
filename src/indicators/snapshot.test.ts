@@ -30,6 +30,7 @@ import {
   HEALTH_COVERAGE_SERIES_CODE,
   HOUSEHOLD_CONSUMPTION_SERIES_CODE,
   IMMIGRANTS_SERIES_CODE,
+  INFLATION_SERIES_CODE,
   INVESTMENT_SERIES_CODE,
   JOBS_EXPOSED_TO_AI_SERIES_CODE,
   MANUFACTURING_SHARE_SERIES_CODE,
@@ -380,6 +381,12 @@ describe('generated snapshot', () => {
 
   it('leaves out the share of immigrants too low to be real', () => {
     expect(readSeries(IMMIGRANTS_SERIES_CODE).values.MAF).toBeUndefined();
+  });
+
+  it('has the figure of the Bureau of Labor Statistics for the inflation of the United States in 2025', () => {
+    const { periods, values, estimates } = readSeries(INFLATION_SERIES_CODE);
+    expect(values.USA[periods.indexOf('2025')]).toBeCloseTo(2.6313, 4);
+    expect(estimates.USA).toBeUndefined();
   });
 
   it.each(INDICATORS)('supports every window the catalogue gives $id', (indicator) => {
