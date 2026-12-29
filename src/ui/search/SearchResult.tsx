@@ -1,12 +1,12 @@
 import { useEffect, useRef } from 'react';
 import { useMessages, type Messages } from '../../i18n';
-import { getPeriodLabel, isMainIndicator, listKinds, type Indicator, type SeriesFacts } from '../../indicators';
+import { getPeriodLabel, isMainIndicator, listKinds, type Indicator, type Period } from '../../indicators';
 import { KindMarks } from '../explanation/KindMarks';
 import { InfoIcon, StarIcon } from '../icons';
 
 export interface SearchResultProps {
   indicator: Indicator;
-  facts: SeriesFacts | null;
+  latestPeriod: Period;
   hasTheme: boolean;
   isActive: boolean;
   isCurrent: boolean;
@@ -40,7 +40,7 @@ function describeRow(
 }
 
 export function SearchResult(props: SearchResultProps) {
-  const { indicator, facts, hasTheme, isActive, isCurrent } = props;
+  const { indicator, latestPeriod, hasTheme, isActive, isCurrent } = props;
   const { onPoint, onLeave, onPick, onExplain } = props;
   const messages = useMessages();
   const { name } = messages.indicators[indicator.id];
@@ -82,9 +82,7 @@ export function SearchResult(props: SearchResultProps) {
           <span className="search-result-category">{messages.categories[indicator.category]}</span>
         )}
         <span className="search-result-marks">
-          <span className="search-result-year">
-            {facts && getPeriodLabel(messages, facts.span.to)}
-          </span>
+          <span className="search-result-year">{getPeriodLabel(messages, latestPeriod)}</span>
           <KindMarks indicator={indicator} />
         </span>
       </div>

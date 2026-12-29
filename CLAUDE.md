@@ -10,6 +10,7 @@ Read [docs/development.md](docs/development.md) before changing code. It explain
 - `npm test`: unit tests, which also check the data files and the bands of every indicator
 - `npm run build`: type-check and build
 - `npm run build:data`: download every indicator's data again
+- `npm run build:latest`: work out again the latest period the finder shows for each indicator, from the files already in the repo. `build:data` runs it too.
 - `npm run build:map`: rebuild the map files. Run it only when the task is about the map itself; no indicator or interface change needs it.
 
 ## Data

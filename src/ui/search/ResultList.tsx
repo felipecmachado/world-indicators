@@ -1,7 +1,6 @@
 import { Fragment, useEffect, useRef } from 'react';
-import type { FactsById } from '../../app/atlasData';
 import { useMessages } from '../../i18n';
-import type { Indicator } from '../../indicators';
+import { LATEST_PERIODS, type Indicator } from '../../indicators';
 import { getGroupName } from './groupWords';
 import { SearchResult } from './SearchResult';
 import type { Finder } from './useFinder';
@@ -9,7 +8,6 @@ import type { Finder } from './useFinder';
 export interface ResultListProps {
   id: string;
   finder: Finder;
-  facts: FactsById;
   current: Indicator;
   summary: string;
   onPick: (indicator: Indicator) => void;
@@ -17,7 +15,7 @@ export interface ResultListProps {
 }
 
 export function ResultList(props: ResultListProps) {
-  const { id: listId, finder, facts, current, summary, onPick, onExplain } = props;
+  const { id: listId, finder, current, summary, onPick, onExplain } = props;
   const { isSearching, selected, sections, active, point, stopPointing } = finder;
   const messages = useMessages();
   const name = getGroupName(messages, selected);
@@ -34,7 +32,7 @@ export function ResultList(props: ResultListProps) {
       <SearchResult
         key={indicator.id}
         indicator={indicator}
-        facts={facts.get(indicator.id) ?? null}
+        latestPeriod={LATEST_PERIODS[indicator.id]}
         hasTheme={isSearching || selected.type !== 'theme'}
         isActive={indicator === active}
         isCurrent={indicator.id === current.id}

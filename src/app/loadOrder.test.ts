@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SERIES_CODES } from '../indicators';
+import { getHistoryCodes, INDICATORS, SERIES_CODES } from '../indicators';
 import { FIGURE_CODES, getNeededCodes, getReportCodes, getRestCodes, isHistoryPending } from './loadOrder';
 import { parseViewLink } from './viewLink';
 
@@ -33,12 +33,19 @@ describe('getNeededCodes', () => {
 });
 
 describe('getRestCodes', () => {
-  it('lists every series once, the ones of the fixed parts first', () => {
-    const codes = getRestCodes(parseViewLink('big-mac-price'));
-    expect(codes[0]).toBe('big-mac-price');
-    expect(codes.toSorted()).toEqual(SERIES_CODES.toSorted());
-    const listed = new Set(codes.slice(0, FIGURE_CODES.length));
-    expect(FIGURE_CODES.filter((code) => !listed.has(code))).toEqual([QUARTERLY]);
+  it.each(INDICATORS.map(({ id }) => id))(
+    'lists the file of %s and the ones of the fixed parts, once each, and no other',
+    (id) => {
+      const choice = parseViewLink(id);
+      const codes = getRestCodes(choice);
+      expect(codes[0]).toBe(getHistoryCodes(choice.indicator).annual);
+      const expected = new Set([choice.indicator.seriesCode, ...FIGURE_CODES]);
+      expect(codes.toSorted()).toEqual([...expected].toSorted());
+    },
+  );
+
+  it('leaves most files out', () => {
+    expect(FIGURE_CODES.length).toBeLessThan(SERIES_CODES.length / 4);
   });
 
   it.each([

@@ -174,7 +174,6 @@ export function IndicatorSearch(props: IndicatorSearchProps) {
             key={`${selected.id} ${isSearching}`}
             id={LIST_ID}
             finder={finder}
-            facts={facts}
             current={current}
             summary={summary}
             onPick={pick}

@@ -6,7 +6,6 @@ import {
   listReportIndicators,
   PLACE_INDICATORS,
   POPULATION_SERIES_CODE,
-  SERIES_CODES,
   WORLD_PLACE,
   type Indicator,
   type IndicatorId,
@@ -77,7 +76,7 @@ export function getNeededCodes(choice: LoadChoice): string[] {
 export function getRestCodes(choice: LoadChoice): string[] {
   const { indicator } = choice;
   const lists = hasComparison(choice) ? [COMPARED_CODES, LISTED_CODES] : [LISTED_CODES, COMPARED_CODES];
-  return dropRepeats([...listHistoryCodes(indicator), ...lists.flat(), ...SERIES_CODES]);
+  return dropRepeats([...listHistoryCodes(indicator), ...lists.flat(), ...FIGURE_CODES]);
 }
 
 export function getReportCodes(filter: ReportFilter): string[] {

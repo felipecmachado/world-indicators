@@ -81,6 +81,7 @@ import { buildIlostatSeries, ILOSTAT_CODES } from './ilostat.mjs';
 import { buildLegalStatusSeries, LEGAL_STATUS_CODES } from './legal-statuses.mjs';
 import { buildOecdSeries, OECD_CODES } from './oecd.mjs';
 import { buildOurWorldInDataSeries, OUR_WORLD_IN_DATA_CODES } from './our-world-in-data.mjs';
+import { writeLatestPeriods } from './latest-periods.mjs';
 import { writePeers } from './peers.mjs';
 import { buildPublicDebtSeries, PUBLIC_DEBT_CODES } from './public-debt.mjs';
 import { fillUsInflation } from './us-inflation.mjs';
@@ -315,3 +316,4 @@ for (const series of allSeries) {
   console.log(`${series.code}: ${countries.length} countries, ${kilobytes} kB`);
 }
 await writePeers();
+await writeLatestPeriods();
