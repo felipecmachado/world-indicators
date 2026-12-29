@@ -249,7 +249,7 @@
 .place-table th,
 .place-table td {
   height: 24px;
-  padding: 0 0 0 11px;
+  padding: 0 0 0 9px;
   border-bottom: 1px solid var(--rule);
   font-weight: 400;
   text-align: right;
@@ -264,8 +264,25 @@
 
 .place-table .place-verdict {
   width: 1%;
-  padding-left: 14px;
+  padding-left: 11px;
   text-align: left;
+}
+
+.place-table[data-long-verdict='true'] th:first-child {
+  min-width: 88px;
+}
+
+.place-table[data-long-verdict='true'][data-wide='true'] th:first-child {
+  min-width: 76px;
+}
+
+.place-table[data-long-verdict='true'] .place-verdict {
+  width: auto;
+}
+
+.place-table[data-long-verdict='true'] .verdict-word {
+  line-height: 1.15;
+  white-space: normal;
 }
 
 .place-table[data-wide='true'] {
@@ -335,8 +352,9 @@
 }
 
 .place-table tbody button {
-  border-bottom: 1px dotted var(--ink-soft);
   line-height: 1.15;
+  text-decoration: underline dotted 1px var(--ink-soft);
+  text-underline-offset: 3px;
 }
 
 .place-table tbody tr:hover > * {

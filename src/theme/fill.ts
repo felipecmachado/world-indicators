@@ -20,7 +20,7 @@ export const HATCH_STRIPE_WIDTH = 1.6;
 
 const NO_DATA_STRIPE = '#b3ad9f';
 const NO_DATA_STRIPE_STRENGTH = 0.3;
-const ESTIMATE_STRIPE_STRENGTH = 0.13;
+const ESTIMATE_STRIPE_STRENGTH = 0.34;
 const DIM_COLOR = '#c3c4b9';
 const DIM_STRENGTH = 0.74;
 

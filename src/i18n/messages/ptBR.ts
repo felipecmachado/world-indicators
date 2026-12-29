@@ -2161,7 +2161,7 @@ export const ptBR: Messages = {
   describeUpdate: (month) => `A fonte os atualizou pela última vez em ${month}.`,
 
   findIndicator: 'Buscar um indicador',
-  searchPlaceholder: 'Buscar: desemprego, inflação, PIB…',
+  searchPlaceholder: 'Buscar um indicador…',
   searchEmpty: 'Nenhum indicador corresponde a essas palavras.',
   searchEnterHint: 'Enter abre o indicador destacado',
   searchEscapeHint: 'Esc limpa a busca e depois fecha',

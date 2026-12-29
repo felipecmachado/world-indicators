@@ -2121,7 +2121,7 @@ export const es: Messages = {
   describeUpdate: (month) => `La fuente las actualizó por última vez en ${month}.`,
 
   findIndicator: 'Buscar un indicador',
-  searchPlaceholder: 'Buscar: desempleo, inflación, PIB…',
+  searchPlaceholder: 'Buscar un indicador…',
   searchEmpty: 'Ningún indicador coincide con esas palabras.',
   searchEnterHint: 'Enter abre el indicador resaltado',
   searchEscapeHint: 'Esc borra la búsqueda y luego cierra',

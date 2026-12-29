@@ -179,8 +179,8 @@ A place can be the World, or a group: a bloc (G7, G20, EU, BRICS), a list of pow
 **The powers.** No official list of great, middle or emerging powers exists, so these are the app's own lists. The panel of each one gives its rule:
 
 - *Great powers*: the United States, China, Russia, the United Kingdom, France, Germany and Japan. They are the five permanent members of the UN Security Council, Germany and Japan.
-- *Middle powers*: Argentina, Australia, Brazil, Canada, India, Indonesia, Italy, South Korea, Mexico, Saudi Arabia, South Africa, Türkiye and Spain. They are the G20 members that are not great powers here, and Spain, the G20's permanent guest.
-- *Emerging powers*: Argentina, Brazil, China, India, Indonesia, Mexico, Russia, Saudi Arabia, South Africa and Türkiye. They are the G20 members that the IMF classes as emerging economies.
+- *Middle powers*: Argentina, Australia, Brazil, Canada, India, Indonesia, Italy, South Korea, Mexico, Saudi Arabia, South Africa, Turkey and Spain. They are the G20 members that are not great powers here, and Spain, the G20's permanent guest.
+- *Emerging powers*: Argentina, Brazil, China, India, Indonesia, Mexico, Russia, Saudi Arabia, South Africa and Turkey. They are the G20 members that the IMF classes as emerging economies.
 
 The lists overlap, as the G7 and the G20 do: Brazil is both a middle and an emerging power, and China both a great and an emerging one.
 

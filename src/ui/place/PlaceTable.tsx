@@ -41,6 +41,7 @@ type SortDirection = 'ascending' | 'descending' | 'none';
 
 const LONG_TABLE_ROWS = 20;
 const WIDE_ROW_LENGTH = 13;
+const LONG_VERDICT_LENGTH = 18;
 
 function getCellLength(cell: PlaceCell | null, headPeriod: string | null): number {
   if (!cell) return 0;
@@ -85,13 +86,22 @@ export function PlaceTable(props: PlaceTableProps) {
     ({ figure, change }) =>
       getCellLength(figure, period) + getCellLength(change, basePeriod) > WIDE_ROW_LENGTH,
   );
+  const hasLongVerdict = rows.some(
+    ({ verdict }) =>
+      verdict !== null && messages.places.verdicts[verdict].length > LONG_VERDICT_LENGTH,
+  );
   const shared = { sort, onSort: setSort };
 
   return (
     <section className="sheet-section">
       <h3 className="small-caps">{title}</h3>
       <div className="place-scroll" data-long={rows.length > LONG_TABLE_ROWS}>
-        <table className="place-table" aria-label={title} data-wide={isWide}>
+        <table
+          className="place-table"
+          aria-label={title}
+          data-wide={isWide}
+          data-long-verdict={hasLongVerdict}
+        >
           <thead>
             <tr>
               <ColumnHead column="name" label={nameLabel} {...shared} />

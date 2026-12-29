@@ -2013,7 +2013,7 @@ export const en = {
   describeUpdate: (month: string) => `The source last updated them in ${month}.`,
 
   findIndicator: 'Find an indicator',
-  searchPlaceholder: 'Find an indicator: unemployment, inflation, life…',
+  searchPlaceholder: 'Find an indicator…',
   searchEmpty: 'No indicator matches those words.',
   searchEnterHint: 'Enter opens the highlighted indicator',
   searchEscapeHint: 'Esc clears the search, then closes',

@@ -30,7 +30,7 @@
   pointer-events: auto;
 }
 
-.top-bar:is([data-fit='narrow'], [data-fit='squeezed'], [data-fit='icon']) {
+.top-bar:is([data-fit='full-cut'], [data-fit='short-cut'], [data-fit='narrow'], [data-fit='squeezed'], [data-fit='icon']) {
   grid-template: 'sentence end' auto / minmax(0, 1fr) max-content;
 }
 

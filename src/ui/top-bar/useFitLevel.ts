@@ -1,12 +1,14 @@
 import { useLayoutEffect, type RefObject } from 'react';
 
 const PHONE = '(max-width: 600px)';
-const FIT_LEVELS = ['full', 'short', 'narrow', 'squeezed', 'icon'];
+const FIT_LEVELS = ['full', 'full-cut', 'short', 'short-cut', 'narrow', 'squeezed', 'icon'];
 const PHONE_FIT_LEVELS = [
   'full',
   'short',
   'stacked',
+  'stacked-cut',
   'stacked-short',
+  'stacked-short-cut',
   'stacked-tight',
   'stacked-wrap',
 ];
