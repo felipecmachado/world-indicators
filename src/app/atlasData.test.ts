@@ -2,9 +2,17 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { WorldTopology } from '../data/types';
 import { getMessages } from '../i18n/messages';
-import { buildComparison, buildCountryView, SERIES_CODES, type Series } from '../indicators';
+import {
+  buildComparison,
+  buildCountryView,
+  INDICATORS,
+  LATEST_PERIODS,
+  SERIES_CODES,
+  type Series,
+} from '../indicators';
 import { parseSeries } from '../indicators/parseSeries';
 import { buildView, createDataBuilder, type AtlasData } from './atlasData';
+import { FIGURE_CODES } from './loadOrder';
 import { resolveView } from './viewChoice';
 import { parseViewLink } from './viewLink';
 
@@ -87,5 +95,31 @@ describe('createDataBuilder', () => {
     const { facts } = buildCountryView(EN, view, 'BRA', data.figures);
     expect(facts.some(({ isPending }) => isPending)).toBe(false);
     expect(data.spans.size).toBe(data.byIndicator.size);
+  });
+
+  it('needs only the listed files for the figures of the sheet and the comparison', () => {
+    const listed = createDataBuilder(topology)(pick(...FIGURE_CODES));
+    const complete = createDataBuilder(topology)(seriesByCode);
+    for (const { id } of INDICATORS) {
+      const { resolved, view } = show(id, complete);
+      const read = ({ figures, countryCodes }: AtlasData) => [
+        buildCountryView(EN, view, 'BRA', figures),
+        buildComparison(EN, {
+          view,
+          codes: ['BRA', 'ARG'],
+          changeWindow: resolved.changeWindow,
+          countryCodes,
+          source: figures,
+        }),
+      ];
+      expect(read(listed), id).toEqual(read(complete));
+    }
+  });
+});
+
+describe('the shipped latest periods', () => {
+  it('match the series the app ships: run "npm run build:latest" when they do not', () => {
+    const { spans } = createDataBuilder(topology)(seriesByCode);
+    expect(LATEST_PERIODS).toEqual(Object.fromEntries([...spans].map(([id, { to }]) => [id, to])));
   });
 });

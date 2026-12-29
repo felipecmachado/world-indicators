@@ -11,20 +11,29 @@ How the app is put together, for anyone changing it. The [README](../README.md) 
 - `npm run build:map`: draw the borders again into `public/data/world.topo.json` (needed only after changing the source data)
 - `npm run build:relief`: draw the relief again into `public/data/relief.png` and `relief-small.png` (needed only after changing the projection or the borders, so also after `build:map`). It downloads an 11 MB file the first time and keeps it in `.cache/relief/`
 - `npm run build:coast`: draw the gradient of the water along the coasts again into `public/data/coast.png` (needed only after changing the projection or the borders, so also after `build:map`)
-- `npm run build:data`: download the indicator data again into `public/data/indicators/` (needs `curl`, which comes with Windows, macOS and most Linux systems), and then work out the peers
+- `npm run build:data`: download the indicator data again into `public/data/indicators/` (needs `curl`, which comes with Windows, macOS and most Linux systems), and then work out the peers and the latest periods
 - `npm run build:peers`: work out the peers of every country again from the files already in `public/data/` (no download)
+- `npm run build:latest`: work out the latest period of every indicator again, for the rows of the finder, into `src/indicators/latestPeriods.json` (no download)
 
 ## Loading the data
 
-The map waits for one series only: the one of the indicator in the link. `getNeededCodes` (`src/app/loadOrder.ts`) lists it, plus the other of the yearly and quarterly unemployment files when a country, *Ranking* or *Over time* is open. Once the map is drawn, `getRestCodes` gives the order of the others: the same pair, the indicators the sheet and the comparison always list (`LISTED_LEVELS` and `COMPARED_LEVELS`), then the rest.
+Each indicator has its own file, and the app loads a file only when something on screen needs it:
 
-- `createSeriesLoader` (`src/indicators/seriesLoader.ts`) requests the wanted files at once and the others four at a time. While a wanted file is on its way, no other one starts. Background files reach the app in groups, at most every half second.
+- **The view.** The map waits for one series only: the one of the indicator in the link. `getNeededCodes` (`src/app/loadOrder.ts`) lists it, plus the population when a view shows the figures of a place, and the other of the yearly and quarterly unemployment files when a country, *Ranking* or *Over time* is open.
+- **The fixed parts.** Once the map is drawn, `getRestCodes` loads `FIGURE_CODES` in the background: the indicators the sheet and the comparison always list (`LISTED_LEVELS` and `COMPARED_LEVELS`), the population and the two unemployment files.
+- **The finder.** The highlighted indicator loads after a short pause, for its explanation, and a picked one at once. The rows need no file: the period of each one comes from `latestPeriods.json`, below.
+
+No other file loads, so a part that reads the series of another indicator has to ask for it: in `getNeededCodes`, in `FIGURE_CODES` or with `hurry`.
+
+
+- `createSeriesLoader` (`src/indicators/seriesLoader.ts`) requests the wanted files at once and the background ones four at a time. While a wanted file is on its way, no other one starts. Background files reach the app in groups, at most every half second.
 - A background file that fails is tried again later, with a longer wait each time, and nothing is shown. The failure message is only for the file of the indicator on the map.
-- `createDataBuilder` (`src/app/atlasData.ts`) builds the data of an indicator once, when its series arrives. `figures` changes only when a series in `FIGURE_CODES` arrives, so the others do not rebuild the sheet or the table of picked countries. An indicator that a fixed part lists belongs in that list.
+- `createDataBuilder` (`src/app/atlasData.ts`) builds the data of an indicator once, when its series arrives. `figures` changes only when a series in `FIGURE_CODES` arrives, so the others do not rebuild the sheet or the table of picked countries. An indicator that a fixed part lists belongs in that list, or its figure stays pending.
 - `WorldMap` is memoised: a new function in its props repaints or renders the map again on every arrival.
 - `hurry` puts one file ahead of the queue without making it a wanted one. The finder calls it for the highlighted indicator, after a short pause, so its explanation can fill in.
 - An indicator picked before its file is in keeps the previous map, legend and panels, and the last part of the sentence says *Loading…*.
 - A figure still to come has `isPending`, and `src/ui/pending/` holds its place.
+- `src/indicators/latestPeriods.json` is part of the app's code, not a download. `scripts/latest-periods.mjs` runs `createDataBuilder` over every file and keeps the last period of each span, so the rule is the one of the map. `npm run build:data` runs it at the end, and `atlasData.test.ts` fails while the list does not match the files. After changing that rule, the map or the indicators, run `npm run build:latest`.
 
 ## Drawing the map
 
@@ -245,7 +254,7 @@ To add an indicator:
 
 1. Add an entry to `INDICATORS` in `src/indicators/catalogue.ts`: its series code, timing, unit and level thresholds, and the unit, good direction and thresholds of its change for each window. Add its id to `IndicatorId`, and its name and words to each table in `src/i18n/messages/`; the type check lists what is missing. Set `estimates` when the source estimates the figures.
 2. Write its explanation in the three files of `src/i18n/explanations/`, in the order of the catalogue. In a theme with sub-headings, add its id to a section in `src/indicators/collections.ts`, and to a collection of the World report if it belongs in one.
-3. If the series is new, run `npm run build:data`. A code the script does not know is downloaded from the World Bank; ILOSTAT series are built in `scripts/ilostat.mjs`, where `ANNUAL_SLICES` has the dataset, sex and age band of each yearly one, the median age, the FAO series and temperature in `scripts/our-world-in-data.mjs`, the EIA series in `scripts/eia.mjs`, the OECD series in `scripts/oecd.mjs`, car sales in `scripts/ember.mjs`, house prices in `scripts/bis.mjs`, central government debt in `scripts/public-debt.mjs`, cancer deaths in `scripts/who.mjs`, and the Big Mac figures in `scripts/big-mac.mjs`. A World Bank series that comes from another organisation gets a `SeriesSource` in `ORIGINAL_SOURCES`, in the build script, and its credit in each language file. A figure made from two World Bank series is built like `buildNetMigration`, with its code in `DERIVED_CODES`. A series without a world figure goes in `CODES_WITHOUT_WORLD`, in the build script and in `snapshot.test.ts`.
+3. If the series is new, run `npm run build:data`; if its file is already there, run `npm run build:latest`. A code the script does not know is downloaded from the World Bank; ILOSTAT series are built in `scripts/ilostat.mjs`, where `ANNUAL_SLICES` has the dataset, sex and age band of each yearly one, the median age, the FAO series and temperature in `scripts/our-world-in-data.mjs`, the EIA series in `scripts/eia.mjs`, the OECD series in `scripts/oecd.mjs`, car sales in `scripts/ember.mjs`, house prices in `scripts/bis.mjs`, central government debt in `scripts/public-debt.mjs`, cancer deaths in `scripts/who.mjs`, and the Big Mac figures in `scripts/big-mac.mjs`. A World Bank series that comes from another organisation gets a `SeriesSource` in `ORIGINAL_SOURCES`, in the build script, and its credit in each language file. A figure made from two World Bank series is built like `buildNetMigration`, with its code in `DERIVED_CODES`. A series without a world figure goes in `CODES_WITHOUT_WORLD`, in the build script and in `snapshot.test.ts`.
 4. A unit that is not a percentage, money or years needs a `ValueStyle`, with its decimals in `format.ts` and its words in each language file. A total needs its id in `OutputId` and, for a new unit, an `OutputStyle` instead: list both in `lens.ts`, give its base unit in `format.ts`, and its scales and words in each language file.
 5. Add the indicator to its theme in [`indicators.md`](indicators.md), and its source and licence to the table there. Check the terms of a new source first: the snapshots are republished with the app. Terms for non-commercial use are accepted, and the row then starts with **Non-commercial source.**
 

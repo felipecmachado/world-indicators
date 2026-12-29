@@ -133,7 +133,9 @@ export function createSeriesLoader(load: LoadSeries = loadSeries): SeriesLoader 
       loadNext();
     },
     loadRest: (codes) => {
-      queue = [...queue.filter((code) => ahead.has(code)), ...codes];
+      const isAhead = (code: string) => ahead.has(code);
+      const others = queue.filter((code) => !isAhead(code));
+      queue = [...queue.filter(isAhead), ...codes, ...others];
       loadNext();
     },
   };

@@ -181,6 +181,21 @@ describe('createSeriesLoader', () => {
     expect(listFailed()).toEqual(['A']);
   });
 
+  it('still tries a failed preview again when the background list starts later', async () => {
+    const { loader, find, listRequested, listLoaded } = start();
+    loader.want(['X']);
+    loader.hurry('Z');
+    await find('Z').fail();
+    await vi.advanceTimersByTimeAsync(FIRST_RETRY_MS);
+    expect(listRequested()).toEqual(['X', 'Z']);
+    loader.loadRest(['A']);
+    await find('X').succeed();
+    expect(listRequested()).toEqual(['X', 'Z', 'A', 'Z']);
+    await find('Z').succeed();
+    await vi.advanceTimersByTimeAsync(FLUSH_MS);
+    expect(listLoaded()).toEqual(['X', 'Z']);
+  });
+
   it('waits longer after each failure, up to a limit', async () => {
     const { loader, find, listRequested } = start();
     loader.loadRest(['A']);

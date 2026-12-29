@@ -49,6 +49,7 @@ export { countThemes, listGroups, listSections, stepGroup } from './finder';
 export type { FinderGroup, FinderGroupId, FinderSection } from './finder';
 export { explainIndicator, getSeriesFacts } from './explanation';
 export type { Explanation, SeriesFacts } from './explanation';
+export { LATEST_PERIODS } from './latestPeriods';
 export { comparePeriods, getYear } from './periods';
 export type { Period, PeriodSpan } from './periods';
 export { isEstimate } from './measurements';

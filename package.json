@@ -13,7 +13,8 @@
     "build:relief": "node scripts/build-relief.mjs",
     "build:coast": "node scripts/build-coast.mjs",
     "build:data": "node scripts/build-indicator-data.mjs",
-    "build:peers": "node scripts/build-peers.mjs"
+    "build:peers": "node scripts/build-peers.mjs",
+    "build:latest": "node scripts/build-latest.mjs"
   },
   "dependencies": {
     "@deck.gl/core": "^9.4.3",
