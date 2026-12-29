@@ -365,6 +365,13 @@ export const EXPLANATIONS_ES: Explanations = {
     keepInMind:
       'Es un nivel básico: no dice si las aguas residuales se tratan. Un buen baño compartido por varios hogares no cuenta. Las cifras son estimaciones a partir de encuestas y registros nacionales.',
   },
+  'cancer-death-rate': {
+    line: 'Muertes por cáncer al año por 100.000 habitantes, ajustadas por edad',
+    measures:
+      'Cuántas personas morirían de cáncer en un año por cada 100.000 habitantes, si todos los países tuvieran la misma composición de edades.',
+    keepInMind:
+      'Estimaciones de la OMS, con un modelo donde falta registrar muertes. Tasa estandarizada por edad, para comparar países más viejos y más jóvenes. Usa la población estándar de la OMS de 2026: es mayor que con la anterior y no es comparable.',
+  },
   'suicide-rate': {
     line: 'Suicidios al año por cada 100.000 habitantes',
     measures:

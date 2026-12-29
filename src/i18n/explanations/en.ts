@@ -365,6 +365,13 @@ export const EXPLANATIONS_EN: Explanations = {
     keepInMind:
       'This is a basic level: it does not say whether the sewage is treated. A good toilet shared by several homes does not count. The figures are estimates from surveys and national records.',
   },
+  'cancer-death-rate': {
+    line: 'Cancer deaths a year per 100,000 people, adjusted for age',
+    measures:
+      'How many people would die of cancer in a year for every 100,000 people, if every country had the same mix of ages.',
+    keepInMind:
+      "WHO estimates, modelled where deaths are not fully registered. The rate is age-standardised, to compare older and younger countries. It uses WHO's 2026 standard population: it is higher than, and not comparable with, rates on the older one.",
+  },
   'suicide-rate': {
     line: 'Suicides a year per 100,000 people',
     measures:

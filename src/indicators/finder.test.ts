@@ -33,13 +33,13 @@ function count(groups: readonly FinderGroup[]): [string, number][] {
 describe('listGroups', () => {
   it('counts every group', () => {
     expect(count(EVERYTHING)).toEqual([
-      ['all', 105],
+      ['all', 106],
       ['main', 14],
       ['labour', 6],
       ['economy', 21],
       ['trade', 7],
       ['finance', 4],
-      ['health', 16],
+      ['health', 17],
       ['society', 5],
       ['population', 15],
       ['environment', 10],
@@ -60,6 +60,7 @@ describe('listGroups', () => {
   it('counts the hits of a search in each group', () => {
     const hits = searchIndicators(EN, 'death');
     expect(getIds(hits).toSorted()).toEqual([
+      'cancer-death-rate',
       'child-mortality',
       'death-rate',
       'infant-mortality',
@@ -67,9 +68,9 @@ describe('listGroups', () => {
       'suicide-rate',
     ]);
     expect(count(listGroups(hits, ['gdp']))).toEqual([
-      ['all', 5],
+      ['all', 6],
       ['main', 1],
-      ['health', 4],
+      ['health', 5],
       ['population', 1],
     ]);
     expect(countThemes(hits)).toBe(2);

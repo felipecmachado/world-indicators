@@ -118,7 +118,7 @@ describe('listVerdictClusters', () => {
     expect(clusters.map((cluster) => [cluster.verdict, cluster.reports.length])).toEqual([
       ['improving', 23],
       ['slowing', 5],
-      ['steady', 5],
+      ['steady', 6],
       ['worsening', 3],
       ['rising', 33],
       ['steady', 14],

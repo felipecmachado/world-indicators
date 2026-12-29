@@ -48,6 +48,7 @@ const LINKED_IDS: readonly string[] = [
   'out-of-pocket-health-spending',
   'drinking-water',
   'sanitation',
+  'cancer-death-rate',
   'suicide-rate',
   'alcohol-consumption',
   'poverty',

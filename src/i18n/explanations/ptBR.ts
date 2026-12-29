@@ -365,6 +365,13 @@ export const EXPLANATIONS_PT_BR: Explanations = {
     keepInMind:
       'É um nível básico: não diz se o esgoto é tratado. Um bom banheiro dividido por várias casas não conta. Os números são estimativas a partir de pesquisas e registros nacionais.',
   },
+  'cancer-death-rate': {
+    line: 'Mortes por câncer por ano por 100 mil habitantes, ajustadas por idade',
+    measures:
+      'Quantas pessoas morreriam de câncer em um ano para cada 100 mil habitantes, se todos os países tivessem a mesma composição de idades.',
+    keepInMind:
+      'Estimativas da OMS, com modelo onde nem toda morte é registrada. Taxa padronizada por idade, para comparar países mais velhos e mais jovens. Usa a população padrão da OMS de 2026: é maior que taxas no padrão antigo e não se compara a elas.',
+  },
   'suicide-rate': {
     line: 'Suicídios por ano por 100 mil habitantes',
     measures:

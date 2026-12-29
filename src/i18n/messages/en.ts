@@ -286,6 +286,7 @@ const SANITATION: Grammar = {
   subject: 'The share of people with basic sanitation',
   moves: RISE_AND_FALL,
 };
+const CANCER_DEATH_RATE: Grammar = { subject: 'The cancer death rate', moves: RISE_AND_FALL };
 const SUICIDE_RATE: Grammar = { subject: 'The suicide rate', moves: RISE_AND_FALL };
 const ALCOHOL_CONSUMPTION: Grammar = {
   subject: 'Alcohol consumption per person',
@@ -441,6 +442,7 @@ const GRAMMAR: Record<IndicatorId, Grammar> = {
   'health-coverage': HEALTH_COVERAGE,
   'drinking-water': DRINKING_WATER,
   sanitation: SANITATION,
+  'cancer-death-rate': CANCER_DEATH_RATE,
   'suicide-rate': SUICIDE_RATE,
   'alcohol-consumption': ALCOHOL_CONSUMPTION,
   poverty: POVERTY,
@@ -1220,6 +1222,13 @@ export const en = {
       high: 'Higher',
       keywords: 'access toilets sewage hygiene',
     },
+    'cancer-death-rate': {
+      name: 'Cancer death rate',
+      unit: 'cancer deaths per 100,000 people, adjusted for age, WHO estimates',
+      low: 'Lower',
+      high: 'Higher',
+      keywords: 'tumour tumor neoplasms oncology mortality deaths',
+    },
     'suicide-rate': {
       name: 'Suicide rate',
       unit: 'suicides per 100,000 people, not adjusted for age, WHO estimates',
@@ -1870,6 +1879,8 @@ export const en = {
   sourceNotices: {
     copernicus:
       'Contains modified Copernicus Climate Change Service information 2026. Neither the European Commission nor ECMWF is responsible for any use made of it.',
+    'who-health-estimates':
+      'The adjustment for age is an adaptation of a work by the World Health Organization (WHO), which did not make it and does not endorse it.',
   } as Partial<Record<SeriesSource, string>>,
   sources: {
     'world-bank': 'World Bank',
@@ -1884,6 +1895,8 @@ export const en = {
     'oecd-house-prices':
       'OECD (2026), Analytical house prices indicators, data-explorer.oecd.org',
     ember: 'Ember (2026), Monthly EV sales, ember-energy.org',
+    'who-health-estimates':
+      'WHO, Global Health Estimates 2023, CC BY-NC-SA 3.0 IGO, adjusted for age for this app',
     bis: 'BIS (2026), Selected residential property prices, data.bis.org',
     'un-population': 'UN World Population Prospects 2024, via Our World in Data',
     'world-bank-child-mortality':

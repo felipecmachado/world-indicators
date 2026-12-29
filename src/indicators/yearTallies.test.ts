@@ -69,17 +69,17 @@ describe('createYearCounter', () => {
     });
     expect(years.find(({ year }) => year === '2019')).toEqual({
       year: '2019',
-      better: 27,
+      better: 28,
       steady: 3,
       worse: 3,
-      total: 33,
-      share: 27 / 33,
+      total: 34,
+      share: 28 / 34,
     });
   });
 
   it('starts at the first year that judges half as many indicators as now', () => {
     const years = count('world', 10);
-    expect(years[0]).toMatchObject({ year: '2010', total: 30 });
+    expect(years[0]).toMatchObject({ year: '2010', total: 31 });
     expect(years).toHaveLength(16);
     expect(count('world', 3)[0].year).toBe('2003');
   });

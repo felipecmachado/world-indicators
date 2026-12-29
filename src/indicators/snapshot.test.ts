@@ -9,6 +9,7 @@ import {
   BIG_MAC_PRICE_SERIES_CODE,
   BIG_MACS_PER_GDP_SERIES_CODE,
   BROADBAND_SUBSCRIPTIONS_SERIES_CODE,
+  CANCER_DEATH_RATE_SERIES_CODE,
   CANNABIS_SERIES_CODE,
   CENTRAL_GOVERNMENT_DEBT_SERIES_CODE,
   CENTRAL_GOVERNMENT_DEBT_TO_GDP_SERIES_CODE,
@@ -389,6 +390,19 @@ describe('generated snapshot', () => {
     expect(estimates.USA).toBeUndefined();
   });
 
+  it.each<[string, number]>([
+    ['BRA', 163.7],
+    ['CHN', 187.2],
+    ['HUN', 258.5],
+    ['IND', 100.5],
+    ['JPN', 166.6],
+    ['NGA', 120.4],
+    ['USA', 164.3],
+  ])('has the age-standardised cancer death rate WHO publishes for %s in 2023', (iso3, published) => {
+    const { periods, values } = readSeries(CANCER_DEATH_RATE_SERIES_CODE);
+    expect(values[iso3][periods.indexOf('2023')]).toBeCloseTo(published, 1);
+  });
+
   it.each(INDICATORS)('supports every window the catalogue gives $id', (indicator) => {
     const { windows } = getCoverage(indicator, readSeries(indicator.seriesCode), countryCodes);
     expect(windows).toEqual(FEWER_WINDOWS[indicator.id] ?? CHANGE_WINDOWS);
@@ -622,6 +636,7 @@ describe('generated snapshot', () => {
     ['out-of-pocket-health-spending', '2023', 185],
     ['drinking-water', '2024', 195],
     ['sanitation', '2024', 185],
+    ['cancer-death-rate', '2023', 180],
     ['suicide-rate', '2021', 180],
     ['alcohol-consumption', '2020', 180],
     ['population', '2025', 210],
@@ -711,6 +726,7 @@ describe('searchIndicators', () => {
       'health-coverage',
       'drinking-water',
       'sanitation',
+      'cancer-death-rate',
       'suicide-rate',
       'alcohol-consumption',
     ]);

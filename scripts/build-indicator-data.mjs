@@ -84,6 +84,7 @@ import { buildOurWorldInDataSeries, OUR_WORLD_IN_DATA_CODES } from './our-world-
 import { writePeers } from './peers.mjs';
 import { buildPublicDebtSeries, PUBLIC_DEBT_CODES } from './public-debt.mjs';
 import { fillUsInflation } from './us-inflation.mjs';
+import { buildWhoSeries, WHO_CODES } from './who.mjs';
 
 const API_URL = 'https://api.worldbank.org/v2/country/all/indicator';
 const DEFAULT_SOURCE = 'world-bank';
@@ -197,6 +198,7 @@ const OTHER_SOURCE_CODES = [
   ...EMBER_CODES,
   ...BIS_CODES,
   ...PUBLIC_DEBT_CODES,
+  ...WHO_CODES,
   ...BIG_MAC_CODES,
   ...LEGAL_STATUS_CODES,
 ];
@@ -290,6 +292,7 @@ const allSeries = [
   ...(await buildEmberSeries(YEARS, mapCodes)),
   ...(await buildBisSeries(YEARS, mapCodes)),
   ...(await buildPublicDebtSeries(YEARS, mapCodes)),
+  ...(await buildWhoSeries(YEARS, mapCodes)),
 ];
 for (const code of SERIES_CODES) {
   if (OTHER_SOURCE_CODES.includes(code) || DERIVED_CODES.includes(code)) continue;

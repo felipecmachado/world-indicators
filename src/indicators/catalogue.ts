@@ -71,6 +71,7 @@ export const GOVERNMENT_HEALTH_SPENDING_SERIES_CODE = 'SH.XPD.GHED.CH.ZS';
 export const OUT_OF_POCKET_HEALTH_SPENDING_SERIES_CODE = 'SH.XPD.OOPC.CH.ZS';
 export const DRINKING_WATER_SERIES_CODE = 'SH.H2O.BASW.ZS';
 export const SANITATION_SERIES_CODE = 'SH.STA.BASS.ZS';
+export const CANCER_DEATH_RATE_SERIES_CODE = 'cancer-death-rate';
 export const SUICIDE_RATE_SERIES_CODE = 'SH.STA.SUIC.P5';
 export const ALCOHOL_CONSUMPTION_SERIES_CODE = 'SH.ALC.PCAP.LI';
 export const CHILD_MORTALITY_SERIES_CODE = 'SH.DYN.MORT';
@@ -1047,6 +1048,25 @@ export const INDICATORS: readonly Indicator[] = [
         3: mirror(0.05, 1, 3),
         5: mirror(0.1, 1.5, 5),
         10: mirror(0.25, 3, 10),
+      },
+    },
+  },
+  {
+    id: 'cancer-death-rate',
+    category: 'health',
+    seriesCode: CANCER_DEATH_RATE_SERIES_CODE,
+    timing: { type: 'yearly' },
+    estimates: 'all',
+    valueStyle: 'per-100k',
+    scale: { type: 'sequential', thresholds: [120, 140, 160, 180, 210] },
+    change: {
+      valueStyle: 'per-100k',
+      goodDirection: 'down',
+      thresholds: {
+        1: mirror(1.5, 4, 9),
+        3: mirror(5, 10, 20),
+        5: mirror(7, 13, 20),
+        10: mirror(10, 20, 35),
       },
     },
   },

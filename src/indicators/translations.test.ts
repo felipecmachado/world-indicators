@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Language } from '../i18n/languages';
 import { getMessages } from '../i18n/messages';
 import {
+  CANCER_DEATH_RATE_SERIES_CODE,
   CO2_EMISSIONS_SERIES_CODE,
   CURRENT_ACCOUNT_SERIES_CODE,
   DRINKING_WATER_SERIES_CODE,
@@ -191,6 +192,13 @@ const SERIES: Readonly<Record<string, Series>> = {
     USA: [6, 3.6],
     DEU: [2.4, -4],
     ARG: [0.1, 0.3],
+  }),
+  [CANCER_DEATH_RATE_SERIES_CODE]: makeSeries([2018, 2021, 2023], {
+    BRA: [178.4, 166.1, 163.7],
+    CHN: [181.2, 182.9, 187.2],
+    USA: [179.8, 167.9, 164.3],
+    DEU: [192.5, 184.6, 182.1],
+    ARG: [186.3, 180.2, 178.8],
   }),
   [SUICIDE_RATE_SERIES_CODE]: makeSeries([2018, 2021, 2025], {
     BRA: [6.9, 7.6, null],
@@ -568,6 +576,16 @@ describe('sheet sentences', () => {
         en: 'Arrivals and departures were about even in 2025.',
         'pt-BR': 'As chegadas e as saídas ficaram praticamente iguais em 2025.',
         es: 'Las llegadas y las salidas quedaron prácticamente igualadas en 2025.',
+      },
+    ],
+    [
+      'cancer-death-rate',
+      'BRA',
+      {
+        en: 'The cancer death rate was 163.7 per 100,000 people in 2023, the lowest among 5 countries.',
+        'pt-BR':
+          'A taxa de mortalidade por câncer foi de 163,7 por 100 mil habitantes em 2023, a mais baixa entre 5 países.',
+        es: 'La tasa de mortalidad por cáncer fue de 163,7 por cada 100.000 habitantes en 2023, la más baja entre 5 países.',
       },
     ],
     [

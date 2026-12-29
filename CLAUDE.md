@@ -14,7 +14,7 @@ Read [docs/development.md](docs/development.md) before changing code. It explain
 
 ## Data
 
-- **Check the licence first.** The app republishes the figures in `public/data/indicators/`, so a series is added only when its terms allow republishing with credit. Record the source and the licence in `docs/indicators.md`.
+- **Check the licence first.** The app republishes the figures in `public/data/indicators/`, so a series is added only when its terms allow republishing with credit, at least for non-commercial use. Record the source and the licence in `docs/indicators.md`, and mark one that allows non-commercial use only with the words *Non-commercial source*.
 - **An estimate is never shown as a measured figure.** Series the source models are marked in the catalogue, and a figure the app computes, such as the average of a group, says so wherever it appears.
 - **Figures stay as published.** No smoothing and no filling of gaps. The few exceptions are listed in `docs/development.md`, each with its reason.
 - **Indicator ids never change.** They are part of the links people share.

@@ -1,6 +1,6 @@
 # Indicators and sources
 
-The hundred and five indicators of the app, what each one measures, and where the figures come from. Every indicator can be seen as a level or as a change over time, except real house prices and house prices against incomes, which have the change only, temperature against 1991–2020, the three about laws, and four that only have a latest figure (older people with a pension, public employees, jobs exposed to generative AI, and government or compulsory health cover): see [Features](features.md#level-or-change).
+The hundred and six indicators of the app, what each one measures, and where the figures come from. Every indicator can be seen as a level or as a change over time, except real house prices and house prices against incomes, which have the change only, temperature against 1991–2020, the three about laws, and four that only have a latest figure (older people with a pension, public employees, jobs exposed to generative AI, and government or compulsory health cover): see [Features](features.md#level-or-change).
 
 - [The indicators](#the-indicators)
 - [How to read some of them](#how-to-read-some-of-them)
@@ -88,6 +88,7 @@ Figures are yearly and start in 2000, unless the table says otherwise. The app e
 | Government or compulsory health cover | % of the population covered for a core set of care, 43 countries, latest figure from 2023 to 2025 | OECD |
 | Drinking water | % of the population using at least basic services, up to 2024 | WHO and UNICEF, via the World Bank |
 | Sanitation | % of the population using at least basic services, up to 2024 | WHO and UNICEF, via the World Bank |
+| Cancer death rate | Cancer deaths per 100,000 people, adjusted for age, WHO estimates, up to 2023 | World Health Organization |
 | Suicide rate | Suicides per 100,000 people, not adjusted for age, WHO estimates, up to 2021 | World Health Organization, via the World Bank |
 | Alcohol consumption | Litres of pure alcohol a year per person aged 15 and over, WHO estimates, up to 2020 | World Health Organization, via the World Bank |
 
@@ -217,10 +218,12 @@ These three give each country a status instead of a figure.
 | --- | --- |
 | Infant mortality, child mortality | UN Inter-agency Group for Child Mortality Estimation |
 | Maternal mortality | WHO, UNICEF, UNFPA and World Bank |
-| Tuberculosis, overweight adults, suicide rate, alcohol consumption | World Health Organization |
+| Tuberculosis, overweight adults, cancer death rate, suicide rate, alcohol consumption | World Health Organization |
 | Undernourishment | FAO |
 
 Measles immunisation, drinking water and sanitation are also estimates, made by WHO and UNICEF from surveys and national records.
+
+**Cancer death rate.** Cancer is more common in old age, so the plain rate of a country with many older people is high for that reason alone. The app shows the age-standardised rate: the rates of 19 age groups, weighted by the *WHO standard population for 2026–2050*, which WHO published in September 2026. WHO publishes the same rate for eight of the years, and the figures here match it to about 0.1. Rates on WHO's standard of 2001, still common elsewhere, are much lower (111 instead of 187 for China in 2023) and cannot be compared with these. The World is WHO's own total. In 2020 and 2021 the estimates of a few countries, such as Jordan, Tunisia and Oman, fall sharply and then rise again; they are kept as published. WHO says that for 74 of the 185 countries and areas in its table, China, India, Indonesia and Nigeria among them, the registration of deaths is missing or not usable, so their figures are weak for comparing countries.
 
 **Undernourishment below 2.5%.** FAO gives no exact figure for a country below 2.5%, and the file has 2.5 for all of them. The app shows *<2.5%* and puts these countries in the lowest band. On a change, a country below that level in both years has a colour of its own and no rank, and one that crossed the level shows the least it can have moved, such as *>+1.6*.
 
@@ -440,6 +443,7 @@ Ten places have *no data* in every year, because no official text that could be 
 | Measles immunisation | WHO and UNICEF, via the [World Bank](https://data.worldbank.org/indicator/SH.IMM.MEAS), CC BY 4.0 |
 | Tuberculosis | World Health Organization, Global Tuberculosis Report, via the [World Bank](https://data.worldbank.org/indicator/SH.TBS.INCD), CC BY 4.0 |
 | Undernourishment | FAO, FAOSTAT, via the [World Bank](https://data.worldbank.org/indicator/SN.ITK.DEFC.ZS), CC BY 4.0 |
+| Cancer death rate | **Non-commercial source.** World Health Organization, [Global Health Estimates 2023: Deaths by Cause, Age, Sex, by Country and by Region, 2000-2023](https://www.who.int/data/gho/data/themes/mortality-and-global-health-estimates/ghe-leading-causes-of-death), Geneva, 2026, [CC BY-NC-SA 3.0 IGO](https://creativecommons.org/licenses/by-nc-sa/3.0/igo/). The data file, `public/data/indicators/cancer-death-rate.json`, is shared under that same licence and not under the licence of the app. The age-standardised rate is computed for this app: it is an adaptation of a work by WHO, which did not make it and does not endorse it |
 | Overweight adults, suicide rate, alcohol consumption | World Health Organization, Global Health Observatory, via the World Bank ([overweight](https://data.worldbank.org/indicator/SH.STA.OWAD.ZS), [suicide](https://data.worldbank.org/indicator/SH.STA.SUIC.P5), [alcohol](https://data.worldbank.org/indicator/SH.ALC.PCAP.LI)), CC BY 4.0 |
 | Health spending, government health spending, out-of-pocket health spending | World Health Organization, Global Health Expenditure Database, via the World Bank ([health spending](https://data.worldbank.org/indicator/SH.XPD.CHEX.GD.ZS), [government](https://data.worldbank.org/indicator/SH.XPD.GHED.CH.ZS), [out-of-pocket](https://data.worldbank.org/indicator/SH.XPD.OOPC.CH.ZS)), CC BY 4.0 |
 | Drinking water, sanitation | WHO/UNICEF Joint Monitoring Programme, via the World Bank ([drinking water](https://data.worldbank.org/indicator/SH.H2O.BASW.ZS), [sanitation](https://data.worldbank.org/indicator/SH.STA.BASS.ZS)), CC BY 4.0 |
@@ -471,6 +475,8 @@ Ten places have *no data* in every year, because no official text that could be 
 | Medical cannabis | Compiled for this app from the laws and official agency pages, with a source for [each row](#medical-cannabis-country-by-country) |
 | Country shapes and names | [Natural Earth](https://www.naturalearthdata.com/), public domain |
 | Relief under the colours | [Natural Earth](https://www.naturalearthdata.com/), shaded relief, public domain |
+
+**Non-commercial source** marks the data that may be republished for non-commercial use only. If the app ever earned money, with ads or sponsorship for example, those indicators would have to come out.
 
 The Economist's licence covers only the data it generates itself. The file also has columns from other organisations, such as the GDP per person of the International Monetary Fund and the exchange rates, and columns worked out from them. The app does not use or store any of those.
 

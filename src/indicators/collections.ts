@@ -160,6 +160,7 @@ export const SECTIONS: Partial<Record<IndicatorCategory, readonly Section[]>> = 
         'infant-mortality',
         'child-mortality',
         'maternal-mortality',
+        'cancer-death-rate',
         'suicide-rate',
       ],
     },

@@ -348,6 +348,11 @@ const SANITATION: Grammar = {
   subject: 'proporción de personas con saneamiento básico',
   moves: RISE_AND_FALL,
 };
+const CANCER_DEATH_RATE: Grammar = {
+  article: 'la',
+  subject: 'tasa de mortalidad por cáncer',
+  moves: RISE_AND_FALL,
+};
 const SUICIDE_RATE: Grammar = { article: 'la', subject: 'tasa de suicidio', moves: RISE_AND_FALL };
 const ALCOHOL_CONSUMPTION: Grammar = {
   article: 'el',
@@ -546,6 +551,7 @@ const GRAMMAR: Record<IndicatorId, Grammar> = {
   'health-coverage': HEALTH_COVERAGE,
   'drinking-water': DRINKING_WATER,
   sanitation: SANITATION,
+  'cancer-death-rate': CANCER_DEATH_RATE,
   'suicide-rate': SUICIDE_RATE,
   'alcohol-consumption': ALCOHOL_CONSUMPTION,
   poverty: POVERTY,
@@ -1342,6 +1348,13 @@ export const es: Messages = {
       high: 'Mayor',
       keywords: 'acceso alcantarillado baño higiene',
     },
+    'cancer-death-rate': {
+      name: 'Tasa de mortalidad por cáncer',
+      unit: 'muertes por cáncer por cada 100.000 habitantes, con ajuste por edad, estimaciones de la OMS',
+      low: 'Menor',
+      high: 'Mayor',
+      keywords: 'tumor neoplasia oncología fallecimientos muertes',
+    },
     'suicide-rate': {
       name: 'Tasa de suicidio',
       unit: 'suicidios por cada 100.000 habitantes, sin ajuste por edad, estimaciones de la OMS',
@@ -1976,6 +1989,8 @@ export const es: Messages = {
     bis: 'La traducción de estos textos no es una traducción oficial del BIS.',
     copernicus:
       'Contiene información modificada del Copernicus Climate Change Service 2026. Ni la Comisión Europea ni el ECMWF son responsables del uso que se haga de ella.',
+    'who-health-estimates':
+      'El ajuste por edad es una adaptación de una obra de la Organización Mundial de la Salud (OMS), que no lo hizo ni lo respalda.',
   },
   sources: {
     'world-bank': 'Banco Mundial',
@@ -1990,6 +2005,8 @@ export const es: Messages = {
     'oecd-house-prices':
       'OCDE (2026), Analytical house prices indicators, data-explorer.oecd.org',
     ember: 'Ember (2026), Monthly EV sales, ember-energy.org',
+    'who-health-estimates':
+      'OMS, Global Health Estimates 2023, CC BY-NC-SA 3.0 IGO, con ajuste por edad hecho para esta app',
     bis: 'BIS (2026), Selected residential property prices, data.bis.org',
     'un-population': 'World Population Prospects 2024 de la ONU, vía Our World in Data',
     'world-bank-child-mortality':
